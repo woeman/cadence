@@ -58,6 +58,7 @@ button{cursor:pointer}
 .tabs{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 0;scrollbar-width:none}
 .tabs button{flex:none;min-height:46px;padding:0 16px;border:1.5px solid rgba(245,219,174,.22);border-bottom:0;border-radius:8px 8px 0 0;background:#03302e;font-weight:700;color:var(--ash)}
 .tabs button[aria-selected=true]{background:var(--char);color:var(--bone);box-shadow:0 2px 0 var(--char);position:relative;z-index:1}
+.tabs .ico{width:18px;height:18px;margin:0 6px 0 -2px;vertical-align:-4px}
 .tabs .dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px;box-shadow:0 0 6px currentColor}
 .panel{border-top-left-radius:0;padding:16px 14px 18px}
 .panel h2{font:400 28px/1.05 "Rubik Distressed","Archivo Narrow",sans-serif;margin:0 0 6px;color:var(--fl)}
@@ -250,9 +251,17 @@ function tick(){if(!playing)return;const end=ctx.currentTime+.15,L=total()*spBea
  while(t0+k*L<end){const base=t0+k*L;for(const e of ev){const w=base+warp(e.t)*sb;if(w>=cursor&&w<end){
    if(e.f=='n'){const d=(warp(e.t+e.n.d)-warp(e.t))*sb*.98;playNote(S.lanes[e.k].inst,e.n.p,w,d,e.n.v,bus[e.k])}
    else if(e.f=='d')playDrum(e.h.k,w,e.h.v);else clickAt(w,e.acc)}}k++}
- cursor=end;if(ctx.currentTime>=t0){const p=pos();if(p<lastP)passes++;lastP=p}if(Date.now()-lastCk>1000){lastCk=Date.now();checkAwards()}}
+ cursor=end;if(ctx.currentTime>=t0){const p=pos();if(p<lastP){passes++;ST.loops++}lastP=p}if(Date.now()-lastCk>1000){lastCk=Date.now();checkAwards()}}
 let timer,passes=0,lastP=0,lastCk=0;
-const AWARDS=[['first-spark','First spark','Press Play for the first time'],['night-owl','Night owl','Play between 11 pm and 4 am'],['odd-meter','Odd meter','Play in 7, 9, 11, 13 or 15'],['tempo-climber','Tempo climber','Play at 220 bpm or faster'],['ten-in-a-row','Ten in a row','Let the loop run ten times without stopping']];
+const AWARDS=[['first-spark','First spark','Press Play for the first time'],['night-owl','Night owl','Play between 11 pm and 4 am'],['odd-meter','Odd meter','Play in 7, 9, 11, 13 or 15'],['tempo-climber','Tempo climber','Play at 220 bpm or faster'],['ten-in-a-row','Ten in a row','Let the loop run ten times without stopping'],['first-week','First week','Play on seven different days'],['ten-sessions','Ten sessions','Play ten separate sessions'],['hundred-club','Hundred club','Play the loop a hundred times in all'],['comeback','Comeback','Come back and play after a week or more away']];
+let ST;try{ST=JSON.parse(localStorage.getItem('cadence.stats'))||{}}catch(e){ST={}}
+ST.days=ST.days||[];ST.sessions=ST.sessions||0;ST.loops=ST.loops||0;
+function saveST(){try{localStorage.setItem('cadence.stats',JSON.stringify(ST))}catch(e){}}
+function startStats(){const now=Date.now(),day=new Date().toDateString();
+ if(ST.last&&now-ST.last>=7*864e5)award('comeback');
+ if(!ST.last||now-ST.last>30*6e4)ST.sessions++;
+ if(!ST.days.includes(day)){ST.days.push(day);if(ST.days.length>60)ST.days.shift()}
+ ST.last=now;saveST()}
 let GOT;try{GOT=JSON.parse(localStorage.getItem('cadence.badges'))||{}}catch(e){GOT={}}
 function award(id){if(GOT[id])return;GOT[id]=Date.now();try{localStorage.setItem('cadence.badges',JSON.stringify(GOT))}catch(e){}
  TQ.push(id);if(TQ.length==1)showToast();if(tab=='setup'&&$('#awards'))$('#awards').outerHTML=awardsHTML()}
@@ -262,9 +271,9 @@ function showToast(){const id=TQ[0];if(!id)return;const a=AWARDS.find(x=>x[0]==i
  requestAnimationFrame(()=>requestAnimationFrame(()=>t.classList.add('on')));
  setTimeout(()=>{t.classList.remove('on');setTimeout(()=>{TQ.shift();showToast()},450)},3800)}
 function checkAwards(){award('first-spark');const h=new Date().getHours();if(h>=23||h<4)award('night-owl');
- if(S.num>=7&&S.num%2)award('odd-meter');if(S.bpm>=220)award('tempo-climber');if(passes>=10)award('ten-in-a-row')}
+ if(S.num>=7&&S.num%2)award('odd-meter');if(S.bpm>=220)award('tempo-climber');if(passes>=10)award('ten-in-a-row');if(ST.days.length>=7)award('first-week');if(ST.sessions>=10)award('ten-sessions');if(ST.loops>=100)award('hundred-club');if(playing){ST.last=Date.now();saveST()}}
 function awardsHTML(){return `<div id="awards"><h2 style="margin-top:18px">Badges</h2><p class="hint">${AWARDS.filter(a=>GOT[a[0]]).length} of ${AWARDS.length} earned. Badges are kept on this device.</p><ul class="awards">${AWARDS.map(([k,n,d])=>`<li class="${GOT[k]?'got':''}"><img src="art/achievements/${k}.webp" alt="" onerror="this.remove()"><b>${n}</b>${d}</li>`).join('')}</ul></div>`}
-function start(){unlock();if(playing)return;playing=true;t0=ctx.currentTime+.08;cursor=t0;passes=0;lastP=0;tick();timer=setInterval(tick,25);setPlayIco();anim();checkAwards()}
+function start(){unlock();if(playing)return;playing=true;t0=ctx.currentTime+.08;cursor=t0;passes=0;lastP=0;tick();timer=setInterval(tick,25);setPlayIco();anim();startStats();checkAwards()}
 function stop(){playing=false;clearInterval(timer);setPlayIco();$('#blaze').style.transform='';for(const h of document.querySelectorAll('.head'))h.style.transform='translateX(-10px)'}
 function setPlayIco(){$('#playIco').innerHTML=playing?'<rect x="6" y="5" width="12" height="14" rx="1" fill="#012a28"/>':'<path d="M7 4l14 8-14 8z" fill="#012a28"/>';$('#play').setAttribute('aria-label',playing?'Stop':'Play')}
 function pos(){const L=total()*spBeat();return(((ctx.currentTime-t0)%L)+L)%L/spBeat()}
@@ -309,11 +318,12 @@ function mkGrid(host,rows,rh,draw,hit){
  g.redraw();grids.push(g);return g}
 
 // ---------- views
+const TICO={sampler:'sounds',setup:'settings'};
 const TABS=[['drums','Drums','#f5dbae'],['piano','Piano',LANES.piano.col],['bass','Bass',LANES.bass.col],['lead','Lead',LANES.lead.col],['sampler','Sampler','#e0644a'],['setup','Setup','#8fb3ab']];
 const ART={drums:'labels/drums',piano:'labels/piano',bass:'labels/upright-bass',lead:'badges/lead',sampler:'badges/sampler',setup:'badges/setup'};
 const IART={piano:'labels/piano',bass:'labels/upright-bass',sax:'labels/alto-sax',vibes:'labels/vibes'};
 let tab='drums',noteLen=2;
-function tabs(){$('#tabs').innerHTML=TABS.map(([k,n,c])=>`<button role="tab" aria-selected="${k==tab}" data-t="${k}"><span class="dot" style="background:${c}"></span>${n}</button>`).join('');
+function tabs(){$('#tabs').innerHTML=TABS.map(([k,n,c])=>`<button role="tab" aria-selected="${k==tab}" data-t="${k}">${TICO[k]?`<img class="ico" src="art/icons/${TICO[k]}.webp" alt="">`:`<span class="dot" style="background:${c}"></span>`}${n}</button>`).join('');
  for(const b of $('#tabs').children)b.onclick=()=>{tab=b.dataset.t;tabs();view()}}
 function opts(sel){let o='';for(const k in INST)o+=`<option value="${k}"${k==sel?' selected':''}>${INST[k].name}</option>`;for(const k in USER)o+=`<option value="${k}"${k==sel?' selected':''}>Sample: ${esc(USER[k].name)}</option>`;return o}
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
