@@ -7,6 +7,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="icons/icon-32.png">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-startup-image" media="(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="art/splash/struck-match.jpg">
 <meta name="theme-color" content="#012a28">
 <meta name="apple-mobile-web-app-title" content="Cadence">
 <meta name="claude:search" content="Cadence is a pocket music studio for the phone: a drum step sequencer, piano rolls for piano, bass and a lead line, and real sampled instruments in any time signature, opening on a cool-jazz groove in five-four. You can upload a sound or a video (MP4, M4A, MP3, WAV) or record one, trim it or chop it into hits, and play it as a drum pad on the beat grid or across the keys. It also has a built-in 808 kick with pitch, depth, decay and punch controls. It is drawn in scratched, smudged charcoal with a hand-drawn flame behind the title that flares on every beat, ember-orange and flame-yellow notes, and a striker-strip transport bar. Also known as a beat maker, DAW, sampler or loop sequencer.">
@@ -109,6 +110,22 @@ textarea{width:100%;min-height:90px;border:1.5px solid rgba(245,219,174,.35);bor
 .set{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:4px 18px}
 @media(prefers-reduced-motion:reduce){#blaze{animation:none!important;transition:none!important}.recbtn.live{animation:none}}
 @media(min-width:760px){.hero{min-height:240px;padding:28px}.hero .fire{width:44%}.panel{padding:20px}}
+.toast{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translate(-50%,140%);display:flex;gap:10px;align-items:center;max-width:min(92vw,380px);padding:8px 14px 8px 8px;background:var(--char2);color:var(--bone);border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 28px rgba(0,0,0,.45);font-weight:600;z-index:50;transition:transform .35s ease}
+.toast.on{transform:translate(-50%,0)}
+.toast img{width:56px;height:56px}
+.toast small{display:block;font-weight:500;color:var(--ash)}
+@media (prefers-reduced-motion: reduce){.toast{transition:none}}
+.awards{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:12px;margin:8px 0 0;padding:0;list-style:none}
+.awards li{text-align:center;font-size:13px;line-height:1.25;color:var(--ash)}
+.awards img{display:block;width:84px;height:84px;margin:0 auto 4px}
+.awards li.got{color:var(--bone)}
+.awards li:not(.got) img{filter:grayscale(1);opacity:.35}
+.awards b{display:block;font-size:14px}
+.list li.empty{flex-direction:column;justify-content:center;border-style:dashed;padding:12px;text-align:center;font-weight:500;color:#d8c9a4}
+.empty img{width:min(260px,70%);height:auto}
+.load.off{flex-wrap:wrap;justify-content:center;text-align:center;padding:8px 0}
+.load.off img{width:min(240px,60vw);height:auto}
+.load.off span{flex:1 1 100%}
 </style>
 </head>
 <body>
@@ -181,10 +198,12 @@ setBus();
 function onset(b){const d=b.getChannelData(0);let i=0;while(i<d.length&&Math.abs(d[i])<.003)i++;return Math.max(0,i/b.sampleRate-.003)}
 async function loadAll(){
  const list=[];for(const k in KIT)list.push(['d_'+k]);for(const i of ['piano','bass','sax','vibes'])for(const p of ROOTS[i])list.push([i+p]);
- let done=0;const tot=list.length;
- const one=async([f])=>{try{const ab=await (await fetch('s/'+f+'.mp3')).arrayBuffer();const b=await new Promise((res,rej)=>ctx.decodeAudioData(ab,res,rej));BUF[f]=b;OFF.set(b,onset(b))}catch(e){console.warn('sound',f)}done++;$('#loadTxt').textContent='Loading sounds '+done+' of '+tot;$('#loadBar').style.width=(done/tot*100)+'%'};
+ let done=0,fail=0;const tot=list.length;
+ const one=async([f])=>{try{const ab=await (await fetch('s/'+f+'.mp3')).arrayBuffer();const b=await new Promise((res,rej)=>ctx.decodeAudioData(ab,res,rej));BUF[f]=b;OFF.set(b,onset(b))}catch(e){console.warn('sound',f);fail++}done++;$('#loadTxt').textContent='Loading sounds '+done+' of '+tot;$('#loadBar').style.width=(done/tot*100)+'%'};
  for(let i=0;i<list.length;i+=8)await Promise.all(list.slice(i,i+8).map(one));
- $('#load').remove()}
+ if(!fail){$('#load').remove();return}
+ const L=$('#load');L.classList.add('off');L.innerHTML=`<img src="art/empty/offline.webp" alt="" onerror="this.remove()"><span>${fail==tot?'The sounds could not load.':fail+' of '+tot+' sounds could not load.'} Check your connection, then reload.</span><button class="btn" id="reload">Reload</button>`;
+ $('#reload').onclick=()=>location.reload()}
 loadAll();
 function voice(buf,when,rate,gain,dur,dest,rel,send){
  if(!buf)return;const s=ctx.createBufferSource(),g=ctx.createGain();s.buffer=buf;s.playbackRate.value=rate;
@@ -231,9 +250,21 @@ function tick(){if(!playing)return;const end=ctx.currentTime+.15,L=total()*spBea
  while(t0+k*L<end){const base=t0+k*L;for(const e of ev){const w=base+warp(e.t)*sb;if(w>=cursor&&w<end){
    if(e.f=='n'){const d=(warp(e.t+e.n.d)-warp(e.t))*sb*.98;playNote(S.lanes[e.k].inst,e.n.p,w,d,e.n.v,bus[e.k])}
    else if(e.f=='d')playDrum(e.h.k,w,e.h.v);else clickAt(w,e.acc)}}k++}
- cursor=end}
-let timer;
-function start(){unlock();if(playing)return;playing=true;t0=ctx.currentTime+.08;cursor=t0;tick();timer=setInterval(tick,25);setPlayIco();anim()}
+ cursor=end;if(ctx.currentTime>=t0){const p=pos();if(p<lastP)passes++;lastP=p}if(Date.now()-lastCk>1000){lastCk=Date.now();checkAwards()}}
+let timer,passes=0,lastP=0,lastCk=0;
+const AWARDS=[['first-spark','First spark','Press Play for the first time'],['night-owl','Night owl','Play between 11 pm and 4 am'],['odd-meter','Odd meter','Play in 7, 9, 11, 13 or 15'],['tempo-climber','Tempo climber','Play at 220 bpm or faster'],['ten-in-a-row','Ten in a row','Let the loop run ten times without stopping']];
+let GOT;try{GOT=JSON.parse(localStorage.getItem('cadence.badges'))||{}}catch(e){GOT={}}
+function award(id){if(GOT[id])return;GOT[id]=Date.now();try{localStorage.setItem('cadence.badges',JSON.stringify(GOT))}catch(e){}
+ TQ.push(id);if(TQ.length==1)showToast();if(tab=='setup'&&$('#awards'))$('#awards').outerHTML=awardsHTML()}
+const TQ=[];
+function showToast(){const id=TQ[0];if(!id)return;const a=AWARDS.find(x=>x[0]==id);let t=$('#toast');if(!t){t=document.createElement('div');t.id='toast';t.className='toast';t.setAttribute('role','status');document.body.append(t)}
+ t.innerHTML=`<img src="art/achievements/${id}.webp" alt=""><span>New badge: ${a[1]}<small>${a[2]}</small></span>`;
+ requestAnimationFrame(()=>requestAnimationFrame(()=>t.classList.add('on')));
+ setTimeout(()=>{t.classList.remove('on');setTimeout(()=>{TQ.shift();showToast()},450)},3800)}
+function checkAwards(){award('first-spark');const h=new Date().getHours();if(h>=23||h<4)award('night-owl');
+ if(S.num>=7&&S.num%2)award('odd-meter');if(S.bpm>=220)award('tempo-climber');if(passes>=10)award('ten-in-a-row')}
+function awardsHTML(){return `<div id="awards"><h2 style="margin-top:18px">Badges</h2><p class="hint">${AWARDS.filter(a=>GOT[a[0]]).length} of ${AWARDS.length} earned. Badges are kept on this device.</p><ul class="awards">${AWARDS.map(([k,n,d])=>`<li class="${GOT[k]?'got':''}"><img src="art/achievements/${k}.webp" alt="" onerror="this.remove()"><b>${n}</b>${d}</li>`).join('')}</ul></div>`}
+function start(){unlock();if(playing)return;playing=true;t0=ctx.currentTime+.08;cursor=t0;passes=0;lastP=0;tick();timer=setInterval(tick,25);setPlayIco();anim();checkAwards()}
 function stop(){playing=false;clearInterval(timer);setPlayIco();$('#blaze').style.transform='';for(const h of document.querySelectorAll('.head'))h.style.transform='translateX(-10px)'}
 function setPlayIco(){$('#playIco').innerHTML=playing?'<rect x="6" y="5" width="12" height="14" rx="1" fill="#012a28"/>':'<path d="M7 4l14 8-14 8z" fill="#012a28"/>';$('#play').setAttribute('aria-label',playing?'Stop':'Play')}
 function pos(){const L=total()*spBeat();return(((ctx.currentTime-t0)%L)+L)%L/spBeat()}
@@ -287,7 +318,7 @@ function tabs(){$('#tabs').innerHTML=TABS.map(([k,n,c])=>`<button role="tab" ari
 function opts(sel){let o='';for(const k in INST)o+=`<option value="${k}"${k==sel?' selected':''}>${INST[k].name}</option>`;for(const k in USER)o+=`<option value="${k}"${k==sel?' selected':''}>Sample: ${esc(USER[k].name)}</option>`;return o}
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function view(){grids=[];const P=$('#panel');
- if(tab=='drums')drumView(P);else if(LANES[tab])laneView(P,tab);else if(tab=='sampler')samplerView(P);else setupView(P);
+ if(tab=='drums')drumView(P);else if(LANES[tab])laneView(P,tab);else if(tab=='sampler')samplerView(P);else{setupView(P);P.insertAdjacentHTML('beforeend',awardsHTML())}
  if(ART[tab])P.insertAdjacentHTML('afterbegin',`<img class="badge" src="art/${ART[tab]}.png" alt="" onerror="this.remove()">`)}
 function drumView(P){
  const extra=Object.keys(KIT).concat(Object.keys(SYN),Object.keys(USER)).filter(k=>!S.drumRows.includes(k));
@@ -393,7 +424,8 @@ async function decode(ab){try{raw=await new Promise((res,rej)=>{const p=ctx.deco
 const eps=()=>raw?Math.max(64/raw.length,.002*(vB-vA)):.01;
 function setSl(){if(!$('#ta'))return;const f=t=>Math.round(Math.max(0,Math.min(1,(t-vA)/(vB-vA)))*1000);$('#ta').value=f(trimA);$('#tb').value=f(trimB)}
 function addUser(b,name){uid++;const id='u'+uid;USER[id]={name:(name||'Sample '+uid).slice(0,24),buf:b,root:+($('#root')?$('#root').value:60)};OFF.set(b,0);if($('#sname'))$('#sname').value='Sample '+(uid+1);saveSamp(id);return id}
-function list(){$('#ulist').innerHTML=Object.keys(USER).map(k=>`<li><span>${esc(USER[k].name)} · ${nname(USER[k].root)}</span><span><button class="btn" data-k="${k}">Hear</button> <button class="btn" data-del="${k}" aria-label="Remove ${esc(USER[k].name)}">Remove</button></span></li>`).join('');
+function list(){const U=Object.keys(USER);if(!U.length){$('#ulist').innerHTML='<li class="empty"><img src="art/empty/no-grooves-yet.webp" alt="" onerror="this.remove()">No sounds of your own yet. Record or upload one above to start.</li>';return}
+ $('#ulist').innerHTML=Object.keys(USER).map(k=>`<li><span>${esc(USER[k].name)} · ${nname(USER[k].root)}</span><span><button class="btn" data-k="${k}">Hear</button> <button class="btn" data-del="${k}" aria-label="Remove ${esc(USER[k].name)}">Remove</button></span></li>`).join('');
  for(const b of $('#ulist').querySelectorAll('[data-k]'))b.onclick=()=>{unlock();voice(USER[b.dataset.k].buf,ctx.currentTime+.01,1,.9,null,master,0,0)};
  for(const b of $('#ulist').querySelectorAll('[data-del]'))b.onclick=()=>{const id=b.dataset.del,DI={piano:'piano',bass:'bass',lead:'sax'};snap();
   S.drumRows=S.drumRows.filter(k=>k!=id);if(!S.drumRows.length)S.drumRows=['kick'];S.hits=S.hits.filter(h=>h.k!=id);for(const k in S.lanes)if(S.lanes[k].inst==id)S.lanes[k].inst=DI[k];
