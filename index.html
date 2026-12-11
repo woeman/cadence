@@ -127,6 +127,19 @@ textarea{width:100%;min-height:90px;border:1.5px solid rgba(245,219,174,.35);bor
 .load.off{flex-wrap:wrap;justify-content:center;text-align:center;padding:8px 0}
 .load.off img{width:min(240px,60vw);height:auto}
 .load.off span{flex:1 1 100%}
+[hidden]{display:none!important}
+a.btn{display:inline-flex;align-items:center;text-decoration:none}
+.seg.big button{min-height:44px;min-width:48px}
+.songs li{flex-wrap:wrap}
+.songs .sname{flex:1 1 150px;display:flex;flex-direction:column}
+.songs .sname small{font-weight:500;color:var(--ash)}
+.songs .sbtns{display:flex;flex-wrap:wrap;gap:6px}
+.songs li.cur{border-style:solid;border-color:var(--emb)}
+.songs li.none{justify-content:center;font-weight:500;color:#d8c9a4;padding:12px}
+.songs input.field{flex:1 1 150px}
+.toast.ask{flex-wrap:wrap;padding:12px;z-index:60}
+.toast.ask>span{flex:1 1 100%}
+.toast.ask .btn{flex:1}
 </style>
 </head>
 <body>
@@ -180,13 +193,15 @@ function demo(){
  return s}
 let S;try{S=JSON.parse(localStorage.getItem('cadence.v1'))}catch(e){}
 if(!S||S.v!==1)S=demo();
-const hist=[];let saveT;
-function snap(){hist.push(JSON.stringify(S));if(hist.length>60)hist.shift()}
+const hist=[],histSong=[];let saveT;
+// which saved song is loaded right now (kept alongside undo so Undo puts it back too)
+let curSong=null;try{curSong=localStorage.getItem('cadence.song')}catch(e){}
+function snap(){hist.push(JSON.stringify(S));histSong.push(curSong);if(hist.length>60){hist.shift();histSong.shift()}}
 function changed(){clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem('cadence.v1',JSON.stringify(S))}catch(e){}},300)}
 
 // ---------- audio
 const AC=window.AudioContext||window.webkitAudioContext;const ctx=new AC();
-const BUF={},OFF=new Map(),USER={};let uid=0;
+const BUF={},OFF=new Map(),USER={};let uid=0;let soundsReady=false;
 const master=ctx.createGain();master.gain.value=.9;
 const comp=ctx.createDynamicsCompressor();comp.threshold.value=-14;comp.ratio.value=3;
 const verb=ctx.createConvolver(),vsend=ctx.createGain();vsend.gain.value=S.rev;
@@ -194,7 +209,7 @@ verb.buffer=(()=>{const n=ctx.sampleRate*2.2,b=ctx.createBuffer(2,n,ctx.sampleRa
 vsend.connect(verb);verb.connect(master);master.connect(comp);comp.connect(ctx.destination);
 const rec=ctx.createMediaStreamDestination?ctx.createMediaStreamDestination():null;if(rec)comp.connect(rec);
 const bus={};for(const k of ['piano','bass','lead','drums']){bus[k]=ctx.createGain();bus[k].connect(master)}
-function setBus(){for(const k in LANES){const L=S.lanes[k];bus[k].gain.value=L.mute?0:L.vol}vsend.gain.value=S.rev}
+function setBus(){for(const k in LANES){const L=S.lanes[k];bus[k].gain.value=L.mute?0:L.vol}bus.drums.gain.value=S.drumVol??1;vsend.gain.value=S.rev}
 setBus();
 function onset(b){const d=b.getChannelData(0);let i=0;while(i<d.length&&Math.abs(d[i])<.003)i++;return Math.max(0,i/b.sampleRate-.003)}
 async function loadAll(){
@@ -202,6 +217,7 @@ async function loadAll(){
  let done=0,fail=0;const tot=list.length;
  const one=async([f])=>{try{const ab=await (await fetch('s/'+f+'.mp3')).arrayBuffer();const b=await new Promise((res,rej)=>ctx.decodeAudioData(ab,res,rej));BUF[f]=b;OFF.set(b,onset(b))}catch(e){console.warn('sound',f);fail++}done++;$('#loadTxt').textContent='Loading sounds '+done+' of '+tot;$('#loadBar').style.width=(done/tot*100)+'%'};
  for(let i=0;i<list.length;i+=8)await Promise.all(list.slice(i,i+8).map(one));
+ soundsReady=true;
  if(!fail){$('#load').remove();return}
  const L=$('#load');L.classList.add('off');L.innerHTML=`<img src="art/empty/offline.webp" alt="" onerror="this.remove()"><span>${fail==tot?'The sounds could not load.':fail+' of '+tot+' sounds could not load.'} Check your connection, then reload.</span><button class="btn" id="reload">Reload</button>`;
  $('#reload').onclick=()=>location.reload()}
@@ -244,15 +260,15 @@ let playing=false,t0=0,cursor=0;
 function events(){const ev=[],T=total();
  for(const k in LANES){const L=S.lanes[k];if(L.mute)continue;for(const n of L.notes)if(n.t<T-1e-6)ev.push({t:n.t,f:'n',k,n})}
  for(const h of S.hits)if(h.t<T-1e-6&&S.drumRows.includes(h.k))ev.push({t:h.t,f:'d',h});
- if(S.click){const gs=new Set();let a=0;for(const g of S.group){gs.add(a);a+=g}for(let b=0;b<T;b++){const ib=b%S.num;ev.push({t:b,f:'c',acc:ib==0?2:gs.has(ib)?1:0})}}
+ if(S.click&&!bouncing){const gs=new Set();let a=0;for(const g of S.group){gs.add(a);a+=g}for(let b=0;b<T;b++){const ib=b%S.num;ev.push({t:b,f:'c',acc:ib==0?2:gs.has(ib)?1:0})}}
  return ev}
-function tick(){if(!playing)return;const end=ctx.currentTime+.15,L=total()*spBeat(),ev=events(),sb=spBeat();
+function tick(){if(!playing)return;const end=Math.min(ctx.currentTime+.15,playUntil),L=total()*spBeat(),ev=events(),sb=spBeat();
  let k=Math.floor((cursor-t0)/L);
  while(t0+k*L<end){const base=t0+k*L;for(const e of ev){const w=base+warp(e.t)*sb;if(w>=cursor&&w<end){
    if(e.f=='n'){const d=(warp(e.t+e.n.d)-warp(e.t))*sb*.98;playNote(S.lanes[e.k].inst,e.n.p,w,d,e.n.v,bus[e.k])}
    else if(e.f=='d')playDrum(e.h.k,w,e.h.v);else clickAt(w,e.acc)}}k++}
  cursor=end;if(ctx.currentTime>=t0){const p=pos();if(p<lastP){passes++;ST.loops++}lastP=p}if(Date.now()-lastCk>1000){lastCk=Date.now();checkAwards()}}
-let timer,passes=0,lastP=0,lastCk=0;
+let timer,passes=0,lastP=0,lastCk=0,playUntil=Infinity,bouncing=null;
 const AWARDS=[['first-spark','First spark','Press Play for the first time'],['night-owl','Night owl','Play between 11 pm and 4 am'],['odd-meter','Odd meter','Play in 7, 9, 11, 13 or 15'],['tempo-climber','Tempo climber','Play at 220 bpm or faster'],['ten-in-a-row','Ten in a row','Let the loop run ten times without stopping'],['first-week','First week','Play on seven different days'],['ten-sessions','Ten sessions','Play ten separate sessions'],['hundred-club','Hundred club','Play the loop a hundred times in all'],['comeback','Comeback','Come back and play after a week or more away'],['streak-3','3 day streak','Play three days in a row'],['streak-7','7 day streak','Play seven days in a row'],['streak-30','30 day streak','Play thirty days in a row'],['streak-100','100 day streak','Play a hundred days in a row']];
 let ST;try{ST=JSON.parse(localStorage.getItem('cadence.stats'))||{}}catch(e){ST={}}
 ST.days=ST.days||[];ST.sessions=ST.sessions||0;ST.loops=ST.loops||0;ST.streak=ST.streak||0;
@@ -273,7 +289,7 @@ function showToast(){const id=TQ[0];if(!id)return;const a=AWARDS.find(x=>x[0]==i
 function checkAwards(){award('first-spark');const h=new Date().getHours();if(h>=23||h<4)award('night-owl');
  if(S.num>=7&&S.num%2)award('odd-meter');if(S.bpm>=220)award('tempo-climber');if(passes>=10)award('ten-in-a-row');if(ST.days.length>=7)award('first-week');if(ST.sessions>=10)award('ten-sessions');if(ST.loops>=100)award('hundred-club');for(const n of [3,7,30,100])if(ST.streak>=n)award('streak-'+n);if(playing){ST.last=Date.now();saveST()}}
 function awardsHTML(){return `<div id="awards"><h2 style="margin-top:18px">Badges</h2><p class="hint">${AWARDS.filter(a=>GOT[a[0]]).length} of ${AWARDS.length} earned. Badges are kept on this device.</p><ul class="awards">${AWARDS.map(([k,n,d])=>`<li class="${GOT[k]?'got':''}"><img src="art/achievements/${k}.webp" alt="" onerror="this.remove()"><b>${n}</b>${d}</li>`).join('')}</ul></div>`}
-function start(){unlock();if(playing)return;playing=true;t0=ctx.currentTime+.08;cursor=t0;passes=0;lastP=0;tick();timer=setInterval(tick,25);setPlayIco();anim();startStats();checkAwards()}
+function start(){unlock();if(playing)return;playUntil=Infinity;playing=true;t0=ctx.currentTime+.08;cursor=t0;passes=0;lastP=0;tick();timer=setInterval(tick,25);setPlayIco();anim();startStats();checkAwards()}
 function stop(){playing=false;clearInterval(timer);setPlayIco();$('#blaze').style.transform='';for(const h of document.querySelectorAll('.head'))h.style.transform='translateX(-10px)'}
 function setPlayIco(){$('#playIco').innerHTML=playing?'<rect x="6" y="5" width="12" height="14" rx="1" fill="#012a28"/>':'<path d="M7 4l14 8-14 8z" fill="#012a28"/>';$('#play').setAttribute('aria-label',playing?'Stop':'Play')}
 function pos(){const L=total()*spBeat();return(((ctx.currentTime-t0)%L)+L)%L/spBeat()}
@@ -482,10 +498,18 @@ function setupView(P){
  <div class="row"><label>Swing <input type="range" id="sw" min=".5" max=".75" step=".01" value="${S.swing}"></label><small id="swv">${Math.round(S.swing*100)}%</small></div>
  <div class="row"><label>Bars <select id="bars">${[1,2,3,4,6,8].map(n=>`<option${n==S.bars?' selected':''}>${n}</option>`).join('')}</select></label>
  <label>Room <input type="range" id="rev" min="0" max=".7" step=".01" value="${S.rev}"></label></div></div>
- <h2 style="margin-top:10px">Your pattern</h2><p class="hint">Copy the pattern to keep it or send it, and paste one back in to load it.</p>
- <div class="tools" style="margin:0 0 8px"><button class="btn mus" id="copy">Copy pattern</button><button class="btn" id="load2">Load pasted pattern</button><button class="btn" id="saveJ" hidden>Save pattern file</button><button class="btn" id="bounce" hidden>Record loop as audio</button><button class="btn red" id="reset">Back to the demo</button></div>
- <textarea id="pat" placeholder="Paste a pattern here" aria-label="Pattern text"></textarea><div class="msg" id="smsg" role="status"></div>`;
- const re=()=>{changed();},m=t=>$('#smsg').textContent=t;
+ <h2 style="margin-top:10px">Your pattern</h2><p class="hint">Copy the pattern to keep it or send it, and paste one back in to load it. A share link opens the pattern straight in Cadence.</p>
+ <div class="tools" style="margin:0 0 8px"><button class="btn mus" id="copy">Copy pattern</button><button class="btn mus" id="share">Copy share link</button><button class="btn" id="load2">Load pasted pattern</button><button class="btn" id="saveJ" hidden>Save pattern file</button><button class="btn red" id="reset">Back to the demo</button></div>
+ <textarea id="pat" placeholder="Paste a pattern or a share link here" aria-label="Pattern text"></textarea><div class="msg" id="smsg" role="status"></div>
+ <h2 style="margin-top:18px">Saved songs</h2><p class="hint">Keep as many patterns as you like on this device and come back to them any time.</p>
+ <div class="row" id="songCur" hidden><span>Loaded: <b id="songCurName"></b></span><button class="btn red" id="songUpd">Save changes</button></div>
+ <div class="row"><input class="field" id="songName" placeholder="Song name" maxlength="40" aria-label="Song name" style="flex:1 1 160px"><button class="btn mus" id="songSave">Save as new song</button></div>
+ <div class="msg" id="songMsg" role="status"></div>
+ <ul class="list songs" id="songs"></ul>
+ <h2 style="margin-top:18px">Bounce to audio</h2><p class="hint">Record the whole mix from bar 1 and save it as a sound file. The click is left out.</p>
+ <div class="row"><label>Loops <span class="seg big" id="bLoops">${[1,2,4].map(n=>`<button data-n="${n}" class="${n==bLoops?'on':''}">${n}</button>`).join('')}</span></label><button class="btn mus" id="bnc">Save as audio</button></div>
+ <div class="msg" id="bmsg" role="status"></div><div id="blink"></div>`;
+ const re=()=>{changed();},m=t=>{const e=$('#smsg');if(e)e.textContent=t};
  $('#num').onchange=e=>{snap();retime(()=>{S.num=+e.target.value;S.group=defGroup(S.num)});re();view()};
  $('#den').onchange=e=>{S.den=+e.target.value;re()};
  $('#grp').onchange=e=>{const g=e.target.value.split(/[^0-9]+/).map(Number).filter(Boolean);if(g.reduce((a,b)=>a+b,0)==S.num){S.group=g;re();$('#gmsg').textContent='Groups set to '+g.join('+')}else $('#gmsg').textContent='The groups need to add up to '+S.num+'.'};
@@ -494,15 +518,146 @@ function setupView(P){
  $('#bars').onchange=e=>{snap();retime(()=>S.bars=+e.target.value);re()};
  $('#rev').oninput=e=>{S.rev=+e.target.value;setBus();re()};
  $('#copy').onclick=()=>{const t=JSON.stringify(S);$('#pat').value=t;navigator.clipboard?.writeText(t).then(()=>m('Copied.'),()=>m('Copy the text in the box below.'))||m('Copy the text in the box below.')};
- $('#load2').onclick=()=>{try{const n=JSON.parse($('#pat').value);if(!n.lanes||!n.hits||!n.num)throw 0;snap();S=Object.assign(demo(),n,{v:1});setBus();changed();sync();m('Pattern loaded.')}catch(e){m('That text is not a Cadence pattern.')}};
- $('#reset').onclick=()=>{snap();retime(()=>{S=demo()});setBus();changed();sync();m('The demo is back. Undo brings your pattern back.')};
- window.claude&&window.claude.use&&window.claude.use('downloads').then(dl=>{if(!dl||!$('#saveJ'))return;$('#saveJ').hidden=false;$('#saveJ').onclick=()=>dl.save({filename:'cadence-pattern.json',data:JSON.stringify(S,null,1)}).then(()=>m('Saved.'),e=>m(e&&e.code=='declined'?'Not saved.':'Saving is not available here.'));
-  if(rec&&window.MediaRecorder){$('#bounce').hidden=false;$('#bounce').onclick=()=>bounce(dl,m)}}).catch(()=>{})}
+ $('#share').onclick=async()=>{const lp=packPat(dup(S)).then(d=>location.origin+location.pathname+'#p='+d);let ok=false;
+  // Safari only allows a clipboard write inside the tap, so hand it the link as a promise first
+  try{if(window.ClipboardItem&&navigator.clipboard&&navigator.clipboard.write){await navigator.clipboard.write([new ClipboardItem({'text/plain':lp.then(u=>new Blob([u],{type:'text/plain'}))})]);ok=true}}catch(e){}
+  let u;try{u=await lp}catch(e){m('Could not make a link for this pattern.');return}
+  if(!ok){try{await navigator.clipboard.writeText(u);ok=true}catch(e){}}
+  const ta=$('#pat');if(ta)ta.value=u;
+  const extra=userRefs(S).length?' Sounds you uploaded do not travel with it.':'';
+  if(ok)m('Link copied. Anyone who opens it gets this pattern.'+extra);else{if(ta){ta.focus();ta.select()}m('Copy the link in the box below.'+extra)}};
+ $('#load2').onclick=async()=>{const v=$('#pat').value.trim();let n;
+  try{n=v.includes('#p=')?await unpackPat(v.slice(v.indexOf('#p=')+3)):clean(JSON.parse(v))}catch(e){m(e=='nozip'?'This browser cannot open that link. Try another browser.':'That text is not a Cadence pattern.');return}
+  snap();retime(()=>{S=n});curSong=null;saveCur();setBus();changed();sync();m('Pattern loaded.')};
+ $('#reset').onclick=()=>{snap();retime(()=>{S=demo()});curSong=null;saveCur();setBus();changed();sync();m('The demo is back. Undo brings your pattern back.')};
+ window.claude&&window.claude.use&&window.claude.use('downloads').then(dl=>{if(!dl||!$('#saveJ'))return;$('#saveJ').hidden=false;$('#saveJ').onclick=()=>dl.save({filename:'cadence-pattern.json',data:JSON.stringify(S,null,1)}).then(()=>m('Saved.'),e=>m(e&&e.code=='declined'?'Not saved.':'Saving is not available here.'))}).catch(()=>{});
+ // saved songs
+ const sm=t=>{const e=$('#songMsg');if(e)e.textContent=t};
+ $('#songSave').onclick=()=>{const name=$('#songName').value.trim()||'Song '+(songs().length+1),x=addSong(name,S);
+  if(!x){sm('Could not save. This device may be out of space.');return}
+  curSong=x.id;saveCur();$('#songName').value='';renderSongs();sm('Saved as '+x.name+'.')};
+ $('#songName').onkeydown=e=>{if(e.key=='Enter')$('#songSave').click()};
+ $('#songUpd').onclick=()=>{const a=songs(),x=a.find(s=>s.id==curSong);if(!x){curSong=null;saveCur();renderSongs();return}
+  x.S=dup(S);x.saved=Date.now();if(!putSongs(a)){sm('Could not save. This device may be out of space.');return}renderSongs();sm('Saved changes to '+x.name+'.')};
+ renderSongs();
+ // bounce to audio
+ for(const b of $('#bLoops').children)b.onclick=()=>{bLoops=+b.dataset.n;for(const x of $('#bLoops').children)x.classList.toggle('on',x==b)};
+ $('#bnc').onclick=bounce;
+ bounceUI()}
 function defGroup(n){if(n==5)return[3,2];if(n==7)return[2,2,3];if(n%3==0)return Array(n/3).fill(3);if(n%2==0)return Array(n/2).fill(2);const g=Array((n-3)/2).fill(2);g.push(3);return g}
-function bounce(dl,m){unlock();stop();let r;try{r=new MediaRecorder(rec.stream)}catch(e){m('Recording audio is not available in this browser.');return}
- const ch=[];r.ondataavailable=e=>e.data.size&&ch.push(e.data);
- r.onstop=()=>{const type=r.mimeType||'',ext=type.includes('mp4')?'m4a':'webm';const b=new Blob(ch,{type});dl.save({filename:'cadence-loop.'+ext,data:b}).then(()=>m('Saved.'),e=>m(e&&e.code=='declined'?'Not saved.':'Saving is not available here.'))};
- r.start();start();m('Recording one pass of the loop…');setTimeout(()=>{r.stop();stop()},(total()*spBeat()+1.2)*1000)}
+
+// ---------- checking a pattern that came from outside (pasted, shared or saved)
+const own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
+const isUser=k=>typeof k=='string'&&/^u\d+$/.test(k);
+const fin=x=>typeof x=='number'&&isFinite(x);
+const clamp=(x,a,b,d)=>fin(x)?Math.min(b,Math.max(a,x)):d;
+function clean(n){if(!n||typeof n!='object'||!n.lanes||typeof n.lanes!='object'||!Array.isArray(n.hits)||!fin(n.num))throw 0;
+ const d=demo(),num=Math.round(n.num);if(num<2||num>15)throw 0;
+ const o={v:1,bpm:Math.round(clamp(n.bpm,30,320,d.bpm)),num,den:n.den==8?8:4,group:defGroup(num),spb:[1,2,3,4].includes(n.spb)?n.spb:2,
+  swing:clamp(n.swing,.5,.75,d.swing),bars:Math.round(clamp(n.bars,1,16,4)),rev:clamp(n.rev,0,1,d.rev),click:!!n.click,lanes:{},drumRows:[],hits:[]};
+ if(Array.isArray(n.group)&&n.group.length&&n.group.every(g=>Number.isInteger(g)&&g>0)&&n.group.reduce((a,b)=>a+b,0)==num)o.group=n.group.slice();
+ const DI={piano:'piano',bass:'bass',lead:'sax'};
+ for(const k in LANES){const L=n.lanes[k]&&typeof n.lanes[k]=='object'?n.lanes[k]:{};
+  o.lanes[k]={inst:typeof L.inst=='string'&&(own(INST,L.inst)||isUser(L.inst))?L.inst:DI[k],vol:clamp(L.vol,0,1.2,.8),mute:!!L.mute,
+   notes:(Array.isArray(L.notes)?L.notes:[]).filter(x=>x&&fin(x.t)&&fin(x.d)&&fin(x.p)&&x.t>=0&&x.d>0).map(x=>({t:x.t,d:x.d,p:Math.round(clamp(x.p,0,127,60)),v:Math.round(clamp(x.v,1,127,85))}))}}
+ const okDrum=k=>typeof k=='string'&&(own(KIT,k)||own(SYN,k)||isUser(k));
+ o.drumRows=(Array.isArray(n.drumRows)?n.drumRows:[]).filter(okDrum);if(!o.drumRows.length)o.drumRows=d.drumRows.slice();
+ o.hits=n.hits.filter(h=>h&&fin(h.t)&&h.t>=0&&okDrum(h.k)).map(h=>({t:h.t,k:h.k,v:Math.round(clamp(h.v,1,127,70))}));
+ if(fin(n.drumVol))o.drumVol=clamp(n.drumVol,0,1.2,1);
+ if(n.k808&&typeof n.k808=='object'){o.k808={};for(const k in DEF808)o.k808[k]=clamp(n.k808[k],k=='pitch'?30:k=='decay'?.15:0,k=='pitch'?90:k=='decay'?2.5:1,DEF808[k])}
+ return o}
+const dup=o=>JSON.parse(JSON.stringify(o));
+// ids of uploaded sounds a pattern uses (the sounds live on the device, not in the pattern)
+function userRefs(s){const u=new Set(s.drumRows.filter(isUser));for(const k in s.lanes)if(isUser(s.lanes[k].inst))u.add(s.lanes[k].inst);return[...u]}
+
+// ---------- share links: '#p=' then '1.' + deflate-raw + base64url, or '0.' + plain base64url
+function b64e(u8){let s='';for(let i=0;i<u8.length;i+=8192)s+=String.fromCharCode.apply(null,u8.subarray(i,i+8192));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+function b64d(t){t=t.replace(/-/g,'+').replace(/_/g,'/');while(t.length%4)t+='=';const s=atob(t),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u}
+const pipe=async(u8,tr)=>new Uint8Array(await new Response(new Blob([u8]).stream().pipeThrough(tr)).arrayBuffer());
+async function packPat(obj){const bytes=new TextEncoder().encode(JSON.stringify(obj));
+ if(window.CompressionStream){try{return '1.'+b64e(await pipe(bytes,new CompressionStream('deflate-raw')))}catch(e){}}
+ return '0.'+b64e(bytes)}
+async function unpackPat(data){data=String(data).trim();const dot=data.indexOf('.'),ver=data.slice(0,dot);let u=b64d(data.slice(dot+1));
+ if(ver=='1'){if(!window.DecompressionStream)throw 'nozip';u=await pipe(u,new DecompressionStream('deflate-raw'))}else if(ver!='0')throw 0;
+ return clean(JSON.parse(new TextDecoder().decode(u)))}
+function clearHash(){try{history.replaceState(null,'',location.pathname+location.search)}catch(e){location.hash=''}}
+function note(t){let n=$('#note');if(!n){n=document.createElement('div');n.id='note';n.className='toast';n.setAttribute('role','status');document.body.append(n)}
+ n.textContent=t;clearTimeout(n._t);requestAnimationFrame(()=>requestAnimationFrame(()=>n.classList.add('on')));n._t=setTimeout(()=>n.classList.remove('on'),4000)}
+async function checkHash(){if(!location.hash.startsWith('#p='))return;let pat;
+ try{pat=await unpackPat(location.hash.slice(3))}catch(e){clearHash();note(e=='nozip'?'This browser cannot open that link. Try another browser.':'That link looks broken.');return}
+ const old=$('#ask');if(old)old.remove();
+ const a=document.createElement('div');a.id='ask';a.className='toast ask';a.setAttribute('role','dialog');a.setAttribute('aria-label','Shared pattern');
+ a.innerHTML=`<span>Someone shared a pattern with you. Load it?<small>${pat.num}/${pat.den} at ${pat.bpm} bpm, ${pat.bars} bar${pat.bars==1?'':'s'}.${userRefs(pat).length?' It uses sounds someone uploaded, which do not come with the link, so those parts may be silent.':''} Your own pattern is kept in Saved songs.</small></span><button class="btn mus" id="askYes">Load</button><button class="btn" id="askNo">Not now</button>`;
+ document.body.append(a);requestAnimationFrame(()=>requestAnimationFrame(()=>a.classList.add('on')));
+ const close=()=>{clearHash();a.classList.remove('on');setTimeout(()=>a.remove(),450)};
+ $('#askNo').onclick=close;
+ $('#askYes').onclick=()=>{close();
+  if(JSON.stringify(S)!==JSON.stringify(demo())&&!addSong('Before shared link ('+new Date().toLocaleString(undefined,{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})+')',S)){note('Your pattern could not be saved first, so the shared one was not loaded.');return}
+  snap();retime(()=>{S=pat});curSong=null;saveCur();setBus();changed();sync();note('Shared pattern loaded. Undo or Saved songs bring yours back.')}}
+
+// ---------- saved songs: localStorage 'cadence.songs' = [{id,name,saved,S}]
+const SK='cadence.songs';let renaming=null,armed=null,armT;
+function songs(){try{const a=JSON.parse(localStorage.getItem(SK));return Array.isArray(a)?a.filter(x=>x&&typeof x=='object'&&x.id&&x.S&&typeof x.S=='object'):[]}catch(e){return[]}}
+function putSongs(a){try{localStorage.setItem(SK,JSON.stringify(a));return true}catch(e){return false}}
+function saveCur(){try{curSong?localStorage.setItem('cadence.song',curSong):localStorage.removeItem('cadence.song')}catch(e){}}
+function addSong(name,s){const a=songs(),x={id:'s'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),name:String(name).slice(0,40),saved:Date.now(),S:dup(s)};a.unshift(x);return putSongs(a)?x:null}
+const shortDate=t=>{try{return new Date(t).toLocaleDateString(undefined,{day:'numeric',month:'short'})}catch(e){return''}};
+const songSay=t=>{const e=$('#songMsg');if(e)e.textContent=t};
+function renderSongs(){const ul=$('#songs');if(!ul)return;const a=songs(),cur=a.find(x=>x.id==curSong);
+ $('#songCur').hidden=!cur;if(cur)$('#songCurName').textContent=cur.name;
+ if(!a.length){ul.innerHTML='<li class="none">No saved songs yet. Give this one a name and tap Save as new song.</li>';return}
+ ul.innerHTML=a.map(x=>{const s=x.S,id=esc(x.id),nm=esc(x.name),arm=armed==x.id;
+  if(x.id==renaming)return `<li><input class="field" id="rnIn" value="${nm}" maxlength="40" aria-label="New name"><span class="sbtns"><button class="btn mus" data-rnok="${id}">Save name</button><button class="btn" data-rnx="1">Cancel</button></span></li>`;
+  return `<li${x.id==curSong?' class="cur"':''}><span class="sname"><b>${nm}</b><small>${esc(s.num+'/'+s.den+' · '+s.bpm+' bpm · saved '+shortDate(x.saved))}</small></span><span class="sbtns"><button class="btn" data-ld="${id}" aria-label="Load ${nm}">Load</button><button class="btn" data-rn="${id}" aria-label="Rename ${nm}">Rename</button><button class="btn${arm?' red':''}" data-del="${id}" aria-label="${arm?'Tap again to delete':'Delete'} ${nm}">${arm?'Tap again to delete':'Delete'}</button></span></li>`}).join('');
+ for(const b of ul.querySelectorAll('[data-ld]'))b.onclick=()=>loadSong(b.dataset.ld);
+ for(const b of ul.querySelectorAll('[data-rn]'))b.onclick=()=>{renaming=b.dataset.rn;armed=null;renderSongs();const i=$('#rnIn');if(i){i.focus();i.select()}};
+ const rnDone=()=>{const all=songs(),x=all.find(s=>s.id==renaming),v=$('#rnIn')?$('#rnIn').value.trim().slice(0,40):'';renaming=null;
+  if(x&&v){x.name=v;songSay(putSongs(all)?'Renamed to '+v+'.':'Could not save the new name.')}renderSongs()};
+ const ok=ul.querySelector('[data-rnok]');
+ if(ok){ok.onclick=rnDone;ul.querySelector('[data-rnx]').onclick=()=>{renaming=null;renderSongs()};
+  $('#rnIn').onkeydown=e=>{if(e.key=='Enter')rnDone();else if(e.key=='Escape'){renaming=null;renderSongs()}}}
+ for(const b of ul.querySelectorAll('[data-del]'))b.onclick=()=>{const id=b.dataset.del;clearTimeout(armT);
+  if(armed!=id){armed=id;armT=setTimeout(()=>{armed=null;renderSongs()},3000);renderSongs();return}
+  armed=null;const all=songs(),x=all.find(s=>s.id==id);if(!putSongs(all.filter(s=>s.id!=id))){songSay('Could not delete that song.');return}
+  if(curSong==id){curSong=null;saveCur()}renderSongs();songSay('Deleted '+(x?x.name:'the song')+'.')}}
+function loadSong(id){const x=songs().find(s=>s.id==id);if(!x)return;let p;
+ try{p=clean(dup(x.S))}catch(e){songSay('That song could not be opened.');return}
+ renaming=null;armed=null;snap();retime(()=>{S=p});curSong=id;saveCur();setBus();changed();sync();songSay('Loaded '+x.name+'. Undo brings back what you had.')}
+
+// ---------- bounce to audio: everything runs master > comp > ctx.destination, and comp also feeds rec
+let bLoops=2,bLast=null;
+function bounceUI(){const b=$('#bnc');if(!b)return;const ok=!!(rec&&window.MediaRecorder);b.disabled=!ok||!!bouncing;b.textContent=bouncing?'Recording…':'Save as audio';
+ if(!ok)$('#bmsg').textContent='This browser cannot record audio, so saving as audio is not available here.';
+ $('#blink').innerHTML=bLast&&!bouncing?`<p class="hint" style="margin:6px 0 0">Saved ${esc(bLast.fn)}. If nothing downloaded: <a class="btn" href="${bLast.url}" download="${esc(bLast.fn)}">Download it</a></p>`:''}
+async function saveBlob(blob,url,fn){
+ if(window.claude&&window.claude.use){try{const dl=await window.claude.use('downloads');if(dl){await dl.save({filename:fn,data:blob});return}}catch(e){if(e&&e.code=='declined')return}}
+ try{const a=document.createElement('a');a.href=url;a.download=fn;document.body.append(a);a.click();a.remove()}catch(e){}}
+async function bounce(){if(bouncing)return;const say=t=>{const e=$('#bmsg');if(e)e.textContent=t};
+ if(!rec||!window.MediaRecorder){bounceUI();return}
+ if(!soundsReady){say('Sounds are still loading. Try again in a moment.');return}
+ unlock();try{await ctx.resume()}catch(e){}
+ if(playing)stop();
+ const type=['audio/mp4','audio/webm;codecs=opus','audio/webm','audio/ogg'].find(t=>{try{return MediaRecorder.isTypeSupported(t)}catch(e){return false}});
+ let r;try{r=new MediaRecorder(rec.stream,type?{mimeType:type}:undefined)}catch(e){say('Recording audio is not available in this browser.');return}
+ const ch=[],L=total()*spBeat()*bLoops,base='cadence-'+S.num+'-'+S.den+'-'+S.bpm+'bpm',B=bouncing={};
+ r.ondataavailable=e=>{if(e.data&&e.data.size)ch.push(e.data)};
+ r.onstop=()=>{clearInterval(B.iv);bouncing=null;playUntil=Infinity;
+  if(B.cancel||!ch.length){bounceUI();say(B.cancel?'Stopped before the end, so nothing was saved.':'Nothing was recorded. Try again.');return}
+  const mt=r.mimeType||type||'audio/webm',ext=mt.includes('mp4')?'m4a':mt.includes('ogg')?'ogg':'webm',fn=base+'.'+ext,blob=new Blob(ch,{type:mt.split(';')[0]});
+  if(bLast)URL.revokeObjectURL(bLast.url);bLast={url:URL.createObjectURL(blob),fn};
+  bounceUI();say('Done.');saveBlob(blob,bLast.url,fn)};
+ r.onerror=()=>{B.cancel=true;try{r.stop()}catch(e){}};
+ const started=new Promise(res=>{r.onstart=res;setTimeout(res,600)});
+ try{r.start()}catch(e){bouncing=null;say('Recording audio is not available in this browser.');return}
+ bounceUI();say('Getting ready…');await started;
+ if(B.cancel||B.stopping)return;
+ if(playing)stop();start();const pe=t0+L,endRec=pe+1.5;playUntil=pe;
+ const step=()=>{if(B.stopping)return;const now=ctx.currentTime;
+  if(now<pe&&!playing){B.cancel=B.stopping=true;try{r.stop()}catch(e){}return}
+  if(now>=pe&&playing&&playUntil===pe)stop();
+  if(now>=endRec){B.stopping=true;try{r.stop()}catch(e){}return}
+  say('Recording… '+Math.ceil(endRec-now)+' s left')};
+ step();B.iv=setInterval(step,200)}
 
 function sync(){$('#bpm').value=S.bpm;$('#meterTxt').textContent=S.num+'/'+S.den;$('#click').classList.toggle('on',S.click);$('#click').setAttribute('aria-pressed',S.click);view()}
 $('#play').onclick=()=>playing?stop():start();
@@ -511,13 +666,14 @@ $('#tdn').onclick=()=>{retime(()=>S.bpm=Math.max(30,S.bpm-2));$('#bpm').value=S.
 $('#tup').onclick=()=>{retime(()=>S.bpm=Math.min(320,S.bpm+2));$('#bpm').value=S.bpm;changed()};
 $('#meterBtn').onclick=()=>{tab='setup';tabs();view();$('#panel').scrollIntoView({behavior:'smooth',block:'start'})};
 $('#click').onclick=()=>{S.click=!S.click;changed();sync()};
-$('#undo').onclick=()=>{const h=hist.pop();if(!h)return;retime(()=>S=JSON.parse(h));setBus();changed();sync()};
+$('#undo').onclick=()=>{const h=hist.pop();if(!h)return;curSong=histSong.pop()??null;saveCur();retime(()=>S=JSON.parse(h));setBus();changed();sync()};
 document.addEventListener('keydown',e=>{if(e.code=='Space'&&!/INPUT|TEXTAREA|SELECT|BUTTON/.test(e.target.tagName)){e.preventDefault();playing?stop():start()}});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&playing)stop()});
 {let r=7;const rnd=()=>(r=(r*16807)%2147483647)/2147483647;let d='';for(let i=0;i<70;i++){const x=rnd()*400,y=rnd()*400,l=8+rnd()*60,an=(-.5+rnd()*.35)*Math.PI;d+=`<path d='M${x.toFixed(1)} ${y.toFixed(1)}l${(Math.cos(an)*l).toFixed(1)} ${(Math.sin(an)*l).toFixed(1)}' stroke='%23${rnd()<.6?'f5dbae':'000000'}' stroke-opacity='${(.05+rnd()*.12).toFixed(2)}' stroke-width='${(.4+rnd()*.9).toFixed(1)}'/>`}
  document.documentElement.style.setProperty('--scr',`url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='400' height='400' fill='none' stroke-linecap='round'>${d}</svg>")`)}
 let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(tab=='sampler')wave()},150)});
 tabs();sync();loadSamps();
+checkHash();addEventListener('hashchange',checkHash);
 }
 </script>
 </body>
