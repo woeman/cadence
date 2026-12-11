@@ -1,0 +1,17 @@
+# Cadence
+
+A pocket music studio for the phone that runs in the browser: a drum step sequencer, piano rolls for piano, bass and a lead line, and sampled instruments in any time signature. It opens on an original cool-jazz groove in 5/4.
+
+- Time signatures from 2 to 15 beats, quarter or eighth beat, with groupings such as 3+2 or 2+2+3
+- Swing, triplet grid, up to 8 bars, metronome click, undo
+- Sampled grand piano, upright bass, alto sax, vibraphone and a jazz kit
+- Sampler: record a sound (or load a recording), trim it, and use it as a drum pad or play it across the keys
+- Patterns are saved in the browser; copy and paste a pattern to share it
+
+## Run it
+
+It is a static site: open `index.html` through any web server, or turn on GitHub Pages for this repository (Settings > Pages > Deploy from a branch > `main` / root). The microphone needs an `https` address.
+
+## Sounds
+
+The instrument sounds in `s/` were rendered from GeneralUser GS 2.0.3 by S. Christian Collins, which allows use and redistribution in software projects. Its licence is in `s/LICENSE-GeneralUser-GS.txt`. The bank's home is https://schristiancollins.com/generaluser.php
