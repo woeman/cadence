@@ -73,7 +73,7 @@ input[type=range]{accent-color:var(--emb);width:130px;height:32px}
 /* grids */
 .gridbox{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr);border:1.5px solid rgba(245,219,174,.3);border-radius:4px;background:#022f2d;background-image:var(--scr,none);overflow:hidden}
 .keys{display:flex;flex-direction:column;border-right:1.5px solid rgba(245,219,174,.3);background:#06403c}
-.keys button{border:0;border-bottom:1px solid rgba(245,219,174,.08);background:transparent;text-align:left;padding:0 8px;font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;color:var(--bone)}
+.keys button{flex:none;border:0;border-bottom:1px solid rgba(245,219,174,.08);background:transparent;text-align:left;padding:0 8px;font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;color:var(--bone)}
 .keys button.blk{background:#011f1d;color:var(--ash)}
 .keys button:active{background:var(--emb);color:#012a28}
 .scroll{overflow:auto;position:relative;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
@@ -122,8 +122,8 @@ textarea{width:100%;min-height:90px;border:1.5px solid rgba(245,219,174,.35);bor
 .awards li.got{color:var(--bone)}
 .awards li:not(.got) img{filter:grayscale(1);opacity:.35}
 .awards b{display:block;font-size:14px}
-.list li.empty{flex-direction:column;justify-content:center;border-style:dashed;padding:12px;text-align:center;font-weight:500;color:#d8c9a4}
-.empty img{width:min(260px,70%);height:auto}
+.list li.uempty{flex-direction:column;justify-content:center;border-style:dashed;padding:12px;text-align:center;font-weight:500;color:#d8c9a4}
+.list li.uempty img{width:min(260px,70%);height:auto}
 .load.off{flex-wrap:wrap;justify-content:center;text-align:center;padding:8px 0}
 .load.off img{width:min(240px,60vw);height:auto}
 .load.off span{flex:1 1 100%}
@@ -560,7 +560,7 @@ async function decode(ab){try{raw=await new Promise((res,rej)=>{const p=ctx.deco
 const eps=()=>raw?Math.max(64/raw.length,.002*(vB-vA)):.01;
 function setSl(){if(!$('#ta'))return;const f=t=>Math.round(Math.max(0,Math.min(1,(t-vA)/(vB-vA)))*1000);$('#ta').value=f(trimA);$('#tb').value=f(trimB)}
 function addUser(b,name){uid++;const id='u'+uid;USER[id]={name:(name||'Sample '+uid).slice(0,24),buf:b,root:+($('#root')?$('#root').value:60)};OFF.set(b,0);if($('#sname'))$('#sname').value='Sample '+(uid+1);saveSamp(id);return id}
-function list(){const U=Object.keys(USER);if(!U.length){$('#ulist').innerHTML='<li class="empty"><img src="art/empty/no-grooves-yet.webp" alt="" onerror="this.remove()">No sounds of your own yet. Record or upload one above to start.</li>';return}
+function list(){const U=Object.keys(USER);if(!U.length){$('#ulist').innerHTML='<li class="uempty"><img src="art/empty/no-grooves-yet.webp" alt="" onerror="this.remove()">No sounds of your own yet. Record or upload one above to start.</li>';return}
  $('#ulist').innerHTML=Object.keys(USER).map(k=>`<li><span>${esc(USER[k].name)} · ${nname(USER[k].root)}</span><span><button class="btn" data-k="${k}">Hear</button> <button class="btn" data-del="${k}" aria-label="Remove ${esc(USER[k].name)}">Remove</button></span></li>`).join('');
  for(const b of $('#ulist').querySelectorAll('[data-k]'))b.onclick=()=>{unlock();voice(USER[b.dataset.k].buf,ctx.currentTime+.01,1,.9,null,master,0,0)};
  for(const b of $('#ulist').querySelectorAll('[data-del]'))b.onclick=()=>{const id=b.dataset.del,DI={piano:'piano',bass:'bass',lead:'sax'};snap();
@@ -619,7 +619,7 @@ function setupView(P){
  <h2 style="margin-top:18px">Bounce to audio</h2><p class="hint">Record the whole mix from bar 1 and save it as a sound file. The click is left out.</p>
  <div class="row"><label>Loops <span class="seg big" id="bLoops">${[1,2,4].map(n=>`<button data-n="${n}" class="${n==bLoops?'on':''}">${n}</button>`).join('')}</span></label><button class="btn mus" id="bnc">Save as audio</button></div>
  <div class="msg" id="bmsg" role="status"></div><div id="blink"></div>`;
- const re=()=>{changed();},m=t=>{const e=$('#smsg');if(e)e.textContent=t};
+ const re=()=>{changed();$('#meterTxt').textContent=S.num+'/'+S.den},m=t=>{const e=$('#smsg');if(e)e.textContent=t};
  $('#num').onchange=e=>{snap();retime(()=>{S.num=+e.target.value;S.group=defGroup(S.num)});re();view()};
  $('#den').onchange=e=>{S.den=+e.target.value;re()};
  $('#grp').onchange=e=>{const g=e.target.value.split(/[^0-9]+/).map(Number).filter(Boolean);if(g.reduce((a,b)=>a+b,0)==S.num){S.group=g;re();$('#gmsg').textContent='Groups set to '+g.join('+')}else $('#gmsg').textContent='The groups need to add up to '+S.num+'.'};
