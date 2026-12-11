@@ -7,6 +7,7 @@ A pocket music studio for the phone that runs in the browser: a drum step sequen
 - Sampled grand piano, upright bass, alto sax, vibraphone and a jazz kit
 - Sampler: upload a sound or a video (MP4, M4A, MP3, WAV) or record one, trim it or chop it into hits, and use it as a drum pad on the beat grid or play it across the keys. Uploaded sounds are kept on the device.
 - Built-in 808 kick, synthesised in the browser, with pitch, depth, decay and punch controls
+- Song mode: build up to eight sections (A, B, C…), each its own pattern with its own length, and chain them in a form such as A A B A. Pick a section on the strip to edit it, Loop it on its own or Play song to hear the whole form
 - Patterns are saved in the browser; copy and paste a pattern to share it
 - Saved songs: keep a library of named patterns on the device, with load, rename, delete and save changes
 - Share links: Copy share link puts the whole pattern in a compressed link; opening it offers to load the pattern and keeps yours in Saved songs first

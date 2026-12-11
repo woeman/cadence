@@ -42,7 +42,7 @@ try {
   check(!(await page.$('#load')), 'all instrument sounds load');
 
   const tabs = await page.$$eval('#tabs button', bs => bs.map(b => b.dataset.t));
-  check(['drums', 'piano', 'bass', 'lead', 'sampler', 'setup'].every(t => tabs.includes(t)), 'all six tabs are there');
+  check(['drums', 'piano', 'bass', 'lead', 'song', 'sampler', 'setup'].every(t => tabs.includes(t)), 'all seven tabs are there');
 
   // Play for a moment and make sure the clock moves
   await page.click('#play');
@@ -116,6 +116,49 @@ try {
   await page.selectOption('#den', '8');
   await page.waitForTimeout(200);
   check((await page.textContent('#meterTxt')) === '7/8', 'meter changes to 7/8');
+
+
+  // Song mode: add a section B, empty its drums, chain A A B A and play the whole form
+  const saved = () => page.evaluate(() => JSON.parse(localStorage.getItem('cadence.v1') || '{}'));
+  await page.click('#secAdd');
+  await page.click('#tabs button[data-t="drums"]');
+  await page.click('#clr');
+  await page.click('#tabs button[data-t="song"]');
+  await page.click('#aaba');
+  await page.fill('[data-nm="B"]', 'Bridge');
+  await page.dispatchEvent('[data-nm="B"]', 'change');
+  await page.waitForTimeout(400);
+  let st = await saved();
+  const secA = st.sec.find(x => x.id === 'A'), secB = st.sec.find(x => x.id === 'B');
+  check(st.order.join(' ') === 'A A B A', 'song form is A A B A');
+  check(secA.hits.length > 0 && secB.hits.length === 0 && st.sec[st.cur].id === 'B', 'clearing B leaves A\'s drums alone');
+  check((await page.textContent('#secbar [data-sec="B"]')).includes('Bridge'), 'section name shows on the strip');
+  await page.click('#pmode button[data-m="1"]');
+  await page.click('#play');
+  await page.waitForTimeout(800);
+  check(await page.evaluate(() => document.querySelector('#form li[data-oi="0"]').classList.contains('now')), 'Play song starts on the first section of the form');
+  await page.click('#play');
+  await page.click('#secbar [data-sec="A"]');
+  check(await page.evaluate(() => document.querySelector('#secbar [data-sec="A"]').getAttribute('aria-pressed') === 'true'), 'tapping A on the strip switches to editing A');
+
+  // Copy pattern and load it back: sections and form come through
+  await page.click('#tabs button[data-t="setup"]');
+  await page.click('#copy');
+  await page.click('#load2');
+  await page.waitForTimeout(400);
+  st = await saved();
+  check(st.sec.length === 2 && st.order.join(' ') === 'A A B A' && st.songPlay === true, 'a pasted pattern keeps its sections and form');
+
+  // An old single-loop pattern (no sections) still opens, as section A
+  const old = { ...st }; delete old.sec; delete old.order; delete old.cur; delete old.songPlay;
+  const p2 = await ctx.newPage();
+  p2.on('pageerror', e => errors.push('page error (old save): ' + e.message));
+  await p2.goto(url);
+  await p2.evaluate(o => localStorage.setItem('cadence.v1', JSON.stringify(o)), old);
+  await p2.reload();
+  await p2.waitForSelector('#secbar [data-sec]');
+  check((await p2.$$eval('#secbar [data-sec]', b => b.map(x => x.dataset.sec).join(''))) === 'A', 'an old saved pattern opens as section A');
+  await p2.close();
 
   check(errors.length === 0, 'no errors in the page' + (errors.length ? ':\n  ' + errors.join('\n  ') : ''));
 } finally {
