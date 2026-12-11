@@ -141,7 +141,7 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none}
 .toast.ask>span{flex:1 1 100%}
 .toast.ask .btn{flex:1}
 /* live keys: play the lane on a strip of piano keys and record onto the grid */
-.live{margin-top:14px;padding-top:12px;border-top:1.5px dashed rgba(245,219,174,.25)}
+.live{margin-top:10px}.lrow{margin-bottom:8px}.live .hint{margin-top:8px}
 .lrec{min-height:44px;padding:0 14px 0 10px;border-radius:22px;border:1.5px solid rgba(245,219,174,.45);background:rgba(0,0,0,.35);color:var(--bone);font-weight:800;display:inline-flex;align-items:center;gap:8px}
 .lrec i{width:16px;height:16px;border-radius:50%;background:var(--red);box-shadow:0 0 0 2px #011f1d}
 .lrec.arm{background:var(--fl);color:#012a28;border-color:var(--fl)}
@@ -149,7 +149,7 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none}
 .lstat{font-size:15px;color:var(--fl);min-height:1.3em}
 .kbrow{display:flex;gap:6px;align-items:stretch}
 .kbrow .btn{padding:0;width:40px;flex:none;font-size:20px}
-.kb{position:relative;flex:1;display:flex;height:150px;touch-action:none;user-select:none;-webkit-user-select:none;border:1.5px solid #011f1d;border-radius:0 0 6px 6px;overflow:hidden}
+.kb{position:relative;flex:1;display:flex;height:clamp(110px,18vh,150px);touch-action:none;user-select:none;-webkit-user-select:none;border:1.5px solid #011f1d;border-radius:0 0 6px 6px;overflow:hidden}
 .kb button{border:0;padding:0;font:700 11px/1 sans-serif;display:flex;align-items:flex-end;justify-content:center;-webkit-tap-highlight-color:transparent}
 .kb .w{flex:1;background:linear-gradient(#f5dbae,#e9c991);color:#5a4a2c;border-right:1px solid #8a7550;padding-bottom:8px}
 .kb .b{position:absolute;top:0;height:60%;background:linear-gradient(#0a3a37,#011f1d);border-radius:0 0 4px 4px;z-index:1;box-shadow:0 3px 0 #000}
@@ -477,12 +477,12 @@ function recStop(){if(!REC.on)return;const now=ctx.currentTime;for(const h of [.
 function kbMark(p,on){const b=document.querySelector(`#kb [data-p="${p}"]`);if(b)b.classList.toggle('dn',on)}
 function liveKeys(P,k,g){const D=LANES[k];REC.g=g;
  g.c.parentNode.closest('.rollwrap').insertAdjacentHTML('afterend',`<section class="live" aria-label="Live keys">
- <h3 style="margin:0 0 4px">Play it in</h3><p class="hint">Play the keys to hear notes. Tap Rec for a bar of clicks, then the loop plays and what you play lands on the grid, snapped to the nearest step. Keep going round to add more. Undo takes back the whole take. On a computer, keys A to ; play too, Z and X change octave.</p>
- <div class="row"><button class="lrec" id="lrec" aria-pressed="false"><i></i><span>Rec</span></button>
- <label>Snap <span class="seg" id="lq">${[['step','Step'],['beat','Beat'],['','Off']].map(([q,n])=>`<button data-q="${q}" class="${q==REC.q?'on':''}">${n}</button>`).join('')}</span></label>
+ <div class="row lrow"><button class="lrec" id="lrec" aria-pressed="false"><i></i><span>Rec</span></button>
+ <span class="seg" id="lq" role="group" aria-label="Snap to">${[['step','Snap step'],['beat','Beat'],['','Free']].map(([q,n])=>`<button data-q="${q}" class="${q==REC.q?'on':''}">${n}</button>`).join('')}</span>
  <button class="chip ${REC.count?'on':''}" id="lcount" aria-pressed="${REC.count}">Count-in</button></div>
+ <div class="kbrow"><button class="btn" id="kdn" aria-label="Octave down">−</button><div class="kb" id="kb"></div><button class="btn" id="kup" aria-label="Octave up">+</button></div>
  <div class="lstat" id="lstat" role="status"></div>
- <div class="kbrow"><button class="btn" id="kdn" aria-label="Octave down">−</button><div class="kb" id="kb"></div><button class="btn" id="kup" aria-label="Octave up">+</button></div></section>`);
+ <p class="hint">Play the keys to hear notes. Rec gives you a bar of clicks, then what you play over the loop lands on the grid, snapped to the nearest step. Go round again to add more; Undo takes back the whole take. On a computer, A to ; play and Z / X change octave.</p></section>`);
  $('#lrec').onclick=()=>REC.on?recStop():recStart(k);
  $('#lcount').onclick=e=>{REC.count=!REC.count;e.currentTarget.classList.toggle('on',REC.count);e.currentTarget.setAttribute('aria-pressed',REC.count)};
  for(const b of $('#lq').children)b.onclick=()=>{REC.q=b.dataset.q;for(const x of $('#lq').children)x.classList.toggle('on',x==b)};
@@ -500,7 +500,7 @@ function liveKeys(P,k,g){const D=LANES[k];REC.g=g;
  draw();
  const ptr=new Map();// pointer id -> pitch, so a finger can slide across keys
  const at=e=>{const b=document.elementFromPoint(e.clientX,e.clientY);return b&&b.parentNode==kb&&!b.disabled?+b.dataset.p:null};
- kb.addEventListener('pointerdown',e=>{e.preventDefault();if(kb.hasPointerCapture(e.pointerId))kb.releasePointerCapture(e.pointerId);const p=at(e);if(p==null)return;ptr.set(e.pointerId,p);keyOn(p,evTime(e))});
+ kb.addEventListener('pointerdown',e=>{e.preventDefault();if(kb.hasPointerCapture(e.pointerId))kb.releasePointerCapture(e.pointerId);const b=e.target;const p=b.parentNode==kb&&!b.disabled?+b.dataset.p:null;if(p==null)return;ptr.set(e.pointerId,p);keyOn(p,evTime(e))});
  kb.addEventListener('pointermove',e=>{if(!ptr.has(e.pointerId))return;const p=at(e),o=ptr.get(e.pointerId);if(p===o)return;const t=evTime(e);if(o!=null)keyOff(o,t);ptr.set(e.pointerId,p);if(p!=null)keyOn(p,t)});
  const up=e=>{if(!ptr.has(e.pointerId))return;const o=ptr.get(e.pointerId);ptr.delete(e.pointerId);if(o!=null)keyOff(o,evTime(e))};
  kb.addEventListener('pointerup',up);kb.addEventListener('pointercancel',up);kb.addEventListener('pointerleave',up);

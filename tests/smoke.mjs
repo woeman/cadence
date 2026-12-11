@@ -62,6 +62,34 @@ try {
     check(m.bad === 0 && Math.abs(m.n * m.rh - m.canvas) < 1, `${t} roll: ${m.n} key labels line up with the grid rows`);
   }
 
+  // Live keys on the Lead roll: count in, play along in 5/4 swing, notes snap to the grid, Undo takes the take back
+  await page.click('#tabs button[data-t="lead"]');
+  const live = await page.evaluate(async () => {
+    const notes = () => JSON.parse(localStorage.getItem('cadence.v1') || '{}').lanes?.lead.notes || [];
+    const before = notes().length;
+    const bpm = +document.querySelector('#bpm').value, num = +document.querySelector('#meterTxt').textContent.split('/')[0], sb = 60 / bpm;
+    document.querySelector('#kb').scrollIntoView();
+    const fire = (p, type) => {
+      const b = document.querySelector(`#kb [data-p="${p}"]`), r = b.getBoundingClientRect();
+      b.dispatchEvent(new PointerEvent(type, { bubbles: true, pointerId: 7, pointerType: 'touch', clientX: r.left + r.width / 2, clientY: r.bottom - 10 }));
+    };
+    document.querySelector('#lrec').click();
+    const beat1 = performance.now() + (0.12 + num * sb) * 1000;
+    // [heard beat, pitch, beats held]; 1.62 is the swung "and" of beat 2 in the demo's swing
+    const presses = [[0, 63, 0.95], [1, 66, 0.55], [1.62, 68, 0.3], [2, 70, 1.95]];
+    await new Promise(done => { let left = presses.length;
+      for (const [beat, p, hold] of presses) setTimeout(() => { fire(p, 'pointerdown'); setTimeout(() => { fire(p, 'pointerup'); if (!--left) done(); }, hold * sb * 1000); }, beat1 - performance.now() + beat * sb * 1000); });
+    await new Promise(r => setTimeout(r, 500));
+    document.querySelector('#play').click();
+    await new Promise(r => setTimeout(r, 400));
+    const got = notes().slice(before).map(n => [n.t, n.d, n.p]).sort((a, b) => a[0] - b[0]);
+    document.querySelector('#undo').click();
+    await new Promise(r => setTimeout(r, 400));
+    return { got, after: notes().length, before };
+  });
+  check(JSON.stringify(live.got) === JSON.stringify([[0, 1, 63], [1, 0.5, 66], [1.5, 0.5, 68], [2, 2, 70]]), 'live keys record onto the 5/4 swing grid: ' + JSON.stringify(live.got));
+  check(live.after === live.before, 'Undo takes back the whole recorded take');
+
   // Sampler: the empty-list note must not cover the Record button
   await page.click('#tabs button[data-t="sampler"]');
   const overlap = await page.evaluate(() => {
