@@ -8,6 +8,9 @@ A pocket music studio for the phone that runs in the browser: a drum step sequen
 - Sampler: upload a sound or a video (MP4, M4A, MP3, WAV) or record one, trim it or chop it into hits, and use it as a drum pad on the beat grid or play it across the keys. Uploaded sounds are kept on the device.
 - Built-in 808 kick, synthesised in the browser, with pitch, depth, decay and punch controls
 - Patterns are saved in the browser; copy and paste a pattern to share it
+- Saved songs: keep a library of named patterns on the device, with load, rename, delete and save changes
+- Share links: Copy share link puts the whole pattern in a compressed link; opening it offers to load the pattern and keeps yours in Saved songs first
+- Bounce to audio: record the full mix from bar 1 for 1, 2 or 4 loops and download it as an audio file (M4A, WebM or Ogg, depending on the browser)
 
 ## Run it
 
