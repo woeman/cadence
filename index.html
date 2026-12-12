@@ -74,6 +74,7 @@ input[type=range]{accent-color:var(--emb);width:130px;height:32px}
 .gridbox{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr);border:1.5px solid rgba(245,219,174,.3);border-radius:4px;background:#022f2d;background-image:var(--scr,none);overflow:hidden}
 .keys{display:flex;flex-direction:column;border-right:1.5px solid rgba(245,219,174,.3);background:#06403c}
 .keys button{flex:none;border:0;border-bottom:1px solid rgba(245,219,174,.08);background:transparent;text-align:left;padding:0 8px;font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;color:var(--bone)}
+.keys button .rico{width:20px;height:20px;vertical-align:middle;margin:-2px 5px 0 -2px;pointer-events:none}
 .keys button.blk{background:#011f1d;color:var(--ash)}
 .keys button:active{background:var(--emb);color:#012a28}
 .scroll{overflow:auto;position:relative;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
@@ -458,11 +459,13 @@ function lines(x,W,H,cw){x.lineWidth=1;const steps=total()*S.spb;
   x.beginPath();x.moveTo(i*cw+.5,0);x.lineTo(i*cw+.5,H);x.stroke()}}
 function bandFill(x,H,cw){const steps=total()*S.spb;let a=0,idx=0;
  for(let b=0;b<S.bars;b++)for(const g of S.group){if(idx%2){x.fillStyle='rgba(217,162,59,.07)';x.fillRect((b*S.num+a)*S.spb*cw,0,g*S.spb*cw,H)}a=(a+g)%S.num;idx++}}
+// Small pictures beside the drum row names (art/sounds, cut down from art/batch-6). Rows without one keep the plain name.
+const ROWICO={kick:'kick',snare:'snare',ghost:'snare',stick:'rim',tom:'tom',hat:'hi-hat',chh:'hi-hat',ohh:'hi-hat'};
 function mkGrid(host,rows,rh,draw,hit){
  const cw=S.spb==4?24:S.spb==3?30:S.spb==1?48:34;
  host.innerHTML='';const box=document.createElement('div');box.className='gridbox';
  const keys=document.createElement('div');keys.className='keys';
- rows.forEach(rw=>{const b=document.createElement('button');b.textContent=rw.label;b.style.height=rh+'px';b.style.width=rw.w||'84px';if(rw.blk)b.className='blk';b.onclick=()=>{unlock();rw.aud()};keys.append(b)});
+ rows.forEach(rw=>{const b=document.createElement('button');b.textContent=rw.label;if(rw.ico){const im=document.createElement('img');im.src=rw.ico;im.alt='';im.className='rico';im.onerror=()=>im.remove();b.prepend(im)}b.style.height=rh+'px';b.style.width=rw.w||'84px';if(rw.blk)b.className='blk';b.onclick=()=>{unlock();rw.aud()};keys.append(b)});
  const sc=document.createElement('div');sc.className='scroll';const inner=document.createElement('div');inner.className='inner';
  const c=document.createElement('canvas'),W=total()*S.spb*cw,H=rows.length*rh,dpr=Math.min(2,devicePixelRatio||1);
  c.width=W*dpr;c.height=H*dpr;c.style.width=W+'px';c.style.height=H+'px';
@@ -532,7 +535,7 @@ function drumView(P){
  if($('#clr'))$('#clr').onclick=()=>{snap();S.hits=[];changed();view()};
  $('#clrTrack').onclick=()=>clearTrack('drums');
  for(const b of $('#vel').children)b.onclick=()=>{hitVel=+b.dataset.v;view()};
- const rows=S.drumRows.map(k=>({label:dname(k),aud:()=>playDrum(k,ctx.currentTime+.01,90),w:'96px'}));
+ const rows=S.drumRows.map(k=>({label:dname(k),ico:USER[k]?'':ROWICO[k]?'art/sounds/'+ROWICO[k]+'.webp':'',aud:()=>playDrum(k,ctx.currentTime+.01,90),w:'96px'}));
  mkGrid($('#g'),rows,40,(x,g)=>{for(const h of S.hits){const i=S.drumRows.indexOf(h.k);if(i<0||h.t>=total())continue;const X=h.t*S.spb*g.cw;
    x.globalAlpha=.35+.65*h.v/100;x.fillStyle=h.k=='kick'||h.k=='snare'||h.k=='k808'?'#e3a83b':h.k=='ride'||h.k=='bell'||h.k=='crash'?'#f5dbae':USER[h.k]?'#e0644a':'#8fd0c2';
    x.beginPath();x.roundRect(X+3,i*40+5,g.cw-6,30,4);x.fill();x.globalAlpha=1}},
