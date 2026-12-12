@@ -148,6 +148,46 @@ try {
   await page.click('#secbar [data-sec="A"]');
   check(await page.evaluate(() => document.querySelector('#secbar [data-sec="A"]').getAttribute('aria-pressed') === 'true'), 'tapping A on the strip switches to editing A');
 
+  // Clear track: one obvious button at the top of each track, with a confirm, that wipes the track in every section
+  // and puts its sound settings back. Cancel leaves it alone; Undo brings it back.
+  const headFits = () => page.evaluate(() => {
+    const b = document.querySelector('#clrTrack').getBoundingClientRect(), h = document.querySelector('.trackhead h2').getBoundingClientRect();
+    return { inView: b.left >= 0 && b.right <= innerWidth, nearTitle: Math.abs(b.top - h.top) < 60, noSideScroll: document.documentElement.scrollWidth <= innerWidth, text: b.width > 0 && document.querySelector('#clrTrack').textContent.trim() };
+  });
+  await page.click('#tabs button[data-t="piano"]');
+  let hf = await headFits();
+  check(hf.inView && hf.nearTitle && hf.noSideScroll && hf.text === 'Clear track', 'Clear track sits by the Piano title and fits a 390 px phone');
+  check((await page.textContent('#clr')).trim() === 'Clear notes in A only', 'with two sections, the smaller button says it clears only this section');
+  await page.selectOption('#inst', 'vibes');
+  await page.click('#mute');
+  await page.click('#clrTrack');
+  check(await page.isVisible('#modal') && (await page.textContent('#mText')).includes('every section (A, B)'), 'Clear track asks first and says it covers every section');
+  await page.click('#mNo');
+  await page.waitForTimeout(400);
+  st = await saved();
+  check(st.sec.every(x => x.notes.piano.length > 0) && st.lanes.piano.inst === 'vibes', 'Cancel leaves the piano track as it was');
+  await page.click('#clrTrack');
+  await page.click('#mOk');
+  await page.waitForTimeout(400);
+  st = await saved();
+  check(st.sec.every(x => x.notes.piano.length === 0) && st.lanes.piano.notes.length === 0, 'Clear track removes the piano notes in every section');
+  check(st.lanes.piano.inst === 'piano' && st.lanes.piano.vol === 0.8 && st.lanes.piano.mute === false, 'Clear track puts the piano sound, volume and mute back');
+  check(st.sec.every(x => x.notes.bass.length > 0) && st.sec.some(x => x.hits.length > 0), 'Clear track leaves the other tracks alone');
+  await page.click('#undo');
+  await page.waitForTimeout(400);
+  st = await saved();
+  check(st.sec.every(x => x.notes.piano.length > 0) && st.lanes.piano.inst === 'vibes', 'Undo brings the cleared piano track back');
+  await page.click('#tabs button[data-t="drums"]');
+  hf = await headFits();
+  check(hf.inView && hf.nearTitle && hf.noSideScroll, 'Clear track sits by the Drums title on a phone');
+  await page.click('#clrTrack');
+  await page.click('#mOk');
+  await page.waitForTimeout(400);
+  st = await saved();
+  check(st.sec.every(x => x.hits.length === 0) && st.drumRows.join() === 'chh,ohh,snare,kick,k808' && st.drumVol === 1, 'Clear track empties the drums in every section and resets the drum rows');
+  await page.click('#undo');
+  await page.waitForTimeout(400);
+
   // Copy pattern and load it back: sections and form come through
   await page.click('#tabs button[data-t="setup"]');
   await page.click('#copy');
@@ -204,6 +244,20 @@ try {
   await page.waitForTimeout(400);
   const after = await page.evaluate(() => ({ songs: localStorage.getItem('cadence.songs'), main: document.querySelector('#mainTxt').textContent, msg: document.querySelector('#homeMsg').textContent }));
   check(after.songs === null && after.main === 'Start a beat' && after.msg === 'Everything is cleared.', 'Reset everything clears the beat and saved songs');
+
+  // Desktop: Clear track still sits beside the track title
+  const desk = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+  const dp = await desk.newPage();
+  dp.on('pageerror', e => errors.push('page error (desktop): ' + e.message));
+  await dp.goto(url);
+  await dp.click('[data-go="demo"]');
+  await dp.waitForSelector('#studio', { state: 'visible' });
+  for (const t of ['drums', 'lead']) {
+    await dp.click(`#tabs button[data-t="${t}"]`);
+    const d = await dp.evaluate(() => { const b = document.querySelector('#clrTrack').getBoundingClientRect(), h = document.querySelector('.trackhead h2').getBoundingClientRect(); return Math.abs((b.top + b.bottom) / 2 - (h.top + h.bottom) / 2) < 20 && b.right <= innerWidth && !document.querySelector('#clr'); });
+    check(d, `desktop ${t}: Clear track is on the title row, and a one-section beat has no second clear button`);
+  }
+  await desk.close();
 
   check(errors.length === 0, 'no errors in the page' + (errors.length ? ':\n  ' + errors.join('\n  ') : ''));
 } finally {

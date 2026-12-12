@@ -188,6 +188,8 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none}
 .row2:active{border-color:var(--emb)}
 .linkbtn{display:block;margin:18px auto 0;background:none;border:0;color:var(--ash);text-decoration:underline;font-size:15px;min-height:44px}
 .btn.danger{background:transparent;border-color:#e0644a;color:#ff9b86}
+.trackhead{display:flex;align-items:center;justify-content:space-between;gap:8px 12px;flex-wrap:wrap;margin:0 0 8px}.trackhead h2{margin:0}
+.btn.wipe{display:inline-flex;align-items:center;gap:6px;border-width:2px;font-size:15px}.btn.wipe svg{width:18px;height:18px;flex:none}
 #newbeat,#practice,#guide{margin-top:14px}
 #presets .chip,#pPresets .chip{min-height:52px;padding:0 16px}
 details.fine{margin:6px 0}details.fine summary{min-height:44px;display:flex;align-items:center;color:var(--ash);font-weight:700;cursor:pointer}
@@ -264,6 +266,7 @@ details.fine{margin:6px 0}details.fine summary{min-height:44px;display:flex;alig
  <p>In the Studio, the round match button plays and stops. <b>−</b> and <b>+</b> change the tempo. The time signature button, like <b>4/4</b>, opens Setup. <b>Click</b> turns the counting click on and off. <b>Undo</b> takes back your last change. <b>Home</b> brings you back to the title page.</p></details>
  <details><summary>3. Drums</summary>
  <p>Each row is a drum and each square is a step in time. Tap a square to add a hit and tap it again to clear it. Shaded blocks show how the bar is grouped, like 3+2 in 5/4. <b>Soft</b>, <b>Mid</b> and <b>Hard</b> set how hard the next hit is. Tap a drum's name to hear it.</p>
+ <p>To wipe a whole track, tap <b>Clear track</b> at the top of it. It asks first, then removes everything on that track in every section and puts its sound back to the start. <b>Undo</b> brings it back.</p>
  <button class="btn" data-show="drums">Show me the drums</button></details>
  <details><summary>4. The 808 kick</summary>
  <p>Under the drum grid is a deep 808 bass drum made right in the app. <b>Pitch</b> sets how low it booms, <b>Depth</b> how far it drops, <b>Decay</b> how long it rings and <b>Punch</b> how hard it hits.</p></details>
@@ -491,13 +494,28 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 function view(){if(REC.on&&REC.k!==tab)recStop();grids=[];const P=$('#panel');
  if(tab=='drums')drumView(P);else if(LANES[tab])laneView(P,tab);else if(tab=='sampler')samplerView(P);else if(tab=='song')songView(P);else{setupView(P);P.insertAdjacentHTML('beforeend',awardsHTML())}
  if(ART[tab])P.insertAdjacentHTML('afterbegin',`<img class="badge" src="art/${ART[tab]}.png" alt="" onerror="this.remove()">`)}
+// one obvious way to wipe a whole track: every section, plus its sound settings, back to how a new beat starts
+const WIPE='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const trackHead=n=>`<div class="trackhead"><h2>${n}</h2><button class="btn danger wipe" id="clrTrack">${WIPE}Clear track</button></div>`;
+// with more than one section, a smaller button still clears just the section being edited
+const secOnly=w=>S.sec.length>1?`<button class="btn" id="clr">Clear ${w} in ${S.sec[S.cur].id} only</button>`:'';
+async function clearTrack(k){const dr=k=='drums',nm=dr?'drums':LANES[k].name.toLowerCase(),many=S.sec.length>1;
+ const where=many?` in every section (${S.sec.map(x=>x.id).join(', ')})`:'';
+ const what=dr?`every hit${where} and puts the drum rows, drum volume and 808 sound back to how a new beat starts`:`every note${where} and puts its sound, volume and mute back to how a new beat starts`;
+ if(!await modal(`Clear the whole ${nm} track? This removes ${what}. Undo brings it back.`,'Clear track'))return;
+ recStop();stash();snap();const B=blank(4,4,100);
+ for(const x of S.sec){if(dr)x.hits=[];else x.notes[k]=[]}
+ useSec(S.cur);
+ if(dr){S.drumRows=B.drumRows.slice();S.drumVol=1;S.k808=Object.assign({},DEF808);hitVel=70}
+ else{const L=S.lanes[k],d=B.lanes[k];L.inst=d.inst;L.vol=d.vol;L.mute=d.mute}
+ setBus();changed();view();note(`The ${nm} track is clear. Undo brings it back.`)}
 function drumView(P){
  const extra=Object.keys(KIT).concat(Object.keys(SYN),Object.keys(USER)).filter(k=>!S.drumRows.includes(k));
- P.innerHTML=`<h2>Drums</h2><p class="hint">Tap a square to place a hit, tap again to clear it. Tap a name to hear it. Shaded blocks show the ${S.group.join('+')} groups.</p>
+ P.innerHTML=`${trackHead('Drums')}<p class="hint">Tap a square to place a hit, tap again to clear it. Tap a name to hear it. Shaded blocks show the ${S.group.join('+')} groups.</p>
  <div class="row"><label>Volume <input type="range" min="0" max="1.2" step=".01" value="${S.drumVol??1}" id="dv"></label>
  <label>Add a row <select id="addRow"><option value="">Choose…</option>${extra.map(k=>`<option value="${k}">${esc(USER[k]?'Sample: '+USER[k].name:dname(k))}</option>`).join('')}</select></label>
  <label>Hit strength <span class="seg" id="vel">${[[40,'Soft'],[70,'Mid'],[100,'Hard']].map(([v,n])=>`<button data-v="${v}" class="${v==hitVel?'on':''}">${n}</button>`).join('')}</span></label></div><div id="g"></div>
- <div class="tools"><button class="btn" id="clr">Clear drums</button><button class="btn" id="rmRow">Remove last row</button></div>
+ <div class="tools">${secOnly('hits')}<button class="btn" id="rmRow">Remove last row</button></div>
  <div class="k808"><img class="badge" src="art/badges/808.png" alt="" onerror="this.remove()"><h2>808 kick</h2><p class="hint">A heavy, booming bass drum made right here, no recording needed. Shape it, then tap its row to place hits.</p>
  <div class="dials">${[['pitch','Pitch',30,90,1],['depth','Depth',0,1,.01],['decay','Decay',.15,2.5,.01],['punch','Punch',0,1,.01]].map(([k,n,a,b,st])=>`<label class="dial"><span>${n} <output id="o_${k}"></output></span><input type="range" min="${a}" max="${b}" step="${st}" id="k_${k}" value="${(S.k808||DEF808)[k]??DEF808[k]}"></label>`).join('')}</div>
  <div class="tools"><button class="btn mus" id="hear808">Hear it</button>${S.drumRows.includes('k808')?'':'<button class="btn red" id="add808">Add 808 row</button>'}<button class="btn" id="rst808">Reset sound</button></div></div>`;
@@ -511,7 +529,8 @@ function drumView(P){
  $('#dv').oninput=e=>{S.drumVol=+e.target.value;bus.drums.gain.value=S.drumVol;changed()};
  $('#addRow').onchange=e=>{if(!e.target.value)return;snap();S.drumRows.push(e.target.value);changed();view()};
  $('#rmRow').onclick=()=>{if(S.drumRows.length<2)return;snap();S.drumRows.pop();changed();view()};
- $('#clr').onclick=()=>{snap();S.hits=[];changed();view()};
+ if($('#clr'))$('#clr').onclick=()=>{snap();S.hits=[];changed();view()};
+ $('#clrTrack').onclick=()=>clearTrack('drums');
  for(const b of $('#vel').children)b.onclick=()=>{hitVel=+b.dataset.v;view()};
  const rows=S.drumRows.map(k=>({label:dname(k),aud:()=>playDrum(k,ctx.currentTime+.01,90),w:'96px'}));
  mkGrid($('#g'),rows,40,(x,g)=>{for(const h of S.hits){const i=S.drumRows.indexOf(h.k);if(i<0||h.t>=total())continue;const X=h.t*S.spb*g.cw;
@@ -521,18 +540,19 @@ function drumView(P){
    if(i>=0)S.hits.splice(i,1);else{S.hits.push({t,k,v:hitVel});unlock();playDrum(k,ctx.currentTime+.01,hitVel)}changed();grids[0].redraw();return null})}
 let hitVel=70;
 function laneView(P,k){const L=S.lanes[k],D=LANES[k];
- P.innerHTML=`<h2>${D.name}</h2><p class="hint">Tap the grid to add a note of the chosen length, tap a note to remove it. On a computer, drag to stretch a new note. Tap a key on the left to hear it.</p>
+ P.innerHTML=`${trackHead(D.name)}<p class="hint">Tap the grid to add a note of the chosen length, tap a note to remove it. On a computer, drag to stretch a new note. Tap a key on the left to hear it.</p>
  <div class="row"><label>Sound <img class="ithumb" id="ith" alt="" hidden onerror="this.hidden=true"><select id="inst">${opts(L.inst)}</select></label><label>Volume <input type="range" min="0" max="1.2" step=".01" value="${L.vol}" id="vol"></label>
  <button class="chip ${L.mute?'on':''}" id="mute" aria-pressed="${L.mute}">${L.mute?'Muted':'Mute'}</button></div>
  <div class="row"><label>Note length <span class="seg" id="len">${[1,2,3,4,6,8].map(n=>`<button data-n="${n}" class="${n==noteLen?'on':''}">${n}</button>`).join('')}</span></label><small>steps (${S.spb} per beat)</small></div>
  <div id="g" class="rollwrap"></div>
- <div class="tools"><button class="btn" id="clr">Clear ${D.name.toLowerCase()}</button><button class="btn" id="oct">Shift up an octave</button><button class="btn" id="octd">Shift down</button></div>`;
+ <div class="tools">${secOnly('notes')}<button class="btn" id="oct">Shift up an octave</button><button class="btn" id="octd">Shift down</button></div>`;
  const ith=()=>{const a=USER[L.inst]?'badges/sampler':IART[L.inst],im=$('#ith');im.hidden=!a||a==ART[k];if(!im.hidden)im.src='art/'+a+'.png'};ith();
  $('#inst').onchange=e=>{L.inst=e.target.value;ith();changed()};
  $('#vol').oninput=e=>{L.vol=+e.target.value;setBus();changed()};
  $('#mute').onclick=()=>{L.mute=!L.mute;setBus();changed();view()};
  for(const b of $('#len').children)b.onclick=()=>{noteLen=+b.dataset.n;for(const x of $('#len').children)x.classList.toggle('on',x==b)};
- $('#clr').onclick=()=>{snap();L.notes=[];changed();view()};
+ if($('#clr'))$('#clr').onclick=()=>{snap();L.notes=[];changed();view()};
+ $('#clrTrack').onclick=()=>clearTrack(k);
  $('#oct').onclick=()=>{snap();L.notes.forEach(n=>n.p=Math.min(108,n.p+12));changed();view()};
  $('#octd').onclick=()=>{snap();L.notes.forEach(n=>n.p=Math.max(21,n.p-12));changed();view()};
  const pitches=[];for(let p=D.hi;p>=D.lo;p--)pitches.push(p);
