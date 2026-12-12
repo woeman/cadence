@@ -112,7 +112,7 @@ try {
   await page.waitForTimeout(1500);
   await page.click('.recbtn');
   await page.waitForTimeout(1500);
-  await page.click('text=Add as drum pad');
+  await page.click('#asDrum');
   await page.waitForTimeout(500);
   const rows = await page.evaluate(() => JSON.parse(localStorage.getItem('cadence.v1') || '{}').drumRows || []);
   check(rows.some(r => /^u\d+$/.test(r)), 'mic recording becomes a drum pad');
