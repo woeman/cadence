@@ -41,6 +41,13 @@ try {
   await page.waitForFunction(() => !document.querySelector('#load') || document.querySelector('#load').classList.contains('off'), null, { timeout: 30000 });
   check(!(await page.$('#load')), 'all instrument sounds load');
 
+  // Title page first: one big button, and the studio stays out of the way until asked for
+  check(await page.isVisible('#home') && !(await page.isVisible('#studio')), 'Cadence opens on the title page');
+  check((await page.textContent('#mainTxt')) === 'Start a beat', 'a fresh start offers "Start a beat"');
+  await page.click('[data-go="demo"]');
+  await page.waitForSelector('#studio', { state: 'visible' });
+  check((await page.textContent('#meterTxt')) === '5/4' && !(await page.isVisible('#modal')), 'Jazz demo opens the 5/4 groove with no question on an empty beat');
+
   const tabs = await page.$$eval('#tabs button', bs => bs.map(b => b.dataset.t));
   check(['drums', 'piano', 'bass', 'lead', 'song', 'sampler', 'setup'].every(t => tabs.includes(t)), 'all seven tabs are there');
 
@@ -105,7 +112,7 @@ try {
   await page.waitForTimeout(1500);
   await page.click('.recbtn');
   await page.waitForTimeout(1500);
-  await page.click('text=Add as drum pad');
+  await page.click('#asDrum');
   await page.waitForTimeout(500);
   const rows = await page.evaluate(() => JSON.parse(localStorage.getItem('cadence.v1') || '{}').drumRows || []);
   check(rows.some(r => /^u\d+$/.test(r)), 'mic recording becomes a drum pad');
@@ -156,9 +163,47 @@ try {
   await p2.goto(url);
   await p2.evaluate(o => localStorage.setItem('cadence.v1', JSON.stringify(o)), old);
   await p2.reload();
+  check((await p2.textContent('#mainTxt')) === 'Carry on', 'a saved beat offers "Carry on" on the title page');
+  await p2.click('#mainGo');
   await p2.waitForSelector('#secbar [data-sec]');
   check((await p2.$$eval('#secbar [data-sec]', b => b.map(x => x.dataset.sec).join(''))) === 'A', 'an old saved pattern opens as section A');
   await p2.close();
+
+  // Title page modes: new beat in 7/8, meter practice, the guide, and Reset everything
+  await page.click('#homeBtn');
+  await page.waitForSelector('#home', { state: 'visible' });
+  await page.click('#home [data-go="newbeat"]');
+  await page.click('#presets [data-n="7"][data-d="8"]');
+  await page.click('#nbGo');
+  check(await page.isVisible('#modal'), 'starting a new beat asks before replacing the one you have');
+  await page.click('#mOk');
+  await page.waitForSelector('#studio', { state: 'visible' });
+  await page.waitForTimeout(400);
+  st = await saved();
+  check((await page.textContent('#meterTxt')) === '7/8' && st.hits.length === 0 && st.num === 7 && st.den === 8, 'New beat opens an empty 7/8 beat');
+  await page.click('#homeBtn');
+  await page.click('#home [data-go="practice"]');
+  await page.click('#pPresets [data-i="3"]');
+  check((await page.$$eval('#pBeats i', b => b.length)) === 9, 'meter practice shows 9 beats for 9/8');
+  await page.click('#pGo');
+  await page.waitForTimeout(700);
+  check((await page.textContent('#pGo')) === 'Stop' && (await page.$$eval('#pBeats i.on', b => b.length)) === 1, 'meter practice counts and lights one beat at a time');
+  await page.click('#pGo');
+  await page.goBack();
+  await page.waitForSelector('#home', { state: 'visible' });
+  check(true, 'the phone back button returns to the title page');
+  await page.click('#home [data-go="guide"]');
+  check((await page.$$eval('#guide details', d => d.length)) >= 9, 'the guide has a section for each part of the app');
+  await page.click('#guide summary:text-is("6. Song")');
+  await page.click('#guide [data-show="song"]');
+  await page.waitForSelector('#studio', { state: 'visible' });
+  check((await page.getAttribute('#tabs button[data-t="song"]', 'aria-selected')) === 'true', '"Show me" opens that part of the studio');
+  await page.click('#homeBtn');
+  await page.click('#resetAll');
+  await page.click('#mOk');
+  await page.waitForTimeout(400);
+  const after = await page.evaluate(() => ({ songs: localStorage.getItem('cadence.songs'), main: document.querySelector('#mainTxt').textContent, msg: document.querySelector('#homeMsg').textContent }));
+  check(after.songs === null && after.main === 'Start a beat' && after.msg === 'Everything is cleared.', 'Reset everything clears the beat and saved songs');
 
   check(errors.length === 0, 'no errors in the page' + (errors.length ? ':\n  ' + errors.join('\n  ') : ''));
 } finally {
