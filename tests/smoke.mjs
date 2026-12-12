@@ -178,6 +178,7 @@ try {
   check(await page.isVisible('#modal'), 'starting a new beat asks before replacing the one you have');
   await page.click('#mOk');
   await page.waitForSelector('#studio', { state: 'visible' });
+  await page.waitForTimeout(400);
   st = await saved();
   check((await page.textContent('#meterTxt')) === '7/8' && st.hits.length === 0 && st.num === 7 && st.den === 8, 'New beat opens an empty 7/8 beat');
   await page.click('#homeBtn');
@@ -193,6 +194,7 @@ try {
   check(true, 'the phone back button returns to the title page');
   await page.click('#home [data-go="guide"]');
   check((await page.$$eval('#guide details', d => d.length)) >= 9, 'the guide has a section for each part of the app');
+  await page.click('#guide summary:text-is("6. Song")');
   await page.click('#guide [data-show="song"]');
   await page.waitForSelector('#studio', { state: 'visible' });
   check((await page.getAttribute('#tabs button[data-t="song"]', 'aria-selected')) === 'true', '"Show me" opens that part of the studio');
