@@ -176,6 +176,36 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none}
 .secl li.cur{border-style:solid;border-color:var(--emb)}
 .secl .field{flex:1 1 120px}
 .panel h3{font:700 17px "Archivo Narrow",sans-serif;margin:14px 0 4px;color:var(--bone);letter-spacing:.04em;text-transform:uppercase}
+/* title page */
+.home{margin-top:14px}
+.go{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;width:100%;min-height:124px;border-radius:10px;border:2px solid #011f1d;background:radial-gradient(circle at 50% 30%,#f7dc9a,var(--emb) 60%,var(--red));color:#012a28;box-shadow:0 0 0 3px rgba(217,162,59,.25),0 0 26px rgba(217,162,59,.4)}
+.go b{font:400 40px/1 "Rubik Distressed","Archivo Narrow",sans-serif}.go span{font-weight:700;font-size:16px;opacity:.85}
+.go:active{transform:scale(.98)}
+.more{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.row2{display:flex;align-items:center;gap:10px;min-height:58px;padding:0 12px;border-radius:8px;border:1.5px solid rgba(245,219,174,.25);background:var(--char) url("art/textures/worn-paper-dark.webp") 0 0/512px 512px;color:var(--bone);font-weight:700;font-size:17px;text-align:left;line-height:1.15}
+.row2 img{width:28px;height:28px;flex:none}
+.row2 .gl{width:28px;height:28px;flex:none;display:grid;place-items:center;border:2px solid var(--bone);border-radius:50%;font:700 18px/1 "Archivo Narrow",sans-serif;font-style:normal;color:var(--fl)}
+.row2:active{border-color:var(--emb)}
+.linkbtn{display:block;margin:18px auto 0;background:none;border:0;color:var(--ash);text-decoration:underline;font-size:15px;min-height:44px}
+.btn.danger{background:transparent;border-color:#e0644a;color:#ff9b86}
+#newbeat,#practice,#guide{margin-top:14px}
+#presets .chip,#pPresets .chip{min-height:52px;padding:0 16px}
+details.fine{margin:6px 0}details.fine summary{min-height:44px;display:flex;align-items:center;color:var(--ash);font-weight:700;cursor:pointer}
+.guide details{border-top:1px solid var(--line);padding:2px 0}
+.guide summary{font:400 22px/1.1 "Rubik Distressed","Archivo Narrow",sans-serif;color:var(--fl);min-height:48px;display:flex;align-items:center;cursor:pointer}
+.guide p,.guide li{max-width:62ch}.guide ul{padding-left:20px}.guide b{color:var(--fl)}
+.guide details>.btn{margin:4px 0 12px}
+.pbeats{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 6px}
+.pbeats .grp{display:flex;gap:6px;padding:6px;border:1.5px dashed rgba(245,219,174,.25);border-radius:30px}
+.pbeats i{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:700;background:#012a28;border:1.5px solid rgba(245,219,174,.3);color:var(--ash);transition:background .06s}
+.pbeats i.g{border-color:var(--fl);color:var(--bone)}
+.pbeats i.on{background:var(--emb);color:#012a28;border-color:var(--emb);box-shadow:0 0 16px rgba(217,162,59,.6)}
+.pbeats i.on.b1{background:var(--fl);border-color:var(--fl)}
+.pcount{font:400 28px "Rubik Distressed","Archivo Narrow",sans-serif;color:var(--bone);min-height:1.2em;margin:4px 0 10px;letter-spacing:.06em}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.65);display:grid;place-items:center;padding:20px;z-index:70}
+.modal[hidden]{display:none}
+.mbox{max-width:420px;padding:18px}.mbox p{margin:0 0 6px;font-weight:600;font-size:17px}
+#homeBtn img{width:22px;height:22px}
 </style>
 </head>
 <body>
@@ -183,10 +213,84 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none}
 <header class="label hero">
  <div class="fire" aria-hidden="true"><img src="art/splash/striker-spark.webp" alt="" onerror="this.remove()"><span class="spark" id="blaze"></span></div>
  <h1 class="word"><img class="title" src="art/title.webp" alt="Cadence" width="800" height="300" onerror="this.replaceWith('Cadence')"></h1>
- <p class="sub">A pocket studio for odd meters. Strike the match to play. <b>No. 5/4</b></p>
+ <p class="sub">A pocket beat studio.</p>
 </header>
 
+<section id="home" class="home" aria-label="Cadence home">
+ <button class="go" id="mainGo" data-go="studio"><b id="mainTxt">Start a beat</b><span id="contTxt">Tap squares, then tap play</span></button>
+ <div class="more">
+  <button class="row2" data-go="newbeat"><i class="gl" aria-hidden="true">+</i>New beat</button>
+  <button class="row2" data-go="demo"><img src="art/batch-4/icon-sounds.png" alt="" width="28" height="28">Jazz demo</button>
+  <button class="row2" data-go="sampler"><img src="art/icons/sounds.webp" alt="" width="28" height="28">Sampler</button>
+  <button class="row2" data-go="practice"><img src="art/batch-4/icon-practice.png" alt="" width="28" height="28">Meter practice</button>
+  <button class="row2" data-go="songs"><img src="art/batch-4/icon-history.png" alt="" width="28" height="28">Saved songs</button>
+  <button class="row2" data-go="guide"><i class="gl" aria-hidden="true">?</i>How to use</button>
+ </div>
+ <div class="msg" id="homeMsg" role="status"></div>
+ <button class="linkbtn" id="resetAll">Reset everything</button>
+</section>
+
+<section id="newbeat" class="label panel" hidden>
+ <h2>New beat</h2><p class="hint">Pick a time signature, then start. You get an empty grid with the counting click on.</p>
+ <div class="row" id="presets"></div>
+ <details class="fine"><summary>Something else</summary>
+ <div class="row"><label>Beats per bar <select id="nbNum"></select></label><label>Beat note <select id="nbDen"><option value="4">quarter (/4)</option><option value="8">eighth (/8)</option></select></label></div>
+ <div class="row"><label>Tempo <input class="field" id="nbBpm" type="number" inputmode="numeric" min="30" max="320" value="100" style="width:90px"> bpm</label></div>
+ </details>
+ <div class="tools"><button class="btn red" id="nbGo">Start this beat</button><button class="btn" data-go="home">Back</button></div>
+</section>
+
+<section id="practice" class="label panel" hidden>
+ <h2>Meter practice</h2><p class="hint">A counting click for odd meters. The first beat of the bar is loudest, and each group starts a little louder.</p>
+ <div class="row" id="pPresets"></div>
+ <div class="pbeats" id="pBeats" aria-hidden="true"></div>
+ <p class="pcount" id="pCount"></p>
+ <div class="row"><label>Tempo <input type="range" id="pBpm" min="40" max="260" step="1"></label><output id="pBpmO"></output></div>
+ <div class="tools"><button class="btn red" id="pGo">Start</button><button class="btn" data-go="home">Back</button></div>
+ <details class="fine"><summary>Make your own</summary>
+ <div class="row"><label>Beats per bar <select id="pNum"></select></label><label>Beat note <select id="pDen"><option value="4">/4</option><option value="8">/8</option></select></label><label>Groups <input class="field" id="pGrp" style="width:100px" inputmode="numeric"></label></div>
+ </details>
+ <div class="msg" id="pMsg" role="status"></div>
+</section>
+
+<section id="guide" class="label panel guide" hidden>
+ <h2>How to use Cadence</h2>
+ <p class="hint">Tap a heading to open it. Everything you make saves on this phone as you go.</p>
+ <details open><summary>1. Start here</summary>
+ <p>The big button opens the <b>Studio</b>, where you make your beat. It says <b>Start a beat</b> when the Studio is empty and <b>Carry on</b> once you've made something.</p>
+ <p><b>New beat</b> starts fresh in any time signature. <b>Jazz demo</b> loads a finished 5/4 groove to play with. <b>Sampler</b> turns your own sounds into instruments. <b>Meter practice</b> is a counting click for odd meters. <b>Saved songs</b> keeps the beats you've kept.</p></details>
+ <details><summary>2. Play and stop</summary>
+ <p>In the Studio, the round match button plays and stops. <b>−</b> and <b>+</b> change the tempo. The time signature button, like <b>4/4</b>, opens Setup. <b>Click</b> turns the counting click on and off. <b>Undo</b> takes back your last change. <b>Home</b> brings you back to the title page.</p></details>
+ <details><summary>3. Drums</summary>
+ <p>Each row is a drum and each square is a step in time. Tap a square to add a hit and tap it again to clear it. Shaded blocks show how the bar is grouped, like 3+2 in 5/4. <b>Soft</b>, <b>Mid</b> and <b>Hard</b> set how hard the next hit is. Tap a drum's name to hear it.</p>
+ <button class="btn" data-show="drums">Show me the drums</button></details>
+ <details><summary>4. The 808 kick</summary>
+ <p>Under the drum grid is a deep 808 bass drum made right in the app. <b>Pitch</b> sets how low it booms, <b>Depth</b> how far it drops, <b>Decay</b> how long it rings and <b>Punch</b> how hard it hits.</p></details>
+ <details><summary>5. Piano, bass and lead</summary>
+ <p>Rows are notes, low at the bottom, and time runs left to right. Pick a <b>Note length</b>, then tap the grid to add a note. Tap a note to remove it. Tap the keys on the left to find notes by ear.</p>
+ <p>To play in live, tap <b>Rec</b> under the grid. You get a count-in, then play the keyboard and your notes snap to the beat. <b>Undo</b> takes back the whole take.</p>
+ <button class="btn" data-show="lead">Show me the lead</button></details>
+ <details><summary>6. Song</summary>
+ <p>A song is a chain of sections, like A A B A. The strip above the tabs shows them. Tap a letter to edit that section, and <b>+</b> to add one. Pick <b>Play song</b> to hear the whole chain, or <b>Loop</b> to repeat one section.</p>
+ <button class="btn" data-show="song">Show me the song</button></details>
+ <details><summary>7. Sampler</summary>
+ <p>Tap <b>Upload sound or video</b> to load a sound or a video, or <b>Record</b> to use the microphone. Drag <b>Start</b> and <b>End</b> to trim it. Then pick one:</p>
+ <ul><li><b>Add as drum pad</b> makes it a row on the Drums grid.</li><li><b>Chop into hits</b> makes a pad for each separate hit.</li><li><b>Play on keys</b> plays it across piano, bass or lead.</li></ul>
+ <button class="btn" data-show="sampler">Show me the sampler</button></details>
+ <details><summary>8. Setup</summary>
+ <p>Change the beats per bar and how they group, like 2+2+3 for 7/8. <b>Grid</b> sets the steps per beat, and 3 gives triplets. <b>Swing</b> pushes the off-beats late for a jazz feel. You can also set the bars and the <b>Room</b> echo.</p>
+ <button class="btn" data-show="setup">Show me setup</button></details>
+ <details><summary>9. Saving, sharing and starting over</summary>
+ <p>Your beat saves by itself. To keep a copy, use <b>Saved songs</b> in Setup. <b>Copy share link</b> makes a link that opens your beat on anyone's phone. <b>Save as audio</b> records it as a sound file.</p>
+ <p>To start again, tap <b>New beat</b>. To wipe everything, tap <b>Reset everything</b> at the bottom of the title page.</p></details>
+ <div class="tools"><button class="btn red" data-go="home">Back to the title page</button></div>
+</section>
+
+<div class="modal" id="modal" hidden role="dialog" aria-modal="true" aria-labelledby="mText"><div class="label mbox"><p id="mText"></p><div class="tools"><button class="btn danger" id="mOk"></button><button class="btn" id="mNo">Cancel</button></div></div></div>
+
+<div id="studio" hidden>
 <div class="strike" role="toolbar" aria-label="Transport">
+ <button class="chip" id="homeBtn"><img src="art/batch-4/icon-home.png" alt="" width="22" height="22">Home</button>
  <button class="play" id="play" aria-label="Play"><svg viewBox="0 0 24 24" id="playIco"><path d="M7 4l14 8-14 8z" fill="#012a28"/></svg></button>
  <div class="tempo"><button id="tdn" aria-label="Slower">−</button><input id="bpm" type="number" inputmode="numeric" min="30" max="320" aria-label="Tempo"><small>bpm</small><button id="tup" aria-label="Faster">+</button></div>
  <button class="chip" id="meterBtn" aria-label="Time signature"><span class="meter" id="meterTxt">5/4</span></button>
@@ -199,6 +303,7 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none}
 <nav class="tabs" role="tablist" id="tabs"></nav>
 <main class="label panel" id="panel"></main>
 <p class="foot">Instrument sounds are cut from GeneralUser GS 2.0.3 by S. Christian Collins. The demo is an original 5/4 groove over E♭ minor and B♭ minor 7; the lead lane is yours.</p>
+</div>
 </div>
 
 <script>
@@ -229,7 +334,7 @@ function demo(){
   h(1,'hat',70);h(3,'hat',72);h(3,'kick',45);if(b%2==0){h(0,'kick',58);h(2.5,'ghost',42)}else{h(4,'stick',72);h(4.5,'ghost',36)}}
  return songify(s)}
 let S;try{S=JSON.parse(localStorage.getItem('cadence.v1'))}catch(e){}
-if(!S||S.v!==1)S=demo();else S=songify(S);
+if(!S||S.v!==1)S=blank(4,4,100);else S=songify(S);
 const hist=[],histSong=[];let saveT;
 // which saved song is loaded right now (kept alongside undo so Undo puts it back too)
 let curSong=null;try{curSong=localStorage.getItem('cadence.song')}catch(e){}
@@ -534,7 +639,7 @@ function liveKeys(P,k,g){const D=LANES[k];REC.g=g;
  recUI();if(REC.on&&REC.k==k)ghosts()}
 setInterval(()=>{if(REC.on&&REC.held.size)ghosts()},90);
 const kTyping=e=>/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)||e.metaKey||e.ctrlKey||e.altKey;
-document.addEventListener('keydown',e=>{if(!LANES[tab]||!$('#kb')||kTyping(e))return;const key=e.key.toLowerCase();
+document.addEventListener('keydown',e=>{if($('#studio').hidden||!LANES[tab]||!$('#kb')||kTyping(e))return;const key=e.key.toLowerCase();
  if(key=='z'||key=='x'){REC.oct(key=='z'?-1:1);return}
  const i=KMAP.indexOf(key);if(i<0)return;e.preventDefault();if(e.repeat)return;const p=REC.base[tab]+i,D=LANES[tab];if(p<D.lo||p>D.hi)return;keyOn(p,evTime(e))});
 document.addEventListener('keyup',e=>{const i=KMAP.indexOf(e.key.toLowerCase());if(i<0||!LANES[tab])return;keyOff(REC.base[tab]+i,evTime(e))});
@@ -635,7 +740,7 @@ function setupView(P){
  <div class="row"><label>Bars <select id="bars">${[1,2,3,4,6,8].map(n=>`<option${n==S.bars?' selected':''}>${n}</option>`).join('')}</select></label>
  <label>Room <input type="range" id="rev" min="0" max=".7" step=".01" value="${S.rev}"></label></div></div>
  <h2 style="margin-top:10px">Your pattern</h2><p class="hint">Copy the pattern to keep it or send it, and paste one back in to load it. A share link opens the pattern straight in Cadence.</p>
- <div class="tools" style="margin:0 0 8px"><button class="btn mus" id="copy">Copy pattern</button><button class="btn mus" id="share">Copy share link</button><button class="btn" id="load2">Load pasted pattern</button><button class="btn" id="saveJ" hidden>Save pattern file</button><button class="btn red" id="reset">Back to the demo</button></div>
+ <div class="tools" style="margin:0 0 8px"><button class="btn mus" id="copy">Copy pattern</button><button class="btn mus" id="share">Copy share link</button><button class="btn" id="load2">Load pasted pattern</button><button class="btn" id="saveJ" hidden>Save pattern file</button><button class="btn red" id="reset">Start a new beat</button></div>
  <textarea id="pat" placeholder="Paste a pattern or a share link here" aria-label="Pattern text"></textarea><div class="msg" id="smsg" role="status"></div>
  <h2 style="margin-top:18px">Saved songs</h2><p class="hint">Keep as many patterns as you like on this device and come back to them any time.</p>
  <div class="row" id="songCur" hidden><span>Loaded: <b id="songCurName"></b></span><button class="btn red" id="songUpd">Save changes</button></div>
@@ -665,7 +770,7 @@ function setupView(P){
  $('#load2').onclick=async()=>{const v=$('#pat').value.trim();let n;
   try{n=v.includes('#p=')?await unpackPat(v.slice(v.indexOf('#p=')+3)):clean(JSON.parse(v))}catch(e){m(e=='nozip'?'This browser cannot open that link. Try another browser.':'That text is not a Cadence pattern.');return}
   snap();retime(()=>{S=n});curSong=null;saveCur();setBus();changed();sync();m('Pattern loaded.')};
- $('#reset').onclick=()=>{snap();retime(()=>{S=demo()});curSong=null;saveCur();setBus();changed();sync();m('The demo is back. Undo brings your pattern back.')};
+ $('#reset').onclick=()=>go('newbeat');
  window.claude&&window.claude.use&&window.claude.use('downloads').then(dl=>{if(!dl||!$('#saveJ'))return;$('#saveJ').hidden=false;$('#saveJ').onclick=()=>dl.save({filename:'cadence-pattern.json',data:JSON.stringify(S,null,1)}).then(()=>m('Saved.'),e=>m(e&&e.code=='declined'?'Not saved.':'Saving is not available here.'))}).catch(()=>{});
  // saved songs
  const sm=t=>{const e=$('#songMsg');if(e)e.textContent=t};
@@ -716,7 +821,7 @@ async function packPat(obj){const bytes=new TextEncoder().encode(JSON.stringify(
 async function unpackPat(data){data=String(data).trim();const dot=data.indexOf('.'),ver=data.slice(0,dot);let u=b64d(data.slice(dot+1));
  if(ver=='1'){if(!window.DecompressionStream)throw 'nozip';u=await pipe(u,new DecompressionStream('deflate-raw'))}else if(ver!='0')throw 0;
  return clean(JSON.parse(new TextDecoder().decode(u)))}
-function clearHash(){try{history.replaceState(null,'',location.pathname+location.search)}catch(e){location.hash=''}}
+function clearHash(){try{history.replaceState(history.state,'',location.pathname+location.search)}catch(e){location.hash=''}}
 function note(t){let n=$('#note');if(!n){n=document.createElement('div');n.id='note';n.className='toast';n.setAttribute('role','status');document.body.append(n)}
  n.textContent=t;clearTimeout(n._t);requestAnimationFrame(()=>requestAnimationFrame(()=>n.classList.add('on')));n._t=setTimeout(()=>n.classList.remove('on'),4000)}
 async function checkHash(){if(!location.hash.startsWith('#p='))return;let pat;
@@ -728,8 +833,8 @@ async function checkHash(){if(!location.hash.startsWith('#p='))return;let pat;
  const close=()=>{clearHash();a.classList.remove('on');setTimeout(()=>a.remove(),450)};
  $('#askNo').onclick=close;
  $('#askYes').onclick=()=>{close();
-  if(JSON.stringify(S)!==JSON.stringify(demo())&&!addSong('Before shared link ('+new Date().toLocaleString(undefined,{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})+')',S)){note('Your pattern could not be saved first, so the shared one was not loaded.');return}
-  snap();retime(()=>{S=pat});curSong=null;saveCur();setBus();changed();sync();note('Shared pattern loaded. Undo or Saved songs bring yours back.')}}
+  if(!isEmpty()&&JSON.stringify(S)!==JSON.stringify(demo())&&!addSong('Before shared link ('+new Date().toLocaleString(undefined,{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})+')',S)){note('Your pattern could not be saved first, so the shared one was not loaded.');return}
+  snap();retime(()=>{S=pat});curSong=null;saveCur();setBus();changed();sync();note('Shared pattern loaded. Undo or Saved songs bring yours back.');go('studio')}}
 
 // ---------- saved songs: localStorage 'cadence.songs' = [{id,name,saved,S}]
 const SK='cadence.songs';let renaming=null,armed=null,armT;
@@ -879,12 +984,72 @@ $('#tup').onclick=()=>{retime(()=>S.bpm=Math.min(320,S.bpm+2));$('#bpm').value=S
 $('#meterBtn').onclick=()=>{tab='setup';tabs();view();$('#panel').scrollIntoView({behavior:'smooth',block:'start'})};
 $('#click').onclick=()=>{S.click=!S.click;changed();sync()};
 $('#undo').onclick=()=>{recStop();const h=hist.pop();if(!h)return;curSong=histSong.pop()??null;saveCur();retime(()=>S=JSON.parse(h));setBus();changed();sync()};
-document.addEventListener('keydown',e=>{if(e.code=='Space'&&!/INPUT|TEXTAREA|SELECT|BUTTON/.test(e.target.tagName)){e.preventDefault();playing?stop():start()}});
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&playing)stop()});
+document.addEventListener('keydown',e=>{if(e.key=='Escape'&&!$('#modal').hidden){$('#mNo').click();return}if(e.code=='Space'&&!$('#studio').hidden&&!/INPUT|TEXTAREA|SELECT|BUTTON/.test(e.target.tagName)){e.preventDefault();playing?stop():start()}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(playing)stop();pStop()}});
 {let r=7;const rnd=()=>(r=(r*16807)%2147483647)/2147483647;let d='';for(let i=0;i<70;i++){const x=rnd()*400,y=rnd()*400,l=8+rnd()*60,an=(-.5+rnd()*.35)*Math.PI;d+=`<path d='M${x.toFixed(1)} ${y.toFixed(1)}l${(Math.cos(an)*l).toFixed(1)} ${(Math.sin(an)*l).toFixed(1)}' stroke='%23${rnd()<.6?'f5dbae':'000000'}' stroke-opacity='${(.05+rnd()*.12).toFixed(2)}' stroke-width='${(.4+rnd()*.9).toFixed(1)}'/>`}
  document.documentElement.style.setProperty('--scr',`url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='400' height='400' fill='none' stroke-linecap='round'>${d}</svg>")`)}
 let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(tab=='sampler')wave()},150)});
 tabs();sync();loadSamps();
+// ---------- title page, modes and guide
+function blank(num,den,bpm){return songify({v:1,bpm,num,den,group:defGroup(num),spb:2,swing:.5,bars:2,rev:.2,click:true,k808:Object.assign({},DEF808),
+ lanes:{piano:{inst:'piano',vol:.8,mute:false,notes:[]},bass:{inst:'bass',vol:.9,mute:false,notes:[]},lead:{inst:'sax',vol:.8,mute:false,notes:[]}},
+ drumRows:['chh','ohh','snare','kick','k808'],hits:[]})}
+function isEmpty(){const has=x=>x&&(x.hits&&x.hits.length||Object.values(x.notes||{}).some(n=>n&&n.length));
+ return !S.hits.length&&!Object.values(S.lanes).some(l=>l.notes.length)&&!(S.sec||[]).some(has)}
+const VIEWS=['home','studio','newbeat','practice','guide'];let view_='home';
+function show(v){if(!VIEWS.includes(v))v='home';view_=v;for(const id of VIEWS)$('#'+id).hidden=id!=v;
+ if(v!='studio'&&playing)stop();if(v!='practice')pStop();
+ if(v=='home'){const e=isEmpty();$('#mainTxt').textContent=e?'Start a beat':'Carry on';$('#contTxt').textContent=e?'Tap squares, then tap play':'Your beat in '+S.num+'/'+S.den}
+ else $('#homeMsg').textContent='';
+ if(v=='studio'){tabs();sync()}if(v=='newbeat')nbInit();if(v=='practice')pInit();scrollTo(0,0)}
+// views live in history state, not the hash, because #p= is the share link
+function go(v){if(v!=view_){try{history.pushState({v},'')}catch(e){}}show(v)}
+addEventListener('popstate',e=>{if($('#modal').hidden)show(e.state&&e.state.v||'home');else{$('#mNo').click();try{history.pushState({v:view_},'')}catch(x){}}});
+function modal(text,ok){return new Promise(res=>{$('#mText').textContent=text;$('#mOk').textContent=ok;$('#modal').hidden=false;$('#mOk').focus();
+ const end=v=>{$('#modal').hidden=true;res(v)};$('#mOk').onclick=()=>end(true);$('#mNo').onclick=()=>end(false)})}
+async function replaceBeat(fn){if(!isEmpty()&&!await modal('This replaces the beat you have now. Undo in the Studio brings it back.','Replace it'))return false;
+ snap();retime(fn);curSong=null;saveCur();setBus();changed();return true}
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-go],[data-show]');if(!b)return;unlock();
+ if(b.dataset.show){tab=b.dataset.show;go('studio');return}
+ const g=b.dataset.go;
+ if(g=='demo'){if(await replaceBeat(()=>{S=demo()})){tab='drums';go('studio')}return}
+ if(g=='sampler'){tab='sampler';go('studio');return}
+ if(g=='songs'){tab='setup';go('studio');const l=$('#songs');if(l)(l.previousElementSibling||l).scrollIntoView({block:'center'});return}
+ go(g)});
+$('#homeBtn').onclick=()=>go('home');
+// new beat
+const PRE=[[4,4],[3,4],[5,4],[6,8],[7,8],[9,8]];
+function nbInit(){$('#nbNum').innerHTML=Array.from({length:14},(_,i)=>i+2).map(n=>`<option${n==4?' selected':''}>${n}</option>`).join('');$('#nbDen').value='4';
+ $('#presets').innerHTML=PRE.map(([n,d])=>`<button class="chip" data-n="${n}" data-d="${d}" aria-pressed="false"><span class="meter">${n}/${d}</span></button>`).join('');
+ const mark=()=>{for(const c of $('#presets').children){const on=c.dataset.n==$('#nbNum').value&&c.dataset.d==$('#nbDen').value;c.classList.toggle('on',on);c.setAttribute('aria-pressed',on)}};
+ for(const c of $('#presets').children)c.onclick=()=>{$('#nbNum').value=c.dataset.n;$('#nbDen').value=c.dataset.d;mark()};
+ $('#nbNum').onchange=$('#nbDen').onchange=mark;mark()}
+$('#nbGo').onclick=async()=>{const n=+$('#nbNum').value,d=+$('#nbDen').value,t=Math.max(30,Math.min(320,+$('#nbBpm').value||100));
+ if(await replaceBeat(()=>{S=blank(n,d,t)})){tab='drums';go('studio')}};
+// reset everything: the beat, saved songs and every sound added; badges stay
+$('#resetAll').onclick=async()=>{if(!await modal('Delete your beat, your saved songs and every sound you have uploaded or recorded? Your badges stay. This cannot be undone.','Delete everything'))return;
+ stop();for(const k of ['cadence.v1','cadence.song','cadence.songs'])try{localStorage.removeItem(k)}catch(e){}
+ const db=await dbp;if(db){try{db.transaction('samples','readwrite').objectStore('samples').clear()}catch(e){}}
+ for(const k in USER)delete USER[k];uid=0;raw=null;hist.length=0;histSong.length=0;curSong=null;S=blank(4,4,100);setBus();changed();tab='drums';
+ show('home');$('#homeMsg').textContent='Everything is cleared.'};
+// meter practice
+let pPlay=false,pTimer=null,pNext=0,pBeat=0,pQ=[],pN=5,pD=4,pG=[3,2],pT=120;
+const PPRE=[[5,4,[3,2]],[7,8,[2,2,3]],[7,4,[4,3]],[9,8,[2,2,2,3]],[11,8,[3,3,3,2]],[6,8,[3,3]]];
+function pInit(){$('#pNum').innerHTML=Array.from({length:14},(_,i)=>i+2).map(n=>`<option${n==pN?' selected':''}>${n}</option>`).join('');$('#pDen').value=pD;$('#pGrp').value=pG.join('+');$('#pBpm').value=pT;$('#pBpmO').textContent=pT+' bpm';
+ $('#pPresets').innerHTML=PPRE.map(([n,d,g],i)=>`<button class="chip${n==pN&&d==pD&&g.join()==pG.join()?' on':''}" data-i="${i}"><span class="meter">${n}/${d}</span> ${g.join('+')}</button>`).join('');
+ for(const c of $('#pPresets').children)c.onclick=()=>{const was=pPlay;pStop();const[n,d,g]=PPRE[c.dataset.i];pN=n;pD=d;pG=g.slice();pInit();if(was)$('#pGo').click()};
+ $('#pNum').onchange=e=>{pStop();pN=+e.target.value;pG=defGroup(pN);pInit()};$('#pDen').onchange=e=>{pD=+e.target.value};
+ $('#pGrp').onchange=e=>{const g=e.target.value.split(/[^0-9]+/).map(Number).filter(Boolean);if(g.reduce((a,b)=>a+b,0)==pN){pStop();pG=g;$('#pMsg').textContent='';pDraw()}else $('#pMsg').textContent='The groups need to add up to '+pN+'.'};
+ $('#pBpm').oninput=e=>{pT=+e.target.value;$('#pBpmO').textContent=pT+' bpm'};pDraw()}
+function pDraw(){let i=0;$('#pBeats').innerHTML=pG.map(g=>'<span class="grp">'+Array.from({length:g},(_,j)=>`<i data-b="${i++}" class="${j==0?'g':''}${i==1?' b1':''}">${j+1}</i>`).join('')+'</span>').join('');$('#pCount').textContent=''}
+const pStarts=()=>{const s=new Set;let a=0;for(const g of pG){s.add(a);a+=g}return s};
+function pTick(){const st=pStarts();while(pNext<ctx.currentTime+.12){clickAt(pNext,pBeat==0?2:st.has(pBeat)?1:0);pQ.push([pNext,pBeat]);pNext+=60/pT;pBeat=(pBeat+1)%pN}}
+function pAnim(){if(!pPlay)return;let b=null;while(pQ.length&&pQ[0][0]<=ctx.currentTime)b=pQ.shift()[1];
+ if(b!=null){for(const el of $('#pBeats').querySelectorAll('i'))el.classList.toggle('on',+el.dataset.b==b);const el=$('#pBeats').querySelector(`i[data-b="${b}"]`);$('#pCount').textContent=el?el.textContent:''}
+ requestAnimationFrame(pAnim)}
+function pStop(){pPlay=false;clearInterval(pTimer);pQ=[];if($('#pGo')){$('#pGo').textContent='Start';for(const el of $('#pBeats').querySelectorAll('i'))el.classList.remove('on');$('#pCount').textContent=''}}
+$('#pGo').onclick=()=>{unlock();if(pPlay){pStop();return}if(pG.reduce((a,b)=>a+b,0)!=pN)pG=defGroup(pN);pDraw();pPlay=true;pBeat=0;pNext=ctx.currentTime+.1;pTick();pTimer=setInterval(pTick,25);$('#pGo').textContent='Stop';pAnim()};
+try{history.replaceState({v:'home'},'')}catch(e){}show('home');
 checkHash();addEventListener('hashchange',checkHash);
 }
 </script>

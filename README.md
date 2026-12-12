@@ -1,7 +1,9 @@
 # Cadence
 
-A pocket music studio for the phone that runs in the browser: a drum step sequencer, piano rolls for piano, bass and a lead line, and sampled instruments in any time signature. It opens on an original cool-jazz groove in 5/4.
+A pocket music studio for the phone that runs in the browser: a drum step sequencer, piano rolls for piano, bass and a lead line, and sampled instruments in any time signature. It opens on a simple title page: one big button to start or carry on a beat, and short links to everything else.
 
+- Title page: Start a beat / Carry on, New beat in any time signature (4/4, 3/4, 5/4, 6/8, 7/8, 9/8 or your own), Jazz demo (an original cool-jazz groove in 5/4), Sampler, Meter practice, Saved songs, a How to use guide, and Reset everything with a confirm
+- Meter practice: a counting click that lights each beat, with presets such as 5/4 3+2, 7/8 2+2+3 and 11/8, or your own grouping
 - Time signatures from 2 to 15 beats, quarter or eighth beat, with groupings such as 3+2 or 2+2+3
 - Swing, triplet grid, up to 8 bars, metronome click, undo
 - Sampled grand piano, upright bass, alto sax, vibraphone and a jazz kit
