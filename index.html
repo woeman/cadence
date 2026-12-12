@@ -30,7 +30,7 @@ button{cursor:pointer}
 .wrap{max-width:1100px;margin:0 auto;padding:12px max(12px,env(safe-area-inset-left)) 28px}
 .label{background:var(--char);background-image:var(--scr,none),var(--grain);border-radius:4px;position:relative;box-shadow:0 0 0 1.5px rgba(236,228,214,.16),0 10px 30px rgba(0,0,0,.45)}
 /* flame header */
-.hero{position:relative;overflow:hidden;min-height:190px;padding:22px 18px 18px;display:flex;flex-direction:column;justify-content:flex-end;background:radial-gradient(ellipse 70% 90% at 78% 110%,rgba(255,106,31,.32),transparent 65%),var(--char);background-image:radial-gradient(ellipse 70% 90% at 78% 110%,rgba(255,106,31,.3),transparent 65%),var(--scr,none),var(--grain)}
+.hero{position:relative;overflow:hidden;min-height:150px;padding:22px 18px 18px;display:flex;flex-direction:column;justify-content:flex-end;background:radial-gradient(ellipse 70% 90% at 78% 110%,rgba(255,106,31,.32),transparent 65%),var(--char);background-image:radial-gradient(ellipse 70% 90% at 78% 110%,rgba(255,106,31,.3),transparent 65%),var(--scr,none),var(--grain)}
 .hero .fire{position:absolute;right:-6%;bottom:-4px;height:118%;width:auto;max-width:78%;pointer-events:none}
 .word{position:relative;font:400 clamp(46px,13vw,76px)/.95 "Rubik Distressed","Archivo Narrow",sans-serif;margin:0;background:linear-gradient(180deg,#fff1c9 0,var(--fl) 38%,var(--emb) 70%,var(--red));-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 0 rgba(0,0,0,.6)) drop-shadow(0 0 18px rgba(255,106,31,.35))}
 .sub{position:relative;margin:8px 0 0;font-weight:600;font-size:15px;line-height:1.3;color:var(--bone);max-width:28ch;text-shadow:0 1px 2px #000}
@@ -107,11 +107,13 @@ textarea{width:100%;min-height:90px;border:1.5px solid rgba(236,228,214,.35);bor
 @media(prefers-reduced-motion:reduce){.flk,#blaze{animation:none!important;transition:none!important}.recbtn.live{animation:none}}
 @media(min-width:760px){.hero{min-height:240px;padding:28px}.hero .fire{right:2%;max-width:60%}.panel{padding:20px}}
 .home{margin-top:14px}
-.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:10px}
-.card{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;min-height:92px;padding:14px 16px;border-radius:6px;border:1.5px solid rgba(236,228,214,.22);background:var(--char);background-image:var(--scr,none),var(--grain);color:var(--bone);box-shadow:0 8px 22px rgba(0,0,0,.4)}
-.card b{font:400 26px/1.05 "Rubik Distressed","Archivo Narrow",sans-serif;color:var(--fl)}
-.card span{font-size:15px;color:#c9c0b2}
-.card:active,.card:hover{border-color:var(--emb);box-shadow:0 0 0 1px var(--emb),0 0 20px rgba(255,106,31,.25)}
+.go{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:100%;min-height:120px;border-radius:10px;border:2px solid #120a06;background:radial-gradient(circle at 50% 30%,#ffd27a,var(--emb) 60%,var(--red));color:#160b05;box-shadow:0 0 0 3px rgba(255,106,31,.25),0 0 28px rgba(255,106,31,.4)}
+.go b{font:400 38px/1 "Rubik Distressed","Archivo Narrow",sans-serif}.go span{font-weight:700;font-size:16px;opacity:.85}
+.go:active{transform:scale(.98)}
+.more{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.row2{min-height:56px;border-radius:8px;border:1.5px solid rgba(236,228,214,.25);background:var(--char);background-image:var(--scr,none),var(--grain);color:var(--bone);font-weight:700;font-size:17px}
+.row2.wide{grid-column:1/-1}.row2:active{border-color:var(--emb)}
+.linkbtn{display:block;margin:18px auto 0;background:none;border:0;color:#b0a79a;text-decoration:underline;font-size:15px;min-height:44px}
 .btn.danger{background:transparent;border-color:#e0453a;color:#ff8a7a}
 .home>.btn.danger{margin-top:16px}
 #newbeat,#practice,#guide{margin-top:14px}
@@ -151,20 +153,20 @@ textarea{width:100%;min-height:90px;border:1.5px solid rgba(236,228,214,.35);bor
   <g fill="#ffc23d"><circle cx="214" cy="70" r="2.4" class="flk b"/><circle cx="96" cy="58" r="1.8" class="flk"/><circle cx="238" cy="118" r="1.6" class="flk c"/><circle cx="72" cy="104" r="1.4" class="flk b"/></g>
  </svg>
  <h1 class="word">Cadence</h1>
- <p class="sub">A pocket studio for odd meters. Strike the flame to play. <b>No. 5/4</b></p>
+ <p class="sub">A pocket beat studio.</p>
 </header>
 
 <section id="home" class="home" aria-label="Cadence home">
- <div class="cards">
-  <button class="card" data-go="newbeat"><b>New beat</b><span>Start from nothing in any time signature: 4/4, 3/4, 5/4, 7/8 and more.</span></button>
-  <button class="card" data-go="studio"><b>Studio</b><span id="contTxt">Make a loop with drums, piano, bass and a lead line.</span></button>
-  <button class="card" data-go="demo"><b>Jazz demo in 5/4</b><span>Hear a finished cool-jazz groove and play your own melody over it.</span></button>
-  <button class="card" data-go="sampler"><b>Sampler</b><span>Upload or record a sound, then play it as a drum or across the keys.</span></button>
-  <button class="card" data-go="practice"><b>Meter practice</b><span>A counting click that shows how odd meters like 5/4 and 7/8 feel.</span></button>
-  <button class="card" data-go="guide"><b>How to use Cadence</b><span>A step-by-step guide to every part of the app.</span></button>
+ <button class="go" id="mainGo" data-go="studio"><b id="mainTxt">Start a beat</b><span id="contTxt">Tap squares, then tap play</span></button>
+ <div class="more">
+  <button class="row2" data-go="newbeat">New beat</button>
+  <button class="row2" data-go="demo">Jazz demo</button>
+  <button class="row2" data-go="sampler">Sampler</button>
+  <button class="row2" data-go="practice">Meter practice</button>
+  <button class="row2 wide" data-go="guide">How to use Cadence</button>
  </div>
  <div class="msg" id="homeMsg" role="status"></div>
- <button class="btn danger" id="resetAll">Reset everything</button>
+ <button class="linkbtn" id="resetAll">Reset everything</button>
 </section>
 
 <section id="newbeat" class="label panel" hidden>
@@ -190,7 +192,7 @@ textarea{width:100%;min-height:90px;border:1.5px solid rgba(236,228,214,.35);bor
  <h2>How to use Cadence</h2>
  <p class="hint">Cadence is a pocket studio for making loops on your phone. Everything you make is saved on this device as you go.</p>
  <h3>1. The title page</h3>
- <p><b>New beat</b> starts an empty loop in the time signature you pick. <b>Studio</b> opens the loop you're working on. <b>Jazz demo in 5/4</b> loads a finished groove to learn from. <b>Sampler</b> turns your own sounds into instruments. <b>Meter practice</b> is a counting click for odd meters. <b>Reset everything</b> deletes your loop and your sounds.</p>
+ <p>The big button opens the Studio: <b>Start a beat</b> when it is empty, <b>Carry on</b> once you have made something. <b>New beat</b> starts fresh in any time signature. <b>Jazz demo</b> loads a finished 5/4 groove to learn from. <b>Sampler</b> turns your own sounds into instruments. <b>Meter practice</b> is a counting click for odd meters. <b>Reset everything</b> deletes your beat and your sounds.</p>
  <h3>2. Playing the loop</h3>
  <p>In the Studio, the round flame button plays and stops the loop. Use <b>−</b> and <b>+</b> to change the tempo, or type a number. The time signature button, like <b>4/4</b>, opens Setup. <b>Click</b> turns the counting click on and off. <b>Undo</b> takes back your last change. <b>Home</b> brings you back here.</p>
  <h3>3. Drums</h3>
@@ -578,7 +580,7 @@ const isEmpty=()=>!S.hits.length&&!Object.values(S.lanes).some(l=>l.notes.length
 const VIEWS=['home','studio','newbeat','practice','guide'];
 function show(v){if(!VIEWS.includes(v))v='home';for(const id of VIEWS)$('#'+id).hidden=id!=v;
  if(v!='studio'&&playing)stop();if(v!='practice')pStop();
- if(v=='home')$('#contTxt').textContent=isEmpty()?'Make a loop with drums, piano, bass and a lead line.':'Carry on with your beat in '+S.num+'/'+S.den+' at '+S.bpm+' bpm.';
+ if(v=='home'){const e=isEmpty();$('#mainTxt').textContent=e?'Start a beat':'Carry on';$('#contTxt').textContent=e?'Tap squares, then tap play':'Your beat in '+S.num+'/'+S.den}
  if(v=='studio'){tabs();sync()}if(v=='newbeat')nbInit();if(v=='practice')pInit();scrollTo(0,0)}
 function go(v){if(v!=cur()){try{history.pushState(null,'',v=='home'?location.pathname+location.search:'#'+v)}catch(e){}}show(v)}
 const cur=()=>(location.hash||'#home').slice(1);
@@ -608,7 +610,7 @@ $('#resetAll').onclick=async()=>{if(!await modal('Delete your beat and every sou
  stop();try{localStorage.removeItem('cadence.v1')}catch(e){}
  const db=await dbp;if(db){try{db.transaction('samples','readwrite').objectStore('samples').clear()}catch(e){}}
  for(const k in USER)delete USER[k];uid=0;raw=null;hist.length=0;S=blank(4,4,100);setBus();changed();tab='drums';
- $('#homeMsg').textContent='Everything is cleared. Tap New beat when you are ready.';show('home')};
+ $('#homeMsg').textContent='Everything is cleared.';show('home')};
 // meter practice
 let pPlay=false,pTimer=null,pNext=0,pBeat=0,pQ=[],pN=5,pD=4,pG=[3,2],pT=120;
 const PPRE=[[5,4,[3,2]],[7,8,[2,2,3]],[7,4,[4,3]],[9,8,[2,2,2,3]],[11,8,[3,3,3,2]],[6,8,[3,3]]];
