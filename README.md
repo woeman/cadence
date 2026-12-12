@@ -6,6 +6,7 @@ A pocket music studio for the phone that runs in the browser: a drum step sequen
 - Meter practice: a counting click that lights each beat, with presets such as 5/4 3+2, 7/8 2+2+3 and 11/8, or your own grouping
 - Time signatures from 2 to 15 beats, quarter or eighth beat, with groupings such as 3+2 or 2+2+3
 - Swing, triplet grid, up to 8 bars, metronome click, undo
+- Clear track: a button at the top of each track (drums, piano, bass, lead) wipes that track in every section and puts its sound back to how a new beat starts, after a confirm. Undo brings it back
 - Sampled grand piano, upright bass, alto sax, vibraphone and a jazz kit
 - Sampler: upload a sound or a video (MP4, M4A, MP3, WAV) or record one, trim it or chop it into hits, and use it as a drum pad on the beat grid or play it across the keys. Uploaded sounds are kept on the device.
 - Built-in 808 kick, synthesised in the browser, with pitch, depth, decay and punch controls
