@@ -209,6 +209,49 @@ try {
   check((await p2.$$eval('#secbar [data-sec]', b => b.map(x => x.dataset.sec).join(''))) === 'A', 'an old saved pattern opens as section A');
   await p2.close();
 
+  // Groove maker: spawn a funky 7/8 groove on vibes, double bass and drums, respawn it, and check many meters and styles
+  await page.click('#homeBtn');
+  await page.waitForSelector('#home', { state: 'visible' });
+  await page.click('#home [data-go="groove"]');
+  await page.click('#gMeters [data-n="7"][data-d="8"]');
+  await page.click('#gStyles [data-s="funk"]');
+  await page.click('#gGo');
+  if (await page.isVisible('#modal')) await page.click('#mOk');
+  await page.waitForSelector('#studio', { state: 'visible' });
+  await page.waitForTimeout(400);
+  let gs = await page.evaluate(() => JSON.parse(localStorage.getItem('cadence.v1') || '{}'));
+  check((await page.textContent('#meterTxt')) === '7/8' && gs.num === 7 && gs.den === 8, 'Groove maker spawns a groove in 7/8');
+  check(gs.lanes.piano.inst === 'vibes' && gs.lanes.bass.inst === 'bass' && gs.lanes.lead.inst === 'vibes' && gs.hits.length > 8 && gs.lanes.piano.notes.length > 0 && gs.lanes.bass.notes.length > 0, 'the groove is vibes, double bass and drums, with notes and hits');
+  const firstHits = JSON.stringify(gs.hits);
+  await page.click('#grooveBtn');
+  check(!(await page.isVisible('#modal')), 'the Groove chip swaps an untouched groove without asking');
+  await page.waitForTimeout(400);
+  gs = await page.evaluate(() => JSON.parse(localStorage.getItem('cadence.v1') || '{}'));
+  check(JSON.stringify(gs.hits) !== firstHits && gs.num === 7 && gs.den === 8, 'the Groove chip spawns a different groove in the same meter');
+  await page.click('#undo');
+  await page.waitForTimeout(400);
+  gs = await page.evaluate(() => JSON.parse(localStorage.getItem('cadence.v1') || '{}'));
+  check(JSON.stringify(gs.hits) === firstHits, 'Undo brings the last groove back');
+  const sweep = await page.evaluate(() => {
+    const bad = []; let n = 0;
+    for (const den of [4, 8]) for (let num = 2; num <= 13; num++) for (const style of ['any', 'funk', 'jazzfunk', 'latin', 'swing', 'soul', 'afro', 'neo']) for (const form of ['loop', 'aaba']) {
+      const g = window.cadenceGroove({ num, den, style, form, feel: n % 3, bars: n % 2 ? 2 : 4, tune: true, seed: n + 1 }); n++;
+      const s = g.S, secs = s.sec;
+      const grp = s.group.reduce((a, b) => a + b, 0) === num;
+      for (const c of secs) {
+        const len = num * c.bars;
+        const onGrid = x => Math.abs(x * s.spb - Math.round(x * s.spb)) < 1e-6;
+        if (!grp || s.num !== num || s.den !== den) bad.push(`${num}/${den} ${style}: meter`);
+        if (!c.hits.length || !c.notes.piano.length || !c.notes.bass.length) bad.push(`${num}/${den} ${style}: empty`);
+        if (c.hits.some(h => !onGrid(h.t) || h.t < 0 || h.t >= len)) bad.push(`${num}/${den} ${style}: hit off grid`);
+        for (const k of ['piano', 'bass', 'lead']) if (c.notes[k].some(x => !onGrid(x.t) || x.t < 0 || x.t + x.d > len + 1e-6 || x.d <= 0)) bad.push(`${num}/${den} ${style}: ${k} note off grid`);
+        if (c.notes.bass.some(x => x.p < 28 || x.p > 55)) bad.push(`${num}/${den} ${style}: bass range`);
+      }
+    }
+    return { n, bad: bad.slice(0, 5) };
+  });
+  check(sweep.bad.length === 0, `${sweep.n} spawned grooves across 2/4 to 13/8 and every style sit on the grid` + (sweep.bad.length ? ': ' + sweep.bad.join('; ') : ''));
+
   // Title page modes: new beat in 7/8, meter practice, the guide, and Reset everything
   await page.click('#homeBtn');
   await page.waitForSelector('#home', { state: 'visible' });
@@ -233,7 +276,7 @@ try {
   await page.waitForSelector('#home', { state: 'visible' });
   check(true, 'the phone back button returns to the title page');
   await page.click('#home [data-go="guide"]');
-  check((await page.$$eval('#guide details', d => d.length)) >= 9, 'the guide has a section for each part of the app');
+  check((await page.$$eval('#guide details', d => d.length)) >= 10, 'the guide has a section for each part of the app');
   await page.click('#guide summary:text-is("6. Song")');
   await page.click('#guide [data-show="song"]');
   await page.waitForSelector('#studio', { state: 'visible' });

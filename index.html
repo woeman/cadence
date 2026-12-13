@@ -187,6 +187,7 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none}
 .row2 img{width:28px;height:28px;flex:none}
 .row2 .gl{width:28px;height:28px;flex:none;display:grid;place-items:center;border:2px solid var(--bone);border-radius:50%;font:700 18px/1 "Archivo Narrow",sans-serif;font-style:normal;color:var(--fl)}
 .row2:active{border-color:var(--emb)}
+.row2.wide{grid-column:1/-1}.row2 small{display:block;font-weight:500;font-size:14px;color:var(--ash);margin-top:2px}
 .linkbtn{display:block;margin:18px auto 0;background:none;border:0;color:var(--ash);text-decoration:underline;font-size:15px;min-height:44px}
 .btn.danger{background:transparent;border-color:#e0644a;color:#ff9b86}
 .trackhead{display:flex;align-items:center;justify-content:space-between;gap:8px 12px;flex-wrap:wrap;margin:0 0 8px}.trackhead h2{margin:0}
@@ -223,6 +224,7 @@ details.fine{margin:6px 0}details.fine summary{min-height:44px;display:flex;alig
 <section id="home" class="home" aria-label="Cadence home">
  <button class="go" id="mainGo" data-go="studio"><b id="mainTxt">Start a beat</b><span id="contTxt">Tap squares, then tap play</span></button>
  <div class="more">
+  <button class="row2 wide" data-go="groove"><i class="gl" aria-hidden="true">✦</i><span>Groove maker<small>Spawn a funky groove on vibes, double bass and drums in any time signature</small></span></button>
   <button class="row2" data-go="newbeat"><i class="gl" aria-hidden="true">+</i>New beat</button>
   <button class="row2" data-go="demo"><i class="gl" aria-hidden="true">♪</i>Jazz demo</button>
   <button class="row2" data-go="sampler"><img src="art/icons/sounds.webp" alt="" width="28" height="28">Sampler</button>
@@ -242,6 +244,23 @@ details.fine{margin:6px 0}details.fine summary{min-height:44px;display:flex;alig
  <div class="row"><label>Tempo <input class="field" id="nbBpm" type="number" inputmode="numeric" min="30" max="320" value="100" style="width:90px"> bpm</label></div>
  </details>
  <div class="tools"><button class="btn red" id="nbGo">Start this beat</button><button class="btn" data-go="home">Back</button></div>
+</section>
+
+<section id="groove" class="label panel" hidden>
+ <h2>Groove maker</h2><p class="hint">Pick a time signature and a style, then spawn. You get a fresh groove on vibraphone, double bass and drums, ready to play and edit like any beat. Every spawn is different, so keep going until one grabs you.</p>
+ <h3>Time signature</h3>
+ <div class="row" id="gMeters"></div>
+ <details class="fine"><summary>Something else</summary>
+ <div class="row"><label>Beats per bar <select id="gNum"></select></label><label>Beat note <select id="gDen"><option value="4">quarter (/4)</option><option value="8">eighth (/8)</option></select></label><label>Groups <input class="field" id="gGrp" style="width:100px" inputmode="numeric"></label></div>
+ </details>
+ <h3>Style</h3>
+ <div class="row" id="gStyles"></div>
+ <h3>Feel</h3>
+ <div class="row"><span class="seg big" id="gFeel"><button data-v="0">Laid back</button><button data-v="1">In the pocket</button><button data-v="2">Busy</button></span></div>
+ <div class="row"><label>Length <span class="seg big" id="gBars"><button data-v="2">2 bars</button><button data-v="4">4 bars</button></span></label><label>Form <span class="seg big" id="gForm"><button data-v="loop">Loop</button><button data-v="aaba">A A B A</button></span></label></div>
+ <div class="row"><button class="chip" id="gTune" aria-pressed="true">Vibes tune on top</button></div>
+ <div class="tools"><button class="btn red" id="gGo">Spawn a groove</button><button class="btn" data-go="home">Back</button></div>
+ <div class="msg" id="gMsg" role="status"></div>
 </section>
 
 <section id="practice" class="label panel" hidden>
@@ -288,6 +307,10 @@ details.fine{margin:6px 0}details.fine summary{min-height:44px;display:flex;alig
  <details><summary>9. Saving, sharing and starting over</summary>
  <p>Your beat saves by itself. To keep a copy, use <b>Saved songs</b> in Setup. <b>Copy share link</b> makes a link that opens your beat on anyone's phone. <b>Save as audio</b> records it as a sound file.</p>
  <p>To start again, tap <b>New beat</b>. To wipe everything, tap <b>Reset everything</b> at the bottom of the title page.</p></details>
+ <details><summary>10. Groove maker</summary>
+ <p><b>Groove maker</b> on the title page spawns a funky groove for you: vibraphone chords on the Piano track, a double bass line, a basic drum beat and, if you like, a short vibes tune on the Lead track. Pick a time signature, a style (funk, jazz-funk, Latin, swing, soul, Afrobeat, neo-soul or Surprise me), a feel and a length, then tap <b>Spawn a groove</b>.</p>
+ <p>In the Studio, <b>✦ Groove</b> spawns another one in the same time signature and groups. <b>A A B A</b> makes a song with a bridge. Everything it makes can be edited, and <b>Undo</b> brings back what you had.</p>
+ <button class="btn" data-go="groove">Open the groove maker</button></details>
  <div class="tools"><button class="btn red" data-go="home">Back to the title page</button></div>
 </section>
 
@@ -300,6 +323,7 @@ details.fine{margin:6px 0}details.fine summary{min-height:44px;display:flex;alig
  <div class="tempo"><button id="tdn" aria-label="Slower">−</button><input id="bpm" type="number" inputmode="numeric" min="30" max="320" aria-label="Tempo"><small>bpm</small><button id="tup" aria-label="Faster">+</button></div>
  <button class="chip" id="meterBtn" aria-label="Time signature"><span class="meter" id="meterTxt">5/4</span></button>
  <button class="chip" id="click" aria-pressed="false">Click</button>
+ <button class="chip" id="grooveBtn" aria-label="Spawn a new groove in this time signature">✦ Groove</button>
  <button class="chip" id="undo">Undo</button>
  <div class="load" id="load"><span id="loadTxt">Loading sounds…</span><span class="bar"><i id="loadBar"></i></span></div>
 </div>
@@ -756,6 +780,7 @@ async function loadSamps(){const db=await dbp;if(!db)return;const all=await new 
 // ---------- setup
 function setupView(P){
  P.innerHTML=`<h2>Setup</h2><p class="hint">Time signature, feel and length. Changes apply straight away, even while playing.</p>
+ <div class="tools" style="margin:0 0 12px"><button class="btn red" id="sgGo">Spawn a groove in ${S.num}/${S.den}</button><button class="btn" data-go="groove">Groove styles</button></div>
  <div class="set"><div class="row"><label>Beats per bar <select id="num">${Array.from({length:14},(_,i)=>i+2).map(n=>`<option${n==S.num?' selected':''}>${n}</option>`).join('')}</select></label>
  <label>Beat note <select id="den"><option value="4"${S.den==4?' selected':''}>quarter (/4)</option><option value="8"${S.den==8?' selected':''}>eighth (/8)</option></select></label></div>
  <div class="row"><label>Grouping <input class="field" id="grp" value="${S.group.join('+')}" style="width:110px" inputmode="numeric"></label><small id="gmsg">adds up to ${S.num}, e.g. 3+2 or 2+2+3</small></div>
@@ -795,6 +820,7 @@ function setupView(P){
   try{n=v.includes('#p=')?await unpackPat(v.slice(v.indexOf('#p=')+3)):clean(JSON.parse(v))}catch(e){m(e=='nozip'?'This browser cannot open that link. Try another browser.':'That text is not a Cadence pattern.');return}
   snap();retime(()=>{S=n});curSong=null;saveCur();setBus();changed();sync();m('Pattern loaded.')};
  $('#reset').onclick=()=>go('newbeat');
+ $('#sgGo').onclick=async()=>{unlock();if(await spawnGroove(S.num,S.den,S.group))sync()};
  window.claude&&window.claude.use&&window.claude.use('downloads').then(dl=>{if(!dl||!$('#saveJ'))return;$('#saveJ').hidden=false;$('#saveJ').onclick=()=>dl.save({filename:'cadence-pattern.json',data:JSON.stringify(S,null,1)}).then(()=>m('Saved.'),e=>m(e&&e.code=='declined'?'Not saved.':'Saving is not available here.'))}).catch(()=>{});
  // saved songs
  const sm=t=>{const e=$('#songMsg');if(e)e.textContent=t};
@@ -1020,12 +1046,12 @@ function blank(num,den,bpm){return songify({v:1,bpm,num,den,group:defGroup(num),
  drumRows:['chh','ohh','snare','kick','k808'],hits:[]})}
 function isEmpty(){const has=x=>x&&(x.hits&&x.hits.length||Object.values(x.notes||{}).some(n=>n&&n.length));
  return !S.hits.length&&!Object.values(S.lanes).some(l=>l.notes.length)&&!(S.sec||[]).some(has)}
-const VIEWS=['home','studio','newbeat','practice','guide'];let view_='home';
+const VIEWS=['home','studio','newbeat','groove','practice','guide'];let view_='home';
 function show(v){if(!VIEWS.includes(v))v='home';view_=v;for(const id of VIEWS)$('#'+id).hidden=id!=v;
  if(v!='studio'&&playing)stop();if(v!='practice')pStop();
  if(v=='home'){const e=isEmpty();$('#mainTxt').textContent=e?'Start a beat':'Carry on';$('#contTxt').textContent=e?'Tap squares, then tap play':'Your beat in '+S.num+'/'+S.den}
  else $('#homeMsg').textContent='';
- if(v=='studio'){tabs();sync()}if(v=='newbeat')nbInit();if(v=='practice')pInit();scrollTo(0,0)}
+ if(v=='studio'){tabs();sync()}if(v=='newbeat')nbInit();if(v=='groove'){gM=null;grInit()}if(v=='practice')pInit();scrollTo(0,0)}
 // views live in history state, not the hash, because #p= is the share link
 function go(v){if(v!=view_){try{history.pushState({v},'')}catch(e){}}show(v)}
 addEventListener('popstate',e=>{if($('#modal').hidden)show(e.state&&e.state.v||'home');else{$('#mNo').click();try{history.pushState({v:view_},'')}catch(x){}}});
@@ -1073,6 +1099,188 @@ function pAnim(){if(!pPlay)return;let b=null;while(pQ.length&&pQ[0][0]<=ctx.curr
  requestAnimationFrame(pAnim)}
 function pStop(){pPlay=false;clearInterval(pTimer);pQ=[];if($('#pGo')){$('#pGo').textContent='Start';for(const el of $('#pBeats').querySelectorAll('i'))el.classList.remove('on');$('#pCount').textContent=''}}
 $('#pGo').onclick=()=>{unlock();if(pPlay){pStop();return}if(pG.reduce((a,b)=>a+b,0)!=pN)pG=defGroup(pN);pDraw();pPlay=true;pBeat=0;pNext=ctx.currentTime+.1;pTick();pTimer=setInterval(pTick,25);$('#pGo').textContent='Stop';pAnim()};
+// ---------- groove maker: spawns a funky groove on vibraphone, double bass and drums in any meter
+// chord kinds: rootless vibes voicing (semitones above the root) and the name shown
+const GQ={m7:[[3,7,10],'m7'],m9:[[3,7,10,14],'m9'],m11:[[3,10,14,17],'m11'],m6:[[3,9,14],'m6'],d9:[[4,10,14],'9'],d13:[[10,14,16,21],'13'],s9:[[4,10,15],'7♯9'],b9:[[4,10,13],'7♭9'],sus:[[5,10,14],'9sus4'],alt:[[4,10,15,20],'7alt'],M7:[[4,7,11],'maj7'],M9:[[4,7,11,14],'maj9'],six9:[[4,9,14],'6/9'],h7:[[3,6,10],'m7♭5']};
+// the notes a vibes tune can use over each chord kind
+const GSC={m7:[0,2,3,5,7,10],m9:[0,2,3,5,7,10],m11:[0,2,3,5,7,10],m6:[0,2,3,7,9],d9:[0,2,4,7,9,10],d13:[0,2,4,7,9,10],s9:[0,3,4,7,10],b9:[0,1,4,7,10],sus:[0,2,5,7,10],alt:[0,3,4,8,10],M7:[0,2,4,7,9,11],M9:[0,2,4,7,9,11],six9:[0,2,4,7,9],h7:[0,3,5,6,10]};
+const gThird=q=>/^[mh]/.test(q)?3:q=='sus'?5:4,gFifth=q=>q=='h7'?6:q=='alt'?8:7,gSev=q=>/^M/.test(q)?11:q=='m6'||q=='six9'?9:10;
+// styles: grid (16ths, 8ths or triplets), swing, tempo for a quarter note, hats, ghost notes, kicks, snare, vibes comping, bass, how often chords are pushed early, half-time, progressions as [semitones above the key, chord kind]
+const GST={
+ funk:{name:'Funk',res:16,sw:[.5,.53],bpm:[92,112],hat:16,ghost:.55,kick:3,snare:'back',comp:'stab',bass:'funk',ant:.3,half:.2,rows:['chh','ohh','snare','ghost','kick'],
+  prog:[[[0,'m9']],[[0,'s9']],[[0,'m7'],[5,'d9']],[[0,'d9'],[5,'d9']],[[0,'sus'],[10,'sus']],[[0,'m11'],[0,'m11'],[10,'d13'],[5,'d9']],[[0,'m9'],[3,'d9'],[5,'d9'],[3,'d9']]]},
+ jazzfunk:{name:'Jazz-funk',res:8,sw:[.58,.64],bpm:[100,126],hat:8,ghost:.35,kick:2,snare:'back',comp:'charleston',bass:'funk',ant:.4,half:0,rows:['chh','ohh','snare','ghost','kick'],
+  prog:[[[2,'m9'],[7,'d13']],[[0,'M9'],[9,'m9'],[2,'m9'],[7,'d13']],[[0,'m11'],[5,'d13']],[[0,'m9'],[8,'M9'],[10,'d13'],[0,'m9']],[[2,'m9'],[1,'alt'],[0,'M9'],[0,'six9']]]},
+ latin:{name:'Latin',res:16,sw:[.5,.5],bpm:[104,132],hat:8,ghost:0,kick:'bossa',snare:'clave',comp:'montuno',bass:'tumbao',ant:.5,half:0,rows:['chh','stick','kick'],
+  prog:[[[0,'m9'],[7,'b9']],[[2,'m7'],[7,'b9'],[0,'M7'],[0,'six9']],[[0,'m7'],[5,'d9'],[10,'M7'],[7,'b9']],[[0,'m6'],[7,'b9']],[[0,'M7'],[2,'m7']]]},
+ swing:{name:'Swing',res:3,sw:[.5,.5],bpm:[120,168],hat:'ride',ghost:.25,kick:'feather',snare:'comp',comp:'charleston',bass:'walk',ant:.35,half:0,rows:['ride','hat','snare','kick'],
+  prog:[[[0,'d9'],[5,'d9'],[0,'d9'],[7,'d9']],[[2,'m7'],[7,'d13'],[0,'M7'],[9,'b9']],[[0,'m6'],[5,'m7'],[0,'m6'],[7,'alt']],[[0,'six9'],[9,'m7'],[2,'m7'],[7,'d9']]]},
+ soul:{name:'Soul',res:8,sw:[.5,.56],bpm:[88,108],hat:8,ghost:.2,kick:2,snare:'back',comp:'pad',bass:'soul',ant:.3,half:.25,rows:['chh','ohh','snare','kick'],
+  prog:[[[0,'M7'],[4,'m7'],[5,'M7'],[7,'sus']],[[0,'m7'],[5,'d9']],[[5,'M9'],[7,'sus'],[4,'m7'],[9,'m7']],[[0,'m9'],[10,'sus'],[8,'M7'],[7,'s9']]]},
+ afro:{name:'Afrobeat',res:16,sw:[.5,.52],bpm:[100,118],hat:16,ghost:.3,kick:2,snare:'back',comp:'offbeat',bass:'riff',ant:0,half:0,rows:['chh','ohh','snare','ghost','kick'],accent:true,
+  prog:[[[0,'m7']],[[0,'m7'],[5,'d9']],[[0,'m9'],[10,'d9']],[[0,'d9'],[10,'d9']]]},
+ neo:{name:'Neo-soul',res:16,sw:[.54,.58],bpm:[76,92],hat:8,ghost:.45,kick:3,snare:'back',comp:'roll',bass:'neo',ant:.2,half:.35,rows:['chh','snare','ghost','kick'],
+  prog:[[[5,'M9'],[4,'m9'],[2,'m11'],[0,'M9']],[[0,'m11'],[8,'M9'],[10,'d13'],[3,'M9']],[[2,'m9'],[7,'sus'],[0,'M9'],[9,'m11']],[[0,'M9'],[5,'m9']]]}};
+const GROWS=['ride','chh','ohh','hat','snare','ghost','stick','tom','kick'];
+function grng(seed){let a=seed>>>0;return()=>{a=a+0x6D2B79F5>>>0;let t=a;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}}
+// o: {num, den, group, style (a GST key, or anything else for a surprise), feel 0-2, bars 2|4, form 'loop'|'aaba', tune, seed}
+function groove(o){
+ const R=grng(o.seed!=null?o.seed:Math.random()*4294967296),rf=(a,b)=>a+R()*(b-a),ri=(a,b)=>Math.floor(rf(a,b+1)),pick=a=>a[Math.floor(R()*a.length)],chance=p=>R()<p;
+ const wpick=(c,w,n)=>{c=c.slice();const out=[];while(out.length<n&&c.length){const ws=c.map(w),t=ws.reduce((a,b)=>a+b,0);if(t<=0)break;let x=R()*t,i=0;while(i<ws.length-1&&x>=ws[i]){x-=ws[i];i++}out.push(c.splice(i,1)[0])}return out};
+ const sk=own(GST,o.style)?o.style:pick(Object.keys(GST)),st=GST[sk],num=Math.max(2,Math.min(15,Math.round(o.num)||4)),den=o.den==8?8:4;
+ const group=Array.isArray(o.group)&&o.group.length&&o.group.every(g=>Number.isInteger(g)&&g>0)&&o.group.reduce((a,b)=>a+b,0)==num?o.group.slice():defGroup(num);
+ const feel=[0,1,2].includes(o.feel)?o.feel:1,bars=o.bars==2?2:4,trip=st.res==3;
+ const spb=den==8?2:trip?3:st.res==16?4:2,swing=den==8&&trip?rf(.58,.64):trip?.5:rf(st.sw[0],st.sw[1]);
+ let bpm=ri(st.bpm[0],st.bpm[1])+(feel-1)*ri(4,10);if(den==8)bpm*=trip?1.6:2;bpm=Math.max(30,Math.min(320,Math.round(bpm)));
+ const N=num*spb,T=bars*N,GS=[];{let a=0;for(const g of group){GS.push(a*spb);a+=g}}
+ const isG=s=>GS.includes(((s%N)+N)%N),isQ=s=>den==8?isG(s):s%spb==0,isE=s=>den==8?s%2==0:spb==4?s%2==0:spb==3?s%3!=1:true;
+ const lvl=s=>isG(s)?3:isQ(s)?2:isE(s)?1:0;
+ const eighth=den==8?2:spb==4?2:1; // an eighth note in steps (the swung "and" on the triplet grid)
+ const steps=[...Array(N).keys()],sc=(den==8?num*2:num*4)/16; // sc: bar length against a 4/4 bar
+ const half=(()=>{let b=-1;for(const x of GS)if(x>0&&(b<0||Math.abs(x-N/2)<Math.abs(b-N/2)))b=x;return b>0?b:Math.max(spb,Math.round(num/2)*spb)})();
+ const key=ri(0,11),hv=v=>Math.max(1,Math.min(127,Math.round(v+rf(-5,5))));
+ // where the kick and snare sit in this meter: a backbeat that follows the groups (3+2, 2+2+3 …), sometimes half-time
+ function back(){const sn=new Set,kk=new Set([0]);
+  if(den==4&&num>=4&&chance(st.half)){sn.add(half);if(chance(.5))kk.add(GS.find(x=>x>half)??(N-eighth));return{sn,kk}}
+  if(den==4){let a=0;for(const g of group){for(let i=0;i<g;i++){const s=(a+i)*spb;if(g==1)sn.add(s);else if(g%2==0)(i%2?sn:kk).add(s);else if(i==0)kk.add(s);else if((g-1-i)%2==0)sn.add(s)}a+=g}}
+  else{GS.forEach((x,i)=>(i%2?sn:kk).add(x));if(GS.length%2)sn.add(GS[GS.length-1]+(group[group.length-1]-1)*spb)}
+  for(const s of sn)kk.delete(s);return{sn,kk}}
+ // ---- drums for one section; v=1 is the B section, a little different
+ function drums(v){const B=back(),hits=[],rows=new Set,H=(b,s,k,val)=>{hits.push({t:(b*N+s)/spb,k,v:hv(val)});rows.add(k)};
+  let hat=st.hat;if(hat==16&&!(spb==4||den==8))hat=8;if(hat==16&&chance(feel==2?.1:.4))hat=8;else if(hat==8&&(spb==4||den==8)&&chance(feel*.2))hat=16;
+  const hk=v&&hat!='ride'&&chance(.5)?'ride':'chh';
+  const opens=GS.concat(N).filter(g=>g>0).map(g=>g-eighth).filter(s=>s>0&&!isG(s)&&isE(s));
+  const open=hk=='chh'&&st.rows.includes('ohh')&&opens.length&&chance(.75)?pick(opens):-1;
+  const kickN=typeof st.kick=='number'?Math.max(0,Math.round((st.kick+feel-1+ri(-1,1))*sc)):0;
+  const kc=steps.filter(s=>!B.sn.has(s)&&!B.kk.has(s)&&!B.sn.has(s+1));
+  // extra kicks, never two on neighbouring 16ths, so they syncopate rather than pile up
+  const gap=spb==4||den==8?2:1,kw=s=>[.7,1,.5,.6][lvl(s)],free=(s,used)=>!used.includes(s)&&![...B.kk,...used].some(x=>Math.abs(x-s)<gap);
+  const kpick=(n,used)=>{const out=[];for(let i=0;i<n;i++){const c=kc.filter(s=>!out.includes(s)&&free(s,out.concat(used)));const p=wpick(c,kw,1);if(!p.length)break;out.push(p[0])}return out};
+  const xk=kpick(kickN,[]),xk2=xk.slice();
+  if(xk2.length){const j=ri(0,xk2.length-1),rest=xk2.filter((_,i)=>i!=j),nw=kpick(1,rest);if(nw.length)xk2[j]=nw[0]}
+  const gk=st.rows.includes('ghost')?'ghost':'snare',gp=st.ghost*(.6+.3*feel)+v*.1;
+  const ghosts=steps.filter(s=>!B.sn.has(s)&&lvl(s)<=1&&!B.sn.has(s-1)&&chance(gp*(lvl(s)==0?1:.45)));
+  const ck=Math.max(2,Math.round(N*pick([3/8,5/16,7/16]))),crot=v?half:0,clave=steps.filter(s=>(((s+crot)%N)*ck)%N<ck);
+  const comp=wpick(steps.filter(s=>lvl(s)<=1),()=>1,ri(1,2)+(feel==2?1:0));
+  const fillAt=(()=>{const g=GS[GS.length-1];return g>=N/2?g:half})(),fillAll=spb==4||den==8?chance(.5):true;
+  for(let b=0;b<bars;b++){const alt=b%2==1,fill=b==bars-1&&chance(feel==0?.4:.7),cut=s=>fill&&s>=fillAt;
+   // cymbals
+   if(hat=='ride'){for(const s of steps)if(isQ(s)||den==8&&isE(s))H(b,s,'ride',isG(s)?86:76);
+    for(const s of B.sn){if(s>0&&!(isQ(s-1)||den==8&&isE(s-1)))H(b,s-1,'ride',60);H(b,s,'hat',60)}}
+   else for(const s of steps){if(hat!=16&&!isE(s))continue;const l=lvl(s);
+    if(s==open&&(alt||chance(.5)))H(b,s,'ohh',82);else H(b,s,hk,(st.accent?[56,96,80,84]:[54,70,82,94])[l]*(hk=='ride'?.85:1))}
+   // kick
+   if(st.kick=='feather'){for(const s of steps)if(isQ(s))H(b,s,'kick',s==0?62:32);if(chance(.35)){const s=pick(steps.filter(x=>lvl(x)==1));if(s!=null&&!cut(s))H(b,s,'kick',82)}}
+   else if(st.kick=='bossa'){for(const s of steps)if(isQ(s)&&!cut(s)){H(b,s,'kick',isG(s)?96:74);if(s>0&&!cut(s-1))H(b,s-1,'kick',58)}if(chance(.5)&&!cut(N-1))H(b,N-1,'kick',58)}
+   else{for(const s of B.kk)if(!cut(s))H(b,s,'kick',100);for(const s of alt?xk2:xk)if(!cut(s))H(b,s,'kick',84)}
+   // snare, side stick and ghosts
+   if(st.snare=='clave'){for(const s of clave)if(!cut(s))H(b,s,'stick',s==0?88:78);if(v)for(const s of B.sn)if(!cut(s))H(b,s,'snare',84)}
+   else if(st.snare=='comp'){for(const s of comp)if(!cut(s))H(b,s,'snare',ri(44,64))}
+   else{for(const s of B.sn)if(!cut(s))H(b,s,'snare',100);for(const s of ghosts)if(!cut(s))H(b,s,gk,rf(26,42))}
+   // a fill into the next time round
+   if(fill){const fs=steps.filter(s=>s>=fillAt&&(fillAll||isE(s))),tom=chance(.4);fs.forEach((s,i)=>H(b,s,tom&&i>=fs.length/2?'tom':'snare',58+46*i/Math.max(1,fs.length-1)));if(hat!='ride')H(b,fillAt,'kick',96)}}
+  return{hits,rows}}
+ // ---- chords: where each one starts (in steps) and which chord it is
+ function harm(prog){const L=prog.length;return prog.map(([d,q],i)=>({s:L<=bars?i*bars/L*N:Math.floor(i/2)*N+(i%2?half:0),pc:(key+d)%12,q}))}
+ const chordAt=(ch,abs)=>{abs=((abs%T)+T)%T;let c=ch[0];for(const x of ch)if(x.s<=abs)c=x;return c};
+ const nextChange=(ch,abs)=>{for(const x of ch)if(x.s>abs)return x.s;return T};
+ function gVoice(c,prev){const iv=GQ[c.q][0];let best=null,bd=1e9;
+  for(let oc=3;oc<=6;oc++){const ps=iv.map(i=>c.pc+12*oc+i);if(Math.min(...ps)<54||Math.max(...ps)>79)continue;const m=ps.reduce((a,b)=>a+b)/ps.length,d=Math.abs(m-prev)+rf(0,2);if(d<bd){bd=d;best=ps}}
+  if(!best)best=[...new Set(iv.map(i=>{let p=c.pc+60+i;while(p>79)p-=12;while(p<54)p+=12;return p}))];
+  if(best.length>3&&chance(.25))best=best.slice(1);return best.sort((a,b)=>a-b)}
+ // ---- vibes comping on the Piano track
+ function comp(ch,type){const out=[],vo=new Map;let prev=rf(62,70);
+  for(const c of ch){if(!vo.has(c)){const v=gVoice(c,prev);vo.set(c,v);prev=v.reduce((a,b)=>a+b)/v.length*.7+66*.3}}
+  let rh=[],roll=false;const n=k=>Math.max(1,Math.round(k*sc));
+  if(type=='stab'){if(chance(.55))rh.push([0,ri(1,2),90]);for(const s of wpick(steps.filter(s=>s>0&&!isQ(s)),s=>lvl(s)==1?1:.8,n(ri(2,3)+feel-1)))rh.push([s,ri(1,2),ri(70,88)])}
+  else if(type=='charleston'){rh.push([0,ri(2,4),86]);for(const g of GS.slice(1).concat(N))if(chance(.6))rh.push([g-eighth,eighth+ri(0,2),ri(76,90)]);if(chance(.3+feel*.2)){const c=steps.filter(s=>lvl(s)==1);if(c.length)rh.push([pick(c),1,72])}}
+  else if(type=='montuno'){const k=Math.max(2,Math.round(N*rf(.3,.45)));for(const s of steps)if((((s+1)%N)*k)%N<k)rh.push([s,1,s%2?76:84])}
+  else if(type=='pad'){rh.push([0,N,78]);if(chance(.6))rh.push([N-eighth,eighth+1,84]);if(feel==2)rh.push([half-eighth,eighth,74])}
+  else if(type=='offbeat'){const ob=steps.filter(s=>den==8?isE(s)&&!isG(s):lvl(s)==1),skip=ob.length>2&&chance(.6)?pick(ob):-1;for(const s of ob)if(s!=skip)rh.push([s,1,ri(72,84)])}
+  else{roll=spb==4;rh.push([0,N,72]);if(chance(.6)){const c=steps.filter(s=>lvl(s)==0&&s>N/2);if(c.length)rh.push([pick(c),2,66])}}
+  if(!rh.length)rh.push([0,2,84]);
+  const seen=new Set;rh=rh.filter(([s])=>s>=0&&s<N&&!seen.has(s)&&seen.add(s)).sort((a,b)=>a[0]-b[0]);
+  for(let b=0;b<bars;b++)rh.forEach(([s,d,v],i)=>{const abs=b*N+s,nx=nextChange(ch,abs),nh=i<rh.length-1?b*N+rh[i+1][0]:T+1e9;
+   let c=chordAt(ch,abs),dd=Math.min(d,nh-abs,T-abs);
+   if(nx-abs<=eighth&&nx<T+1&&chance(st.ant+.25))c=chordAt(ch,nx);else dd=Math.min(dd,nx-abs);
+   if(dd<1)return;const ps=vo.get(c)||gVoice(c,66);
+   ps.forEach((p,j)=>{const off=roll&&j<dd?j:0;out.push({t:(abs+off)/spb,d:(dd-off)/spb,p,v:hv(v-(roll?j*3:0))})})});
+  return out}
+ // ---- double bass, following the chords and the groups of the bar
+ const bRoot=pc=>28+((pc+8)%12); // E1 to E♭2
+ const fold=p=>{while(p>52)p-=12;while(p<28)p+=12;return p};
+ function bassTone(role,c,nc,prev){const r=bRoot(c.pc);
+  switch(role){case 'oct':return fold(r+12);case 'fifth':return fold(r+gFifth(c.q));case 'b7':return fold(r+gSev(c.q));case 'third':return fold(r+gThird(c.q));
+   case 'next':return bRoot(nc.pc);
+   case 'app':{const t=bRoot(nc.pc);const ops=[t+1,t-1,t+gFifth(nc.q)-12,t+11].filter(p=>p>=28&&p<=52);return pick(ops)}
+   case 'walk':{const ops=[0,gThird(c.q),gFifth(c.q),gSev(c.q),12,2].map(i=>fold(r+i)).filter(p=>p!=prev);return wpick(ops,p=>1/(1+Math.abs(p-(prev||r))/3),1)[0]??r}
+   default:return r}}
+ function bass(ch,type,busy){const tpl=[],out=[];
+  if(type=='funk'||type=='soul'){tpl.push([0,'root',type=='soul'?ri(2,4):ri(2,3),100]);
+   for(const s of wpick(steps.filter(s=>s>0&&(type=='soul'?isE(s):true)),s=>[.8,1,.55,.9][lvl(s)],Math.max(1,Math.round((ri(2,4)+feel-1+busy)*sc))))
+    tpl.push([s,isG(s)?'root':pick(['oct','oct','root','b7','fifth','dead',type=='soul'?'third':'oct']),ri(1,2),ri(82,96)])}
+  else if(type=='tumbao'){if(chance(.45))tpl.push([0,'root',eighth,92]);for(const g of GS.slice(1))tpl.push([g-eighth,'fifth',eighth*2,90]);tpl.push([N-eighth,'next',eighth*2,96])}
+  else if(type=='walk'){let a=0;for(const g of group){for(let i=0;i<g;i+=den==8?2:1)tpl.push([(a+i)*spb,'walk',spb*(den==8?2:1),ri(84,94)]);a+=g}tpl[0][1]='root'}
+  else if(type=='riff'){const k=Math.max(2,Math.round(N*rf(.25,.4)+busy));steps.filter(s=>(s*k)%N<k).forEach((s,i)=>tpl.push([s,i==0?'root':pick(['root','b7','fifth','oct','third','root']),ri(1,2),ri(84,98)]))}
+  else{for(const g of GS){tpl.push([g,'root',N,92]);if(g>1&&chance(.5+busy*.2))tpl.push([g-1,'app',1,74])}if(chance(.5)){const c=steps.filter(s=>lvl(s)==0&&!tpl.some(x=>Math.abs(x[0]-s)<2));if(c.length)tpl.push([pick(c),'oct',1,70])}}
+  const seen=new Set;const tp=tpl.filter(([s])=>s>=0&&s<N&&!seen.has(s)&&seen.add(s)).sort((a,b)=>a[0]-b[0]);let prev=0;
+  for(let b=0;b<bars;b++)tp.forEach(([s,role,d,v],i)=>{const abs=b*N+s,nh=i<tp.length-1?b*N+tp[i+1][0]:(b+1)*N+tp[0][0],c=chordAt(ch,abs),nc=chordAt(ch,nh),chg=nextChange(ch,abs);
+   if(type=='walk'&&role=='walk'&&nh>=chg)role='app';
+   else if(i==tp.length-1&&tp.length>1&&role!='next'&&type!='riff'&&chance(.5))role='app';
+   const pa=i?b*N+tp[i-1][0]:abs-1;if(i&&c!==chordAt(ch,pa)&&role!='app'&&role!='next'&&role!='dead')role='root'; // first note on a new chord
+   const dead=role=='dead';let p=bassTone(dead?'root':role,c,nc,prev);
+   let dd=type=='walk'?nh-abs:type=='neo'?Math.min(nh-abs,N):Math.min(dead?1:d,nh-abs);dd=Math.min(dd,T-abs);if(dd<1)return;
+   out.push({t:abs/spb,d:dd/spb,p,v:hv(dead?48:v)});prev=p});
+  return out}
+ // ---- a short vibes tune on the Lead track: one idea, then an answer to it
+ function tune(ch){const out=[],pos=wpick(steps,s=>[.7,1,.6,.35][lvl(s)],Math.max(2,Math.round((ri(3,5)+feel-1)*sc))).sort((a,b)=>a-b);
+  const mv=pos.map(()=>pick([-2,-1,-1,1,1,2,0])),start=ri(2,6),ans=pick([-2,-1,1,2]);
+  for(let b=0;b<bars;b++){let idx=start+(b%2?ans:0);
+   pos.forEach((s,i)=>{const abs=b*N+s,c=chordAt(ch,abs),scl=GSC[c.q];idx+=mv[i];
+    let p=c.pc+60+scl[((idx%scl.length)+scl.length)%scl.length]+12*Math.floor(idx/scl.length);
+    if(lvl(s)>=2){const ct=[0,gThird(c.q),gFifth(c.q),gSev(c.q)].map(i=>c.pc+i);let best=p,bd=99;for(let q=48;q<=96;q++)if(ct.some(x=>(q-x)%12==0)&&Math.abs(q-p)<bd){bd=Math.abs(q-p);best=q}p=best}
+    while(p>86)p-=12;while(p<65)p+=12;
+    const nx=i<pos.length-1?pos[i+1]:N+pos[0],last=b%2==1&&i==pos.length-1,d=Math.max(1,Math.min(nx-s,last?N-s:ri(1,3),T-abs));
+    out.push({t:abs/spb,d:d/spb,p,v:hv(last?84:90)})})}
+  return out}
+ function section(v,prog,compT){const ch=harm(prog),d=drums(v);return{ch,hits:d.hits,rows:d.rows,piano:comp(ch,compT),bass:bass(ch,st.bass,v),lead:o.tune?tune(ch):[]}}
+ const pA=pick(st.prog),A=section(0,pA,st.comp);let B=null;
+ if(o.form=='aaba'){const others=st.prog.filter(p=>p!==pA);let pB=others.length?pick(others):pA;if(chance(.35))pB=pB.map(([d,q])=>[(d+5)%12,q]);
+  B=section(1,pB,chance(.5)?pick(['stab','charleston','pad','offbeat'].filter(x=>x!=st.comp)):st.comp)}
+ const rows=GROWS.filter(k=>A.rows.has(k)||B&&B.rows.has(k)),nt=x=>({piano:x.piano,bass:x.bass,lead:x.lead});
+ const s={v:1,bpm,num,den,group,spb,swing:Math.round(swing*100)/100,bars,rev:Math.round(rf(.16,.3)*100)/100,click:false,k808:Object.assign({},DEF808),drumVol:1,
+  lanes:{piano:{inst:'vibes',vol:.75,mute:false,notes:A.piano},bass:{inst:'bass',vol:.95,mute:false,notes:A.bass},lead:{inst:'vibes',vol:.6,mute:false,notes:A.lead}},
+  drumRows:rows,hits:A.hits,sec:[{id:'A',name:st.name,bars,notes:nt(A),hits:A.hits}],cur:0};
+ if(B){s.sec.push({id:'B',name:'Bridge',bars,notes:nt(B),hits:B.hits});s.order=['A','A','B','A'];s.songPlay=true}
+ const cn=ch=>ch.map(c=>NN[c.pc]+GQ[c.q][1]).filter((x,i,a)=>i==0||x!=a[i-1]).join(' · ');
+ return{S:songify(s),style:sk,info:`${st.name} in ${num}/${den} at ${bpm} bpm`,chords:cn(A.ch)+(B?' | B: '+cn(B.ch):'')}}
+window.cadenceGroove=groove; // for the smoke test
+// groove maker screen and buttons; the choices are kept on the device
+let GO;try{GO=JSON.parse(localStorage.getItem('cadence.groove'))}catch(e){}
+GO=Object.assign({style:'any',feel:1,bars:4,form:'loop',tune:true},GO&&typeof GO=='object'?GO:{});
+const saveGO=()=>{try{localStorage.setItem('cadence.groove',JSON.stringify(GO))}catch(e){}};
+const GSTYLES=[['any','Surprise me']].concat(Object.keys(GST).map(k=>[k,GST[k].name]));
+let gM=null,lastGroove=null; // gM: meter picked on the groove screen; lastGroove: the beat as last spawned, so another spawn needs no question
+async function spawnGroove(num,den,group){
+ recStop();const g=groove({num,den,group,style:GO.style,feel:GO.feel,bars:GO.bars,form:GO.form,tune:GO.tune});
+ if(lastGroove&&JSON.stringify(S)===lastGroove){recStop();snap();retime(()=>{S=g.S});curSong=null;saveCur();setBus();changed()}
+ else if(!await replaceBeat(()=>{S=g.S}))return false;
+ stash();lastGroove=JSON.stringify(S);note(`${g.info}: ${g.chords}. Tap Groove for another.`);return true}
+function grInit(){if(!gM)gM={num:S.num,den:S.den,group:S.group.slice()};
+ const pre=PRE.slice();if(!pre.some(([n,d])=>n==gM.num&&d==gM.den))pre.push([gM.num,gM.den]);
+ $('#gMeters').innerHTML=pre.map(([n,d])=>{const on=n==gM.num&&d==gM.den;return`<button class="chip${on?' on':''}" data-n="${n}" data-d="${d}" aria-pressed="${on}"><span class="meter">${n}/${d}</span></button>`}).join('');
+ for(const c of $('#gMeters').children)c.onclick=()=>{const n=+c.dataset.n,d=+c.dataset.d;gM={num:n,den:d,group:n==S.num?S.group.slice():defGroup(n)};grInit()};
+ $('#gNum').innerHTML=Array.from({length:14},(_,i)=>i+2).map(n=>`<option${n==gM.num?' selected':''}>${n}</option>`).join('');$('#gDen').value=gM.den;$('#gGrp').value=gM.group.join('+');
+ $('#gNum').onchange=e=>{const n=+e.target.value;gM={num:n,den:gM.den,group:defGroup(n)};grInit()};
+ $('#gDen').onchange=e=>{gM.den=+e.target.value;grInit()};
+ $('#gGrp').onchange=e=>{const g=e.target.value.split(/[^0-9]+/).map(Number).filter(Boolean);if(g.reduce((a,b)=>a+b,0)==gM.num){gM.group=g;$('#gMsg').textContent='Groups set to '+g.join('+')+'.'}else{e.target.value=gM.group.join('+');$('#gMsg').textContent='The groups need to add up to '+gM.num+'.'}};
+ $('#gStyles').innerHTML=GSTYLES.map(([k,n])=>`<button class="chip${GO.style==k?' on':''}" data-s="${k}" aria-pressed="${GO.style==k}">${n}</button>`).join('');
+ for(const c of $('#gStyles').children)c.onclick=()=>{GO.style=c.dataset.s;saveGO();grInit()};
+ const seg=(id,key,val)=>{for(const b of $(id).children){const on=String(GO[key])==b.dataset.v;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);b.onclick=()=>{GO[key]=val(b.dataset.v);saveGO();grInit()}}};
+ seg('#gFeel','feel',Number);seg('#gBars','bars',Number);seg('#gForm','form',String);
+ $('#gTune').classList.toggle('on',!!GO.tune);$('#gTune').setAttribute('aria-pressed',!!GO.tune);$('#gTune').onclick=()=>{GO.tune=!GO.tune;saveGO();grInit()}}
+$('#gGo').onclick=async()=>{unlock();if(await spawnGroove(gM.num,gM.den,gM.group)){tab='drums';go('studio')}};
+$('#grooveBtn').onclick=async()=>{unlock();if(await spawnGroove(S.num,S.den,S.group))sync()};
 try{history.replaceState({v:'home'},'')}catch(e){}show('home');
 checkHash();addEventListener('hashchange',checkHash);
 }
