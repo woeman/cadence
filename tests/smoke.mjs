@@ -252,6 +252,62 @@ try {
   });
   check(sweep.bad.length === 0, `${sweep.n} spawned grooves across 2/4 to 13/8 and every style sit on the grid` + (sweep.bad.length ? ': ' + sweep.bad.join('; ') : ''));
 
+  // Anthem maker: a full rock song with an acoustic build, a distorted drop and the gravel voice
+  await page.click('#homeBtn');
+  await page.waitForSelector('#home', { state: 'visible' });
+  await page.click('#home [data-go="anthem"]');
+  await page.click('#aMeters [data-n="4"][data-d="4"]');
+  await page.click('#aForm [data-v="full"]');
+  await page.click('#aGo');
+  if (await page.isVisible('#modal')) await page.click('#mOk');
+  await page.waitForSelector('#studio', { state: 'visible' });
+  await page.waitForTimeout(400);
+  gs = await page.evaluate(() => JSON.parse(localStorage.getItem('cadence.v1') || '{}'));
+  check(gs.num === 4 && gs.den === 4 && gs.lanes.piano.inst === 'acoustic' && gs.lanes.bass.inst === 'rbass' && gs.lanes.lead.inst === 'voice' && gs.songPlay, 'Anthem maker spawns a song on acoustic guitar, rock bass and the gravel voice');
+  let dropSec = gs.sec.find(x => x.name === 'Drop');
+  check(!!dropSec && dropSec.snd && dropSec.snd.piano === 'dist' && dropSec.notes.lead.length > 0 && dropSec.notes.piano.length > 0 && dropSec.hits.some(h => h.k === 'rkick') && gs.order.length >= 8, 'the drop plays distorted guitar, rock drums and the voice, inside a full song form');
+  check(gs.sec[0].name === 'Intro' && gs.sec[0].notes.piano.length > 0 && !gs.sec[0].snd, 'the song opens on the acoustic intro');
+  check((await page.textContent('#grooveBtn')).includes('Anthem'), 'the studio chip now spawns anthems');
+  await page.click('#play');
+  await page.waitForTimeout(2500);
+  await page.click('#play');
+  check(errors.length === 0, 'an anthem plays without errors' + (errors.length ? ': ' + errors.slice(0, 3).join(' | ') : ''));
+  const firstSong = JSON.stringify(gs.sec);
+  await page.click('#grooveBtn');
+  check(!(await page.isVisible('#modal')), 'the Anthem chip swaps an untouched anthem without asking');
+  await page.waitForTimeout(400);
+  gs = await page.evaluate(() => JSON.parse(localStorage.getItem('cadence.v1') || '{}'));
+  check(JSON.stringify(gs.sec) !== firstSong && gs.num === 4, 'the Anthem chip spawns a different song in the same meter');
+  dropSec = gs.sec.find(x => x.name === 'Drop');
+  await page.click('#tabs button[data-t="piano"]');
+  await page.click(`#secbar [data-sec="${dropSec.id}"]`);
+  await page.waitForTimeout(200);
+  check((await page.inputValue('#inst')) === 'dist' && await page.isVisible('#sndAll'), 'the Piano track shows distorted guitar in the drop, with a way to use one sound everywhere');
+  await page.click('#secbar [data-sec="A"]');
+  await page.waitForTimeout(200);
+  check((await page.inputValue('#inst')) === 'acoustic', 'and the acoustic guitar in the intro');
+  const sweepA = await page.evaluate(() => {
+    const bad = []; let n = 0;
+    for (const den of [4, 8]) for (let num = 2; num <= 13; num++) for (const mood of ['dark', 'bright', 'any']) for (const form of ['drop', 'full', 'bridge']) {
+      const tune = [0, -1, -2, 'any'][n % 4];
+      const g = window.cadenceAnthem({ num, den, mood, form, tune, vox: true, seed: n + 7 }); n++;
+      const s = g.S, rg = { piano: [36, 79], bass: [24, 55], lead: [43, 88] };
+      if (s.num !== num || s.den !== den || s.group.reduce((a, b) => a + b, 0) !== num) bad.push(`${num}/${den}: meter`);
+      if (s.order.some(id => !s.sec.some(x => x.id === id))) bad.push(`${num}/${den}: order`);
+      for (const c of s.sec) {
+        const len = num * c.bars, onGrid = x => Math.abs(x * s.spb - Math.round(x * s.spb)) < 1e-6;
+        if (c.hits.some(h => !onGrid(h.t) || h.t < 0 || h.t >= len || !s.drumRows.includes(h.k))) bad.push(`${num}/${den} ${c.name}: hit`);
+        for (const k in rg) if (c.notes[k].some(x => !onGrid(x.t) || x.t < 0 || x.t + x.d > len + 1e-6 || x.d <= 0 || x.p < rg[k][0] || x.p > rg[k][1])) bad.push(`${num}/${den} ${c.name}: ${k} note`);
+        if (c.name === 'Drop' && (!c.notes.piano.length || !c.notes.bass.length || !c.notes.lead.length || !c.hits.length)) bad.push(`${num}/${den}: empty drop`);
+      }
+    }
+    return { n, bad: bad.slice(0, 5) };
+  });
+  check(sweepA.bad.length === 0, `${sweepA.n} spawned anthems across 2/4 to 13/8, every mood, form and tuning sit on the grid and in range` + (sweepA.bad.length ? ': ' + sweepA.bad.join('; ') : ''));
+  const levels = await page.evaluate(() => window.cadenceSoundCheck());
+  for (const [k, v] of Object.entries(levels)) console.log(`     level ${k}: rms ${v.rms}, peak ${v.peak}`);
+  check(Object.values(levels).every(v => v.ok && v.rms > 0.003 && v.peak < 3), 'every new sound renders, is not silent and does not blow up');
+
   // Title page modes: new beat in 7/8, meter practice, the guide, and Reset everything
   await page.click('#homeBtn');
   await page.waitForSelector('#home', { state: 'visible' });
@@ -276,7 +332,7 @@ try {
   await page.waitForSelector('#home', { state: 'visible' });
   check(true, 'the phone back button returns to the title page');
   await page.click('#home [data-go="guide"]');
-  check((await page.$$eval('#guide details', d => d.length)) >= 10, 'the guide has a section for each part of the app');
+  check((await page.$$eval('#guide details', d => d.length)) >= 11, 'the guide has a section for each part of the app');
   await page.click('#guide summary:text-is("6. Song")');
   await page.click('#guide [data-show="song"]');
   await page.waitForSelector('#studio', { state: 'visible' });
