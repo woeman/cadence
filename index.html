@@ -366,7 +366,7 @@ const ROOTS={piano:r(36,96),bass:r(28,58),sax:r(49,85),vibes:r(53,89),acoustic:r
 function r(a,b){const o=[];for(let i=a;i<=b;i+=3)o.push(i);return o}
 const INST={piano:{name:'Grand piano',g:.9,rel:.35,send:.3},bass:{name:'Upright bass',g:1.05,rel:.07,send:.06},sax:{name:'Alto sax',g:.75,rel:.1,send:.35},vibes:{name:'Vibraphone',g:.8,rel:.7,send:.35},
  // made in the browser: guitars from plucked-string synthesis, the rock bass from the bass samples, and a synthesised voice
- acoustic:{name:'Acoustic guitar, open strings',g:.95,rel:.5,send:.26,strum:.5},dist:{name:'Distorted guitar, drop tuned',g:1,rel:.09,send:0,fx:'dist',strum:.3},rbass:{name:'Rock bass',g:1.1,rel:.06,send:.03,src:'bass',fx:'drive'},voice:{name:'Gravel voice (mumbles)',g:1,voc:1}};
+ acoustic:{name:'Acoustic guitar, open strings',g:1.15,rel:.5,send:.26,strum:.5},dist:{name:'Distorted guitar, drop tuned',g:1,rel:.09,send:0,fx:'dist',strum:.3},rbass:{name:'Rock bass',g:1.1,rel:.06,send:.03,src:'bass',fx:'drive'},voice:{name:'Gravel voice (mumbles)',g:1,voc:1}};
 const KIT={ride:['Ride',.5],bell:['Ride bell',.45],hat:['Hat foot',.5],chh:['Hat closed',.45],ohh:['Hat open',.4],snare:['Snare',.55],ghost:['Ghost snare',.6],stick:['Side stick',.55],tom:['Tom',.55],kick:['Kick',.85],crash:['Crash',.4]};
 const SYN={k808:'808 kick',rkick:'Rock kick',rsnare:'Rock snare',thigh:'High tom',tlow:'Floor tom'},DEF808={pitch:46,depth:.55,decay:.9,punch:.6};
 const dname=k=>KIT[k]?KIT[k][0]:SYN[k]?SYN[k]:USER[k]?USER[k].name:'Missing sample';
@@ -494,7 +494,7 @@ function fxIn(kind,dest){let m=FX.get(dest);if(!m)FX.set(dest,m={});if(m[kind])r
  if(kind=='distL'||kind=='distR'){const L=kind=='distL';
   // two takes of the same part, panned apart: tight low end into a mid push, two gain stages, then a 4x12 cab
   const out=chain(i,F('highpass',105),F('peaking',760,.9,5),G(1.6),S('amp1','4x'),F('lowpass',7500,.6),S('amp2','4x'),
-   F('highpass',78),F('peaking',115,1,3),F('peaking',430,1.1,-5),F('peaking',L?1850:2450,1.4,3.5),F('lowpass',5200,.7),F('lowpass',6400,.5),G(.3),pan(L?-.78:.78));
+   F('highpass',78),F('peaking',115,1,3),F('peaking',430,1.1,-5),F('peaking',L?1850:2450,1.4,3.5),F('lowpass',5200,.7),F('lowpass',6400,.5),G(.23),pan(L?-.78:.78));
   out.connect(dest);if(main){const r=G(.1);out.connect(r);r.connect(vsend)}}
  else if(kind=='drive'){const out=G(1);chain(i,F('lowpass',2400,.5),G(.85),out);chain(i,F('highpass',260),G(2.4),S('drive'),F('lowpass',2900,.6),G(.32),out);out.connect(dest)}
  else if(kind=='vox'){
@@ -568,7 +568,7 @@ function gravel(dest,p,when,dur,v,seed){
  lip.connect(pre);pre.connect(ws);ws.connect(hp);hp.connect(pres);pres.connect(env);env.connect(out);
  const fz=G(.03+grit*.09),fh=F('highpass',1100,.7),fp=G(9),fw=W('fuzz'),fl2=F('lowpass',5000,.7);lip.connect(fh);fh.connect(fp);fp.connect(fw);fw.connect(fl2);fl2.connect(fz);fz.connect(env);
  // onset: consonant shapes that open into the vowel
- const A=(.34+.3*v/127)*.9;let att=.018;
+ const A=(.34+.3*v/127)*.68;let att=.018;
  if(on&&on!='h'){set(on,t);glide(v1,t+.03,.025);att=on=='m'||on=='n'?.05:on=='g'||on=='d'?.008:.04}else set(v1,t);
  if(on=='m'||on=='n'){lip.frequency.setValueAtTime(600,t);lip.frequency.setTargetAtTime(7500,t+.04,.03)}
  if(on=='h'){br.gain.setValueAtTime(.5,t);br.gain.setTargetAtTime(.03,t+.05,.04);am.gain.setValueAtTime(0,t);am.gain.linearRampToValueAtTime(1-gd,t+.08);att=.06}
@@ -588,7 +588,7 @@ function gravel(dest,p,when,dur,v,seed){
  end(t+T,rr?.045:.07)}
 // rock kit: the kit's samples with synthesised punch layered under them
 const RK={rkick:1,rsnare:1,thigh:1,tlow:1};
-function rockDrum(k,when,vg,dest){dest=dest||bus.drums;const C=dest.context,M=vctx(C),G=x=>{const g=C.createGain();g.gain.value=x;return g};
+function rockDrum(k,when,vg,dest){dest=dest||bus.drums;vg*=.6;const C=dest.context,M=vctx(C),G=x=>{const g=C.createGain();g.gain.value=x;return g};
  const smp=(f,rate,gain)=>{const b=BUF['d_'+f];if(!b)return;const s=C.createBufferSource(),g=G(gain);s.buffer=b;s.playbackRate.value=rate;s.connect(g);g.connect(dest);s.start(when,OFF.get(b)||0)};
  const tone=(type,f0,f1,sw,dec,gain)=>{const o=C.createOscillator(),g=C.createGain();o.type=type;o.frequency.setValueAtTime(f0,when);o.frequency.exponentialRampToValueAtTime(f1,when+sw);
   g.gain.setValueAtTime(0,when);g.gain.linearRampToValueAtTime(gain,when+.002);g.gain.setTargetAtTime(0,when+.006,dec);o.connect(g);g.connect(dest);o.start(when);o.stop(when+dec*7+.05)};
