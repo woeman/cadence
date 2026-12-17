@@ -709,12 +709,12 @@ try {
   const rl = await page.evaluate(() => { const R = window.cadenceRemix, bad = [];
     for (const t of R.TUNES) { if (t.styles.length < 3) bad.push(t.id + ' has under 3 styles');
       R.parseMel(t.mel, 0).forEach((b, i) => { const s = b.reduce((a, e) => a + e.d, 0); if (Math.abs(s - R.barLen(t)) > 1e-3) bad.push(t.id + ' bar ' + (i + 1) + ' is ' + s + ' beats'); }); }
-    return { tunes: R.TUNES.length, cards: document.querySelectorAll('#remix .rmx-tune').length, chips: document.querySelectorAll('#remix [data-t]').length, odd: [...document.querySelectorAll('#remix .rmx-odd')].every(r => r.querySelectorAll('[data-s]').length == 3), bad }; });
-  check(rl.tunes === 18 && rl.cards === 18 && rl.chips >= 108 && rl.odd && !rl.bad.length, `the remix maker lists 18 tunes with three styles each plus 5/4, 7/8 and 9/8, and every bar adds up` + (rl.bad.length ? ': ' + rl.bad.join('; ') : ''));
+    return { tunes: R.TUNES.length, cards: document.querySelectorAll('#remix .rmx-tune').length, chips: document.querySelectorAll('#remix [data-t]').length, odd: [...document.querySelectorAll('#remix .rmx-odd')].every(r => r.querySelectorAll('[data-s]').length >= 5), modes: document.querySelectorAll('#remix [data-mode]').length, bad }; });
+  check(rl.tunes === 23 && rl.cards === 23 && rl.chips >= 23 * 8 && rl.odd && rl.modes === 6 && !rl.bad.length, `the remix maker lists 23 tunes with three styles each, an Odd time row and six modes, and every bar adds up` + (rl.bad.length ? ': ' + rl.bad.join('; ') : ''));
   await page.click('#remix [data-mood="dark"]');
-  await page.click('#remix [data-genre="dnb"]');
+  await page.click('#remix [data-genre="rock"]');
   const rf = await page.$$eval('#remix .rmx-tune h3', h => h.map(x => x.textContent));
-  check(rf.length > 0 && rf.length < 18 && rf.includes('In the Hall of the Mountain King') && !rf.includes('Ode to Joy'), 'mood and style filters cut the list down');
+  check(rf.length > 0 && rf.length < 23 && rf.includes('In the Hall of the Mountain King') && !rf.includes('Ode to Joy'), 'mood and style filters cut the list down');
   await page.click('#remix [data-mood="all"]');
   await page.click('#remix [data-genre="all"]');
   for (const w of [360, 390]) { await page.setViewportSize({ width: w, height: 800 });
@@ -745,11 +745,18 @@ try {
       for (const k of S.drumRows) if (!C.hasDrum(k)) out.push(t.id + '/' + sid + ' drum ' + k);
       const bn = []; let off = 0; for (const x of S.sec) { for (const n of x.notes.bass) bn.push(Object.assign({}, n, { t: n.t + off })); for (const k in x.notes) for (const n of x.notes[k]) if (!(n.d > 0 && n.t >= 0 && isFinite(n.p))) out.push(t.id + '/' + sid + ' bad note'); off += x.bars * S.num; }
       if (g.s.bass && T.check(bn.sort((a, b) => a.t - b.t), g.o).length) out.push(t.id + '/' + sid + ' bass leaves the scale');
-      const ml = S.sec.flatMap(x => x.notes[g.s.mel.on == 'bass' ? 'bass' : 'lead']); if (ml.some(n => Math.abs(n.t * S.spb - Math.round(n.t * S.spb)) > 1e-3)) out.push(t.id + '/' + sid + ' tune off the grid');
+      const ml = S.sec.flatMap(x => x.notes[g.s.mel.on == 'bass' ? 'bass' : 'lead']); if (ml.some(n => !n.orn && Math.abs(n.t * S.spb - Math.round(n.t * S.spb)) > 1e-3)) out.push(t.id + '/' + sid + ' tune off the grid');
+      if (ml.some(n => n.orn && n.d < .2 && n.v > 100)) out.push(t.id + '/' + sid + ' an ornament louder than the tune');
       if (S.bpm * 4 / S.den / g.fit.mt < Math.min(t.bpm * 1.1, S.bpm * 4 / S.den) - 1) out.push(t.id + '/' + sid + ' tune slower than it needs to be');
       const want = g.melody.length, got = S.sec.reduce((a, x) => a + x.notes[g.s.mel.on == 'bass' ? 'bass' : 'lead'].length, 0); if (got < want) out.push(t.id + '/' + sid + ' lost tune notes'); }
+    for (const t of R.TUNES) for (const mode of ['minor', 'dorian', 'phrygian', 'flamenco', 'mixo']) { const g = R.build(t.id, t.styles[0], { seed: 5, mode }), S = g.S;
+      const bn = []; let off = 0; for (const x of S.sec) { for (const n of x.notes.bass) bn.push(Object.assign({}, n, { t: n.t + off })); off += x.bars * S.num; }
+      if (g.s.bass && T.check(bn.sort((a, b) => a.t - b.t), g.o).length) out.push(t.id + ' in ' + mode + ': bass leaves the scale');
+      if (S.remix.mode !== (g.M.same ? 'asis' : mode)) out.push(t.id + ' in ' + mode + ': mode not saved'); }
+    { const g = R.build('ode', 'bossa', { seed: 5, mode: 'minor' }); const tn = g.melody.filter(n => n.k == 'tune'); if (!tn.some(n => ((n.p % 12) + 12) % 12 == 5) || tn.some(n => ((n.p % 12) + 12) % 12 == 6)) out.push('Ode to Joy in minor still has its major third'); }
+    for (const t of R.TUNES.slice(0, 4)) { const g = R.build(t.id, t.styles[0], { seed: 5 }); const nm = g.S.sec.map(x => x.name); if (nm[nm.length - 2] !== 'Solo' || nm[nm.length - 1] !== 'Head out') out.push(t.id + ' has no solo and head out'); }
     return [...new Set(out)]; });
-  check(rt.length === 0, 'all 108 remixes, odd time ones included, build on the grid at a brisk pace on real sounds, keep every tune note, and keep the bass in the scale' + (rt.length ? ': ' + rt.join('; ') : ''));
+  check(rt.length === 0, 'every remix, odd time and every mode included, build on the grid at a brisk pace on real sounds, keep every tune note, and keep the bass in the scale' + (rt.length ? ': ' + rt.join('; ') : ''));
 
   // Title page modes: new beat in 7/8, meter practice, the guide, and Reset everything
   await page.click('#homeBtn');
