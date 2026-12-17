@@ -323,6 +323,85 @@ try {
   });
   check(lsweep.bad.length === 0, `${lsweep.n} spawned licks across 2/4 to 15/8 and every groove sit on the grid, stay in bass range and lock the kick to the bass` + (lsweep.bad.length ? ': ' + lsweep.bad.join('; ') : ''));
 
+  // Lessons: style builds, soloing practice and ear training
+  await page.click('#homeBtn');
+  await page.waitForSelector('#home', { state: 'visible' });
+  check((await page.$$eval('#lessons [data-go]', b => b.map(x => x.dataset.go).join())) === 'styles,solo,ear', 'Practise and explore starts with Style lessons, Soloing practice and Ear training');
+  await page.click('#home [data-go="styles"]');
+  await page.waitForSelector('#styles', { state: 'visible' });
+  check((await page.$$eval('#styles [data-lsn]', b => b.length)) === 8, 'there are eight style lessons');
+  await page.click('#styles [data-lsn="house"]');
+  const shown = () => page.$$eval('#styles .lsn-layers li:not(.more-l)', l => l.length);
+  check((await shown()) === 1 && (await page.textContent('#styles .lsn-now')).includes('Kick'), 'a style lesson starts with one layer and says what it does');
+  await page.click('#stNext');
+  await page.click('#stNext');
+  await page.waitForTimeout(700);
+  check((await shown()) === 3 && await page.evaluate(() => window.cadenceLessons.playing()) && (await page.textContent('#stPlay')) === 'Stop', 'Add the next layer adds one part at a time and plays');
+  check((await page.$$eval('#stLights i.on', l => l.length)) === 1, 'the beat lights follow the lesson');
+  await page.click('#styles [data-solo="clap"]');
+  check((await page.$$eval('#styles .lsn-layers li.off', l => l.length)) === 2, 'Solo leaves one layer playing');
+  await page.click('#styles [data-solo="clap"]');
+  const sfit = await page.evaluate(() => [...document.querySelectorAll('#styles button, #styles select')].every(b => { const r = b.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth + 1; }) && document.documentElement.scrollWidth <= innerWidth);
+  check(sfit, 'every control in a style lesson fits a 390 px phone');
+  const lsw = await page.evaluate(() => {
+    const L = window.cadenceLessons, C = window.cadenceCore, bad = [], lane = { piano: [43, 79], bass: [28, 55], lead: [53, 88] };
+    for (const les of L.LESSONS) for (let k = 0; k < 12; k++) {
+      const B = L.build(les, k);
+      for (const ly of B.layers) { if (ly.lane != 'drums' && !C.hasInst(ly.inst)) bad.push(les.id + ': no sound ' + ly.inst);
+        for (const e of ly.ev) { if (e.f == 'd' && !C.hasDrum(e.k)) bad.push(les.id + ': no drum ' + e.k);
+          if (e.t < 0 || e.t >= B.len - 1e-9 || Math.abs(e.t * B.spb - Math.round(e.t * B.spb)) > 1e-6) bad.push(les.id + '/' + ly.id + ': off grid');
+          if (e.f == 'n' && (e.p < lane[ly.lane][0] || e.p > lane[ly.lane][1] || e.t + e.d > B.len + 1e-6)) bad.push(les.id + '/' + ly.id + ': out of range'); } }
+      const s = L.toStudio(B, B.layers); if (B.bars > 8 && !(s.sec && s.sec.length == 3)) bad.push(les.id + ': long form not split into sections');
+    }
+    return [...new Set(bad)].slice(0, 10);
+  });
+  check(lsw.length === 0, 'all eight lessons in all twelve keys use real sounds, sit on the grid and stay in range' + (lsw.length ? ': ' + lsw.join('; ') : ''));
+  await page.click('#stOpen');
+  if (await page.isVisible('#modal')) await page.click('#mOk');
+  await page.waitForSelector('#studio', { state: 'visible' });
+  await page.waitForTimeout(400);
+  st = await saved();
+  check(st.bpm === 124 && st.num === 4 && ['kick', 'ohh'].every(k => st.drumRows.includes(k)) && st.hits.length > 10 && !(await page.evaluate(() => window.cadenceLessons.playing())), 'Open in the Studio brings the house layers into the Studio');
+  await page.click('#homeBtn');
+  await page.click('#home [data-go="solo"]');
+  await page.waitForSelector('#solo', { state: 'visible' });
+  await page.click('#soL [data-l="blues"]');
+  await page.click('#soView [data-v="keys"]');
+  await page.click('#soLead [data-v="sax"]');
+  await page.click('#soS [data-s="minp"]');
+  check((await page.$$eval('#soPad .sc', b => b.length)) === 11 && (await page.$$eval('#soPad .rt', b => b.length)) === 3, 'soloing practice lights the A minor pentatonic on the keys, roots marked');
+  await page.click('#soView [data-v="bass"]');
+  check((await page.$$eval('#soPad [data-p]', b => b.length)) === 52, 'the bass neck shows four strings to the 12th fret');
+  if (!(await page.$eval('#soCR', b => b.classList.contains('on')))) await page.click('#soCR');
+  await page.click('#soPlay');
+  await page.waitForTimeout(900);
+  check((await page.textContent('#soWhere')).includes('A7') && (await page.textContent('#soTurn')).includes('Listen'), 'the blues backing plays, shows the chord, and call and response starts with a phrase to listen to');
+  await page.click('#soPad [data-p="33"]');
+  const sofit = await page.evaluate(() => [...document.querySelectorAll('#solo .row button, #solo select, #solo .tools button')].every(b => { const r = b.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth + 1; }) && document.documentElement.scrollWidth <= innerWidth);
+  check(sofit, 'every soloing control fits a 390 px phone');
+  await page.click('#soPlay');
+  await page.click('#solo [data-go="home"]');
+  await page.click('#home [data-go="ear"]');
+  await page.waitForSelector('#ear', { state: 'visible' });
+  await page.click('#eaD [data-d="note"]');
+  await page.click('#eaGo');
+  const a1 = await page.evaluate(() => window.cadenceLessons.answer());
+  check((await page.$$eval('#eaAns [data-a]', b => b.length)) >= 3 && a1 != null, 'ear training asks a question with answer buttons');
+  await page.click(`#eaAns [data-a="${a1}"]`);
+  await page.waitForTimeout(1200);
+  check((await page.textContent('#eaProg')).startsWith('Question 2 of 10 · 1 right'), 'a right answer scores and moves on');
+  await page.click('#eaD [data-d="int"]');
+  await page.click('#eaGo');
+  check((await page.textContent('#eaBig')) === 'Which interval?', 'the interval drill starts');
+  await page.click('#eaD [data-d="sing"]');
+  await page.click('#eaGo');
+  await page.waitForTimeout(500);
+  check(await page.isVisible('#eaTun') && (await page.textContent('#eaBig')).startsWith('Sing or play'), 'the sing-it drill listens through the mic with a tuner');
+  await page.click('#ear [data-go="home"]');
+  check(!(await page.evaluate(() => window.cadenceLessons.playing())), 'leaving the lessons stops their sound');
+  await page.click('#mainGo');
+  await page.waitForSelector('#studio', { state: 'visible' });
+
   // Title page modes: new beat in 7/8, meter practice, the guide, and Reset everything
   await page.click('#homeBtn');
   await page.waitForSelector('#home', { state: 'visible' });
