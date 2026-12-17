@@ -791,6 +791,31 @@ try {
     await g.close();
   }
 
+  // Effects on each track: a preset, the filter knob, and the pump ducking the bass on every kick
+  {
+    const f = await ctx.newPage();
+    f.on('pageerror', e => errors.push('page error (effects): ' + e.message));
+    await f.goto(url); await f.evaluate(() => localStorage.clear()); await f.reload();
+    await f.click('[data-go="demo"]'); await f.waitForSelector('#studio', { state: 'visible' });
+    await f.click('#tabs button[data-t="bass"]');
+    await f.click('#fxBox summary');
+    await f.click('#fxPre [data-pre="Pump"]');
+    await f.waitForTimeout(200);
+    check(await f.isVisible('#fx_sc') && (await f.textContent('#fo_sc')) === '70%', 'the Pump preset opens with Pump at 70% on the bass');
+    await f.fill('#fx_flt', '-1'); await f.dispatchEvent('#fx_flt', 'input');
+    await f.waitForTimeout(300);
+    const fx = await f.evaluate(() => { const n = cadenceCore.fx.bass.flt; return { type: n.type, hz: n.frequency.value, s: cadenceCore.song().fx.bass }; });
+    check(fx.type === 'lowpass' && fx.hz < 300 && fx.s.flt === -1 && fx.s.sc === 0.7, `the filter knob all the way left darkens the bass (${Math.round(fx.hz)} Hz)`);
+    await f.click('#play');
+    const dip = await f.evaluate(async () => { let lo = 1; const g = cadenceCore.fx.bass.duck.gain; const end = performance.now() + 2500; while (performance.now() < end) { lo = Math.min(lo, g.value); await new Promise(r => setTimeout(r, 5)); } return lo; });
+    await f.click('#play');
+    check(dip < 0.6, `the kick pumps the bass down while playing (lowest ${dip.toFixed(2)})`);
+    await f.click('#fxPre [data-pre="Clean"]');
+    await f.waitForTimeout(200);
+    check(await f.evaluate(() => cadenceCore.song().fx.bass.sc === 0 && cadenceCore.song().fx.bass.flt === 0), 'Clean puts the effects back to none');
+    await f.close();
+  }
+
   // Desktop: Clear track still sits beside the track title
   const desk = await browser.newContext({ viewport: { width: 1280, height: 800 } });
   const dp = await desk.newPage();

@@ -221,7 +221,7 @@ const warp = (t, sw) => { if (sw <= .5) return t; const b = Math.floor(t + 1e-9)
 const preload = evs => C.load ? C.load([...new Set(evs.filter(e => e.f != 'd').map(e => e.i))], [...new Set(evs.filter(e => e.f == 'd').map(e => e.k))]) : Promise.resolve(0);
 function play(src) {
   stopPlay(); C.unlock(); PL.src = src; PL.on = true; PL.t0 = ctx.currentTime + .12; PL.cur = PL.t0;
-  C.bus.drums.gain.value = src.drumVol || 1;
+  C.bus.drums.gain.value = src.drumVol || 1; if (C.fxFlat) C.fxFlat(); // lessons play dry, without the studio's track effects
   const go = () => { if (!PL.on || PL.src !== src) return; PL.t0 = ctx.currentTime + .12; PL.cur = PL.t0; tick(); PL.timer = setInterval(tick, 25); };
   preload(src.events(0)).then(go, go); frame();
 }

@@ -102,6 +102,7 @@ input[type=range]{accent-color:var(--emb);width:130px;height:32px}
 .list li{display:flex;gap:8px;align-items:center;justify-content:space-between;border:1px dashed rgba(245,219,174,.35);border-radius:4px;padding:6px 6px 6px 10px;font-weight:600}
 .msg{font-size:15px;font-weight:600;color:var(--fl);min-height:1.3em;margin:6px 0}
 textarea{width:100%;min-height:90px;border:1.5px solid rgba(245,219,174,.35);border-radius:6px;background:#022f2d;color:var(--bone);font:13px/1.4 ui-monospace,monospace;padding:8px}
+.fx{margin-top:14px}.fx .fxin{padding:0 12px 10px}.fx .fxin .hint{margin-top:0}
 .groove{margin-top:18px;padding-top:14px;border-top:1.5px dashed rgba(245,219,174,.25)}
 .k808{margin-top:18px;padding-top:14px;border-top:1.5px dashed rgba(245,219,174,.25)}
 .dials{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:6px 16px;margin-bottom:10px}
@@ -474,7 +475,7 @@ const hist=[],histSong=[];let saveT;
 // which saved song is loaded right now (kept alongside undo so Undo puts it back too)
 let curSong=null;try{curSong=localStorage.getItem('cadence.song')}catch(e){}
 function snap(){hist.push(JSON.stringify(S));histSong.push(curSong);if(hist.length>60){hist.shift();histSong.shift()}}
-function changed(){if(S.sec)stash();bgLoad();clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem('cadence.v1',JSON.stringify(S))}catch(e){}},300)}
+function changed(){if(S.sec)stash();if(typeof fxApply=='function')fxApply();bgLoad();clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem('cadence.v1',JSON.stringify(S))}catch(e){}},300)}
 
 // ---------- audio
 const AC=window.AudioContext||window.webkitAudioContext;const ctx=new AC();
@@ -485,8 +486,31 @@ const verb=ctx.createConvolver(),vsend=ctx.createGain();vsend.gain.value=S.rev;
 verb.buffer=(()=>{const n=ctx.sampleRate*2.2,b=ctx.createBuffer(2,n,ctx.sampleRate);for(let c=0;c<2;c++){const d=b.getChannelData(c);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,3.2)*.5}return b})();
 vsend.connect(verb);verb.connect(master);master.connect(comp);comp.connect(ctx.destination);
 const rec=ctx.createMediaStreamDestination?ctx.createMediaStreamDestination():null;if(rec)comp.connect(rec);
-const bus={};for(const k of ['piano','bass','lead','drums']){bus[k]=ctx.createGain();bus[k].connect(master)}
-function setBus(){for(const k in LANES){const L=S.lanes[k];bus[k].gain.value=L.mute?0:L.vol}bus.drums.gain.value=S.drumMute?0:S.drumVol??1;vsend.gain.value=S.rev}
+const bus={};for(const k of ['piano','bass','lead','drums']){bus[k]=ctx.createGain()}
+// ---------- effects on each channel: bus > filter > compressor > makeup > pump (sidechain duck) > master,
+// with sends from after the pump to a tempo delay of its own and to the shared room reverb
+const FXD={flt:0,cmp:0,rev:0,dly:0,dt:.75,fb:.35,sc:0};
+const DTIMES=[[.5,'1/8'],[.75,'Dotted 1/8'],[1,'1/4'],[1.5,'Dotted 1/4']];
+const FXN={};
+for(const k in bus){const n=FXN[k]={flt:ctx.createBiquadFilter(),cmp:ctx.createDynamicsCompressor(),mk:ctx.createGain(),duck:ctx.createGain(),
+  dsend:ctx.createGain(),dl:ctx.createDelay(2),fb:ctx.createGain(),dcol:ctx.createBiquadFilter(),rsend:ctx.createGain()};
+ n.cmp.attack.value=.005;n.cmp.release.value=.15;n.cmp.knee.value=6;n.dcol.type='lowpass';n.dcol.frequency.value=4200;n.flt.Q.value=.7;
+ bus[k].connect(n.flt);n.flt.connect(n.cmp);n.cmp.connect(n.mk);n.mk.connect(n.duck);n.duck.connect(master);
+ n.duck.connect(n.dsend);n.dsend.connect(n.dl);n.dl.connect(n.dcol);n.dcol.connect(n.fb);n.fb.connect(n.dl);n.dcol.connect(master);
+ n.duck.connect(n.rsend);n.rsend.connect(vsend)}
+const fxOf=k=>Object.assign({},FXD,S.fx&&S.fx[k]);
+// one knob for the filter: left of centre darkens (low-pass), right of centre thins (high-pass)
+const fltHz=x=>x<0?18000*Math.pow(2,x*7):20*Math.pow(2,x*9);
+function fxApply(flat){const now=ctx.currentTime,set=(p,v)=>p.setTargetAtTime(v,now,.02);
+ for(const k in FXN){const n=FXN[k],F=flat?FXD:fxOf(k);
+  n.flt.type=F.flt>0?'highpass':'lowpass';set(n.flt.frequency,F.flt?fltHz(F.flt):20000);
+  set(n.cmp.threshold,-F.cmp*32);set(n.cmp.ratio,1+F.cmp*7);set(n.mk.gain,1+F.cmp*.9);
+  set(n.dsend.gain,F.dly*.8);set(n.dl.delayTime,Math.min(2,F.dt*60/S.bpm));set(n.fb.gain,Math.min(.85,F.fb));
+  set(n.rsend.gain,F.rev*.9)}}
+// pump: every kick the studio plays dips the channels that have it, then lets them swell back
+function duck(when){for(const k in FXN){if(k=='drums')continue;const sc=fxOf(k).sc;if(!sc)continue;const g=FXN[k].duck.gain;
+ g.setValueAtTime(1,Math.max(ctx.currentTime,when-.004));g.linearRampToValueAtTime(1-sc*.85,when+.006);g.setTargetAtTime(1,when+.03,.06+sc*.09)}}
+function setBus(){for(const k in LANES){const L=S.lanes[k];bus[k].gain.value=L.mute?0:L.vol}bus.drums.gain.value=S.drumMute?0:S.drumVol??1;vsend.gain.value=S.rev;fxApply()}
 setBus();
 function onset(b){const d=b.getChannelData(0);let i=0;while(i<d.length&&Math.abs(d[i])<.003)i++;return Math.max(0,i/b.sampleRate-.003)}
 // ---------- sound files: each instrument's notes load the first time a song or the picker needs them
@@ -687,7 +711,7 @@ function tick(){if(!playing)return;const end=Math.min(ctx.currentTime+.15,playUn
    if(fa&&e.f!='c'){if(w<cursor-.25||w>=end+.25)continue;const h=hum(F,fa,e.r,e.t,e.o,e.rk,i,k,sb,v);w=Math.min(Math.max(w+h[0],base),base+L-1e-4);v=h[1]}
    if(w>=cursor&&w<end){
    if(e.f=='n'){const d=(warp(e.t+e.n.d)-warp(e.t))*sb*.98;playNote(S.lanes[e.k].inst,e.n.p,w,d,v,bus[e.k])}
-   else if(e.f=='d')playDrum(e.h.k,w,v);else clickAt(w,e.acc)}}k++}
+   else if(e.f=='d'){playDrum(e.h.k,w,v);if(e.r=='kick')duck(w)}else clickAt(w,e.acc)}}k++}
  cursor=end;if(ctx.currentTime>=t0){const p=pos();if(p<lastP){passes++;ST.loops++}lastP=p}if(Date.now()-lastCk>1000){lastCk=Date.now();checkAwards()}}
 let timer,passes=0,lastP=0,lastCk=0,playUntil=Infinity,bouncing=null;
 const AWARDS=[['first-spark','First spark','Press Play for the first time'],['night-owl','Night owl','Play between 11 pm and 4 am'],['odd-meter','Odd meter','Play in 7, 9, 11, 13 or 15'],['tempo-climber','Tempo climber','Play at 220 bpm or faster'],['ten-in-a-row','Ten in a row','Let the loop run ten times without stopping'],['first-week','First week','Play on seven different days'],['ten-sessions','Ten sessions','Play ten separate sessions'],['hundred-club','Hundred club','Play the loop a hundred times in all'],['comeback','Comeback','Come back and play after a week or more away'],['streak-3','3 day streak','Play three days in a row'],['streak-7','7 day streak','Play seven days in a row'],['streak-30','30 day streak','Play thirty days in a row'],['streak-100','100 day streak','Play a hundred days in a row']];
@@ -790,6 +814,7 @@ async function clearTrack(k){const dr=k=='drums',nm=dr?'drums':LANES[k].name.toL
  useSec(S.cur);
  if(dr){S.drumRows=B.drumRows.slice();S.drumVol=1;S.drumMute=false;S.k808=Object.assign({},DEF808);delete S.poly;hitVel=70}
  else{const L=S.lanes[k],d=B.lanes[k];L.inst=d.inst;L.vol=d.vol;L.mute=d.mute}
+ if(S.fx){delete S.fx[k];if(!Object.keys(S.fx).length)delete S.fx}
  setBus();changed();view();undoToast(`The ${nm} track is clear.`,undoLast)}
 function drumView(P){
  const free=k=>!S.drumRows.includes(k),uk=Object.keys(USER).filter(free);
@@ -801,6 +826,7 @@ function drumView(P){
  <label>Add a row <select id="addRow"><option value="">Choose…</option>${addOpts}</select></label>
  <label>Hit strength <span class="seg" id="vel">${[[40,'Soft'],[70,'Mid'],[100,'Hard']].map(([v,n])=>`<button data-v="${v}" class="${v==hitVel?'on':''}">${n}</button>`).join('')}</span></label></div><div id="g"></div>
  <div class="tools">${secOnly('hits')}<button class="btn" id="rmRow">Remove last row</button></div>
+ ${fxBox('drums')}
  ${grooveBox()}
  <div class="k808"><img class="badge" src="art/badges/808.png" alt="" onerror="this.remove()"><h2>808 kick</h2><p class="hint">A heavy, booming bass drum made right here, no recording needed. Shape it, then tap its row to place hits.</p>
  <div class="dials">${[['pitch','Pitch',30,90,1],['depth','Depth',0,1,.01],['decay','Decay',.15,2.5,.01],['punch','Punch',0,1,.01]].map(([k,n,a,b,st])=>`<label class="dial"><span>${n} <output id="o_${k}"></output></span><input type="range" min="${a}" max="${b}" step="${st}" id="k_${k}" value="${(S.k808||DEF808)[k]??DEF808[k]}"></label>`).join('')}</div>
@@ -820,7 +846,7 @@ function drumView(P){
  if($('#clr'))$('#clr').onclick=()=>{snap();S.hits=[];changed();view()};
  $('#clrTrack').onclick=()=>clearTrack('drums');
  for(const b of $('#vel').children)b.onclick=()=>{hitVel=+b.dataset.v;view()};
- grooveWire();
+ grooveWire();fxWire('drums');
  const role=k=>DR[k]?DR[k][2]:'',rows=S.drumRows.map(k=>({label:dname(k),ico:USER[k]?'':ROWICO[role(k)]?'art/sounds/'+ROWICO[role(k)]+'.webp':'',aud:()=>hearDrum(k),w:'96px'}));
  mkGrid($('#g'),rows,40,(x,g)=>{for(const h of S.hits){const i=S.drumRows.indexOf(h.k);if(i<0||h.t>=total())continue;const X=h.t*S.spb*g.cw;
    x.globalAlpha=(.35+.65*h.v/100)*(h.c?.45+.4*h.c:1);const r=role(h.k);x.fillStyle=USER[h.k]?'#e0644a':/^(kick|boom|snare|clap)$/.test(r)?'#e3a83b':/^(ride|bell|crash)$/.test(r)?'#f5dbae':r=='fx'?'#b9a6e0':'#8fd0c2';
@@ -830,6 +856,23 @@ function drumView(P){
    for(let b=0;b<S.bars;b++)for(let j=0;j<n;j++){const X=(b*S.num+j*S.num/n)*S.spb*g.cw,Y=i*40+20,r=j?6:8;x.beginPath();x.moveTo(X,Y-r);x.lineTo(X+r,Y);x.lineTo(X,Y+r);x.lineTo(X-r,Y);x.closePath();x.fill();x.stroke()}}},
  (col,row,mode)=>{const k=S.drumRows[row];if(k==null)return;const t=col/S.spb;const i=S.hits.findIndex(h=>h.k==k&&Math.abs(h.t-t)<1e-6);snap();
    if(i>=0)S.hits.splice(i,1);else{const h={t,k,v:hitVel};if(hitChance<1)h.c=hitChance;S.hits.push(h);unlock();playDrum(k,ctx.currentTime+.01,hitVel)}changed();grids[0].redraw();return null})}
+// ---------- effects box under each track
+let fxOpen=false;
+const FXPRE=[['Clean',{}],['Warm',{flt:-.3,cmp:.3,rev:.15}],['Dub',{flt:-.2,dly:.45,dt:.75,fb:.55,rev:.25}],['Space',{rev:.6,dly:.2,dt:1,fb:.3}],['Lo-fi',{flt:-.55,cmp:.6,rev:.1}],['Pump',{sc:.7,cmp:.35}]];
+const FXDIALS=[['flt','Filter',-1,1,.01],['cmp','Squash',0,1,.01],['rev','Reverb',0,1,.01],['dly','Delay',0,1,.01],['fb','Echoes',0,.85,.01],['sc','Pump',0,1,.01]];
+function fxSay(k,x,v){if(x=='flt')return v==0?'Open':v<0?'Darker '+Math.round(-v*100)+'%':'Thinner '+Math.round(v*100)+'%';return v?Math.round(v*100)+'%':'Off'}
+function fxBox(k){const F=fxOf(k),dr=k=='drums';
+ return `<details class="fx why" id="fxBox"${fxOpen?' open':''}><summary>Effects</summary><div class="fxin">
+ <p class="hint">Shape this track on its own. Filter darkens it to the left and thins it to the right. Squash is a compressor that evens it out and makes it punchier. Reverb and Delay add room and echoes in time with the tempo.${dr?'':' Pump ducks this track every time the kick hits, the breathing sidechain sound of dance music.'}</p>
+ <div class="tools" id="fxPre">${FXPRE.filter(p=>!(dr&&p[1].sc)).map(([n])=>`<button class="chip" data-pre="${n}">${n}</button>`).join('')}</div>
+ <div class="dials">${FXDIALS.filter(d=>!(dr&&d[0]=='sc')).map(([x,n,a,b,st])=>`<label class="dial"><span>${n} <output id="fo_${x}">${fxSay(k,x,F[x])}</output></span><input type="range" min="${a}" max="${b}" step="${st}" id="fx_${x}" value="${F[x]}"></label>`).join('')}</div>
+ <div class="row"><label>Delay time <span class="seg" id="fxDt">${DTIMES.map(([v,n])=>`<button data-dt="${v}" class="${v==F.dt?'on':''}" aria-pressed="${v==F.dt}">${n}</button>`).join('')}</span></label></div></div></details>`}
+function fxWire(k){const box=$('#fxBox');if(!box)return;box.ontoggle=()=>{fxOpen=box.open};
+ const put=(o,undo)=>{if(undo)snap();S.fx=Object.assign({},S.fx);S.fx[k]=Object.assign(fxOf(k),o);if(k=='drums')delete S.fx[k].sc;changed()};
+ let dn=0;for(const[x]of FXDIALS){const r=$('#fx_'+x);if(!r)continue;r.oninput=()=>{put({[x]:+r.value},!dn);dn=1;$('#fo_'+x).textContent=fxSay(k,x,+r.value)};r.onchange=()=>{dn=0}}
+ for(const b of $('#fxDt').children)b.onclick=()=>{put({dt:+b.dataset.dt},true);for(const y of $('#fxDt').children){y.classList.toggle('on',y==b);y.setAttribute('aria-pressed',y==b)}};
+ for(const b of $('#fxPre').children)b.onclick=()=>{const p=FXPRE.find(x=>x[0]==b.dataset.pre);snap();S.fx=Object.assign({},S.fx);S.fx[k]=Object.assign({},FXD,p[1]);changed();fxOpen=true;view();
+  if(!playing){unlock();const t=ctx.currentTime+.05;if(k=='drums'){playDrum('kick',t,90);playDrum('snare',t+.3,80)}else playNote(S.lanes[k].inst,k=='bass'?40:60,t,.25,90,bus[k])}}}
 // ---------- groove tools on the Drums tab: swing, human feel, chance and polyrhythm
 let hitChance=1;
 const CHANCES=[[1,'Always'],[.75,'75%'],[.5,'50%'],[.25,'25%']];
@@ -861,7 +904,9 @@ function laneView(P,k){const L=S.lanes[k],D=LANES[k];
  <div class="row"><label>Chance for new notes ${chanceSeg()}</label></div>
  ${k=='bass'&&S.why?`<details class="why" id="why"><summary>Why it works</summary><p>${esc(S.why)}</p><button class="linkbtn" id="whyX">Hide this note</button></details>`:''}
  <div id="g" class="rollwrap"></div>
- <div class="tools">${secOnly('notes')}<button class="btn" id="oct">Shift up an octave</button><button class="btn" id="octd">Shift down</button></div>`;
+ <div class="tools">${secOnly('notes')}<button class="btn" id="oct">Shift up an octave</button><button class="btn" id="octd">Shift down</button></div>
+ ${fxBox(k)}`;
+ fxWire(k);
  const ith=()=>{const a=USER[L.inst]?'badges/sampler':famArt(L.inst),im=$('#ith');im.hidden=!a||a==ART[k];if(!im.hidden)im.src='art/'+a+'.png'};ith();
  $('#inst').onclick=()=>pickSound(k);
  $('#vol').oninput=e=>{L.vol=+e.target.value;setBus();changed()};
@@ -1186,6 +1231,9 @@ function clean(n){oldIds(n);if(!n||typeof n!='object'||!n.lanes||typeof n.lanes!
  if(typeof n.label=='string'&&n.label)o.label=n.label.slice(0,80);
  if(n.remix&&typeof n.remix=='object'&&typeof n.remix.tune=='string'&&typeof n.remix.style=='string')o.remix={tune:n.remix.tune.slice(0,24),style:n.remix.style.slice(0,24),seed:Number.isInteger(n.remix.seed)?n.remix.seed>>>0:1,part:typeof n.remix.part=='string'?n.remix.part.slice(0,12):'listen'};
  if(n.poly&&typeof n.poly=='object'){const p={};for(const k in n.poly)if(own(n.poly,k)&&okDrum(k)&&Number.isInteger(n.poly[k])&&n.poly[k]>=2&&n.poly[k]<=12)p[k]=n.poly[k];if(Object.keys(p).length)o.poly=p}
+ if(n.fx&&typeof n.fx=='object'){const fx={};for(const k of ['piano','bass','lead','drums']){const F=n.fx[k];if(!F||typeof F!='object')continue;
+   const f={flt:clamp(F.flt,-1,1,0),cmp:clamp(F.cmp,0,1,0),rev:clamp(F.rev,0,1,0),dly:clamp(F.dly,0,1,0),dt:DTIMES.some(d=>d[0]===F.dt)?F.dt:FXD.dt,fb:clamp(F.fb,0,.85,FXD.fb),sc:k=='drums'?0:clamp(F.sc,0,1,0)};
+   for(const x in f)f[x]=Math.round(f[x]*100)/100;fx[k]=f}if(Object.keys(fx).length)o.fx=fx}
  if(n.k808&&typeof n.k808=='object'){o.k808={};for(const k in DEF808)o.k808[k]=clamp(n.k808[k],k=='pitch'?30:k=='decay'?.15:0,k=='pitch'?90:k=='decay'?2.5:1,DEF808[k])}
  return songClean(o,n)}
 const dup=o=>JSON.parse(JSON.stringify(o));
@@ -1925,7 +1973,7 @@ chipLbl();
 // lessons.js (style lessons, soloing practice, ear training) plays through these same sounds
 window.cadenceCore={ctx,master,bus,playNote,playDrum,unlock,setBus,note,
  hasDrum:k=>has(DR,k),hasInst:i=>has(INST,i),instName:iname,load:(ids,drums)=>ensure([...new Set([...(ids||[]).flatMap(instFiles),...(drums||[]).flatMap(drumFiles)])]),
- song:()=>S,tab:()=>tab,events,skip,
+ song:()=>S,tab:()=>tab,events,skip,fx:FXN,fxFlat:()=>fxApply(true),
  // the studio's feel, for players of their own: a nudge in seconds and a loudness for one event. e: {f,k,t,v,o,ln}
  hum:(fs,amt,e,i,k,sb)=>{const r=e.f=='d'?drole(e.k):own(LANES,e.ln)?e.ln:'piano';return hum(FEELS[fs]||FEELS.straight,amt*2,r,e.t,e.o||0,0,i,k,sb,e.v)},
  openBeat:async(s,t)=>{if(playing)stop();if(s&&s.feel==null&&s.remix&&S&&S.remix&&S.remix.tune==s.remix.tune&&fin(S.feel))s.feel=S.feel;if(s&&s.fs==null&&s.remix)s.fs=RMXFEEL[s.remix.style];if(s&&s.feel==null){const f=s.fs||s.remix&&RMXFEEL[s.remix.style];if(f){s.feel=.5;s.fs=own(FEELS,f)?f:'straight'}}recStop();if(!await replaceBeat(()=>{S=songify(s)}))return false;stash();tab=t||'drums';go('studio');return true}};
