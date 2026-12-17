@@ -905,6 +905,32 @@ try {
     await m.close();
   }
 
+  // Export: the mix comes out as a full-quality WAV and as an MP3
+  {
+    const x = await ctx.newPage();
+    x.on('pageerror', e => errors.push('page error (export): ' + e.message));
+    await x.goto(url); await x.evaluate(() => localStorage.clear()); await x.reload();
+    await x.click('[data-go="demo"]'); await x.waitForSelector('#studio', { state: 'visible' });
+    await x.click('#tabs button[data-t="setup"]');
+    await x.selectOption('#bars', '1');
+    await x.click('#bLoops [data-n="1"]');
+    const exp = async fmt => {
+      await x.click(`#bFmt [data-f="${fmt}"]`);
+      await x.click('#bnc');
+      await x.waitForFunction(f => { const b = cadenceCore.lastExport(); return b && b.fn.endsWith('.' + f); }, fmt, { timeout: 30000 });
+      return x.evaluate(async () => { const b = cadenceCore.lastExport(), u = new Uint8Array(await b.blob.arrayBuffer());
+        let e = 0; if (b.fn.endsWith('.wav')) { const v = new DataView(u.buffer); for (let i = 44; i < u.length; i += 4) e = Math.max(e, Math.abs(v.getInt16(i, true))); }
+        return { type: b.blob.type, size: u.length, secs: b.secs, sr: cadenceCore.ctx.sampleRate, head: String.fromCharCode(...u.slice(0, 4)), b0: u[0], b1: u[1], peak: e, msg: document.querySelector('#bmsg').textContent }; });
+    };
+    const w = await exp('wav');
+    check(w.type === 'audio/wav' && w.head === 'RIFF' && w.size === 44 + Math.round(w.secs * w.sr) * 4 && w.secs > 3 && w.secs < 3.6, `WAV export is a stereo 16-bit file of the 5/4 bar plus a 1.5 s tail (${w.secs && w.secs.toFixed(2)} s)`);
+    check(w.peak > 1000 && w.peak < 32200, 'the WAV has the music in it, turned down to fit rather than clipped (peak ' + w.peak + ')');
+    check(w.msg.startsWith('Done'), 'the export says when it is done');
+    const m3 = await exp('mp3');
+    check(m3.type === 'audio/mpeg' && ((m3.b0 === 0xff && (m3.b1 & 0xe0) === 0xe0) || m3.head.startsWith('ID3')) && m3.size > 20000 && m3.size < w.size / 4, `MP3 export is a real MP3, much smaller than the WAV (${m3.size} bytes)`);
+    await x.close();
+  }
+
   // Desktop: Clear track still sits beside the track title
   const desk = await browser.newContext({ viewport: { width: 1280, height: 800 } });
   const dp = await desk.newPage();
