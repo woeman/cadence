@@ -709,8 +709,8 @@ try {
   const rl = await page.evaluate(() => { const R = window.cadenceRemix, bad = [];
     for (const t of R.TUNES) { if (t.styles.length < 3) bad.push(t.id + ' has under 3 styles');
       R.parseMel(t.mel, 0).forEach((b, i) => { const s = b.reduce((a, e) => a + e.d, 0); if (Math.abs(s - R.barLen(t)) > 1e-3) bad.push(t.id + ' bar ' + (i + 1) + ' is ' + s + ' beats'); }); }
-    return { tunes: R.TUNES.length, cards: document.querySelectorAll('#remix .rmx-tune').length, chips: document.querySelectorAll('#remix [data-t]').length, bad }; });
-  check(rl.tunes === 18 && rl.cards === 18 && rl.chips >= 54 && !rl.bad.length, `the remix maker lists 18 tunes with three styles each, and every bar adds up` + (rl.bad.length ? ': ' + rl.bad.join('; ') : ''));
+    return { tunes: R.TUNES.length, cards: document.querySelectorAll('#remix .rmx-tune').length, chips: document.querySelectorAll('#remix [data-t]').length, odd: [...document.querySelectorAll('#remix .rmx-odd')].every(r => r.querySelectorAll('[data-s]').length == 3), bad }; });
+  check(rl.tunes === 18 && rl.cards === 18 && rl.chips >= 108 && rl.odd && !rl.bad.length, `the remix maker lists 18 tunes with three styles each plus 5/4, 7/8 and 9/8, and every bar adds up` + (rl.bad.length ? ': ' + rl.bad.join('; ') : ''));
   await page.click('#remix [data-mood="dark"]');
   await page.click('#remix [data-genre="dnb"]');
   const rf = await page.$$eval('#remix .rmx-tune h3', h => h.map(x => x.textContent));
@@ -737,15 +737,19 @@ try {
   rm = await saved();
   check(mel(rm) === m1 && dr(rm) !== d1 && rm.remix.seed !== seed1 && rm.lanes.bass.mute === true && (await page.textContent('.songlabel')).startsWith('Remix of In the Hall'), 'Spin again keeps the tune and your mute, with new drums');
   const rt = await page.evaluate(() => { const R = window.cadenceRemix, T = window.cadenceTight, C = window.cadenceCore, out = [];
-    for (const t of R.TUNES) for (const sid of t.styles) for (const seed of [11, 22]) { const g = R.build(t.id, sid, { seed }), S = g.S;
+    const tuneOf = g => g.melody.map(n => n.t + ':' + n.p).join();
+    for (const t of R.TUNES) for (const sid of [...t.styles, ...R.ODD]) { const a = new Set([1, 2, 3, 4, 5, 6, 7, 8].map(seed => tuneOf(R.build(t.id, sid, { seed })))); if (a.size > 1) out.push(t.id + '/' + sid + ' tune changes between spins'); }
+    for (const t of R.TUNES) for (const sid of [...t.styles, ...R.ODD]) for (const seed of [11, 22]) { const g = R.build(t.id, sid, { seed }), S = g.S;
       if (S.sec.length > 8 || S.sec.some(x => x.bars < 1 || x.bars > 16)) out.push(t.id + '/' + sid + ' sections');
       for (const k in S.lanes) if (!C.hasInst(S.lanes[k].inst)) out.push(t.id + '/' + sid + ' sound ' + S.lanes[k].inst);
       for (const k of S.drumRows) if (!C.hasDrum(k)) out.push(t.id + '/' + sid + ' drum ' + k);
       const bn = []; let off = 0; for (const x of S.sec) { for (const n of x.notes.bass) bn.push(Object.assign({}, n, { t: n.t + off })); for (const k in x.notes) for (const n of x.notes[k]) if (!(n.d > 0 && n.t >= 0 && isFinite(n.p))) out.push(t.id + '/' + sid + ' bad note'); off += x.bars * S.num; }
       if (g.s.bass && T.check(bn.sort((a, b) => a.t - b.t), g.o).length) out.push(t.id + '/' + sid + ' bass leaves the scale');
+      const ml = S.sec.flatMap(x => x.notes[g.s.mel.on == 'bass' ? 'bass' : 'lead']); if (ml.some(n => Math.abs(n.t * S.spb - Math.round(n.t * S.spb)) > 1e-3)) out.push(t.id + '/' + sid + ' tune off the grid');
+      if (S.bpm * 4 / S.den / g.fit.mt < Math.min(t.bpm * 1.1, S.bpm * 4 / S.den) - 1) out.push(t.id + '/' + sid + ' tune slower than it needs to be');
       const want = g.melody.length, got = S.sec.reduce((a, x) => a + x.notes[g.s.mel.on == 'bass' ? 'bass' : 'lead'].length, 0); if (got < want) out.push(t.id + '/' + sid + ' lost tune notes'); }
     return [...new Set(out)]; });
-  check(rt.length === 0, 'all 54 remixes build on real sounds, keep every tune note, and keep the bass in the scale' + (rt.length ? ': ' + rt.join('; ') : ''));
+  check(rt.length === 0, 'all 108 remixes, odd time ones included, build on the grid at a brisk pace on real sounds, keep every tune note, and keep the bass in the scale' + (rt.length ? ': ' + rt.join('; ') : ''));
 
   // Title page modes: new beat in 7/8, meter practice, the guide, and Reset everything
   await page.click('#homeBtn');
