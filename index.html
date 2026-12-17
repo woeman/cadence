@@ -693,7 +693,7 @@ function hum(F,a,r,t,o,rk,i,k,sb,v){const drum=!(r in LANES),tt=F.tight&&drum,cy
  let dv=(F.v||8)*(acc+(hh(i,k+31)*2-1)*.6);if(F.h&&r=='hat')dv+=(F.v||8)*.6*Math.sin(t*Math.PI);if(r=='kick'&&F.tight)dv=0;
  return[dt,Math.max(1,Math.min(127,Math.round(v+a*dv)))]}
 // the feel each maker's style gets
-const RMXFEEL={dnb:'dnb',ambientdnb:'dnb',jungle:'dnb',lofi:'dilla',trap:'trap',triphop:'neo',slapfunk:'funk',boogaloo:'funk',neosoul:'neo',bossa:'latin',reggaeton:'trap',afrobeat:'afro',dub:'reggae',deephouse:'house',gospelhouse:'house',synthwave:'trap',surf:'rock',odd54:'funk',odd78:'rock',odd98:'rock'};
+const RMXFEEL={dnb:'dnb',ambientdnb:'dnb',jungle:'dnb',lofi:'dilla',trap:'trap',triphop:'neo',slapfunk:'funk',boogaloo:'funk',neosoul:'neo',bossa:'latin',reggaeton:'trap',afrobeat:'afro',dub:'reggae',deephouse:'house',gospelhouse:'house',synthwave:'trap',surf:'rock',odd54:'funk',odd78:'rock',odd98:'rock',jf74:'jazzfunk',funk118:'funk',buleria:'latin'};
 // a fresh beat from a maker keeps the Feel you set on the last one
 function keepFeel(s){if(S&&S.fs&&fin(S.feel))s.feel=S.feel}
 const drag=()=>Math.round((.006+Math.random()*.018)*1000)/1000;
@@ -1399,7 +1399,7 @@ function clean(n){oldIds(n);if(!n||typeof n!='object'||!n.lanes||typeof n.lanes!
  if(n.drumMute===true)o.drumMute=true;if(own(PLANE,n.part))o.part=n.part;
  if(typeof n.why=='string'&&n.why)o.why=n.why.slice(0,900);
  if(typeof n.label=='string'&&n.label)o.label=n.label.slice(0,80);
- if(n.remix&&typeof n.remix=='object'&&typeof n.remix.tune=='string'&&typeof n.remix.style=='string')o.remix={tune:n.remix.tune.slice(0,24),style:n.remix.style.slice(0,24),seed:Number.isInteger(n.remix.seed)?n.remix.seed>>>0:1,part:typeof n.remix.part=='string'?n.remix.part.slice(0,12):'listen'};
+ if(n.remix&&typeof n.remix=='object'&&typeof n.remix.tune=='string'&&typeof n.remix.style=='string')o.remix={tune:n.remix.tune.slice(0,24),style:n.remix.style.slice(0,24),seed:Number.isInteger(n.remix.seed)?n.remix.seed>>>0:1,part:typeof n.remix.part=='string'?n.remix.part.slice(0,12):'listen',mode:typeof n.remix.mode=='string'?n.remix.mode.slice(0,12):'asis'};
  if(n.poly&&typeof n.poly=='object'){const p={};for(const k in n.poly)if(own(n.poly,k)&&okDrum(k)&&Number.isInteger(n.poly[k])&&n.poly[k]>=2&&n.poly[k]<=12)p[k]=n.poly[k];if(Object.keys(p).length)o.poly=p}
  if(n.key&&typeof n.key=='object'&&Number.isInteger(n.key.r)&&n.key.r>=0&&n.key.r<12&&own(SCALES,n.key.sc))o.key={r:n.key.r,sc:n.key.sc};
  if(Array.isArray(n.auto)){const a=[];for(const L of n.auto.slice(0,8))if(L&&typeof L=='object'&&own(LANES,L.k)||L&&L.k=='drums'){if(!AUTOX.some(x=>x[0]==L.x)||!Array.isArray(L.pts))continue;
