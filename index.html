@@ -102,6 +102,7 @@ input[type=range]{accent-color:var(--emb);width:130px;height:32px}
 .list li{display:flex;gap:8px;align-items:center;justify-content:space-between;border:1px dashed rgba(245,219,174,.35);border-radius:4px;padding:6px 6px 6px 10px;font-weight:600}
 .msg{font-size:15px;font-weight:600;color:var(--fl);min-height:1.3em;margin:6px 0}
 textarea{width:100%;min-height:90px;border:1.5px solid rgba(245,219,174,.35);border-radius:6px;background:#022f2d;color:var(--bone);font:13px/1.4 ui-monospace,monospace;padding:8px}
+.groove{margin-top:18px;padding-top:14px;border-top:1.5px dashed rgba(245,219,174,.25)}
 .k808{margin-top:18px;padding-top:14px;border-top:1.5px dashed rgba(245,219,174,.25)}
 .dials{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:6px 16px;margin-bottom:10px}
 .dial{display:flex;flex-direction:column;font-weight:700;font-size:15px}.dial input{width:100%}.dial output{color:var(--fl);font-weight:600}
@@ -669,13 +670,20 @@ function events(){const ev=[];let T=0;
   for(const k in LANES){const L=S.lanes[k];if(L.mute)continue;const a=d.notes[k].filter(n=>n.t<B-1e-6);
    if(fl)a.sort((x,y)=>x.t-y.t||x.p-y.p); // chord notes roll up from the bottom, like fingers
    let rk=0,pt=-1;for(const n of a){rk=Math.abs(n.t-pt)<1e-6?rk+1:0;pt=n.t;ev.push({t:T+n.t,f:'n',k,n,r:k,o:n.o||0,rk})}}
-  for(const h of d.hits)if(h.t<B-1e-6&&S.drumRows.includes(h.k))ev.push({t:T+h.t,f:'d',h,r:drole(h.k),o:h.o||0,rk:0});T+=B}
+  for(const h of d.hits)if(h.t<B-1e-6&&S.drumRows.includes(h.k))ev.push({t:T+h.t,f:'d',h,r:drole(h.k),o:h.o||0,rk:0});
+  // polyrhythm: n hits spread evenly over every bar of a row, off the grid and never swung
+  if(S.poly)for(const k in S.poly)if(S.drumRows.includes(k)){const n=S.poly[k];for(let b=0;b<d.bars;b++)for(let j=0;j<n;j++)ev.push({t:T+b*S.num+j*S.num/n,f:'d',h:{k,v:j?72:94},r:drole(k),o:0,rk:0,nw:1})}
+  T+=B}
  if(S.click&&!bouncing){const gs=new Set();let a=0;for(const g of S.group){gs.add(a);a+=g}for(let b=0;b<T;b++){const ib=b%S.num;ev.push({t:b,f:'c',acc:ib==0?2:gs.has(ib)?1:0})}}
  return ev}
+// chance: on this pass (k) the dice say leave this note or hit out
+function skip(e,i,k){const c=e.f=='n'?e.n.c:e.f=='d'?e.h.c:0;return !!c&&hh(i+5003,k*3+11)>=c}
 function tick(){if(!playing)return;const end=Math.min(ctx.currentTime+.15,playUntil),L=plen()*spBeat(),ev=events(),sb=spBeat();
  let k=Math.floor((cursor-t0)/L);
  const fa=feelAmt()*2,F=FEELS[S.fs]||FEELS.straight;
- while(t0+k*L<end){const base=t0+k*L;for(let i=0;i<ev.length;i++){const e=ev[i];let w=base+warp(e.t)*sb,v=e.f=='n'?e.n.v:e.f=='d'?e.h.v:0;
+ while(t0+k*L<end){const base=t0+k*L;for(let i=0;i<ev.length;i++){const e=ev[i];
+   if(skip(e,i,k))continue;
+   let w=base+(e.nw?e.t:warp(e.t))*sb,v=e.f=='n'?e.n.v:e.f=='d'?e.h.v:0;
    if(fa&&e.f!='c'){if(w<cursor-.25||w>=end+.25)continue;const h=hum(F,fa,e.r,e.t,e.o,e.rk,i,k,sb,v);w=Math.min(Math.max(w+h[0],base),base+L-1e-4);v=h[1]}
    if(w>=cursor&&w<end){
    if(e.f=='n'){const d=(warp(e.t+e.n.d)-warp(e.t))*sb*.98;playNote(S.lanes[e.k].inst,e.n.p,w,d,v,bus[e.k])}
@@ -729,6 +737,7 @@ const ROWICO={kick:'kick',boom:'kick',snare:'snare',ghost:'snare',clap:'snare',r
 // swap every row for the same job in another kit (kick for kick, closed hat for closed hat); an empty beat takes the kit's own rows
 function kitOn(s,K){const map={};for(const k of s.drumRows){const d=DR[k];if(!d||k=='k808')continue;const n=K.map[d[2]];if(n&&n!==k)map[k]=n}
  const rows=[];for(const k of s.drumRows){const n=map[k]||k;if(!rows.includes(n))rows.push(n)}s.drumRows=rows;
+ if(s.poly){const p={};for(const k in s.poly)p[map[k]||k]=s.poly[k];s.poly=p}
  for(const x of s.sec){const seen={};x.hits=x.hits.map(h=>map[h.k]?Object.assign({},h,{k:map[h.k]}):h).filter(h=>{const id=h.k+'@'+h.t;if(seen[id]){seen[id].v=Math.max(seen[id].v,h.v);return false}seen[id]=h;return true})}}
 function swapKit(id){const K=KITS.find(x=>x.id==id);if(!K)return;stash();snap();
  if(!S.sec.some(x=>x.hits.length)){S.drumRows=K.rows.slice()}else kitOn(S,K);
@@ -779,7 +788,7 @@ async function clearTrack(k){const dr=k=='drums',nm=dr?'drums':LANES[k].name.toL
  recStop();stash();snap();const B=blank(4,4,100);
  for(const x of S.sec){if(dr)x.hits=[];else x.notes[k]=[]}
  useSec(S.cur);
- if(dr){S.drumRows=B.drumRows.slice();S.drumVol=1;S.drumMute=false;S.k808=Object.assign({},DEF808);hitVel=70}
+ if(dr){S.drumRows=B.drumRows.slice();S.drumVol=1;S.drumMute=false;S.k808=Object.assign({},DEF808);delete S.poly;hitVel=70}
  else{const L=S.lanes[k],d=B.lanes[k];L.inst=d.inst;L.vol=d.vol;L.mute=d.mute}
  setBus();changed();view();undoToast(`The ${nm} track is clear.`,undoLast)}
 function drumView(P){
@@ -792,6 +801,7 @@ function drumView(P){
  <label>Add a row <select id="addRow"><option value="">Choose…</option>${addOpts}</select></label>
  <label>Hit strength <span class="seg" id="vel">${[[40,'Soft'],[70,'Mid'],[100,'Hard']].map(([v,n])=>`<button data-v="${v}" class="${v==hitVel?'on':''}">${n}</button>`).join('')}</span></label></div><div id="g"></div>
  <div class="tools">${secOnly('hits')}<button class="btn" id="rmRow">Remove last row</button></div>
+ ${grooveBox()}
  <div class="k808"><img class="badge" src="art/badges/808.png" alt="" onerror="this.remove()"><h2>808 kick</h2><p class="hint">A heavy, booming bass drum made right here, no recording needed. Shape it, then tap its row to place hits.</p>
  <div class="dials">${[['pitch','Pitch',30,90,1],['depth','Depth',0,1,.01],['decay','Decay',.15,2.5,.01],['punch','Punch',0,1,.01]].map(([k,n,a,b,st])=>`<label class="dial"><span>${n} <output id="o_${k}"></output></span><input type="range" min="${a}" max="${b}" step="${st}" id="k_${k}" value="${(S.k808||DEF808)[k]??DEF808[k]}"></label>`).join('')}</div>
  <div class="tools"><button class="btn mus" id="hear808">Hear it</button>${S.drumRows.includes('k808')?'':'<button class="btn red" id="add808">Add 808 row</button>'}<button class="btn" id="rst808">Reset sound</button></div></div>`;
@@ -810,18 +820,45 @@ function drumView(P){
  if($('#clr'))$('#clr').onclick=()=>{snap();S.hits=[];changed();view()};
  $('#clrTrack').onclick=()=>clearTrack('drums');
  for(const b of $('#vel').children)b.onclick=()=>{hitVel=+b.dataset.v;view()};
+ grooveWire();
  const role=k=>DR[k]?DR[k][2]:'',rows=S.drumRows.map(k=>({label:dname(k),ico:USER[k]?'':ROWICO[role(k)]?'art/sounds/'+ROWICO[role(k)]+'.webp':'',aud:()=>hearDrum(k),w:'96px'}));
  mkGrid($('#g'),rows,40,(x,g)=>{for(const h of S.hits){const i=S.drumRows.indexOf(h.k);if(i<0||h.t>=total())continue;const X=h.t*S.spb*g.cw;
-   x.globalAlpha=.35+.65*h.v/100;const r=role(h.k);x.fillStyle=USER[h.k]?'#e0644a':/^(kick|boom|snare|clap)$/.test(r)?'#e3a83b':/^(ride|bell|crash)$/.test(r)?'#f5dbae':r=='fx'?'#b9a6e0':'#8fd0c2';
-   x.beginPath();x.roundRect(X+3,i*40+5,g.cw-6,30,4);x.fill();x.globalAlpha=1}},
+   x.globalAlpha=(.35+.65*h.v/100)*(h.c?.45+.4*h.c:1);const r=role(h.k);x.fillStyle=USER[h.k]?'#e0644a':/^(kick|boom|snare|clap)$/.test(r)?'#e3a83b':/^(ride|bell|crash)$/.test(r)?'#f5dbae':r=='fx'?'#b9a6e0':'#8fd0c2';
+   x.beginPath();x.roundRect(X+3,i*40+5,g.cw-6,30,4);x.fill();x.globalAlpha=1;if(h.c)chanceMark(x,X+g.cw/2,i*40+20,h.c)}
+  // polyrhythm pulses: small diamonds, evenly across each bar
+  if(S.poly)for(const k in S.poly){const i=S.drumRows.indexOf(k),n=S.poly[k];if(i<0)continue;x.fillStyle='#f2c868';x.strokeStyle='#011f1d';x.lineWidth=1.5;
+   for(let b=0;b<S.bars;b++)for(let j=0;j<n;j++){const X=(b*S.num+j*S.num/n)*S.spb*g.cw,Y=i*40+20,r=j?6:8;x.beginPath();x.moveTo(X,Y-r);x.lineTo(X+r,Y);x.lineTo(X,Y+r);x.lineTo(X-r,Y);x.closePath();x.fill();x.stroke()}}},
  (col,row,mode)=>{const k=S.drumRows[row];if(k==null)return;const t=col/S.spb;const i=S.hits.findIndex(h=>h.k==k&&Math.abs(h.t-t)<1e-6);snap();
-   if(i>=0)S.hits.splice(i,1);else{S.hits.push({t,k,v:hitVel});unlock();playDrum(k,ctx.currentTime+.01,hitVel)}changed();grids[0].redraw();return null})}
+   if(i>=0)S.hits.splice(i,1);else{const h={t,k,v:hitVel};if(hitChance<1)h.c=hitChance;S.hits.push(h);unlock();playDrum(k,ctx.currentTime+.01,hitVel)}changed();grids[0].redraw();return null})}
+// ---------- groove tools on the Drums tab: swing, human feel, chance and polyrhythm
+let hitChance=1;
+const CHANCES=[[1,'Always'],[.75,'75%'],[.5,'50%'],[.25,'25%']];
+const chanceSeg=()=>`<span class="seg" id="chance">${CHANCES.map(([v,n])=>`<button data-c="${v}" class="${v==hitChance?'on':''}" aria-pressed="${v==hitChance}">${n}</button>`).join('')}</span>`;
+function chanceMark(x,cx,cy,c){x.font='700 10px "Archivo Narrow",sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillStyle='#011f1d';x.fillText(Math.round(c*100),cx,cy);x.textAlign='start';x.textBaseline='alphabetic'}
+function grooveBox(){const swOff=S.spb==1||S.spb==3,pr=S.drumRows.filter(k=>k),cur=pr[0];
+ return `<div class="groove" id="gbox"><h2>Groove</h2><p class="hint">Swing pushes every second step late. Human lets each part lean off the grid like a player. Chance lets a hit play only some of the time, so the loop never comes round exactly the same. A polyrhythm spreads a row's hits evenly over each bar, such as 3 against the ${S.num} beats.</p>
+ <div class="dials"><label class="dial"><span>Swing <output id="gswv">${Math.round(S.swing*100)}%</output></span><input type="range" id="gsw" min=".5" max=".75" step=".01" value="${S.swing}"${swOff?' disabled':''}></label>
+ <label class="dial"><span>Human <output id="gfv">${FEELNAME(feelAmt())}</output></span><input type="range" id="gfeel" min="0" max="1" step=".05" value="${feelAmt()}" aria-label="Human feel, from tight to loose"></label></div>
+ ${swOff?`<p class="hint">Swing needs a grid of 2 or 4 steps per beat (Setup).</p>`:''}
+ <div class="row"><label>Chance for new hits ${chanceSeg()}</label></div>
+ <div class="row"><label>Polyrhythm <select id="polyRow" aria-label="Row for the polyrhythm">${pr.map(k=>`<option value="${esc(k)}">${esc(dname(k))}</option>`).join('')}</select></label>
+ <label>hits per bar <select id="polyN">${[0,2,3,4,5,6,7,8,9,11].map(n=>`<option value="${n}"${(S.poly&&S.poly[cur]||0)==n?' selected':''}>${n||'Off'}</option>`).join('')}</select></label></div>
+ <div class="tools" id="polys">${S.poly?Object.keys(S.poly).filter(k=>S.drumRows.includes(k)).map(k=>`<button class="chip on" data-unpoly="${esc(k)}" aria-label="Stop the polyrhythm on ${esc(dname(k))}">${esc(dname(k))}: ${S.poly[k]} against ${S.num} ×</button>`).join(''):''}</div></div>`}
+function grooveWire(){if(!$("#gbox"))return;
+ $('#gsw').oninput=e=>{S.swing=+e.target.value;$('#gswv').textContent=Math.round(S.swing*100)+'%';changed()};
+ let fd=0;$('#gfeel').oninput=e=>{if(!fd){snap();fd=1}S.feel=+e.target.value;if(!S.fs)S.fs='straight';$('#gfv').textContent=FEELNAME(S.feel);changed()};$('#gfeel').onchange=()=>{fd=0};
+ for(const b of $('#chance').children)b.onclick=()=>{hitChance=+b.dataset.c;for(const x of $('#chance').children){x.classList.toggle('on',x==b);x.setAttribute('aria-pressed',x==b)}};
+ const pr=$('#polyRow'),pn=$('#polyN');
+ pr.onchange=()=>{pn.value=String(S.poly&&S.poly[pr.value]||0)};
+ pn.onchange=()=>{const k=pr.value,n=+pn.value;if(!k)return;snap();S.poly=Object.assign({},S.poly);if(n)S.poly[k]=n;else delete S.poly[k];if(!Object.keys(S.poly).length)delete S.poly;changed();view();if(n){const r=$('#polyRow');if(r)r.value=k;const q=$('#polyN');if(q)q.value=String(n)}};
+ for(const b of $('#polys').children)b.onclick=()=>{snap();S.poly=Object.assign({},S.poly);delete S.poly[b.dataset.unpoly];if(!Object.keys(S.poly).length)delete S.poly;changed();view()}}
 let hitVel=70;
 function laneView(P,k){const L=S.lanes[k],D=LANES[k];
  P.innerHTML=`${trackHead(D.name)}<p class="hint">Tap the grid to add a note of the chosen length, tap a note to remove it. On a computer, drag to stretch a new note. Tap a key on the left to hear it.</p>
  <div class="row"><label>Sound <img class="ithumb" id="ith" alt="" hidden onerror="this.hidden=true"><button class="btn snd" id="inst" aria-haspopup="dialog">${esc(iname(L.inst))} <span aria-hidden="true">▾</span></button></label><label>Volume <input type="range" min="0" max="1.2" step=".01" value="${L.vol}" id="vol"></label>
  <button class="chip ${L.mute?'on':''}" id="mute" aria-pressed="${L.mute}">${L.mute?'Muted':'Mute'}</button></div>
  <div class="row"><label>Note length <span class="seg" id="len">${[1,2,3,4,6,8].map(n=>`<button data-n="${n}" class="${n==noteLen?'on':''}">${n}</button>`).join('')}</span></label><small>steps (${S.spb} per beat)</small></div>
+ <div class="row"><label>Chance for new notes ${chanceSeg()}</label></div>
  ${k=='bass'&&S.why?`<details class="why" id="why"><summary>Why it works</summary><p>${esc(S.why)}</p><button class="linkbtn" id="whyX">Hide this note</button></details>`:''}
  <div id="g" class="rollwrap"></div>
  <div class="tools">${secOnly('notes')}<button class="btn" id="oct">Shift up an octave</button><button class="btn" id="octd">Shift down</button></div>`;
@@ -830,6 +867,7 @@ function laneView(P,k){const L=S.lanes[k],D=LANES[k];
  $('#vol').oninput=e=>{L.vol=+e.target.value;setBus();changed()};
  $('#mute').onclick=()=>{L.mute=!L.mute;setBus();changed();view()};
  for(const b of $('#len').children)b.onclick=()=>{noteLen=+b.dataset.n;for(const x of $('#len').children)x.classList.toggle('on',x==b)};
+ for(const b of $('#chance').children)b.onclick=()=>{hitChance=+b.dataset.c;for(const x of $('#chance').children){x.classList.toggle('on',x==b);x.setAttribute('aria-pressed',x==b)}};
  if($('#clr'))$('#clr').onclick=()=>{snap();L.notes=[];changed();view()};
  $('#clrTrack').onclick=()=>clearTrack(k);
  if($('#whyX'))$('#whyX').onclick=()=>{delete S.why;changed();view()};
@@ -838,12 +876,12 @@ function laneView(P,k){const L=S.lanes[k],D=LANES[k];
  const pitches=[];for(let p=D.hi;p>=D.lo;p--)pitches.push(p);
  const rows=pitches.map(p=>({label:nname(p),blk:[1,3,6,8,10].includes(p%12),aud:()=>{unlock();playNote(L.inst,p,ctx.currentTime+.01,.5,90,bus[k])},w:'58px'}));
  const g=mkGrid($('#g'),rows,26,(x,g)=>{for(const n of L.notes){const i=D.hi-n.p;if(i<0||i>=pitches.length||n.t>=total())continue;
-   const X=n.t*S.spb*g.cw,Wd=Math.max(6,n.d*S.spb*g.cw-2);x.globalAlpha=.55+.45*n.v/100;x.fillStyle=D.col;x.strokeStyle='#011f1d';x.lineWidth=1.5;
-   x.beginPath();x.roundRect(X+1,i*26+3,Wd,20,4);x.fill();x.stroke();x.globalAlpha=1}},
+   const X=n.t*S.spb*g.cw,Wd=Math.max(6,n.d*S.spb*g.cw-2);x.globalAlpha=(.55+.45*n.v/100)*(n.c?.45+.4*n.c:1);x.fillStyle=D.col;x.strokeStyle='#011f1d';x.lineWidth=1.5;
+   x.beginPath();x.roundRect(X+1,i*26+3,Wd,20,4);x.fill();x.stroke();x.globalAlpha=1;if(n.c)chanceMark(x,X+Math.min(Wd/2,14),i*26+13,n.c)}},
  (col,row,mode)=>{const p=pitches[row];if(p==null)return;const t=col/S.spb,eps=1e-6;
    const i=L.notes.findIndex(n=>n.p==p&&n.t<=t+eps&&t<n.t+n.d-eps);snap();
    if(i>=0){L.notes.splice(i,1);changed();g.redraw();return null}
-   const n={t,d:noteLen/S.spb,p,v:85};L.notes.push(n);unlock();playNote(L.inst,p,ctx.currentTime+.01,Math.min(.6,n.d*spBeat()),85,bus[k]);changed();g.redraw();
+   const n={t,d:noteLen/S.spb,p,v:85};if(hitChance<1)n.c=hitChance;L.notes.push(n);unlock();playNote(L.inst,p,ctx.currentTime+.01,Math.min(.6,n.d*spBeat()),85,bus[k]);changed();g.redraw();
    return{drag:c2=>{const d=Math.max(1,c2-col+1)/S.spb;if(d!==n.d){n.d=d;g.redraw();changed()}}}});
  // start scrolled near the middle of the range
  const mid=Math.max(0,(D.hi-(k=='bass'?45:k=='lead'?77:68))*26);g.sc.scrollTop=mid;g.keys.scrollTop=mid;
@@ -1147,6 +1185,7 @@ function clean(n){oldIds(n);if(!n||typeof n!='object'||!n.lanes||typeof n.lanes!
  if(typeof n.why=='string'&&n.why)o.why=n.why.slice(0,900);
  if(typeof n.label=='string'&&n.label)o.label=n.label.slice(0,80);
  if(n.remix&&typeof n.remix=='object'&&typeof n.remix.tune=='string'&&typeof n.remix.style=='string')o.remix={tune:n.remix.tune.slice(0,24),style:n.remix.style.slice(0,24),seed:Number.isInteger(n.remix.seed)?n.remix.seed>>>0:1,part:typeof n.remix.part=='string'?n.remix.part.slice(0,12):'listen'};
+ if(n.poly&&typeof n.poly=='object'){const p={};for(const k in n.poly)if(own(n.poly,k)&&okDrum(k)&&Number.isInteger(n.poly[k])&&n.poly[k]>=2&&n.poly[k]<=12)p[k]=n.poly[k];if(Object.keys(p).length)o.poly=p}
  if(n.k808&&typeof n.k808=='object'){o.k808={};for(const k in DEF808)o.k808[k]=clamp(n.k808[k],k=='pitch'?30:k=='decay'?.15:0,k=='pitch'?90:k=='decay'?2.5:1,DEF808[k])}
  return songClean(o,n)}
 const dup=o=>JSON.parse(JSON.stringify(o));
@@ -1258,7 +1297,7 @@ function songify(s){const top={id:'A',name:'',bars:s.bars,notes:{},hits:s.hits};
  s.songPlay=!!s.songPlay;return s}
 // pattern from outside: check its sections the same way clean() checks the top-level pattern
 // a note's own lean off the grid, kept small
-function lean(o,x){if(fin(x.o)&&x.o)o.o=Math.round(clamp(x.o,-.12,.12,0)*1000)/1000;return o}
+function lean(o,x){if(fin(x.o)&&x.o)o.o=Math.round(clamp(x.o,-.12,.12,0)*1000)/1000;if(fin(x.c)&&x.c<1)o.c=Math.round(clamp(x.c,.05,1,1)*100)/100;return o}
 function songClean(o,n){
  const notes=a=>(Array.isArray(a)?a:[]).filter(x=>x&&fin(x.t)&&fin(x.d)&&fin(x.p)&&x.t>=0&&x.d>0).map(x=>lean({t:x.t,d:x.d,p:Math.round(clamp(x.p,0,127,60)),v:Math.round(clamp(x.v,1,127,85))},x));
  if(Array.isArray(n.sec)){o.sec=n.sec.slice(0,8).filter(x=>x&&typeof x=='object').map(x=>{const nt={};for(const k in LANES)nt[k]=notes(x.notes&&x.notes[k]);
@@ -1886,7 +1925,7 @@ chipLbl();
 // lessons.js (style lessons, soloing practice, ear training) plays through these same sounds
 window.cadenceCore={ctx,master,bus,playNote,playDrum,unlock,setBus,note,
  hasDrum:k=>has(DR,k),hasInst:i=>has(INST,i),instName:iname,load:(ids,drums)=>ensure([...new Set([...(ids||[]).flatMap(instFiles),...(drums||[]).flatMap(drumFiles)])]),
- song:()=>S,tab:()=>tab,
+ song:()=>S,tab:()=>tab,events,skip,
  // the studio's feel, for players of their own: a nudge in seconds and a loudness for one event. e: {f,k,t,v,o,ln}
  hum:(fs,amt,e,i,k,sb)=>{const r=e.f=='d'?drole(e.k):own(LANES,e.ln)?e.ln:'piano';return hum(FEELS[fs]||FEELS.straight,amt*2,r,e.t,e.o||0,0,i,k,sb,e.v)},
  openBeat:async(s,t)=>{if(playing)stop();if(s&&s.feel==null&&s.remix&&S&&S.remix&&S.remix.tune==s.remix.tune&&fin(S.feel))s.feel=S.feel;if(s&&s.fs==null&&s.remix)s.fs=RMXFEEL[s.remix.style];if(s&&s.feel==null){const f=s.fs||s.remix&&RMXFEEL[s.remix.style];if(f){s.feel=.5;s.fs=own(FEELS,f)?f:'straight'}}recStop();if(!await replaceBeat(()=>{S=songify(s)}))return false;stash();tab=t||'drums';go('studio');return true}};
