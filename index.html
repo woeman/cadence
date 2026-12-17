@@ -200,6 +200,7 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none}
 .row2.wide{grid-column:1/-1}.row2 small{display:block;font-weight:500;font-size:14px;color:var(--ash);margin-top:2px}
 .linkbtn{display:block;margin:18px auto 0;background:none;border:0;color:var(--ash);text-decoration:underline;font-size:15px;min-height:44px}
 .btn.danger{background:transparent;border-color:#e0644a;color:#ff9b86}
+.songlabel{margin:-4px 0 8px;color:var(--ash);font-size:14px;font-weight:700}
 .trackhead{display:flex;align-items:center;justify-content:space-between;gap:8px 12px;flex-wrap:wrap;margin:0 0 8px}.trackhead h2{margin:0}
 .btn.wipe{display:inline-flex;align-items:center;gap:6px;border-width:2px;font-size:15px}.btn.wipe svg{width:18px;height:18px;flex:none}
 #newbeat,#practice,#guide{margin-top:14px}
@@ -256,6 +257,7 @@ details.fine{margin:6px 0}details.fine summary{min-height:44px;display:flex;alig
  <div class="more one" id="makers">
   <button class="row2" data-go="groove"><i class="gl" aria-hidden="true">✦</i><span>Groove maker<small>Pick your part, mute it and play along with the band</small></span></button>
   <button class="row2" data-go="tribute"><i class="gl" aria-hidden="true">★</i><span>Tribute maker<small>A new beat in the style of an artist you pick</small></span></button>
+  <button class="row2" data-go="remix"><i class="gl" aria-hidden="true">♪</i><span>Remix maker<small>Old public-domain tunes in new styles</small></span></button>
  </div>
  <h2 class="hgrp">Practise and explore</h2>
  <div class="more one" id="lessons">
@@ -330,6 +332,7 @@ details.fine{margin:6px 0}details.fine summary{min-height:44px;display:flex;alig
 
 <!-- filled in by lessons.js -->
 <section id="tribute" class="label panel" hidden></section>
+<section id="remix" class="label panel" hidden></section>
 <section id="styles" class="label panel" hidden></section>
 <section id="solo" class="label panel" hidden></section>
 <section id="ear" class="label panel" hidden></section>
@@ -388,6 +391,10 @@ details.fine{margin:6px 0}details.fine summary{min-height:44px;display:flex;alig
  <p><b>Tribute maker</b>, under Make one for me, makes a new beat in the style of an artist you pick: LTJ Bukem's liquid drum and bass, Herbie Hancock's jazz-funk, J Dilla's lo-fi hip hop, Larry Heard's deep house, Dave Brubeck's cool jazz in 5/4, Booker T. &amp; the M.G.'s Memphis soul, Bob Marley's roots reggae, Daft Punk's French house or Bill Evans's jazz waltz. Pick a key or leave it on Any, then tap <b>Make it</b>.</p>
  <p>Each artist is a recipe: tempo, drum feel, chord colours, how the bass moves and which sounds to use. The drums, chords, bass and lead are generated fresh every time, and nothing is copied from their records. Notes stay in the scale of each chord and land on chord tones on the strong beats. It opens on the <b>Bass</b> track with a note on what makes the style, ready to play and edit.</p>
  <button class="btn" data-go="tribute">Open the tribute maker</button></details>
+ <details><summary>16. Remix maker</summary>
+ <p><b>Remix maker</b>, under Make one for me, plays old public-domain tunes in new styles: Greensleeves as liquid drum and bass, In the Hall of the Mountain King as funk with the tune on slap bass, Gymnopédie No. 1 as lo-fi, and 15 more. Each tune has three styles; tap one and the remix opens in the Studio. The mood and style filters at the top keep the list short on a phone.</p>
+ <p>Pick <b>What are you practising?</b> first (melody, bass, chords or drums) and your part comes out front; tap <b>Mute my …</b> in the Studio to play it yourself. <b>✦ Spin again</b> in the Studio makes a new take on the same style: new drums, chords, bass and fills under the same tune, with Undo if you liked the last one better. Every melody is written from the composer's own score or the traditional tune, never from a modern recording or arrangement, and each remix says "Remix of …, public domain" on every track.</p>
+ <button class="btn" data-go="remix">Open the remix maker</button></details>
  <div class="tools"><button class="btn red" data-go="home">Back to the title page</button></div>
 </section>
 
@@ -401,6 +408,7 @@ details.fine{margin:6px 0}details.fine summary{min-height:44px;display:flex;alig
  <button class="chip" id="meterBtn" aria-label="Time signature"><span class="meter" id="meterTxt">5/4</span></button>
  <button class="chip" id="click" aria-pressed="false">Click</button>
  <button class="chip" id="grooveBtn" aria-label="Spawn a new groove in this time signature">✦ Groove</button>
+ <button class="chip" id="spinBtn" hidden aria-label="Spin again: a new take on this remix, same tune">✦ Spin again</button>
  <button class="chip" id="partBtn" aria-pressed="false" hidden>Mute my part</button>
  <button class="chip" id="undo">Undo</button>
  <div class="load" id="load"><span id="loadTxt">Loading sounds…</span><span class="bar"><i id="loadBar"></i></span></div>
@@ -432,6 +440,8 @@ const PLANE={bass:'bass',keys:'piano',gtr:'piano',lead:'lead',drums:'drums'},PWO
 const partMuted=()=>S.part=='drums'?!!S.drumMute:!!(S.part&&S.lanes[PLANE[S.part]].mute);
 function partLbl(){const b=document.getElementById('partBtn');if(!b)return;const p=S&&Object.prototype.hasOwnProperty.call(PLANE,S.part)?S.part:null;b.hidden=!p;if(!p)return;
  const m=partMuted();b.textContent='Mute my '+PWORD[p];b.classList.toggle('on',m);b.setAttribute('aria-pressed',m);b.setAttribute('aria-label','Mute your '+PWORD[p]+' part so you can play it')}
+// a remix from the remix maker gets Spin again in place of the Groove chip
+function spinLbl(){const b=document.getElementById('spinBtn'),g=document.getElementById('grooveBtn');if(!b||!g)return;const r=!!(S&&S.remix&&window.cadenceRemix);b.hidden=!r;g.hidden=r}
 const NN=['C','C♯','D','E♭','E','F','F♯','G','A♭','A','B♭','B'];
 const nname=p=>NN[p%12]+(Math.floor(p/12)-1);
 
@@ -707,12 +717,12 @@ let tab='drums',noteLen=2;
 function tabs(){$('#tabs').innerHTML=TABS.map(([k,n,c])=>`<button role="tab" aria-selected="${k==tab}" data-t="${k}">${TICO[k]?`<img class="ico" src="art/icons/${TICO[k]}.webp" alt="">`:`<span class="dot" style="background:${c}"></span>`}${n}</button>`).join('');
  for(const b of $('#tabs').children)b.onclick=()=>{tab=b.dataset.t;tabs();view()}}
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function view(){partLbl();if(REC.on&&REC.k!==tab)recStop();grids=[];const P=$('#panel');
+function view(){partLbl();spinLbl();if(REC.on&&REC.k!==tab)recStop();grids=[];const P=$('#panel');
  if(tab=='drums')drumView(P);else if(LANES[tab])laneView(P,tab);else if(tab=='sampler')samplerView(P);else if(tab=='song')songView(P);else{setupView(P);P.insertAdjacentHTML('beforeend',awardsHTML())}
  if(ART[tab])P.insertAdjacentHTML('afterbegin',`<img class="badge" src="art/${ART[tab]}.png" alt="" onerror="this.remove()">`)}
 // one obvious way to wipe a whole track: every section, plus its sound settings, back to how a new beat starts
 const WIPE='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-const trackHead=n=>`<div class="trackhead"><h2>${n}</h2><button class="btn danger wipe" id="clrTrack">${WIPE}Clear track</button></div>`;
+const trackHead=n=>`<div class="trackhead"><h2>${n}</h2><button class="btn danger wipe" id="clrTrack">${WIPE}Clear track</button></div>${S.label?`<p class="songlabel">${esc(S.label)}</p>`:''}`;
 // with more than one section, a smaller button still clears just the section being edited
 const secOnly=w=>S.sec.length>1?`<button class="btn" id="clr">Clear ${w} in ${S.sec[S.cur].id} only</button>`:'';
 async function clearTrack(k){const dr=k=='drums',nm=dr?'drums':LANES[k].name.toLowerCase(),many=S.sec.length>1;
@@ -1083,6 +1093,8 @@ function clean(n){oldIds(n);if(!n||typeof n!='object'||!n.lanes||typeof n.lanes!
  if(fin(n.drumVol))o.drumVol=clamp(n.drumVol,0,1.2,1);
  if(n.drumMute===true)o.drumMute=true;if(own(PLANE,n.part))o.part=n.part;
  if(typeof n.why=='string'&&n.why)o.why=n.why.slice(0,900);
+ if(typeof n.label=='string'&&n.label)o.label=n.label.slice(0,80);
+ if(n.remix&&typeof n.remix=='object'&&typeof n.remix.tune=='string'&&typeof n.remix.style=='string')o.remix={tune:n.remix.tune.slice(0,24),style:n.remix.style.slice(0,24),seed:Number.isInteger(n.remix.seed)?n.remix.seed>>>0:1,part:typeof n.remix.part=='string'?n.remix.part.slice(0,12):'listen'};
  if(n.k808&&typeof n.k808=='object'){o.k808={};for(const k in DEF808)o.k808[k]=clamp(n.k808[k],k=='pitch'?30:k=='decay'?.15:0,k=='pitch'?90:k=='decay'?2.5:1,DEF808[k])}
  return songClean(o,n)}
 const dup=o=>JSON.parse(JSON.stringify(o));
@@ -1275,13 +1287,13 @@ function blank(num,den,bpm){return songify({v:1,bpm,num,den,group:defGroup(num),
  drumRows:['chh','ohh','snare','kick','k808'],hits:[]})}
 function isEmpty(){const has=x=>x&&(x.hits&&x.hits.length||Object.values(x.notes||{}).some(n=>n&&n.length));
  return !S.hits.length&&!Object.values(S.lanes).some(l=>l.notes.length)&&!(S.sec||[]).some(has)}
-const VIEWS=['home','studio','newbeat','groove','tribute','practice','styles','solo','ear','guide'];let view_='home';
+const VIEWS=['home','studio','newbeat','groove','tribute','remix','practice','styles','solo','ear','guide'];let view_='home';
 function show(v){if(v=='licks'){GO.part='bass';saveGO();v='groove'} // the bass lick maker is now the groove maker's Bass part
  if(!VIEWS.includes(v))v='home';view_=v;for(const id of VIEWS)$('#'+id).hidden=id!=v;
  if(v!='studio'&&playing)stop();if(v!='practice')pStop();
  if(v=='home'){const e=isEmpty();$('#mainTxt').textContent=e?'Start a beat':'Carry on';$('#contTxt').textContent=e?'Tap squares, then tap play':'Your beat in '+S.num+'/'+S.den;$('#delBeat').hidden=e;$('#homeTop').classList.toggle('two',!e)}
  else $('#homeMsg').textContent='';
- if(v=='studio'){tabs();sync()}if(v=='newbeat')nbInit();if(v=='groove'){gM=null;grInit()}if(v=='practice')pInit();if(window.cadenceLessons)cadenceLessons.show(v);if(window.cadenceTribute)cadenceTribute.show(v);scrollTo(0,0)}
+ if(v=='studio'){tabs();sync()}if(v=='newbeat')nbInit();if(v=='groove'){gM=null;grInit()}if(v=='practice')pInit();if(window.cadenceLessons)cadenceLessons.show(v);if(window.cadenceTribute)cadenceTribute.show(v);if(window.cadenceRemix)cadenceRemix.show(v);scrollTo(0,0)}
 // views live in history state, not the hash, because #p= is the share link
 function go(v){if(v!=view_){try{history.pushState({v},'')}catch(e){}}show(v)}
 addEventListener('popstate',e=>{if($('#modal').hidden)show(e.state&&e.state.v||'home');else{$('#mNo').click();try{history.pushState({v:view_},'')}catch(x){}}});
@@ -1583,6 +1595,7 @@ function grInit(){if(!gM)gM={num:S.num,den:S.den,group:S.group.slice()};
  $('#gGo').textContent=bassOnly?'Spawn a bass line':'Spawn a groove';if(bassOnly)lkInit()}
 $('#gGo').onclick=async()=>{unlock();const p=GO.part;if(p=='bass'){if(await spawnLick(gM.num,gM.den,gM.group)){tab='bass';go('studio')}}
  else if(await spawnGroove(gM.num,gM.den,gM.group)){tab=p=='keys'||p=='gtr'?'piano':p=='lead'?'lead':'drums';go('studio')}};
+$('#spinBtn').onclick=async()=>{unlock();const b=$('#spinBtn');b.disabled=true;try{if(window.cadenceRemix&&await cadenceRemix.spin())sync()}finally{b.disabled=false}};
 $('#partBtn').onclick=()=>{if(!S.part)return;if(S.part=='drums')S.drumMute=!S.drumMute;else{const L=S.lanes[PLANE[S.part]];L.mute=!L.mute}setBus();changed();view()};
 let maker='groove';try{maker=localStorage.getItem('cadence.maker')=='lick'?'lick':'groove'}catch(e){}
 function chipLbl(){const b=$('#grooveBtn'),l=maker=='lick';b.textContent=l?'✦ Lick':'✦ Groove';b.setAttribute('aria-label',l?'Spawn a new bass lick in this time signature':'Spawn a new groove in this time signature')}
@@ -1819,6 +1832,7 @@ chipLbl();
 // lessons.js (style lessons, soloing practice, ear training) plays through these same sounds
 window.cadenceCore={ctx,master,bus,playNote,playDrum,unlock,setBus,note,
  hasDrum:k=>has(DR,k),hasInst:i=>has(INST,i),instName:iname,load:(ids,drums)=>ensure([...new Set([...(ids||[]).flatMap(instFiles),...(drums||[]).flatMap(drumFiles)])]),
+ song:()=>S,tab:()=>tab,
  openBeat:async(s,t)=>{if(playing)stop();recStop();if(!await replaceBeat(()=>{S=songify(s)}))return false;stash();tab=t||'drums';go('studio');return true}};
 try{history.replaceState({v:'home'},'')}catch(e){}show('home');
 checkHash();addEventListener('hashchange',checkHash);
@@ -1826,5 +1840,6 @@ checkHash();addEventListener('hashchange',checkHash);
 </script>
 <script src="lessons.js"></script>
 <script src="tribute.js"></script>
+<script src="remix.js"></script>
 </body>
 </html>

@@ -626,6 +626,52 @@ try {
   tb = await saved();
   check(!(await page.isVisible('#modal')) && (await page.textContent('#meterTxt')) === '5/4' && tb.group.join() === '3,2' && (await page.textContent('#undoT span')).includes('swapped out'), 'a Brubeck tribute in 5/4 replaces the beat without asking and offers Undo');
 
+  // Remix maker: 18 public-domain tunes in 3 styles each, filters, practice part, Spin again
+  await page.click('#homeBtn');
+  await page.waitForSelector('#home', { state: 'visible' });
+  check((await page.$$eval('#makers [data-go]', b => b.map(x => x.dataset.go).join())) === 'groove,tribute,remix', 'Make one for me has one Remix maker button beside the other makers');
+  await page.click('#home [data-go="remix"]');
+  const rl = await page.evaluate(() => { const R = window.cadenceRemix, bad = [];
+    for (const t of R.TUNES) { if (t.styles.length < 3) bad.push(t.id + ' has under 3 styles');
+      R.parseMel(t.mel, 0).forEach((b, i) => { const s = b.reduce((a, e) => a + e.d, 0); if (Math.abs(s - R.barLen(t)) > 1e-3) bad.push(t.id + ' bar ' + (i + 1) + ' is ' + s + ' beats'); }); }
+    return { tunes: R.TUNES.length, cards: document.querySelectorAll('#remix .rmx-tune').length, chips: document.querySelectorAll('#remix [data-t]').length, bad }; });
+  check(rl.tunes === 18 && rl.cards === 18 && rl.chips >= 54 && !rl.bad.length, `the remix maker lists 18 tunes with three styles each, and every bar adds up` + (rl.bad.length ? ': ' + rl.bad.join('; ') : ''));
+  await page.click('#remix [data-mood="dark"]');
+  await page.click('#remix [data-genre="dnb"]');
+  const rf = await page.$$eval('#remix .rmx-tune h3', h => h.map(x => x.textContent));
+  check(rf.length > 0 && rf.length < 18 && rf.includes('In the Hall of the Mountain King') && !rf.includes('Ode to Joy'), 'mood and style filters cut the list down');
+  await page.click('#remix [data-mood="all"]');
+  await page.click('#remix [data-genre="all"]');
+  for (const w of [360, 390]) { await page.setViewportSize({ width: w, height: 800 });
+    const rfit = await page.evaluate(() => [...document.querySelectorAll('#remix .rmx-tune, #remix .rmx-sty .chip, #remix .tools button')].every(b => { const r = b.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth + 1 && b.scrollWidth <= b.clientWidth + 1; }) && document.documentElement.scrollWidth <= innerWidth);
+    check(rfit, `the remix maker fits a ${w} px phone with nothing cut off`); }
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.click('#remix [data-part="melody"]');
+  await page.click('#remix [data-t="mountainking"][data-s="slapfunk"]');
+  await page.waitForSelector('#studio', { state: 'visible' });
+  await page.waitForTimeout(400);
+  let rm = await saved();
+  check(rm.label === 'Remix of In the Hall of the Mountain King, public domain' && (await page.textContent('.songlabel')) === rm.label && rm.remix.tune === 'mountainking' && (rm.why || '').startsWith('Remix of In the Hall of the Mountain King, public domain'), 'a remix shows "Remix of …, public domain" on the track and in its note');
+  check(rm.lanes.bass.inst === 'ebass' && rm.part === 'bass' && (await page.textContent('#partBtn')) === 'Mute my bass' && rm.sec.reduce((a, x) => a + x.notes.bass.length, 0) > 60, 'Mountain King funk puts the tune on slap bass, out front, with Mute my bass');
+  check(await page.isVisible('#spinBtn') && !(await page.isVisible('#grooveBtn')), 'the Studio shows Spin again in place of the Groove chip');
+  const mel = x => x.sec.map(q => q.notes.bass.map(n => n.p).join()).join('|'), dr = x => JSON.stringify(x.sec.map(q => q.hits.map(h => h.k + h.t)));
+  const m1 = mel(rm), d1 = dr(rm), seed1 = rm.remix.seed;
+  await page.click('#partBtn');
+  await page.click('#spinBtn');
+  await page.waitForTimeout(800);
+  rm = await saved();
+  check(mel(rm) === m1 && dr(rm) !== d1 && rm.remix.seed !== seed1 && rm.lanes.bass.mute === true && (await page.textContent('.songlabel')).startsWith('Remix of In the Hall'), 'Spin again keeps the tune and your mute, with new drums');
+  const rt = await page.evaluate(() => { const R = window.cadenceRemix, T = window.cadenceTight, C = window.cadenceCore, out = [];
+    for (const t of R.TUNES) for (const sid of t.styles) for (const seed of [11, 22]) { const g = R.build(t.id, sid, { seed }), S = g.S;
+      if (S.sec.length > 8 || S.sec.some(x => x.bars < 1 || x.bars > 16)) out.push(t.id + '/' + sid + ' sections');
+      for (const k in S.lanes) if (!C.hasInst(S.lanes[k].inst)) out.push(t.id + '/' + sid + ' sound ' + S.lanes[k].inst);
+      for (const k of S.drumRows) if (!C.hasDrum(k)) out.push(t.id + '/' + sid + ' drum ' + k);
+      const bn = []; let off = 0; for (const x of S.sec) { for (const n of x.notes.bass) bn.push(Object.assign({}, n, { t: n.t + off })); for (const k in x.notes) for (const n of x.notes[k]) if (!(n.d > 0 && n.t >= 0 && isFinite(n.p))) out.push(t.id + '/' + sid + ' bad note'); off += x.bars * S.num; }
+      if (g.s.bass && T.check(bn.sort((a, b) => a.t - b.t), g.o).length) out.push(t.id + '/' + sid + ' bass leaves the scale');
+      const want = g.melody.length, got = S.sec.reduce((a, x) => a + x.notes[g.s.mel.on == 'bass' ? 'bass' : 'lead'].length, 0); if (got < want) out.push(t.id + '/' + sid + ' lost tune notes'); }
+    return [...new Set(out)]; });
+  check(rt.length === 0, 'all 54 remixes build on real sounds, keep every tune note, and keep the bass in the scale' + (rt.length ? ': ' + rt.join('; ') : ''));
+
   // Title page modes: new beat in 7/8, meter practice, the guide, and Reset everything
   await page.click('#homeBtn');
   await page.waitForSelector('#home', { state: 'visible' });
