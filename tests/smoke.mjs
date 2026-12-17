@@ -484,6 +484,29 @@ try {
   await page.waitForTimeout(300);
   ks = await page.evaluate(() => JSON.parse(localStorage.getItem('cadence.v1') || '{}'));
   check(ks.drumRows.includes('808_boom'), 'the long 808 boom can be added as a drum row');
+  // While the loop plays, picking a sound swaps it in without a preview of its own; when stopped, the preview uses the track's own notes
+  await page.click('#tabs button[data-t="bass"]');
+  const bassNotes = await page.evaluate(() => (JSON.parse(localStorage.getItem('cadence.v1') || '{}').lanes?.bass.notes || []).map(n => n.p));
+  const nPrev = async () => (await page.evaluate(() => window.cadenceSounds.previews())).length;
+  let pv = await nPrev();
+  await page.click('#play');
+  await page.waitForFunction(() => document.querySelector('#playIco').innerHTML.includes('rect'), null, { timeout: 8000 });
+  await page.click('#inst');
+  await page.click('#sheet [data-fam="sbass"]');
+  await page.click('#sheet [data-snd="moogbass"]');
+  await page.waitForTimeout(300);
+  check((await nPrev()) === pv && (await page.textContent('#sheet .hint')).includes('loop carries on'), 'picking a sound while the loop plays swaps it in with no preview over the top');
+  await page.click('#shDone');
+  check((await page.textContent('#inst')).includes(await page.evaluate(() => window.cadenceSounds.name('moogbass'))), 'the playing track now uses the new sound');
+  await page.click('#play');
+  await page.waitForFunction(() => !document.querySelector('#playIco').innerHTML.includes('rect'), null, { timeout: 8000 });
+  await page.click('#inst');
+  await page.click('#sheet [data-fam="sbass"]');
+  await page.click('#sheet [data-snd="acid"]');
+  await page.waitForTimeout(400);
+  const prevs = await page.evaluate(() => window.cadenceSounds.previews());
+  check(prevs.length === pv + 1 && (!bassNotes.length || prevs[prevs.length - 1].every(p => bassNotes.includes(p))), 'with the song stopped, the preview plays the track\'s own notes: ' + JSON.stringify(prevs[prevs.length - 1]));
+  await page.click('#shDone');
 
   // Title page modes: new beat in 7/8, meter practice, the guide, and Reset everything
   await page.click('#homeBtn');

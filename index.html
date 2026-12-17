@@ -724,7 +724,7 @@ function drumView(P){
  if($('#add808'))$('#add808').onclick=()=>{snap();S.drumRows.push('k808');changed();view()};
  bus.drums.gain.value=S.drumVol??1;
  $('#dv').oninput=e=>{S.drumVol=+e.target.value;bus.drums.gain.value=S.drumVol;changed()};
- $('#addRow').onchange=e=>{const k=e.target.value;if(!k)return;snap();S.drumRows.push(k);changed();view();hearDrum(k)};
+ $('#addRow').onchange=e=>{const k=e.target.value;if(!k)return;snap();S.drumRows.push(k);changed();view();if(playing)drumFiles(k).forEach(u=>loadFile(u).catch(()=>{}));else hearDrum(k)};
  $('#kit').onchange=e=>{if(e.target.value)swapKit(e.target.value)};
  $('#rmRow').onclick=()=>{if(S.drumRows.length<2)return;snap();S.drumRows.pop();changed();view()};
  if($('#clr'))$('#clr').onclick=()=>{snap();S.hits=[];changed();view()};
@@ -773,12 +773,18 @@ function laneView(P,k){const L=S.lanes[k],D=LANES[k];
 // the sound library for other parts of the app and for tests: pick sounds by id
 window.cadenceSounds={lib:LIB,ids:()=>Object.keys(INST),drums:()=>Object.keys(DR),kits:KITS,name:iname,drumName:dname,
  load:id=>ensure(instFiles(id)),loadDrum:k=>ensure(drumFiles(k)),
- play:(id,p,dur)=>{unlock();ensure(instFiles(id)).then(()=>playNote(id,p??60,ctx.currentTime+.02,dur??.6,88,bus.lead))},hit:k=>hearDrum(k),
+ play:(id,p,dur)=>{unlock();ensure(instFiles(id)).then(()=>playNote(id,p??60,ctx.currentTime+.02,dur??.6,88,bus.lead))},hit:k=>hearDrum(k),previews:()=>PREVIEWS.slice(),
  // starts and stops every sound once (quietly) and lists any that fail to load or play
  async selfTest(){const bad=[],sink=ctx.createGain();sink.gain.value=0;sink.connect(master);
   for(const id in INST){try{if(await ensure(instFiles(id)))bad.push(id+': a file did not load');const st=startVoice(id,60,ctx.currentTime+.01,60,sink);if(!st)bad.push(id+': no sound');else st(ctx.currentTime+.06)}catch(e){bad.push(id+': '+e.message)}}
   for(const k in DR)if(k!='k808'&&await ensure(drumFiles(k)))bad.push(k+': file did not load');return bad}};
 // ---------- sound picker: a sheet from the bottom with families along the top; tap a sound to hear it and use it
+const PREVIEWS=[];
+// the picker's preview: this track's own first notes, or the demo moved to the song's key; never while the song plays
+function preview(k){const on=ns=>{const g=new Map();for(const n of [...ns].sort((a,b)=>a.t-b.t||a.p-b.p)){if(!g.has(n.t)){if(g.size>=(k=='piano'?2:4))break;g.set(n.t,[])}g.get(n.t).push(n.p)}return[...g.values()]};
+ const own=on(S.lanes[k].notes||[]);if(own.length)return own.map((ps,i)=>[i*(k=='piano'?.55:k=='bass'?.3:.22),ps]);
+ const ref=['bass','piano','lead'].map(x=>S.lanes[x]&&S.lanes[x].notes||[]).find(n=>n.length);if(!ref)return DEMO[k];
+ const root=[...ref].sort((a,b)=>a.t-b.t||a.p-b.p)[0].p%12,sh=((root+6)%12)-6;return DEMO[k].map(([o,ps])=>[o,ps.map(p=>p+sh)])}
 const DEMO={piano:[[0,[60,64,67,71]],[.55,[62,65,69,72]]],bass:[[0,[36]],[.3,[43]],[.6,[48]]],lead:[[0,[67]],[.22,[71]],[.44,[74]],[.66,[79]]]};
 let pickFam=null;
 function pickSound(k){const L=S.lanes[k];const old=$('#sheet');if(old)old.remove();
@@ -789,14 +795,14 @@ function pickSound(k){const L=S.lanes[k];const old=$('#sheet');if(old)old.remove
  const list=f=>f=='user'?Object.keys(USER).map(id=>[id,USER[id].name,'Recorded on the Sampler tab']):Object.keys(INST).filter(id=>INST[id].f==f).map(id=>[id,INST[id].n,INST[id].d||'']);
  const draw=()=>{el.innerHTML=`<div class="sheetin"><div class="sheethead"><b>Sound for ${esc(LANES[k].name)}</b><button class="btn mus" id="shDone">Done</button></div>
   <div class="fams" role="tablist" aria-label="Families">${fams().map(([f,n])=>`<button class="chip${f==pickFam?' on':''}" role="tab" aria-selected="${f==pickFam}" data-fam="${f}">${esc(n)}</button>`).join('')}</div>
-  <p class="hint">Tap a sound to hear it. It plays this track straight away.</p>
+  <p class="hint">${playing?'Tap a sound and the loop carries on: the new sound takes over from the next note.':'Tap a sound to hear it in this song\'s key. It plays this track straight away.'}</p>
   <ul class="snds">${list(pickFam).map(([id,n,d])=>`<li><button data-snd="${esc(id)}" aria-pressed="${id==L.inst}"${id==L.inst?' class="on"':''}><b>${esc(n)}</b><small>${esc(d)}</small></button></li>`).join('')}</ul></div>`;
   $('#shDone').onclick=close;
   for(const b of el.querySelectorAll('[data-fam]'))b.onclick=()=>{pickFam=b.dataset.fam;draw();const c=el.querySelector('.fams .on');if(c)c.scrollIntoView({inline:'center',block:'nearest'})};
   for(const b of el.querySelectorAll('[data-snd]'))b.onclick=async()=>{const id=b.dataset.snd;unlock();if(L.inst!==id){snap();L.inst=id;changed()}
    for(const x of el.querySelectorAll('[data-snd]')){const on=x==b;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on)}
    const fs=instFiles(id).filter(u=>!BUF[u]);if(fs.length){b.classList.add('wait');await ensure(fs);b.classList.remove('wait')}
-   if(L.inst!==id)return;const t=ctx.currentTime+.03;for(const[o,ps] of DEMO[k])for(const p of ps)playNote(id,p,t+o,k=='piano'?1.1:.3,88,bus[k])}};
+   if(L.inst!==id||playing)return;const t=ctx.currentTime+.03;PREVIEWS.push(preview(k).flatMap(x=>x[1]));for(const[o,ps] of preview(k))for(const p of ps)playNote(id,p,t+o,k=='piano'?1.1:.3,88,bus[k])}};
  const close=()=>{el.remove();document.removeEventListener('keydown',esc_);if(tab==k)view();const b=$('#inst');if(b)b.focus()};
  const esc_=e=>{if(e.key=='Escape')close()};document.addEventListener('keydown',esc_);
  el.onclick=e=>{if(e.target==el)close()};
