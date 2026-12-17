@@ -27,4 +27,4 @@ It is a static site: open `index.html` through any web server, or turn on GitHub
 
 ## Sounds
 
-The instrument sounds in `s/` were rendered from GeneralUser GS 2.0.3 by S. Christian Collins, which allows use and redistribution in software projects. Its licence is in `s/LICENSE-GeneralUser-GS.txt`. The bank's home is https://schristiancollins.com/generaluser.php
+Cadence has more than 120 instruments in 12 families and over 100 drum and texture sounds, with nine drum kits (including House, 808, 909 and Trap). Recorded sounds come from freely licensed libraries (CC0, public domain, CC BY 4.0 and the GeneralUser GS licence); synths, organs, pads, the drum-machine kits and the textures are made in Cadence. Every source, its author and licence is listed in [CREDITS.md](CREDITS.md). Each instrument's samples load only when a song uses it or you pick it, so the first load stays small. The catalogue is in `sounds.js`, and the page exposes it as `window.cadenceSounds` (`ids()`, `drums()`, `kits`, `name(id)`, `play(id, midi)`, `hit(id)`).
