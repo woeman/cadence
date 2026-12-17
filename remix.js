@@ -50,7 +50,7 @@ const TUNES = [
     pick: 'A4:1', mel: j(GS_V1, GS_V2, GS_R, GS_R2),
     ch: 'Am | C | G | Em | Am | F | E7 | E7 | Am | C | G | Em | Am | E7 | Am | Am | C | G | G | Em | Am | F | E7 | E7 | C | G | G | Em | Am | E7 | Am | Am' },
   { id: 'mountainking', name: 'In the Hall of the Mountain King', by: 'Edvard Grieg, 1875', src: 'from Grieg\'s score for Peer Gynt',
-    key: 11, minor: true, num: 4, den: 4, bpm: 104, mood: ['dark', 'upbeat'], styles: ['slapfunk', 'trap', 'jungle'],
+    key: 11, minor: true, num: 4, den: 4, bpm: 104, mood: ['dark', 'upbeat'], styles: ['psych54', 'afro128', 'odd78', 'slapfunk'],
     mel: j(MK_A, MK_A, MK_B, MK_B),
     ch: 'Bm | C#7 C | Bm | Bm | Bm | C#7 C | Bm | Bm | F# | F#7 | F# | F#7 | F# | F#7 | F# | F#7' },
   { id: 'gymnopedie', name: 'Gymnopédie No. 1', by: 'Erik Satie, 1888', src: 'from Satie\'s piano score',
@@ -62,7 +62,7 @@ const TUNES = [
     mel: 'F#4:1 F#4 G4 A4 | A4 G4 F#4 E4 | D4 D4 E4 F#4 | F#4:1.5 E4:.5 E4:2 | F#4:1 F#4 G4 A4 | A4 G4 F#4 E4 | D4 D4 E4 F#4 | E4:1.5 D4:.5 D4:2 | E4:1 E4 F#4 D4 | E4:1 F#4:.5 G4 F#4:1 D4 | E4:1 F#4:.5 G4 F#4:1 E4 | D4:1 E4 A3:2 | F#4:1 F#4 G4 A4 | A4 G4 F#4 E4 | D4 D4 E4 F#4 | E4:1.5 D4:.5 D4:2',
     ch: 'D | A | D | A | D | A | D | A:2 D:2 | A:2 D:2 | A:2 D:2 | A7 | D:2 A:2 | D | A | D | A:2 D:2' },
   { id: 'scarborough', name: 'Scarborough Fair', by: 'Traditional English ballad', src: 'the traditional ballad tune as collected from folk singers, not any later arrangement',
-    key: 2, minor: true, num: 3, den: 4, bpm: 96, mood: ['chill', 'dark'], styles: ['dub', 'triphop', 'lofi'],
+    key: 2, minor: true, num: 3, den: 4, bpm: 96, mood: ['chill', 'dark'], styles: ['trip78', 'psych54', 'funk118', 'dub'],
     mel: 'D4:2 D4:1 | A4:1 G4 A4 | E4:1.5 F4:.5 E4:1 | D4:3 | A4:2 C5:1 | D5:2 C5:1 | A4:1 B4 G4 | A4:2 A4:1 | D5:2 D4:1 | F4:2 G4:1 | A4:1 G4 F4 | D4:2 D4:1 | A4:2 A4:1 | G4:2 F4:1 | E4:1 D4 C4 | D4:3',
     ch: 'Dm | Dm | C | Dm | F | Dm | G | Am | Bb | Dm | Dm | Bb | Dm | G7 | C | Dm' },
   { id: 'sailor', name: 'Drunken Sailor', by: 'Traditional sea shanty', src: 'the traditional shanty tune',
@@ -124,10 +124,10 @@ const TUNES = [
     mel: j(SL_C, SL_V, SL_C),
     ch: 'G | G | G | D7 | G | G | Em:2 A7:1 D7:1 | G | G | G | A7:2 D7:2 | G | D7 | G | C:2 D7:2 | G:2 A7:1 D7:1 | G | G | G | D7 | G | G | Em:2 A7:1 D7:1 | G' },
   { id: 'romance', name: 'Romance d\'Amour', by: 'Anonymous Spanish guitar piece, 1800s', src: 'the minor first half of the anonymous guitar Romance, as in the old guitar books',
-    key: 4, minor: true, num: 3, den: 4, bpm: 90, mood: ['dreamy', 'dark'], styles: ['buleria', 'psych', 'bossa'],
+    key: 4, minor: true, num: 3, den: 4, bpm: 90, mood: ['dreamy', 'dark'], styles: ['bossa78', 'trip78', 'buleria', 'psych'],
     mel: j(RD, RD), ch: j(RD_CH, RD_CH) },
   { id: 'furelise', name: 'Für Elise', by: 'Ludwig van Beethoven, 1810', src: 'from Beethoven\'s piano piece, the A minor theme and its middle phrase',
-    key: 9, minor: true, num: 6, den: 8, bpm: 72, mood: ['dreamy', 'dark'], styles: ['psych', 'bossa', 'trap'], pick: 'E5:.25 D#5:.25',
+    key: 9, minor: true, num: 6, den: 8, bpm: 72, mood: ['dreamy', 'dark'], styles: ['afro128', 'psych54', 'bossa', 'psych'], pick: 'E5:.25 D#5:.25',
     mel: j(FE_1, FE_2, FE_1, FE_4, FE_1, FE_2, FE_1, FE_8, 'E5:.75 G4:.25 F5 E5 D5:.75 F4:.25 E5 D5', 'C5:.75 E4:.25 D5 C5 B4:.5 r:.25 E4:.25 E5 D#5', FE_1, FE_2, FE_1, 'B4:.5 r:.25 E4:.25 C5 B4 A4:1.5'),
     ch: 'Am | E:1.5 Am:1.5 | Am | E:1.5 Am:1.5 | Am | E:1.5 Am:1.5 | Am | E:1.5 Am:1.5 | C:1.5 G:1.5 | Am:1.5 E:1.5 | Am | E:1.5 Am:1.5 | Am | E:1.5 Am:1.5' },
   { id: 'toccata', name: 'Toccata and Fugue in D minor', by: 'Johann Sebastian Bach, early 1700s', src: 'the opening of Bach\'s organ Toccata, BWV 565',
@@ -155,6 +155,7 @@ const KIT = {
   synth: { kick: ['909_kick', '808_kick', 'kick'], snare: ['808_snare', '909_snare', 'snare'], clap: ['808_clap', 'clap'], hat: ['808_chh', 'chh'], open: ['808_ohh', 'ohh'], tom: ['808_tomlo', 'tom'], crash: ['808_cym', 'crash'] },
 };
 const perc = (k, x) => Object.assign({}, KIT[k], x);
+const PSYFX = { piano: { sc: .5, rev: .5, flt: -.3 }, lead: { dly: .35, dt: .75, fb: .42, rev: .35, flt: -.3 }, drums: { cmp: .8, flt: -.2, rev: .12 }, bass: { cmp: .6, flt: -.35 } };
 const PADROLES = ['hat', 'shaker', 'ride', 'open', 'conga', 'rim'];
 
 const STYLES = [
@@ -339,8 +340,46 @@ const STYLES = [
     bass: { snd: ['ebassdark', 'synbass2', 'ebass'], pats: [['R-----O-R---5-a-', 'R-----O-n---5---'], ['R--.R--.R-5-O-a-', 'R--.R--.R-5-n---']], vol: .95 },
     harm: { snd: ['tapepad', 'strmachine', 'warmpad'], mode: 'pad', color: '9th', vol: .5 },
     mel: { snd: ['polysynth', 'monolead', 'sawlead'], lo: 62, hi: 86, vol: .62, chords: true }, riser: 'fx_riser4', rev: .35,
-    fx: { piano: { sc: .55, rev: .5, flt: -.3 }, lead: { dly: .38, dt: .75, fb: .45, rev: .35, flt: -.35 }, drums: { cmp: .9, flt: -.25, rev: .15 }, bass: { cmp: .6, flt: -.2 } }, feel: .8,
+    fx: PSYFX, feel: .65,
     why: 'Psychedelic synth pop at {bpm} bpm, in the warm, woozy style of modern psych bands: dry, squashed drums, a round bass that walks between octaves, a wobbly tape pad holding ninth chords and pumping against the kick, and the tune itself played as stacked chords on a detuned poly synth through a dotted-eighth echo.' },
+  { id: 'psych54', name: 'Psych pop in 5/4', short: '5/4 psych', genre: 'house', bpm: [96, 104], num: 5, den: 4, group: [3, 2], spb: 4, swing: .54, kit: KIT.indie, orn: .2, feel: .6, intro: 'keys',
+    drums: [{ kick: 'X.....x.....X...x...', snare: '........X.......X...', hat: 'x.o.x.o.x.o.x.o.x.o.', tamb: '........x.......x...' },
+      { kick: 'X..x..x.....X.x.....', snare: '........X.......X..g', hat: 'x.o.x.o.x.o.x.o.x...', open: '..................x.' }],
+    fill: { kick: 'X.....x.....X.......', snare: '........X...XgXgXXXX', tom: '............X.X.X...' },
+    bass: { snd: ['ebassdark', 'synbass2'], pats: [['R-----O-.-R-5---n-a-', 'R-----O-.-R-5-----a-'], ['R--.R-----5-O---5-a-', 'R--.R-----5-O-----a-']], vol: .85 },
+    harm: { snd: ['tapepad', 'strmachine', 'warmpad'], mode: 'pad', color: '9th', vol: .5 },
+    mel: { snd: ['polysynth', 'monolead'], lo: 62, hi: 86, vol: .6, chords: true }, rev: .35, fx: PSYFX,
+    why: 'Psychedelic synth pop in 5/4 at {bpm} bpm, counted 3+2: a dry, squashed groove that kicks on 1 and 4, a tape pad breathing ninth chords against the kick, a round bass and the tune as stacked poly-synth chords through an echo.' },
+  { id: 'afro128', name: 'Afro groove in 12/8', short: '12/8 Afro', genre: 'latin', bpm: [300, 320], num: 12, den: 8, group: [3, 3, 3, 3], spb: 2, swing: .5, orn: .3, feel: .6, intro: 'drums',
+    kit: perc('indie', { cowbell: ['agogo', 'cowbell'], conga: ['conga', 'tumba'], shaker: ['shaker', 'cabasa'] }),
+    drums: [{ kick: 'X.....x.....X.....x.....', snare: '......X...........X.....', cowbell: 'x...x...x.x...x...x...x.', conga: '....x.x.....x...x.x.....', shaker: 'x.o.o.x.o.o.x.o.o.x.o.o.' },
+      { kick: 'X.....x...x.X.....x.....', snare: '......X.........g.X.....', cowbell: 'x...x...x.x...x...x...x.', conga: '..x.x.x...x.x...x.x.x...', shaker: 'x.o.o.x.o.o.x.o.o.x.o.o.', hat: '......x...........x.....' }],
+    fill: { kick: 'X.....x.....X...........', snare: '......X.....X.X.X.XgXgXX' },
+    bass: { snd: ['ebass', 'ebassdark'], pats: [['R-----5-----R---O-5-a---', 'R-----5---R-O-----5-a---'], ['R---R-5-----R---5-O-a---', 'R---R-5-----O---5---a---']], vol: .8 },
+    harm: { snd: ['gtrmute', 'wurli'], mode: 'comp', pats: [['x...x.x...x...x.x...x.x.'], ['..x...x...x...x...x...x.']], color: '9th', vol: .5 },
+    mel: { snd: ['vibsoft', 'tenorst', 'flute'], lo: 60, hi: 86, vol: .75 }, rev: .25,
+    fx: { piano: { rev: .3, flt: .15 }, lead: { dly: .25, dt: 1.5, fb: .35, rev: .3 }, drums: { cmp: .5, rev: .15 }, bass: { cmp: .5, flt: -.3 } },
+    why: 'An Afro groove in 12/8 at {bpm} eighths a minute: the West African bell pattern rides over four swinging beats of three, congas answer in the gaps, a shaker keeps the triplets turning, muted guitar chops the chords and the bass bounces between root and octave. The tune is on soft vibes with a long echo.' },
+  { id: 'bossa78', name: 'Bossa nova in 7/8', short: '7/8 bossa', genre: 'latin', bpm: [250, 270], num: 7, den: 8, group: [2, 2, 3], spb: 2, swing: .5, orn: .25, feel: .55, intro: 'keys',
+    kit: perc('indie', { shaker: ['shaker', 'cabasa'] }),
+    drums: [{ kick: 'X...x...X...x.', rim: 'x..x..x...x...', shaker: 'x.o.x.o.x.o.o.' },
+      { kick: 'X...x...X.....', rim: '..x...x..x..x.', shaker: 'x.o.x.o.x.o.o.', ride: '........x.....' }],
+    fill: { kick: 'X...x...X.....', snare: '........x.x.XX' },
+    bass: { snd: ['dbpizz', 'acbass'], pats: [['R---5---R---5-', 'R---5---5---a-'], ['R-----5-R---5-', 'R-----5-O---a-']], vol: .85 },
+    harm: { snd: ['jazzgtr', 'gtrchorus'], mode: 'comp', pats: [['x.x..x.x..x.x.', '.x..x.x..x..x.']], color: '9th', vol: .55 },
+    mel: { snd: ['saxsoft', 'flute'], lo: 60, hi: 84, vol: .75 }, rev: .3,
+    fx: { piano: { rev: .35, flt: -.1 }, lead: { rev: .35, dly: .15, dt: .75, fb: .3 }, drums: { cmp: .3, flt: -.15, rev: .2 }, bass: { flt: -.3 } },
+    why: 'Bossa nova folded into 7/8 at {bpm} eighths a minute, counted 2+2+3: the rim click and the guitar keep the bossa push, but every bar ends one eighth early, so the tune keeps leaning forward. Double bass on root and fifth, a soft shaker, and the tune on a breathy alto sax.' },
+  { id: 'trip78', name: 'Trip-hop in 7/8', short: '7/8 trip-hop', genre: 'hiphop', bpm: [168, 180], num: 7, den: 8, group: [4, 3], spb: 2, swing: .52, orn: .2, feel: .7, intro: 'drums',
+    kit: KIT.room,
+    drums: [{ kick: 'X.....x..x....', snare: '........X.....', ghost: '.....g.....g..', hat: 'x.x.x.x.x.x.x.' },
+      { kick: 'X..x..x.......', snare: '........X...g.', ghost: '..g........g..', hat: 'x.x.x.x.x.x.xx', open: '......x.......' }],
+    fill: { kick: 'X.....x.......', snare: '........X.XgXX' },
+    bass: { snd: ['ebassdark', 'synbass2'], pats: [['R-------R---a-', 'R-------5-----'], ['R-----.-R-5-a-', 'R-------O-----']], vol: .85 },
+    harm: { snd: ['rhodesdark', 'taperhodes', 'rhodes'], mode: 'comp', pats: [['X-------x-----', 'X-----------x-']], color: '9th', vol: .5 },
+    mel: { snd: ['harmonica', 'vibsoft', 'cello'], lo: 55, hi: 82, vol: .75 }, rev: .4,
+    fx: { piano: { rev: .45, flt: -.25, dly: .2, dt: 1, fb: .3 }, lead: { rev: .4, dly: .3, dt: .75, fb: .45 }, drums: { cmp: .85, flt: -.35, rev: .2 }, bass: { cmp: .5, flt: -.4 } },
+    why: 'Trip-hop in 7/8 at {bpm} eighths a minute, counted 4+3: a heavy, muffled break with the snare landing late in the bar, a deep dark bass, a dusty Rhodes through a long echo, and the tune on harmonica swimming in reverb.' },
   { id: 'jf74', name: 'Jazz-funk in 7/4', short: '7/4', genre: 'funk', bpm: [104, 112], num: 7, den: 4, group: [4, 3], spb: 4, feel: .65, swing: .56, kit: KIT.indie, orn: .5,
     drums: [{ kick: 'X..X......X.....X.....X.....', snare: '....X.......X.......X.......', ghost: '.g....g..g....g..g....g..g..', hat: 'xoxoxoxoxoxoxoxoxoxoxoxoxoxo' },
       { kick: 'X.....X...X.....X..X..X.....', snare: '....X.......X.......X.....X.', ghost: '..g..g...g...g..g...g....g..', hat: 'x.xox.xox.xox.xoX.xox.xox.xo', open: '..............x.............' }],
@@ -367,7 +406,7 @@ const STYLES = [
     mel: { snd: ['trumpet', 'harmonica', 'violin'], lo: 60, hi: 86, vol: .85 }, rev: .3,
     why: 'Flamenco bulería at {bpm} bpm: a 12-beat cycle clapped 3+3+2+2+2, with palmas cracking the accents, a cajón-style kick and slap answering, nylon guitar strumming rasgueado and a double bass on the roots. Try it with the Flamenco mode for the real Phrygian sound.' },
 ];
-const ODD = ['odd54', 'odd78', 'odd98', 'jf74', 'funk118', 'buleria'];
+const ODD = ['odd54', 'odd78', 'odd98', 'jf74', 'funk118', 'buleria', 'psych54', 'afro128', 'bossa78', 'trip78'];
 // every tune gets the psych synth-pop take too
 for (const t of TUNES) if (!t.styles.includes('psych')) t.styles.push('psych');
 const SBY = Object.fromEntries(STYLES.map(s => [s.id, s]));
@@ -490,7 +529,7 @@ function bend(ev, segs, len, delta) {
 function pick(list, ok, R) { const good = list.filter(ok); return good.length ? good[Math.floor(R() * Math.min(good.length, 2))] || good[0] : null; }
 function build(tid, sid, opt) {
   opt = opt || {}; const t = TBY[tid], s = SBY[sid]; if (!t || !s) return null;
-  const seed = opt.seed >>> 0 || 1, R = rng(seed), rnd = a => a[Math.floor(R() * a.length)], chance = p => R() < p;
+  const seed = opt.seed >>> 0 || 1, R = rng((seed ^ hashS(tid + '/' + sid)) >>> 0 || 1), rnd = a => a[Math.floor(R() * a.length)], chance = p => R() < p;
   const jit = (v, a = .06) => Math.max(1, Math.min(127, Math.round(115 * Math.max(.05, Math.min(1.1, v + (R() * 2 - 1) * a)))));
   const T = window.cadenceTight, okI = i => C.hasInst(i), okD = k => C.hasDrum(k);
   const bpm = Math.round(s.bpm[0] + R() * (s.bpm[1] - s.bpm[0] + .99) - .49);
@@ -682,7 +721,8 @@ function build(tid, sid, opt) {
     // later times through the tune get the harmony too, so the arrangement keeps building
     if (cuts.length > 4) for (const n of melN) { const b = Math.floor(n.t / BW + 1e-6), si = secOf(b); if (si > 1 && energy(si) == 2 && n.k != 'orn' && n.d >= 1.5 * dt) harm(n.t, n.d, n.p + best, n.v); } }
 
-  // drums
+  // drums. How the track opens differs between tracks: pads and hats, the drums alone, bass and drums, or keys alone
+  const introMode = s.intro || ['pads', 'drums', 'bassline', 'keys'][hashS(tid + '/' + sid + '/' + seed) % 4];
   const hits = [], rows = [], kmap = {};
   for (const role in s.kit) { const k = s.kit[role].find(okD); if (k) kmap[role] = k; }
   if (!kmap.ghost) kmap.ghost = kmap.snare || kmap.rim;
@@ -695,12 +735,16 @@ function build(tid, sid, opt) {
     let pat = s.drums[(secVar[si] + ((b - cuts[si]) % 4 == 3 && chance(.4) ? 1 : 0)) % s.drums.length];
     const en = energy(si);
     if (((fills.has(b) && chance(.85)) || (en == 3 && (b - cuts[si]) % 4 == 3 && chance(.5))) && !intro) pat = Object.assign({}, pat, s.fill);
+    if (intro && b == introBars - 1 && introMode != 'pads' && s.fill) pat = Object.assign({}, pat, s.fill); // a fill into the tune
     if (b == breakBar || b == lastBar_) { // a stop before the head out, and a last hit to end on
       if (kmap.kick) hit(b * spBar, kmap.kick, 1); if (b == lastBar_ && kmap.crash) hit(b * spBar, kmap.crash, .9);
       if (b == breakBar && (kmap.snare || kmap.clap)) for (let i = spBar - 2; i < spBar; i++) hit(b * spBar + i, kmap.snare || kmap.clap, .7 + .15 * (i - spBar + 2));
       continue; }
     for (const role in pat) {
-      if (intro && !(PADROLES.includes(role) || (b == introBars - 1 && role == 'kick' && chance(.5)))) continue;
+      if (intro) { const lastI = b == introBars - 1;
+        if (introMode == 'pads' && !(PADROLES.includes(role) || (lastI && role == 'kick' && chance(.5)))) continue;
+        if (introMode == 'bassline' && !['kick', 'hat', 'shaker', 'ride', 'rim', 'tamb', 'cowbell'].includes(role)) continue;
+        if (introMode == 'keys' && !(lastI && ['kick', 'snare', 'tom', 'clap'].includes(role))) continue; }
       if (build_ && !['kick', 'hat', 'shaker', 'open'].includes(role)) continue;
       if (en == 1 && ['ghost', 'open', 'ride', 'tamb', 'cowbell'].includes(role)) continue;
       const k = kmap[role]; if (!k) continue; const str = pat[role];
@@ -709,7 +753,7 @@ function build(tid, sid, opt) {
         if (role == 'ghost' && chance(.25)) continue;
         // hats and shakers breathe: strong on the beat, soft and uneven between; ghost notes vary a lot
         const cym = role == 'hat' || role == 'shaker' || role == 'tamb', ib = i % s.spb;
-        const vv = cym && c != 'X' ? (ib == 0 ? .85 + R() * .15 : ib == s.spb / 2 ? .62 + R() * .2 : .38 + R() * .25) : role == 'ghost' ? .6 + R() * .7 : 1;
+        const vv = cym && c != 'X' ? (ib == 0 ? .92 : ib * 2 == s.spb ? .74 : .58) * (.94 + R() * .12) : role == 'ghost' ? .7 + R() * .5 : 1;
         hit(b * spBar + i, k, VEL[c] * vv * (intro ? .8 : 1)); }
       // a ghost note or two of its own, different each spin
       if (role == 'ghost' && !intro && chance(.3)) { const i = Math.floor(R() * spBar); if (str[i] == '.') hit(b * spBar + i, k, .28); }
@@ -727,10 +771,10 @@ function build(tid, sid, opt) {
   const runs = str => { const out = []; for (let i = 0; i < str.length; i++) { const c = str[i]; if (c == '-' || c == '.') continue; let j = i + 1; while (j < str.length && str[j] == '-' && chAt[j] === chAt[i]) j++; out.push({ i, c, len: j - i }); } return out; };
   const line = pats => { let out = ''; for (let b = 0; b < bars; b++) out += pats[b % pats.length].padEnd(spBar, '.').slice(0, spBar); return out; };
   if (s.bass) {
-    lanes.bass.inst = pickI(s.bass.snd) || 'bass'; lanes.bass.vol = s.bass.vol;
+    lanes.bass.inst = pickI(s.bass.snd) || 'bass'; lanes.bass.vol = +(s.bass.vol * .72).toFixed(2);
     let str = line(rnd(s.bass.pats)).split('');
     for (let i = 1; i < N; i++) if (chAt[i] !== chAt[i - 1] && str[i] == '-') str[i] = 'R'; // a new chord gets its root
-    for (let i = 0; i < introBars * spBar; i++) if (i % spBar) str[i] = str[i] == '-' ? '-' : '.'; // the intro bass just holds roots
+    if (introMode == 'pads') for (let i = 0; i < introBars * spBar; i++) if (i % spBar) str[i] = str[i] == '-' ? '-' : '.'; // the intro bass just holds roots
     str = str.join('');
     let prev = null;
     for (const ev of runs(str)) {
@@ -784,6 +828,9 @@ function build(tid, sid, opt) {
     for (const ev of runs(str)) { if (ev.i < introBars * spBar) continue; const sg = segAt[ev.i], vc = voice(sg, 70);
       for (const p of vc) lanes.lead.notes.push({ t: r4(ev.i * dt), d: r4(dt * 1.4), p, v: jit(.72, .05) }); } }
 
+  // the intro: who plays depends on how this track opens
+  if ((introMode == 'drums' || introMode == 'keys') && melLane != 'bass') lanes.bass.notes = lanes.bass.notes.filter(n => n.t >= introBars * BW - 1e-6);
+  if (introMode == 'drums' || introMode == 'bassline') lanes.piano.notes = lanes.piano.notes.filter(n => n.t >= introBars * BW - 1e-6);
   // the band stops with the drums on the break, and holds the last chord to finish
   for (const k of ['bass', 'piano', 'lead']) { if (k == melLane) continue;
     const inB = (n, b) => n.t >= b * BW - 1e-6 && n.t < (b + 1) * BW - 1e-6, at0 = (n, b) => Math.abs(n.t - b * BW) < 1e-6;

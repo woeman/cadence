@@ -712,7 +712,7 @@ try {
     return { tunes: R.TUNES.length, cards: document.querySelectorAll('#remix .rmx-tune').length, chips: document.querySelectorAll('#remix [data-t]').length, odd: [...document.querySelectorAll('#remix .rmx-odd')].every(r => r.querySelectorAll('[data-s]').length >= 5), modes: document.querySelectorAll('#remix [data-mode]').length, bad }; });
   check(rl.tunes === 23 && rl.cards === 23 && rl.chips >= 23 * 8 && rl.odd && rl.modes === 6 && !rl.bad.length, `the remix maker lists 23 tunes with three styles each, an Odd time row and six modes, and every bar adds up` + (rl.bad.length ? ': ' + rl.bad.join('; ') : ''));
   await page.click('#remix [data-mood="dark"]');
-  await page.click('#remix [data-genre="dnb"]');
+  await page.click('#remix [data-genre="rock"]');
   const rf = await page.$$eval('#remix .rmx-tune h3', h => h.map(x => x.textContent));
   check(rf.length > 0 && rf.length < 23 && rf.includes('In the Hall of the Mountain King') && !rf.includes('Ode to Joy'), 'mood and style filters cut the list down');
   await page.click('#remix [data-mood="all"]');

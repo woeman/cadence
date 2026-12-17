@@ -667,7 +667,7 @@ const FEELS={straight:{v:8},
  walk:{ride:-.012,snare:.02,ghost:.022,kick:.006,bass:-.008,piano:.02,lead:.03,v:12},
  blues:{ride:-.006,snare:.025,hat:.004,bass:.012,piano:.02,lead:.03,v:12},
  soul:{snare:.02,ghost:.02,hat:.004,bass:.015,piano:.012,lead:.018,v:11},
- neo:{snare:.035,clap:.035,rim:.03,ghost:.03,kick:.012,h:.02,bass:.03,piano:.025,lead:.025,roll:.011,v:13},
+ neo:{snare:.035,clap:.035,rim:.03,ghost:.03,kick:.012,h:.008,bass:.03,piano:.025,lead:.025,roll:.011,v:13},
  dilla:{snare:.06,clap:.06,rim:.05,ghost:.05,kick:.02,h:.035,perc:.03,bass:.05,piano:.035,lead:.03,roll:.014,v:16},
  rock:{snare:.015,hat:-.006,bass:.004,piano:.008,lead:.012,v:10},
  reggae:{snare:.04,rim:.04,kick:.012,hat:.02,ghost:.03,bass:.04,piano:.03,lead:.025,v:10},
@@ -693,7 +693,7 @@ function hum(F,a,r,t,o,rk,i,k,sb,v){const drum=!(r in LANES),tt=F.tight&&drum,cy
  let dv=(F.v||8)*(acc+(hh(i,k+31)*2-1)*.6);if(F.h&&r=='hat')dv+=(F.v||8)*.6*Math.sin(t*Math.PI);if(r=='kick'&&F.tight)dv=0;
  return[dt,Math.max(1,Math.min(127,Math.round(v+a*dv)))]}
 // the feel each maker's style gets
-const RMXFEEL={dnb:'dnb',ambientdnb:'dnb',jungle:'dnb',lofi:'dilla',trap:'trap',triphop:'neo',slapfunk:'funk',boogaloo:'funk',neosoul:'neo',bossa:'latin',reggaeton:'trap',afrobeat:'afro',dub:'reggae',deephouse:'house',gospelhouse:'house',synthwave:'trap',surf:'rock',odd54:'funk',odd78:'rock',odd98:'rock',jf74:'jazzfunk',funk118:'funk',buleria:'latin',psych:'neo'};
+const RMXFEEL={dnb:'dnb',ambientdnb:'dnb',jungle:'dnb',lofi:'dilla',trap:'trap',triphop:'neo',slapfunk:'funk',boogaloo:'funk',neosoul:'neo',bossa:'latin',reggaeton:'trap',afrobeat:'afro',dub:'reggae',deephouse:'house',gospelhouse:'house',synthwave:'trap',surf:'rock',odd54:'funk',odd78:'rock',odd98:'rock',jf74:'jazzfunk',funk118:'funk',buleria:'latin',psych:'soul',psych54:'soul',afro128:'afro',bossa78:'latin',trip78:'neo'};
 // a fresh beat from a maker keeps the Feel you set on the last one
 function keepFeel(s){if(S&&S.fs&&fin(S.feel))s.feel=S.feel}
 const drag=()=>Math.round((.006+Math.random()*.018)*1000)/1000;
