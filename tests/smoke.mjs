@@ -398,6 +398,9 @@ try {
   await page.waitForTimeout(500);
   check(await page.isVisible('#eaTun') && (await page.textContent('#eaBig')).startsWith('Sing or play'), 'the sing-it drill listens through the mic with a tuner');
   await page.click('#ear [data-go="home"]');
+  check(!(await page.evaluate(() => window.cadenceLessons.playing())), 'leaving the lessons stops their sound');
+  await page.click('#mainGo');
+  await page.waitForSelector('#studio', { state: 'visible' });
 
   // Title page modes: new beat in 7/8, meter practice, the guide, and Reset everything
   await page.click('#homeBtn');
