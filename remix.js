@@ -346,7 +346,7 @@ const STYLES = [
     drums: [{ kick: 'X.....x.....X...x...', snare: '........X.......X...', hat: 'x.o.x.o.x.o.x.o.x.o.', tamb: '........x.......x...' },
       { kick: 'X..x..x.....X.x.....', snare: '........X.......X..g', hat: 'x.o.x.o.x.o.x.o.x...', open: '..................x.' }],
     fill: { kick: 'X.....x.....X.......', snare: '........X...XgXgXXXX', tom: '............X.X.X...' },
-    bass: { snd: ['ebassdark', 'synbass2'], pats: [['R-----O-.-R-5---n-a-', 'R-----O-.-R-5-----a-'], ['R--.R-----5-O---5-a-', 'R--.R-----5-O-----a-']], vol: .85 },
+    bass: { snd: ['ebassdark', 'synbass2'], pats: [['R-----O-.-R-5---n-a-', 'R-----O-.-R-5-----a-'], ['R--.R-----5-O---5-a-', 'R--.R-----5-O-----a-']], vol: .75 },
     harm: { snd: ['tapepad', 'strmachine', 'warmpad'], mode: 'pad', color: '9th', vol: .5 },
     mel: { snd: ['polysynth', 'monolead'], lo: 62, hi: 86, vol: .6, chords: true }, rev: .35, fx: PSYFX,
     why: 'Psychedelic synth pop in 5/4 at {bpm} bpm, counted 3+2: a dry, squashed groove that kicks on 1 and 4, a tape pad breathing ninth chords against the kick, a round bass and the tune as stacked poly-synth chords through an echo.' },
@@ -375,7 +375,7 @@ const STYLES = [
     drums: [{ kick: 'X.....x..x....', snare: '........X.....', ghost: '.....g.....g..', hat: 'x.x.x.x.x.x.x.' },
       { kick: 'X..x..x.......', snare: '........X...g.', ghost: '..g........g..', hat: 'x.x.x.x.x.x.xx', open: '......x.......' }],
     fill: { kick: 'X.....x.......', snare: '........X.XgXX' },
-    bass: { snd: ['ebassdark', 'synbass2'], pats: [['R-------R---a-', 'R-------5-----'], ['R-----.-R-5-a-', 'R-------O-----']], vol: .85 },
+    bass: { snd: ['ebassdark', 'synbass2'], pats: [['R-------R---a-', 'R-------5-----'], ['R-----.-R-5-a-', 'R-------O-----']], vol: .65 },
     harm: { snd: ['rhodesdark', 'taperhodes', 'rhodes'], mode: 'comp', pats: [['X-------x-----', 'X-----------x-']], color: '9th', vol: .5 },
     mel: { snd: ['harmonica', 'vibsoft', 'cello'], lo: 55, hi: 82, vol: .75 }, rev: .4,
     fx: { piano: { rev: .45, flt: -.25, dly: .2, dt: 1, fb: .3 }, lead: { rev: .4, dly: .3, dt: .75, fb: .45 }, drums: { cmp: .85, flt: -.35, rev: .2 }, bass: { cmp: .5, flt: -.4 } },
@@ -771,7 +771,7 @@ function build(tid, sid, opt) {
   const runs = str => { const out = []; for (let i = 0; i < str.length; i++) { const c = str[i]; if (c == '-' || c == '.') continue; let j = i + 1; while (j < str.length && str[j] == '-' && chAt[j] === chAt[i]) j++; out.push({ i, c, len: j - i }); } return out; };
   const line = pats => { let out = ''; for (let b = 0; b < bars; b++) out += pats[b % pats.length].padEnd(spBar, '.').slice(0, spBar); return out; };
   if (s.bass) {
-    lanes.bass.inst = pickI(s.bass.snd) || 'bass'; lanes.bass.vol = +(s.bass.vol * .72).toFixed(2);
+    lanes.bass.inst = pickI(s.bass.snd) || 'bass'; lanes.bass.vol = +(s.bass.vol * .6).toFixed(2);
     let str = line(rnd(s.bass.pats)).split('');
     for (let i = 1; i < N; i++) if (chAt[i] !== chAt[i - 1] && str[i] == '-') str[i] = 'R'; // a new chord gets its root
     if (introMode == 'pads') for (let i = 0; i < introBars * spBar; i++) if (i % spBar) str[i] = str[i] == '-' ? '-' : '.'; // the intro bass just holds roots
