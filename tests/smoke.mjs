@@ -48,7 +48,7 @@ try {
   check((await page.textContent('#mainTxt')) === 'Start a beat', 'a fresh start offers "Start a beat"');
   const home = await page.evaluate(() => ({
     groups: [...document.querySelectorAll('#home .hgrp')].map(h => h.textContent),
-    fit: [...document.querySelectorAll('#home button')].every(b => { const r = b.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth && r.height >= 44; }),
+    fit: [...document.querySelectorAll('#home button')].filter(b => !b.hidden).every(b => { const r = b.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth && r.height >= 44; }),
     wide: document.documentElement.scrollWidth <= innerWidth,
   }));
   check(home.groups.join('|') === 'Your beats|Make one for me|Practise and explore', 'the title page groups its buttons: Your beats, Make one for me, Practise and explore');
@@ -170,14 +170,8 @@ try {
   await pickSound('mallets', 'vibes');
   await page.click('#mute');
   await page.click('#clrTrack');
-  check(await page.isVisible('#modal') && (await page.textContent('#mText')).includes('every section (A, B)'), 'Clear track asks first and says it covers every section');
-  await page.click('#mNo');
   await page.waitForTimeout(400);
-  st = await saved();
-  check(st.sec.every(x => x.notes.piano.length > 0) && st.lanes.piano.inst === 'vibes', 'Cancel leaves the piano track as it was');
-  await page.click('#clrTrack');
-  await page.click('#mOk');
-  await page.waitForTimeout(400);
+  check(!(await page.isVisible('#modal')) && (await page.textContent('#undoT span')).includes('piano track is clear'), 'Clear track clears straight away, with no question, and offers Undo');
   st = await saved();
   check(st.sec.every(x => x.notes.piano.length === 0) && st.lanes.piano.notes.length === 0, 'Clear track removes the piano notes in every section');
   check(st.lanes.piano.inst === 'piano' && st.lanes.piano.vol === 0.8 && st.lanes.piano.mute === false, 'Clear track puts the piano sound, volume and mute back');
@@ -190,7 +184,6 @@ try {
   hf = await headFits();
   check(hf.inView && hf.nearTitle && hf.noSideScroll, 'Clear track sits by the Drums title on a phone');
   await page.click('#clrTrack');
-  await page.click('#mOk');
   await page.waitForTimeout(400);
   st = await saved();
   check(st.sec.every(x => x.hits.length === 0) && st.drumRows.join() === 'chh,ohh,snare,kick,k808' && st.drumVol === 1, 'Clear track empties the drums in every section and resets the drum rows');
@@ -508,14 +501,58 @@ try {
   check(prevs.length === pv + 1 && (!bassNotes.length || prevs[prevs.length - 1].every(p => bassNotes.includes(p))), 'with the song stopped, the preview plays the track\'s own notes: ' + JSON.stringify(prevs[prevs.length - 1]));
   await page.click('#shDone');
 
+  // The big Delete on the title page: no question, Undo brings it back
+  await page.click('#homeBtn');
+  await page.waitForSelector('#home', { state: 'visible' });
+  const dl = await page.evaluate(() => { const g = document.querySelector('#mainGo').getBoundingClientRect(), d = document.querySelector('#delBeat').getBoundingClientRect();
+    return { shown: d.width > 60 && d.height > 100, beside: Math.abs(g.top - d.top) < 2 && d.left > g.right, fits: d.right <= innerWidth && document.documentElement.scrollWidth <= innerWidth, big: g.width > 220 }; });
+  check(dl.shown && dl.beside && dl.fits && dl.big, 'Delete sits beside Carry on, big and inside a 390 px phone');
+  const hitsBefore = (await saved()).hits.length;
+  await page.click('#delBeat');
+  await page.waitForTimeout(400);
+  check(!(await page.isVisible('#modal')) && (await page.textContent('#mainTxt')) === 'Start a beat' && !(await page.isVisible('#delBeat')) && (await saved()).hits.length === 0, 'Delete throws the beat away at once, with no question');
+  check(await page.isVisible('#undoT') && (await page.textContent('#undoT span')).startsWith('Beat deleted'), 'an Undo note shows after Delete');
+  await page.click('#undoT .btn');
+  await page.waitForTimeout(400);
+  check((await page.textContent('#mainTxt')) === 'Carry on' && (await saved()).hits.length === hitsBefore && hitsBefore > 0, 'Undo brings the deleted beat back');
+
+  // Tribute maker: liquid drum and bass in the style of LTJ Bukem, and every artist keeps its notes in key
+  await page.click('#home [data-go="tribute"]');
+  const tl = await page.evaluate(() => ({ n: document.querySelectorAll('#trbList [data-a]').length, fits: document.documentElement.scrollWidth <= innerWidth }));
+  check(tl.n >= 8 && tl.fits, `the tribute maker lists ${tl.n} artists and fits the phone`);
+  await page.click('#trbList [data-a="bukem"]');
+  await page.click('#trbGo');
+  await page.waitForSelector('#studio', { state: 'visible' });
+  await page.waitForTimeout(400);
+  let tb = await saved();
+  check(!(await page.isVisible('#modal')) && tb.bpm >= 170 && tb.bpm <= 174 && tb.num === 4 && tb.lanes.bass.inst === 'sub' && tb.lanes.piano.inst === 'rhodessoft' && tb.drumRows.includes('st_kick') && tb.hits.length > 20, 'Tribute maker makes liquid drum and bass at about 172 bpm on sub, Rhodes and a break');
+  check((await page.textContent('#why')).includes('LTJ Bukem') && tb.sec[0].notes.bass.length > 0 && tb.lanes.lead.notes.length > 0, 'it opens on the Bass track with a note on the style');
+  const tr = await page.evaluate(() => { const T = window.cadenceTribute, out = []; for (const r of T.R) for (let i = 0; i < 40; i++) { const g = T.build(r.id, { key: i % 12 }), S = g.S, steps = S.num * S.spb;
+      const strong = new Set(); let s = 0; for (const q of S.group) { strong.add(s); s += q * S.spb; }
+      const prog = r.progs.find(p => [...new Set(p.map(([o, q]) => T.chordOf(g.key, o, q, r.pent).name))].join() === g.chords.join()), ch = [];
+      for (const [o, q, b] of prog) { const c = T.chordOf(g.key, o, q, r.pent); for (let j = 0; j < b * steps; j++) ch.push(c); }
+      for (const k of ['bass', 'lead']) for (const n of S.lanes[k].notes) { const j = Math.round(n.t * S.spb), c = ch[j], st = strong.has(j % steps);
+        if (st && !T.pcOk(n.p, c, c.tones)) out.push(r.id + ' ' + k + ' off a chord tone on a strong beat');
+        else if (!T.pcOk(n.p, c, c.scale) && !(r.chrom && k == 'bass' && !st)) out.push(r.id + ' ' + k + ' out of the scale'); } }
+    return [...new Set(out)]; });
+  check(tr.length === 0, 'every tribute keeps bass and lead in the scale, with chord tones on the strong beats' + (tr.length ? ': ' + tr.join('; ') : ''));
+  await page.click('#homeBtn');
+  await page.waitForSelector('#home', { state: 'visible' });
+  await page.click('#home [data-go="tribute"]');
+  await page.click('#trbList [data-a="brubeck"]');
+  await page.click('#trbGo');
+  await page.waitForSelector('#studio', { state: 'visible' });
+  await page.waitForTimeout(400);
+  tb = await saved();
+  check(!(await page.isVisible('#modal')) && (await page.textContent('#meterTxt')) === '5/4' && tb.group.join() === '3,2' && (await page.textContent('#undoT span')).includes('swapped out'), 'a Brubeck tribute in 5/4 replaces the beat without asking and offers Undo');
+
   // Title page modes: new beat in 7/8, meter practice, the guide, and Reset everything
   await page.click('#homeBtn');
   await page.waitForSelector('#home', { state: 'visible' });
   await page.click('#home [data-go="newbeat"]');
   await page.click('#presets [data-n="7"][data-d="8"]');
   await page.click('#nbGo');
-  check(await page.isVisible('#modal'), 'starting a new beat asks before replacing the one you have');
-  await page.click('#mOk');
+  check(!(await page.isVisible('#modal')), 'starting a new beat swaps out the old one without asking');
   await page.waitForSelector('#studio', { state: 'visible' });
   await page.waitForTimeout(400);
   st = await saved();
