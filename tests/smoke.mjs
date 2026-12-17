@@ -816,6 +816,35 @@ try {
     await f.close();
   }
 
+  // Chords and scales: a key lights its rows, and one tap places a rootless jazz voicing
+  {
+    const c = await ctx.newPage();
+    c.on('pageerror', e => errors.push('page error (chords): ' + e.message));
+    await c.goto(url); await c.evaluate(() => localStorage.clear()); await c.reload();
+    await c.click('[data-go="demo"]'); await c.waitForSelector('#studio', { state: 'visible' });
+    await c.click('#tabs button[data-t="piano"]');
+    await c.click('#chordBox summary');
+    await c.selectOption('#keyR', '3');
+    await c.selectOption('#keySc', 'dorian');
+    await c.selectOption('#chT', 'm7');
+    await c.selectOption('#chV', 'rlA');
+    check(await c.evaluate(() => JSON.stringify(cadenceCore.song().key)) === '{"r":3,"sc":"dorian"}' && (await c.textContent('#chOn')) === 'Chords on', 'picking E♭ Dorian and a chord turns the chord tool on');
+    await c.evaluate(() => { const s = document.querySelector('#g .scroll'); s.scrollTop = 0; });
+    await c.locator('#g canvas').tap({ position: { x: 34 + 17, y: 4 * 26 + 13 } }); // E♭5, half a beat in
+    await c.waitForTimeout(300);
+    const placed = await c.evaluate(() => cadenceCore.song().lanes.piano.notes.filter(n => n.t === 0.5).map(n => n.p).sort((a, b) => a - b));
+    check(placed.join() === '66,70,73,77', 'one tap on E♭ places E♭m7 rootless A (G♭ B♭ D♭ F), moved into the piano range: ' + placed.join());
+    check((await c.textContent('#chordSay')).startsWith('Placed E♭m7'), 'the chord tool says which chord it placed');
+    await c.selectOption('#chT', 'auto');
+    await c.selectOption('#chV', 'close');
+    await c.evaluate(() => { const s = document.querySelector('#g .scroll'); s.scrollTop = 0; });
+    await c.locator('#g canvas').tap({ position: { x: 3 * 34 + 17, y: (79 - 70) * 26 + 13 } }); // B♭4 in E♭ Dorian is the v chord
+    await c.waitForTimeout(300);
+    const v = await c.evaluate(() => cadenceCore.song().lanes.piano.notes.filter(n => n.t === 1.5).map(n => n.p).sort((a, b) => a - b));
+    check(v.join() === '58,61,65,68,72' || v.join() === '58,61,65,68', 'From the key builds B♭m9 on B♭ in E♭ Dorian: ' + v.join());
+    await c.close();
+  }
+
   // Desktop: Clear track still sits beside the track title
   const desk = await browser.newContext({ viewport: { width: 1280, height: 800 } });
   const dp = await desk.newPage();
