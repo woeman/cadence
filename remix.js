@@ -185,7 +185,7 @@ const STYLES = [
     harm: { snd: ['chordstab', 'strings'], mode: 'comp', pats: [['X-----------....', '........X-------'], ['X---------------', '----------------']], color: '7th', vol: .5 },
     mel: { snd: ['sawlead', 'brightlead'], lo: 64, hi: 91, vol: .7 }, crash: 'fx_impact', rev: .25,
     why: 'Jungle at {bpm} bpm: chopped-up breakbeats with snares jumping all over the bar, a grinding Reese bass under the roots and stabbed chords. The tune rides on top on a saw lead.' },
-  { id: 'lofi', name: 'Lo-fi hip hop', short: 'Lo-fi', genre: 'hiphop', bpm: [78, 88], num: 4, den: 4, group: [2, 2], spb: 4, swing: .6, kit: KIT.lofi,
+  { id: 'lofi', name: 'Lo-fi hip hop', short: 'Lo-fi', genre: 'hiphop', bpm: [78, 88], num: 4, den: 4, group: [2, 2], spb: 4, feel: .65, swing: .6, kit: KIT.lofi,
     drums: [{ kick: 'X......X..X.....', snare: '....X.......X...', hat: 'x.x.x.x.x.x.x.x.' },
       { kick: 'X.....X...X..X..', snare: '....X.......X...', hat: 'x.x.x.x.x.x.x...', rim: '..............g.' },
       { kick: 'X..X......X.....', snare: '....X......gX...', hat: 'x.o.x.o.x.o.x.o.' }],
@@ -212,7 +212,7 @@ const STYLES = [
     harm: { snd: ['strings', 'tapepad', 'darkdrone'], mode: 'pad', color: 'triad', vol: .45 },
     mel: { snd: ['violin', 'harmon', 'melodica'], lo: 60, hi: 86, vol: .75 }, tex: { id: ['tx_vinyl', 'tx_tape'], every: 4, v: .45 }, rev: .45,
     why: 'Trip-hop at {bpm} bpm: a slow, heavy break, a dark bass that hangs on each root, strings holding the chords and dusty vinyl underneath. The tune sings over the top like a film score.' },
-  { id: 'slapfunk', name: 'Funk with slap bass', short: 'Slap funk', genre: 'funk', bpm: [100, 108], num: 4, den: 4, group: [2, 2], spb: 4, swing: .52, kit: KIT.indie,
+  { id: 'slapfunk', name: 'Funk with slap bass', short: 'Slap funk', genre: 'funk', bpm: [100, 108], num: 4, den: 4, group: [2, 2], spb: 4, feel: .65, swing: .52, kit: KIT.indie,
     drums: [{ kick: 'X..X..X...X..X..', snare: '....X......g.gX.', ghost: '.g.....g........', hat: 'xoxoxoxoxoxoxoxo' },
       { kick: 'X.X...X..X......', snare: '....X..g....X...', ghost: '..g......g...g..', hat: 'xoxoxoxoxoxoxox.', open: '..............x.' },
       { kick: 'X..X.X....X..X..', snare: '....X.......X...', ghost: '.g..g..g.g......', hat: 'x.xox.xox.xox.xo' }],
@@ -222,7 +222,7 @@ const STYLES = [
     stabs: { snd: ['wurli', 'rhodes'], pats: [['x.....x.........', '................'], ['........x.x.....', '................']], vol: .55 },
     mel: { snd: ['ebass', 'ebassst'], lo: 35, hi: 60, vol: 1, on: 'bass' }, rev: .15,
     why: 'Funk at {bpm} bpm with the tune itself played on punchy electric bass, short and hard like slap. A clav chops the chords between the beats, trumpet stabs punch the gaps and the drums keep busy sixteenths.' },
-  { id: 'boogaloo', name: 'Funk boogaloo', short: 'Boogaloo', genre: 'funk', bpm: [108, 116], num: 4, den: 4, group: [2, 2], spb: 4, swing: .56, kit: perc('studio', { tamb: ['tamb', 'shaker'], cowbell: ['cowbell'] }),
+  { id: 'boogaloo', name: 'Funk boogaloo', short: 'Boogaloo', genre: 'funk', bpm: [108, 116], num: 4, den: 4, group: [2, 2], spb: 4, feel: .65, swing: .56, kit: perc('studio', { tamb: ['tamb', 'shaker'], cowbell: ['cowbell'] }),
     drums: [{ kick: 'X..X..X...X.....', snare: '....X.......X...', ghost: '..g....g.g....g.', hat: 'x.x.x.x.x.x.x.x.', tamb: '....x.......x...' },
       { kick: 'X.....X.X..X....', snare: '....X..g....X...', ghost: '.g........g.....', hat: 'xxxxxxxxxxxxxxxx', tamb: '....x.......x...' },
       { kick: 'X..X..X...X..X..', snare: '....X.......X..g', hat: 'x.x.x.x.x.x.x.x.', cowbell: 'x...x...x...x...' }],
@@ -231,7 +231,7 @@ const STYLES = [
     harm: { snd: ['wurli', 'rhodes'], mode: 'comp', pats: [['..x...x...x...x.', '..x...x...x.x...'], ['X--.x..x.X--.x..', 'X--.x..x.X------']], color: '7th', vol: .55 },
     mel: { snd: ['tenor', 'sax', 'trumpet'], lo: 56, hi: 80, vol: .8 }, rev: .2,
     why: 'Funk boogaloo at {bpm} bpm: a strutting backbeat with tambourine, a bouncing electric bass that jumps between root, octave and fifth, and a soul organ chopping the offbeats. The tune is on tenor sax.' },
-  { id: 'neosoul', name: 'Neo-soul', short: 'Neo-soul', genre: 'funk', bpm: [76, 86], num: 4, den: 4, group: [2, 2], spb: 4, swing: .62, kit: KIT.lofi,
+  { id: 'neosoul', name: 'Neo-soul', short: 'Neo-soul', genre: 'funk', bpm: [76, 86], num: 4, den: 4, group: [2, 2], spb: 4, feel: .65, swing: .62, kit: KIT.lofi,
     drums: [{ kick: 'X......X..X.....', snare: '....X.......X...', hat: 'x.o.x.o.x.o.x.o.' },
       { kick: 'X.....X...X..X..', snare: '....X.......X...', hat: 'x.x.x.x.x.x.x...', rim: '..........g.....' },
       { kick: 'X..X......X.....', snare: '....X......gX...', hat: 'x.o.x.o.x.o.x.o.' }],
@@ -339,9 +339,9 @@ const STYLES = [
     bass: { snd: ['ebassdark', 'synbass2', 'ebass'], pats: [['R-----O-R---5-a-', 'R-----O-n---5---'], ['R--.R--.R-5-O-a-', 'R--.R--.R-5-n---']], vol: .95 },
     harm: { snd: ['tapepad', 'strmachine', 'warmpad'], mode: 'pad', color: '9th', vol: .5 },
     mel: { snd: ['polysynth', 'monolead', 'sawlead'], lo: 62, hi: 86, vol: .62, chords: true }, riser: 'fx_riser4', rev: .35,
-    fx: { piano: { sc: .55, rev: .45, flt: -.12 }, lead: { dly: .35, dt: .75, fb: .4, rev: .3 }, drums: { cmp: .85, flt: -.08 }, bass: { cmp: .5 } },
+    fx: { piano: { sc: .55, rev: .5, flt: -.3 }, lead: { dly: .38, dt: .75, fb: .45, rev: .35, flt: -.35 }, drums: { cmp: .9, flt: -.25, rev: .15 }, bass: { cmp: .6, flt: -.2 } }, feel: .8,
     why: 'Psychedelic synth pop at {bpm} bpm, in the warm, woozy style of modern psych bands: dry, squashed drums, a round bass that walks between octaves, a wobbly tape pad holding ninth chords and pumping against the kick, and the tune itself played as stacked chords on a detuned poly synth through a dotted-eighth echo.' },
-  { id: 'jf74', name: 'Jazz-funk in 7/4', short: '7/4', genre: 'funk', bpm: [104, 112], num: 7, den: 4, group: [4, 3], spb: 4, swing: .56, kit: KIT.indie, orn: .5,
+  { id: 'jf74', name: 'Jazz-funk in 7/4', short: '7/4', genre: 'funk', bpm: [104, 112], num: 7, den: 4, group: [4, 3], spb: 4, feel: .65, swing: .56, kit: KIT.indie, orn: .5,
     drums: [{ kick: 'X..X......X.....X.....X.....', snare: '....X.......X.......X.......', ghost: '.g....g..g....g..g....g..g..', hat: 'xoxoxoxoxoxoxoxoxoxoxoxoxoxo' },
       { kick: 'X.....X...X.....X..X..X.....', snare: '....X.......X.......X.....X.', ghost: '..g..g...g...g..g...g....g..', hat: 'x.xox.xox.xox.xoX.xox.xox.xo', open: '..............x.............' }],
     fill: { kick: 'X.....X.........X...........', snare: '....X.......X...XgXgX.XgXXXX' },
@@ -349,7 +349,7 @@ const STYLES = [
     harm: { snd: ['rhodes', 'wurli'], mode: 'comp', pats: [['..x.x..x..x.x..x..x.x...x..x'], ['X-----..x.x.....X-----..x.x.']], color: '9th', vol: .5 },
     mel: { snd: ['tenorst', 'tenor', 'sax'], lo: 56, hi: 82, vol: .8 }, crash: 'crash', rev: .2,
     why: 'Jazz-funk in 7/4 at {bpm} bpm, counted 4+3: tight sixteenth hats, ghost-note snare, a slap bass that pops octaves and pickups, and Rhodes chords with ninths chopping the offbeats. Horns take the tune with grace notes and turns, then blow a solo over the changes.' },
-  { id: 'funk118', name: 'Funk in 11/8', short: '11/8', genre: 'funk', bpm: [250, 270], num: 11, den: 8, group: [3, 3, 3, 2], spb: 2, swing: .5, kit: KIT.indie, orn: .45,
+  { id: 'funk118', name: 'Funk in 11/8', short: '11/8', genre: 'funk', bpm: [250, 270], num: 11, den: 8, group: [3, 3, 3, 2], spb: 2, feel: .65, swing: .5, kit: KIT.indie, orn: .45,
     drums: [{ kick: 'X..X.....X..X..X......', snare: '......X.....X.....X...', ghost: '..g.g.....g....g.g..g.', hat: 'x.x.x.x.x.x.x.x.x.x.x.' },
       { kick: 'X.....X..X..X.......X.', snare: '......X.........X.X...', ghost: '.g..g.....g.g.....g...', hat: 'x.xox.x.xox.x.xox.x.xo', open: '.................x....' }],
     fill: { kick: 'X.....X.....X.........', snare: '......X.....X.XgXgXXXX' },
@@ -707,7 +707,10 @@ function build(tid, sid, opt) {
       for (let i = 0; i < spBar && i < str.length; i++) { const c = str[i]; if (!VEL[c]) continue;
         if ((role == 'hat' || role == 'shaker') && c != 'X' && chance(.05)) continue;
         if (role == 'ghost' && chance(.25)) continue;
-        hit(b * spBar + i, k, VEL[c] * (intro ? .8 : 1)); }
+        // hats and shakers breathe: strong on the beat, soft and uneven between; ghost notes vary a lot
+        const cym = role == 'hat' || role == 'shaker' || role == 'tamb', ib = i % s.spb;
+        const vv = cym && c != 'X' ? (ib == 0 ? .85 + R() * .15 : ib == s.spb / 2 ? .62 + R() * .2 : .38 + R() * .25) : role == 'ghost' ? .6 + R() * .7 : 1;
+        hit(b * spBar + i, k, VEL[c] * vv * (intro ? .8 : 1)); }
       // a ghost note or two of its own, different each spin
       if (role == 'ghost' && !intro && chance(.3)) { const i = Math.floor(R() * spBar); if (str[i] == '.') hit(b * spBar + i, k, .28); }
     }
@@ -804,6 +807,7 @@ function build(tid, sid, opt) {
   if (part) { for (const k in lanes) lanes[k].vol = +(lanes[k].vol * .8).toFixed(2); S.drumVol = .75; if (part == 'drums') S.drumVol = 1; else lanes[PL[part]].vol = 1; S.part = part; }
   const why = (`Remix of ${t.name}, public domain${M.same ? '' : `, moved into ${NN[t.key]} ${MODEW[M.name]}`}. ${t.by}: ${t.src}. ` + s.why.replace('{bpm}', bpm) + (F.mt > 1 ? ' ' : ' ') + 'Tap Spin again for new drums, chords and fills over the same tune.').slice(0, 900);
   if (s.fx) S.fx = JSON.parse(JSON.stringify(s.fx));
+  if (s.feel != null) S.feel = s.feel;
   S.why = why; S.label = `Remix of ${t.name}, public domain`; S.remix = { tune: t.id, style: s.id, seed, mode: M.same ? 'asis' : M.name }; 
   return { S, t, s, M, fit: F, chords: [...new Set(segs.map(x => x.ch.name))], melody: melN, chAt, segs, o, spb: s.spb, N };
 }
