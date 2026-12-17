@@ -363,6 +363,7 @@ try {
   await page.click('#gGo');
   if (await page.isVisible('#modal')) await page.click('#mOk');
   await page.waitForSelector('#studio', { state: 'visible' });
+  await page.waitForTimeout(400);
   let ls = await page.evaluate(() => JSON.parse(localStorage.getItem('cadence.v1') || '{}'));
   check((await page.textContent('#meterTxt')) === '7/8' && ls.lanes.bass.inst === 'ebassst' && ls.lanes.bass.vol === 1 && ls.lanes.bass.notes.length > 3 && ls.hits.some(h => h.k === 'st_kick') && ls.lanes.piano.inst === 'rhodes' && ls.lanes.piano.notes.length > 0 && ls.part === 'bass', 'Bass spawns a 7/8 funk line on electric bass, out front of a studio kit and Rhodes chords');
   await page.click('#partBtn');
@@ -654,6 +655,7 @@ try {
   await page.waitForSelector('#studio', { state: 'visible' });
   check((await page.getAttribute('#tabs button[data-t="song"]', 'aria-selected')) === 'true', '"Show me" opens that part of the studio');
   await page.click('#homeBtn');
+  await page.waitForFunction(() => !document.querySelector('#undoT.on'), null, { timeout: 8000 }); // the Undo note from the last swap sits over the bottom of the page for 6 s
   await page.click('#resetAll');
   await page.click('#mOk');
   await page.waitForTimeout(400);
