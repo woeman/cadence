@@ -63,6 +63,7 @@ button{cursor:pointer}
 .panel{border-top-left-radius:0;padding:16px 14px 18px}
 .panel h2{font:400 28px/1.05 "Rubik Distressed","Archivo Narrow",sans-serif;margin:0 0 6px;color:var(--fl)}
 .hint{margin:0 0 12px;font-size:15px;color:#d8c9a4}
+.feelL{font-size:13px;color:#d8c9a4}#feel{width:118px}#feelHint{margin:-4px 0 10px;font-size:14px}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
 .row label{font-weight:600;font-size:15px;display:flex;align-items:center;gap:6px}
 select,.field{min-height:44px;border:1.5px solid rgba(245,219,174,.35);border-radius:6px;background:#022f2d;color:var(--bone);padding:0 10px;font-size:16px}
@@ -363,7 +364,7 @@ details.fine{margin:6px 0}details.fine summary{min-height:44px;display:flex;alig
  <ul><li><b>Add as drum pad</b> makes it a row on the Drums grid.</li><li><b>Chop into hits</b> makes a pad for each separate hit.</li><li><b>Play on keys</b> plays it across piano, bass or lead.</li></ul>
  <button class="btn" data-show="sampler">Show me the sampler</button></details>
  <details><summary>8. Setup</summary>
- <p>Change the beats per bar and how they group, like 2+2+3 for 7/8. <b>Grid</b> sets the steps per beat, and 3 gives triplets. <b>Swing</b> pushes the off-beats late for a jazz feel. You can also set the bars and the <b>Room</b> echo.</p>
+ <p>Change the beats per bar and how they group, like 2+2+3 for 7/8. <b>Grid</b> sets the steps per beat, and 3 gives triplets. <b>Swing</b> pushes the off-beats late for a jazz feel. <b>Feel</b> goes from Tight, every note on the grid, to Loose, where each part leans ahead of or behind the beat the way players do and no two hits are quite the same loudness. The makers start at Natural, in the middle, with a lean that suits the style: a J Dilla beat has its snare and bass well behind the beat, funk stays close, and house keeps the kick locked. Old songs stay Tight until you move it. You can also set the bars and the <b>Room</b> echo.</p>
  <button class="btn" data-show="setup">Show me setup</button></details>
  <details><summary>9. Saving, sharing and starting over</summary>
  <p>Your beat saves by itself. To keep a copy, use <b>Saved songs</b> in Setup. <b>Copy share link</b> makes a link that opens your beat on anyone's phone. <b>Save as audio</b> records it as a sound file.</p>
@@ -620,18 +621,65 @@ function unlock(){if(ctx.state!=='running')ctx.resume();if(unlocked)return;unloc
 const total=()=>S.bars*S.num;
 const spBeat=()=>60/S.bpm;
 function warp(t){if(S.spb==3||S.spb==1)return t;const b=Math.floor(t+1e-9),f=t-b,sw=S.swing;return b+(f<.5?f*2*sw:sw+(f-.5)*2*(1-sw))}
+// ---------- feel: real players sit a little ahead of or behind the beat, and never hit two notes the same
+// For each style, how far each part leans, in beats at Natural (Feel 50%): + is behind the beat, - is ahead.
+// h: hats and shakers drift a fixed amount per step, so the beat loops like one played in by hand. roll: seconds between chord notes. v: how much loudness moves. tight: drum machine styles keep the kick locked.
+const FEELS={straight:{v:8},
+ funk:{hat:-.008,ghost:.02,snare:.004,bass:.01,piano:.006,lead:.012,v:12},
+ jazzfunk:{ride:-.01,hat:-.006,ghost:.02,snare:.012,bass:.006,piano:.015,lead:.02,v:12},
+ swing:{ride:-.012,snare:.02,ghost:.022,kick:.006,bass:-.008,piano:.02,lead:.03,v:12},
+ walk:{ride:-.012,snare:.02,ghost:.022,kick:.006,bass:-.008,piano:.02,lead:.03,v:12},
+ blues:{ride:-.006,snare:.025,hat:.004,bass:.012,piano:.02,lead:.03,v:12},
+ soul:{snare:.02,ghost:.02,hat:.004,bass:.015,piano:.012,lead:.018,v:11},
+ neo:{snare:.035,clap:.035,rim:.03,ghost:.03,kick:.012,h:.02,bass:.03,piano:.025,lead:.025,roll:.011,v:13},
+ dilla:{snare:.06,clap:.06,rim:.05,ghost:.05,kick:.02,h:.035,perc:.03,bass:.05,piano:.035,lead:.03,roll:.014,v:16},
+ rock:{snare:.015,hat:-.006,bass:.004,piano:.008,lead:.012,v:10},
+ reggae:{snare:.04,rim:.04,kick:.012,hat:.02,ghost:.03,bass:.04,piano:.03,lead:.025,v:10},
+ latin:{perc:-.012,hat:-.01,rim:-.006,bass:0,piano:-.006,lead:.01,v:12},
+ afro:{perc:-.01,hat:-.008,snare:.01,ghost:.015,bass:.012,piano:.004,lead:.012,v:12},
+ house:{hat:.01,clap:.006,perc:.012,piano:.012,lead:.01,v:7,tight:1},
+ dnb:{snare:-.004,hat:.006,ghost:.012,perc:.008,bass:.004,piano:.015,lead:.012,v:9,tight:1},
+ trap:{hat:.004,clap:.004,piano:.01,lead:.01,v:6,tight:1}};
+// how much a player wanders from one pass to the next, in seconds at Natural
+const JIT={kick:.003,snare:.005,clap:.004,rim:.006,ghost:.007,hat:.007,ride:.006,perc:.008,tom:.006,x:.005,bass:.006,piano:.007,lead:.01};
+const DROLE={kick:'kick',boom:'kick',snare:'snare',clap:'clap',ghost:'ghost',rim:'rim',chh:'hat',ohh:'hat',pedal:'hat',ride:'ride',bell:'ride',perc:'perc',tom:'tom',tomhi:'tom',tomlo:'tom'};
+const drole=k=>{const d=DR[k];return d?DROLE[d[2]]||'x':'perc'};
+const feelAmt=()=>fin(S.feel)?Math.min(1,Math.max(0,S.feel)):0;
+// a quick repeatable random number from two whole numbers
+function hh(a,b){let x=Math.imul(a+1,374761393)+Math.imul(b+7,668265263)|0;x=Math.imul(x^x>>>13,1274126177);return((x^x>>>16)>>>0)/4294967296}
+// one note's nudge in seconds and its loudness. a: 0 to 2 (Feel x 2), r: role, t: beat on the grid, o: the note's own lean in beats, rk: place in a chord, i: which note, k: which pass
+function hum(F,a,r,t,o,rk,i,k,sb,v){const drum=!(r in LANES),tt=F.tight&&drum,cym=r=='hat'||r=='ride'||r=='perc';
+ let lean=(F[r]||0)+(o||0);if(F.h&&cym)lean+=F.h*(hh(Math.round(t*24),977)*2-1);
+ const jit=(JIT[r]||.005)*(tt?(r=='kick'?0:.4):1)*(hh(i,k)+hh(i,k+7919)-1);
+ const dt=a*(lean*sb+jit)+(rk&&r=='piano'?a*rk*(F.roll||.006):0);
+ const f=t-Math.floor(t+1e-9),on=f<.02||f>.98,half=Math.abs(f-.5)<.02;
+ let acc=on?.45:half?0:-.55;if(!cym&&r!='ghost')acc*=.5;if(r=='kick'&&F.tight)acc=0;
+ let dv=(F.v||8)*(acc+(hh(i,k+31)*2-1)*.6);if(F.h&&r=='hat')dv+=(F.v||8)*.6*Math.sin(t*Math.PI);if(r=='kick'&&F.tight)dv=0;
+ return[dt,Math.max(1,Math.min(127,Math.round(v+a*dv)))]}
+// the feel each maker's style gets
+const RMXFEEL={dnb:'dnb',ambientdnb:'dnb',jungle:'dnb',lofi:'dilla',trap:'trap',triphop:'neo',slapfunk:'funk',boogaloo:'funk',neosoul:'neo',bossa:'latin',reggaeton:'trap',afrobeat:'afro',dub:'reggae',deephouse:'house',gospelhouse:'house',synthwave:'trap',surf:'rock'};
+// a fresh beat from a maker keeps the Feel you set on the last one
+function keepFeel(s){if(S&&S.fs&&fin(S.feel))s.feel=S.feel}
+const drag=()=>Math.round((.006+Math.random()*.018)*1000)/1000;
+const FEELNAME=x=>x<.06?'Tight, right on the grid':x<.35?'A little loose':x<.65?'Natural':x<.85?'Relaxed':'Loose';
 let playing=false,t0=0,cursor=0;
 function events(){const ev=[];let T=0;
+ const fl=feelAmt()>0;
  for(const d of playSecs()){const B=d.bars*S.num;
-  for(const k in LANES){const L=S.lanes[k];if(L.mute)continue;for(const n of d.notes[k])if(n.t<B-1e-6)ev.push({t:T+n.t,f:'n',k,n})}
-  for(const h of d.hits)if(h.t<B-1e-6&&S.drumRows.includes(h.k))ev.push({t:T+h.t,f:'d',h});T+=B}
+  for(const k in LANES){const L=S.lanes[k];if(L.mute)continue;const a=d.notes[k].filter(n=>n.t<B-1e-6);
+   if(fl)a.sort((x,y)=>x.t-y.t||x.p-y.p); // chord notes roll up from the bottom, like fingers
+   let rk=0,pt=-1;for(const n of a){rk=Math.abs(n.t-pt)<1e-6?rk+1:0;pt=n.t;ev.push({t:T+n.t,f:'n',k,n,r:k,o:n.o||0,rk})}}
+  for(const h of d.hits)if(h.t<B-1e-6&&S.drumRows.includes(h.k))ev.push({t:T+h.t,f:'d',h,r:drole(h.k),o:h.o||0,rk:0});T+=B}
  if(S.click&&!bouncing){const gs=new Set();let a=0;for(const g of S.group){gs.add(a);a+=g}for(let b=0;b<T;b++){const ib=b%S.num;ev.push({t:b,f:'c',acc:ib==0?2:gs.has(ib)?1:0})}}
  return ev}
 function tick(){if(!playing)return;const end=Math.min(ctx.currentTime+.15,playUntil),L=plen()*spBeat(),ev=events(),sb=spBeat();
  let k=Math.floor((cursor-t0)/L);
- while(t0+k*L<end){const base=t0+k*L;for(const e of ev){const w=base+warp(e.t)*sb;if(w>=cursor&&w<end){
-   if(e.f=='n'){const d=(warp(e.t+e.n.d)-warp(e.t))*sb*.98;playNote(S.lanes[e.k].inst,e.n.p,w,d,e.n.v,bus[e.k])}
-   else if(e.f=='d')playDrum(e.h.k,w,e.h.v);else clickAt(w,e.acc)}}k++}
+ const fa=feelAmt()*2,F=FEELS[S.fs]||FEELS.straight;
+ while(t0+k*L<end){const base=t0+k*L;for(let i=0;i<ev.length;i++){const e=ev[i];let w=base+warp(e.t)*sb,v=e.f=='n'?e.n.v:e.f=='d'?e.h.v:0;
+   if(fa&&e.f!='c'){if(w<cursor-.25||w>=end+.25)continue;const h=hum(F,fa,e.r,e.t,e.o,e.rk,i,k,sb,v);w=Math.min(Math.max(w+h[0],base),base+L-1e-4);v=h[1]}
+   if(w>=cursor&&w<end){
+   if(e.f=='n'){const d=(warp(e.t+e.n.d)-warp(e.t))*sb*.98;playNote(S.lanes[e.k].inst,e.n.p,w,d,v,bus[e.k])}
+   else if(e.f=='d')playDrum(e.h.k,w,v);else clickAt(w,e.acc)}}k++}
  cursor=end;if(ctx.currentTime>=t0){const p=pos();if(p<lastP){passes++;ST.loops++}lastP=p}if(Date.now()-lastCk>1000){lastCk=Date.now();checkAwards()}}
 let timer,passes=0,lastP=0,lastCk=0,playUntil=Infinity,bouncing=null;
 const AWARDS=[['first-spark','First spark','Press Play for the first time'],['night-owl','Night owl','Play between 11 pm and 4 am'],['odd-meter','Odd meter','Play in 7, 9, 11, 13 or 15'],['tempo-climber','Tempo climber','Play at 220 bpm or faster'],['ten-in-a-row','Ten in a row','Let the loop run ten times without stopping'],['first-week','First week','Play on seven different days'],['ten-sessions','Ten sessions','Play ten separate sessions'],['hundred-club','Hundred club','Play the loop a hundred times in all'],['comeback','Comeback','Come back and play after a week or more away'],['streak-3','3 day streak','Play three days in a row'],['streak-7','7 day streak','Play seven days in a row'],['streak-30','30 day streak','Play thirty days in a row'],['streak-100','100 day streak','Play a hundred days in a row']];
@@ -1023,6 +1071,8 @@ function setupView(P){
  <div class="row"><label>Grouping <input class="field" id="grp" value="${S.group.join('+')}" style="width:110px" inputmode="numeric"></label><small id="gmsg">adds up to ${S.num}, e.g. 3+2 or 2+2+3</small></div>
  <div class="row"><label>Grid <span class="seg" id="spb">${[[1,'1'],[2,'2'],[3,'3'],[4,'4']].map(([v,n])=>`<button data-v="${v}" class="${v==S.spb?'on':''}">${n}</button>`).join('')}</span></label><small>steps per beat (3 is triplets)</small></div>
  <div class="row"><label>Swing <input type="range" id="sw" min=".5" max=".75" step=".01" value="${S.swing}"></label><small id="swv">${Math.round(S.swing*100)}%</small></div>
+ <div class="row"><label>Feel <span class="feelL">Tight</span><input type="range" id="feel" min="0" max="1" step=".05" value="${feelAmt()}" aria-label="Feel, from tight to loose"><span class="feelL">Loose</span></label><small id="feelv">${FEELNAME(feelAmt())}</small></div>
+ <p class="hint" id="feelHint">Tight keeps every note on the grid. Slide toward Loose and each part leans ahead of or behind the beat the way players do${S.fs&&S.fs!='straight'&&FEELS[S.fs]?' in this style':''}, and no two hits come out quite the same.</p>
  <div class="row"><label>Bars <select id="bars">${[1,2,3,4,6,8].map(n=>`<option${n==S.bars?' selected':''}>${n}</option>`).join('')}</select></label>
  <label>Room <input type="range" id="rev" min="0" max=".7" step=".01" value="${S.rev}"></label></div></div>
  <h2 style="margin-top:10px">Your pattern</h2><p class="hint">Copy the pattern to keep it or send it, and paste one back in to load it. A share link opens the pattern straight in Cadence.</p>
@@ -1042,6 +1092,7 @@ function setupView(P){
  $('#grp').onchange=e=>{const g=e.target.value.split(/[^0-9]+/).map(Number).filter(Boolean);if(g.reduce((a,b)=>a+b,0)==S.num){S.group=g;re();$('#gmsg').textContent='Groups set to '+g.join('+')}else $('#gmsg').textContent='The groups need to add up to '+S.num+'.'};
  for(const b of $('#spb').children)b.onclick=()=>{S.spb=+b.dataset.v;re();view()};
  $('#sw').oninput=e=>{S.swing=+e.target.value;$('#swv').textContent=Math.round(S.swing*100)+'%';re()};
+ let fd=0;$('#feel').oninput=e=>{if(!fd){snap();fd=1}S.feel=+e.target.value;if(!S.fs)S.fs='straight';$('#feelv').textContent=FEELNAME(S.feel);re()};$('#feel').onchange=()=>{fd=0};
  $('#bars').onchange=e=>{snap();retime(()=>S.bars=+e.target.value);re()};
  $('#rev').oninput=e=>{S.rev=+e.target.value;setBus();re()};
  $('#copy').onclick=()=>{const t=JSON.stringify(S);$('#pat').value=t;navigator.clipboard?.writeText(t).then(()=>m('Copied.'),()=>m('Copy the text in the box below.'))||m('Copy the text in the box below.')};
@@ -1087,9 +1138,10 @@ function clean(n){oldIds(n);if(!n||typeof n!='object'||!n.lanes||typeof n.lanes!
  const DI={piano:'piano',bass:'bass',lead:'sax'};
  for(const k in LANES){const L=n.lanes[k]&&typeof n.lanes[k]=='object'?n.lanes[k]:{};
   o.lanes[k]={inst:okInst(L.inst)?L.inst:DI[k],vol:clamp(L.vol,0,1.2,.8),mute:!!L.mute,
-   notes:(Array.isArray(L.notes)?L.notes:[]).filter(x=>x&&fin(x.t)&&fin(x.d)&&fin(x.p)&&x.t>=0&&x.d>0).map(x=>({t:x.t,d:x.d,p:Math.round(clamp(x.p,0,127,60)),v:Math.round(clamp(x.v,1,127,85))}))}}
+   notes:(Array.isArray(L.notes)?L.notes:[]).filter(x=>x&&fin(x.t)&&fin(x.d)&&fin(x.p)&&x.t>=0&&x.d>0).map(x=>lean({t:x.t,d:x.d,p:Math.round(clamp(x.p,0,127,60)),v:Math.round(clamp(x.v,1,127,85))},x))}}
  o.drumRows=(Array.isArray(n.drumRows)?n.drumRows:[]).filter(okDrum);if(!o.drumRows.length)o.drumRows=d.drumRows.slice();
- o.hits=n.hits.filter(h=>h&&fin(h.t)&&h.t>=0&&okDrum(h.k)).map(h=>({t:h.t,k:h.k,v:Math.round(clamp(h.v,1,127,70))}));
+ o.hits=n.hits.filter(h=>h&&fin(h.t)&&h.t>=0&&okDrum(h.k)).map(h=>lean({t:h.t,k:h.k,v:Math.round(clamp(h.v,1,127,70))},h));
+ if(fin(n.feel)&&n.feel>0)o.feel=Math.round(clamp(n.feel,0,1,0)*100)/100;if(own(FEELS,n.fs))o.fs=n.fs;
  if(fin(n.drumVol))o.drumVol=clamp(n.drumVol,0,1.2,1);
  if(n.drumMute===true)o.drumMute=true;if(own(PLANE,n.part))o.part=n.part;
  if(typeof n.why=='string'&&n.why)o.why=n.why.slice(0,900);
@@ -1205,10 +1257,12 @@ function songify(s){const top={id:'A',name:'',bars:s.bars,notes:{},hits:s.hits};
  s.sec=sec;s.cur=cur;s.order=(Array.isArray(s.order)?s.order:[]).filter(i=>sec.some(x=>x.id===i)).slice(0,32);if(!s.order.length)s.order=sec.map(x=>x.id);
  s.songPlay=!!s.songPlay;return s}
 // pattern from outside: check its sections the same way clean() checks the top-level pattern
+// a note's own lean off the grid, kept small
+function lean(o,x){if(fin(x.o)&&x.o)o.o=Math.round(clamp(x.o,-.12,.12,0)*1000)/1000;return o}
 function songClean(o,n){
- const notes=a=>(Array.isArray(a)?a:[]).filter(x=>x&&fin(x.t)&&fin(x.d)&&fin(x.p)&&x.t>=0&&x.d>0).map(x=>({t:x.t,d:x.d,p:Math.round(clamp(x.p,0,127,60)),v:Math.round(clamp(x.v,1,127,85))}));
+ const notes=a=>(Array.isArray(a)?a:[]).filter(x=>x&&fin(x.t)&&fin(x.d)&&fin(x.p)&&x.t>=0&&x.d>0).map(x=>lean({t:x.t,d:x.d,p:Math.round(clamp(x.p,0,127,60)),v:Math.round(clamp(x.v,1,127,85))},x));
  if(Array.isArray(n.sec)){o.sec=n.sec.slice(0,8).filter(x=>x&&typeof x=='object').map(x=>{const nt={};for(const k in LANES)nt[k]=notes(x.notes&&x.notes[k]);
-  return{id:x.id,name:typeof x.name=='string'?x.name:'',bars:Math.round(clamp(x.bars,1,16,4)),notes:nt,hits:(Array.isArray(x.hits)?x.hits:[]).filter(h=>h&&fin(h.t)&&h.t>=0&&okDrum(h.k)).map(h=>({t:h.t,k:h.k,v:Math.round(clamp(h.v,1,127,70))}))}});
+  return{id:x.id,name:typeof x.name=='string'?x.name:'',bars:Math.round(clamp(x.bars,1,16,4)),notes:nt,hits:(Array.isArray(x.hits)?x.hits:[]).filter(h=>h&&fin(h.t)&&h.t>=0&&okDrum(h.k)).map(h=>lean({t:h.t,k:h.k,v:Math.round(clamp(h.v,1,127,70))},h))}});
   o.cur=n.cur;o.order=Array.isArray(n.order)?n.order:[]}
  o.songPlay=!!n.songPlay;return songify(o)}
 // section i as played: the one being edited comes from the live pattern
@@ -1434,7 +1488,7 @@ function groove(o){
   else{GS.forEach((x,i)=>(i%2?sn:kk).add(x));if(GS.length%2)sn.add(GS[GS.length-1]+(group[group.length-1]-1)*spb)}
   for(const s of sn)kk.delete(s);return{sn,kk}}
  // ---- drums for one section; v=1 is the B section, a little different
- function drums(v){const B=back(),hits=[],rows=new Set,H=(b,s,k,val)=>{hits.push({t:(b*N+s)/spb,k,v:hv(val)});rows.add(k)};
+ function drums(v){const B=back(),hits=[],rows=new Set,H=(b,s,k,val)=>{const h={t:(b*N+s)/spb,k,v:hv(val)};if(val<46&&k!='kick')h.o=drag();hits.push(h);rows.add(k)};
   let hat=st.hat;if(hat==16&&!(spb==4||den==8))hat=8;if(hat==16&&chance(feel==2?.1:.4))hat=8;else if(hat==8&&(spb==4||den==8)&&chance(feel*.2))hat=16;
   const hk=v&&hat!='ride'&&chance(.5)?'ride':'chh';
   const opens=GS.concat(N).filter(g=>g>0).map(g=>g-eighth).filter(s=>s>0&&!isG(s)&&isE(s));
@@ -1523,7 +1577,7 @@ function groove(o){
    const pa=i?b*N+tp[i-1][0]:abs-1;if(i&&c!==chordAt(ch,pa)&&role!='app'&&role!='next'&&role!='dead')role='root'; // first note on a new chord
    const dead=role=='dead';let p=bassTone(dead?'root':role,c,nc,prev);
    let dd=type=='walk'?nh-abs:type=='neo'?Math.min(nh-abs,N):Math.min(dead?1:d,nh-abs);dd=Math.min(dd,T-abs);if(dd<1)return;
-   out.push({t:abs/spb,d:dd/spb,p,v:hv(dead?48:v)});prev=p});
+   const bn={t:abs/spb,d:dd/spb,p,v:hv(dead?48:v)};if(dead)bn.o=drag();out.push(bn);prev=p});
   return TIGHT.fix(out,tOpt(ch),28,52)}
  // ---- a short vibes tune on the Lead track: one idea, then an answer to it
  function tune(ch){const out=[],pos=wpick(steps,s=>[.7,1,.6,.35][lvl(s)],Math.max(2,Math.round((ri(3,5)+feel-1)*sc))).sort((a,b)=>a-b);
@@ -1543,7 +1597,7 @@ function groove(o){
  const rows=GROWS.filter(k=>A.rows.has(k)||B&&B.rows.has(k)),nt=x=>({piano:x.piano,bass:x.bass,lead:x.lead});
  const s={v:1,bpm,num,den,group,spb,swing:Math.round(swing*100)/100,bars,rev:Math.round(rf(.16,.3)*100)/100,click:false,k808:Object.assign({},DEF808),drumVol:1,
   lanes:{piano:{inst:'vibes',vol:.75,mute:false,notes:A.piano},bass:{inst:'bass',vol:.95,mute:false,notes:A.bass},lead:{inst:'vibes',vol:.6,mute:false,notes:A.lead}},
-  drumRows:rows,hits:A.hits,sec:[{id:'A',name:st.name,bars,notes:nt(A),hits:A.hits}],cur:0};
+  drumRows:rows,hits:A.hits,sec:[{id:'A',name:st.name,bars,notes:nt(A),hits:A.hits}],cur:0,feel:.5,fs:sk};
  if(B){s.sec.push({id:'B',name:'Bridge',bars,notes:nt(B),hits:B.hits});s.order=['A','A','B','A'];s.songPlay=true}
  const cn=ch=>ch.map(c=>NN[c.pc]+GQ[c.q][1]).filter((x,i,a)=>i==0||x!=a[i-1]).join(' · ');
  const hb=c=>c.ch.map(x=>({t:x.s/spb,pc:x.pc,q:x.q}));
@@ -1568,7 +1622,7 @@ const saveGO=()=>{try{localStorage.setItem('cadence.groove',JSON.stringify(GO))}
 const GSTYLES=[['any','Surprise me']].concat(Object.keys(GST).map(k=>[k,GST[k].name]));
 let gM=null,lastGroove=null; // gM: meter picked on the groove screen; lastGroove: the beat as last spawned, so another spawn needs no question
 async function spawnGroove(num,den,group){const part=GO.part!='none'&&GO.part!='bass'?GO.part:null;
- recStop();const g=groove({num,den,group,style:GO.style,feel:GO.feel,bars:GO.bars,form:GO.form,tune:GO.tune||part=='lead'});if(part)bandUp(g.S,part,GBAND[g.style]);
+ recStop();const g=groove({num,den,group,style:GO.style,feel:GO.feel,bars:GO.bars,form:GO.form,tune:GO.tune||part=='lead'});if(part)bandUp(g.S,part,GBAND[g.style]);keepFeel(g.S);
  if(lastGroove&&JSON.stringify(S)===lastGroove){recStop();snap();retime(()=>{S=g.S});curSong=null;saveCur();setBus();changed()}
  else if(!await replaceBeat(()=>{S=g.S}))return false;
  stash();lastGroove=JSON.stringify(S);setMaker('groove');note(`${g.info}: ${g.chords}.`+(part?` Your ${PWORD[part]} is out front. Tap Mute my ${PWORD[part]} and play along.`:' Tap Groove for another.'));return true}
@@ -1709,7 +1763,7 @@ function lick(o){
   const A=P.map(x=>({t:x.s,d:x.d,p:x.p}));TIGHT.fix(A,tO,28,52);
   P.forEach((x,i)=>{if(A[i].p!=x.p){x.p=A[i].p;if(x.role=='app'||x.role=='ch')x.role='sc'}})}
  // ---- drums that lock to the line: kicks under the bass's roots and accents, a backbeat that follows the groups
- const hits=[],rows=new Set,H=(s,k,v)=>{if(s<0||s>=T)return;hits.push({t:s/spb,k,v:Math.max(1,Math.min(127,Math.round(v+rf(-4,4))))});rows.add(k)};
+ const hits=[],rows=new Set,H=(s,k,v)=>{if(s<0||s>=T)return;const h={t:s/spb,k,v:Math.max(1,Math.min(127,Math.round(v+rf(-4,4))))};if(v<46&&k!='kick')h.o=drag();hits.push(h);rows.add(k)};
  const back=()=>{const sn=new Set,kk=new Set([0]);
   if(den==4){let a=0;for(const g of group){for(let i=0;i<g;i++){const s=(a+i)*spb;if(g==1)sn.add(s);else if(g%2==0)(i%2?sn:kk).add(s);else if(i==0)kk.add(s);else if((g-1-i)%2==0)sn.add(s)}a+=g}}
   else{GS.forEach((x,i)=>(i%2?sn:kk).add(x));if(GS.length%2)sn.add(GS[GS.length-1]+(group[group.length-1]-1)*spb)}
@@ -1733,11 +1787,11 @@ function lick(o){
  // ---- chords on the piano, quietly, so the ear can hear what the bass is spelling
  const piano=[];if(o.keys){for(let i=0;i<ch.length;i++){const c=ch[i],e=i<ch.length-1?ch[i+1].s:T,ct=LQ[c.q].ct;
   for(const iv of ct.slice(1)){let p=c.pc+60+iv;while(p>72)p-=12;while(p<55)p+=12;piano.push({t:c.s/spb,d:(e-c.s)/spb,p,v:62})}}}
- const bassN=P.map(x=>({t:x.s/spb,d:x.d/spb,p:x.p,v:x.v}));
+ const bassN=P.map(x=>Object.assign({t:x.s/spb,d:x.d/spb,p:x.p,v:x.v},x.role=='ghost'?{o:drag()}:{}));
  const DR=['ride','chh','ohh','hat','snare','ghost','stick','tom','kick'].filter(k=>rows.has(k));
  const s={v:1,bpm,num,den,group,spb,swing,bars,rev:.16,click:false,k808:Object.assign({},DEF808),drumVol:.85,
   lanes:{piano:{inst:'piano',vol:.55,mute:false,notes:piano},bass:{inst:'bass',vol:1,mute:false,notes:bassN},lead:{inst:'sax',vol:.8,mute:false,notes:[]}},
-  drumRows:DR.length?DR:['chh','snare','kick'],hits,sec:[{id:'A',name:st.name+' lick',bars,notes:{piano,bass:bassN,lead:[]},hits}],cur:0};
+  drumRows:DR.length?DR:['chh','snare','kick'],hits,sec:[{id:'A',name:st.name+' lick',bars,notes:{piano,bass:bassN,lead:[]},hits}],cur:0,feel:.5,fs:own(FEELS,sk)?sk:'straight'};
  const prog_=ch.map(cname).filter((x,i,a)=>i==0||x!=a[i-1]).join(' · ');
  s.why=whyLick({sk,st,P,ch,cname,nm,key,qk,group,num,den,spb,N,GS,isG,lvl,locked,beat,eighth,drums:o.drums!==false});
  return{S:songify(s),style:sk,info:`${st.name} lick in ${num}/${den} over ${prog_} at ${bpm} bpm`,why:s.why,notes:P,chords:prog_,
@@ -1816,7 +1870,7 @@ const saveLO=()=>{try{localStorage.setItem('cadence.licks',JSON.stringify(LO))}c
 let lastLick=null;
 async function spawnLick(num,den,group){
  recStop();const g=lick({num,den,group,key:LO.key=='any'?null:LO.key,chord:LO.chord,changes:LO.changes,style:LO.style,bars:LO.bars,busy:LO.busy,drums:LO.drums,keys:LO.keys});
- const b=LBAND[g.style];bandUp(g.S,'bass',b&&[b[0],b[1],null,null,null,b[2]]);
+ const b=LBAND[g.style];bandUp(g.S,'bass',b&&[b[0],b[1],null,null,null,b[2]]);keepFeel(g.S);
  if(lastLick&&JSON.stringify(S)===lastLick){snap();retime(()=>{S=g.S});curSong=null;saveCur();setBus();changed()}
  else if(!await replaceBeat(()=>{S=g.S}))return false;
  stash();lastLick=JSON.stringify(S);setMaker('lick');note(`${g.info}. Your bass is out front. Tap Mute my bass and play it yourself.`);return true}
@@ -1833,7 +1887,9 @@ chipLbl();
 window.cadenceCore={ctx,master,bus,playNote,playDrum,unlock,setBus,note,
  hasDrum:k=>has(DR,k),hasInst:i=>has(INST,i),instName:iname,load:(ids,drums)=>ensure([...new Set([...(ids||[]).flatMap(instFiles),...(drums||[]).flatMap(drumFiles)])]),
  song:()=>S,tab:()=>tab,
- openBeat:async(s,t)=>{if(playing)stop();recStop();if(!await replaceBeat(()=>{S=songify(s)}))return false;stash();tab=t||'drums';go('studio');return true}};
+ // the studio's feel, for players of their own: a nudge in seconds and a loudness for one event. e: {f,k,t,v,o,ln}
+ hum:(fs,amt,e,i,k,sb)=>{const r=e.f=='d'?drole(e.k):own(LANES,e.ln)?e.ln:'piano';return hum(FEELS[fs]||FEELS.straight,amt*2,r,e.t,e.o||0,0,i,k,sb,e.v)},
+ openBeat:async(s,t)=>{if(playing)stop();if(s&&s.feel==null&&s.remix&&S&&S.remix&&S.remix.tune==s.remix.tune&&fin(S.feel))s.feel=S.feel;if(s&&s.fs==null&&s.remix)s.fs=RMXFEEL[s.remix.style];if(s&&s.feel==null){const f=s.fs||s.remix&&RMXFEEL[s.remix.style];if(f){s.feel=.5;s.fs=own(FEELS,f)?f:'straight'}}recStop();if(!await replaceBeat(()=>{S=songify(s)}))return false;stash();tab=t||'drums';go('studio');return true}};
 try{history.replaceState({v:'home'},'')}catch(e){}show('home');
 checkHash();addEventListener('hashchange',checkHash);
 }
