@@ -27,9 +27,10 @@ const save = () => { try { localStorage.setItem('cadence.lessons', JSON.stringif
 const SND = {
   kick: ['kick'], kick808: ['k808'], clap: ['clap', 'snare'], snare: ['snare'], ghost: ['ghost'], stick: ['stick'],
   chh: ['chh'], ohh: ['ohh'], hat: ['hat'], ride: ['ride'], crash: ['crash'], tom: ['tom'],
-  ubass: ['bass'], ebass: ['ebass', 'fingerbass', 'bass'], sbass: ['synthbass', 'subbass', 'bass'],
-  piano: ['piano'], epiano: ['epiano', 'rhodes', 'piano'], clav: ['clav', 'epiano', 'piano'], organ: ['organ', 'epiano', 'piano'],
-  pad: ['pad', 'strings', 'epiano', 'piano'], guitar: ['eguitar', 'guitar', 'piano'], sax: ['sax'], vibes: ['vibes'],
+  ubass: ['bass'], ebass: ['ebass', 'fingerbass', 'bass'], sbass: ['synthbass', 'moogbass', 'subbass', 'bass'], hbass: ['housebass', 'synthbass', 'bass'],
+  hkick: ['house_kick', 'kick'], hclap: ['909_clap', 'clap', 'snare'], hchh: ['909_chh', 'chh'], hohh: ['909_ohh', 'ohh'],
+  piano: ['piano'], epiano: ['epiano', 'rhodes', 'piano'], clav: ['clav', 'epiano', 'piano'], organ: ['organ', 'b3full', 'epiano', 'piano'],
+  pad: ['pad', 'warmpad', 'strings', 'epiano', 'piano'], guitar: ['eguitar', 'gtrchorus', 'jazzgtr', 'guitar', 'piano'], sax: ['sax'], vibes: ['vibes'],
 };
 const drum = c => c.find(k => C.hasDrum(k)) || c[c.length - 1];
 const inst = c => c.find(k => C.hasInst(k)) || 'piano';
@@ -55,11 +56,11 @@ const LESSONS = [
   { id: 'house', name: 'House', blurb: 'Four on the floor, 124 bpm', key: 9, bpm: 124, num: 4, den: 4, group: [2, 2], spb: 4, swing: .5, bars: 2,
     ch: [[0, 'm9', 4], [5, 'm9', 4]], scales: ['minp', 'aeo', 'chord'],
     layers: [
-      { id: 'kick', name: 'Kick', why: 'Four on the floor: a kick on every beat. It\'s the heartbeat everything else hangs off.', dr: [[SND.kick, 'x...x...x...x...']] },
-      { id: 'clap', name: 'Clap', why: 'A clap on 2 and 4 gives you the backbeat to nod along to.', dr: [[SND.clap, '....x.......x...']] },
-      { id: 'ohat', name: 'Open hat', why: 'Open hats on the "and" between kicks make the pump that pulls you forward.', dr: [[SND.ohh, '..o...o...o...o.']] },
-      { id: 'chat', name: 'Closed hats', why: 'Quiet 16th hats fill the gaps and set how fast the groove feels.', dr: [[SND.chh, '.o.o.o.o.o.o.o.o']] },
-      { id: 'bass', name: 'Bass', lane: 'bass', c: SND.sbass, why: 'The bass plays on the "and", in the gaps between kicks, so the two never fight.',
+      { id: 'kick', name: 'Kick', why: 'Four on the floor: a kick on every beat. It\'s the heartbeat everything else hangs off.', dr: [[SND.hkick, 'x...x...x...x...']] },
+      { id: 'clap', name: 'Clap', why: 'A clap on 2 and 4 gives you the backbeat to nod along to.', dr: [[SND.hclap, '....x.......x...']] },
+      { id: 'ohat', name: 'Open hat', why: 'Open hats on the "and" between kicks make the pump that pulls you forward.', dr: [[SND.hohh, '..o...o...o...o.']] },
+      { id: 'chat', name: 'Closed hats', why: 'Quiet 16th hats fill the gaps and set how fast the groove feels.', dr: [[SND.hchh, '.o.o.o.o.o.o.o.o']] },
+      { id: 'bass', name: 'Bass', lane: 'bass', c: SND.hbass, why: 'The bass plays on the "and", in the gaps between kicks, so the two never fight.',
         bass: [[[2, 0, 2, 96], [6, 0, 2, 90], [10, 12, 2, 84], [14, 7, 2, 90]]] },
       { id: 'keys', name: 'Chord stabs', lane: 'piano', c: SND.epiano, lo: 55, why: 'Short 9th chords off the beat. The space between them is what makes them hit.',
         comp: [[[3, 2, 82], [6, 2, 74], [11, 3, 80]]] },
@@ -213,10 +214,13 @@ function voicing(c, lo, shell) {
 const out = ctx.createGain(); out.gain.value = .9; out.connect(C.master);
 const PL = { on: false, t0: 0, cur: 0, timer: 0, src: null, raf: 0 };
 const warp = (t, sw) => { if (sw <= .5) return t; const b = Math.floor(t + 1e-9), f = t - b; return b + (f < .5 ? f * 2 * sw : sw + (f - .5) * 2 * (1 - sw)); };
+// samples load per sound, so fetch what a lesson uses before it starts
+const preload = evs => C.load ? C.load([...new Set(evs.filter(e => e.f != 'd').map(e => e.i))], [...new Set(evs.filter(e => e.f == 'd').map(e => e.k))]) : Promise.resolve(0);
 function play(src) {
   stopPlay(); C.unlock(); PL.src = src; PL.on = true; PL.t0 = ctx.currentTime + .12; PL.cur = PL.t0;
   C.bus.drums.gain.value = src.drumVol || 1;
-  tick(); PL.timer = setInterval(tick, 25); frame();
+  const go = () => { if (!PL.on || PL.src !== src) return; PL.t0 = ctx.currentTime + .12; PL.cur = PL.t0; tick(); PL.timer = setInterval(tick, 25); };
+  preload(src.events(0)).then(go, go); frame();
 }
 function stopPlay() { if (!PL.on) return; PL.on = false; clearInterval(PL.timer); cancelAnimationFrame(PL.raf); C.setBus(); if (PL.src && PL.src.onStop) PL.src.onStop(); }
 function tick() {
@@ -249,7 +253,7 @@ function stylesView() { stopPlay(); if (ST.id) return styleLesson(); const el = 
   el.innerHTML = `<h2>Style lessons</h2><p class="hint">Build a track in a style one layer at a time. Each step adds one part and says what it does. Solo or mute any layer to hear it on its own.</p>
   <div class="lsn-list">${LESSONS.map(L => `<button class="row2" data-lsn="${L.id}"><i class="gl" aria-hidden="true">${PF.done[L.id] ? '✓' : L.layers.length}</i><span>${L.name}<small>${L.blurb}</small></span></button>`).join('')}</div>
   <div class="tools"><button class="btn" data-go="home">Back</button></div>`;
-  for (const b of el.querySelectorAll('[data-lsn]')) b.onclick = () => { C.unlock(); const L = LBY[b.dataset.lsn]; ST.id = L.id; ST.B = build(L, PF.keys[L.id]); ST.step = 0; ST.solo = null; ST.mute = new Set(); ST.bpm = L.bpm; ST.sel = 0; styleLesson(); scrollTo(0, 0); };
+  for (const b of el.querySelectorAll('[data-lsn]')) b.onclick = () => { C.unlock(); const L = LBY[b.dataset.lsn]; ST.id = L.id; ST.B = build(L, PF.keys[L.id]); preload(ST.B.layers.flatMap(l => l.ev)); ST.step = 0; ST.solo = null; ST.mute = new Set(); ST.bpm = L.bpm; ST.sel = 0; styleLesson(); scrollTo(0, 0); };
 }
 function styleSrc() {
   const B = ST.B;

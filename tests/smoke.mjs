@@ -37,6 +37,8 @@ try {
   page.on('requestfailed', r => { if (!r.url().includes('fonts.g')) errors.push('request failed: ' + r.url()); });
   page.on('response', r => { if (r.status() >= 400) errors.push(`HTTP ${r.status()}: ${r.url()}`); });
 
+  // the Sound button opens a sheet of families; tapping a sound uses it and plays it
+  const pickSound = async (fam, id) => { await page.click('#inst'); await page.click(`#sheet [data-fam="${fam}"]`); await page.click(`#sheet [data-snd="${id}"]`); await page.click('#shDone'); };
   await page.goto(url, { waitUntil: 'networkidle' });
   await page.waitForFunction(() => !document.querySelector('#load') || document.querySelector('#load').classList.contains('off'), null, { timeout: 30000 });
   check(!(await page.$('#load')), 'all instrument sounds load');
@@ -165,7 +167,7 @@ try {
   let hf = await headFits();
   check(hf.inView && hf.nearTitle && hf.noSideScroll && hf.text === 'Clear track', 'Clear track sits by the Piano title and fits a 390 px phone');
   check((await page.textContent('#clr')).trim() === 'Clear notes in A only', 'with two sections, the smaller button says it clears only this section');
-  await page.selectOption('#inst', 'vibes');
+  await pickSound('mallets', 'vibes');
   await page.click('#mute');
   await page.click('#clrTrack');
   check(await page.isVisible('#modal') && (await page.textContent('#mText')).includes('every section (A, B)'), 'Clear track asks first and says it covers every section');
@@ -361,7 +363,7 @@ try {
   await page.waitForSelector('#studio', { state: 'visible' });
   await page.waitForTimeout(400);
   st = await saved();
-  check(st.bpm === 124 && st.num === 4 && ['kick', 'ohh'].every(k => st.drumRows.includes(k)) && st.hits.length > 10 && !(await page.evaluate(() => window.cadenceLessons.playing())), 'Open in the Studio brings the house layers into the Studio');
+  check(st.bpm === 124 && st.num === 4 && ['house_kick', '909_ohh'].every(k => st.drumRows.includes(k)) && st.hits.length > 10 && !(await page.evaluate(() => window.cadenceLessons.playing())), 'Open in the Studio brings the house layers into the Studio');
   await page.click('#homeBtn');
   await page.click('#home [data-go="solo"]');
   await page.waitForSelector('#solo', { state: 'visible' });
@@ -401,6 +403,29 @@ try {
   check(!(await page.evaluate(() => window.cadenceLessons.playing())), 'leaving the lessons stops their sound');
   await page.click('#mainGo');
   await page.waitForSelector('#studio', { state: 'visible' });
+  // The sound library: families on a phone sheet, every sound loads and plays, kits swap by role, old sax is the real one
+  await page.click('#tabs button[data-t="lead"]');
+  await page.click('#inst');
+  const sh = await page.evaluate(() => { const s = document.querySelector('#sheet .sheetin').getBoundingClientRect(); return { fams: document.querySelectorAll('#sheet [data-fam]').length, fits: s.left >= 0 && s.right <= innerWidth && s.bottom <= innerHeight + 1, items: document.querySelectorAll('#sheet [data-snd]').length }; });
+  check(sh.fams >= 12 && sh.items > 3 && sh.fits, `the sound sheet fits the phone and shows ${sh.fams} families`);
+  await page.click('#sheet [data-fam="ep"]');
+  await page.click('#sheet [data-snd="rhodestrem"]');
+  await page.click('#shDone');
+  check(!(await page.$('#sheet')) && (await page.textContent('#inst')).includes('Rhodes suitcase'), 'picking Rhodes suitcase closes the sheet and names it on the Sound button');
+  const lib = await page.evaluate(() => ({ n: window.cadenceSounds.ids().length, d: window.cadenceSounds.drums().length, sax: window.cadenceSounds.name('sax'), kits: window.cadenceSounds.kits.map(k => k.id).join() }));
+  check(lib.n >= 120 && lib.d >= 100 && lib.sax === 'Alto sax' && /house/.test(lib.kits) && /808/.test(lib.kits), `the library has ${lib.n} instruments, ${lib.d} drum and texture sounds, and house and 808 kits`);
+  const self = await page.evaluate(() => window.cadenceSounds.selfTest());
+  check(self.length === 0, 'every instrument, drum and texture sound loads and plays' + (self.length ? ': ' + self.slice(0, 12).join('; ') : ''));
+  await page.click('#tabs button[data-t="drums"]');
+  const before = await page.evaluate(() => JSON.parse(localStorage.getItem('cadence.v1')).drumRows);
+  await page.selectOption('#kit', 'house');
+  await page.waitForTimeout(400);
+  let ks = await page.evaluate(() => JSON.parse(localStorage.getItem('cadence.v1') || '{}'));
+  check(before.includes('kick') ? ks.drumRows.includes('house_kick') && !ks.drumRows.includes('kick') && ks.sec.every(x => !x.hits.some(h => h.k === 'kick')) : ks.drumRows.length > 0, 'swapping to the House kit turns the kick row and its hits into the house kick');
+  if (!ks.drumRows.includes('808_boom')) await page.selectOption('#addRow', '808_boom');
+  await page.waitForTimeout(300);
+  ks = await page.evaluate(() => JSON.parse(localStorage.getItem('cadence.v1') || '{}'));
+  check(ks.drumRows.includes('808_boom'), 'the long 808 boom can be added as a drum row');
 
   // Title page modes: new beat in 7/8, meter practice, the guide, and Reset everything
   await page.click('#homeBtn');
