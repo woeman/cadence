@@ -370,7 +370,7 @@ function oldIds(n){if(!n||typeof n!='object')return n;const hk=h=>{if(h&&typeof 
  if(Array.isArray(n.hits))n.hits.forEach(hk);
  if(Array.isArray(n.sec))for(const x of n.sec)if(x&&typeof x=='object'){if(Array.isArray(x.hits))x.hits.forEach(hk);delete x.snd}
  return n}
-let S;try{S=oldIds(JSON.parse(localStorage.getItem('cadence.v1')))}catch(e){}
+let S;try{const raw=localStorage.getItem('cadence.v1');S=oldIds(JSON.parse(raw));if(S&&JSON.stringify(S)!==raw)localStorage.setItem('cadence.v1',JSON.stringify(S))}catch(e){}
 if(!S||S.v!==1)S=blank(4,4,100);else S=songify(S);
 const hist=[],histSong=[];let saveT;
 // which saved song is loaded right now (kept alongside undo so Undo puts it back too)

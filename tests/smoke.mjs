@@ -224,7 +224,7 @@ try {
   await p3.waitForSelector('#studio', { state: 'visible' });
   await p3.click('#play'); await p3.waitForTimeout(900); await p3.click('#play');
   await p3.waitForTimeout(400);
-  const a3 = await p3.evaluate(() => JSON.parse(JSON.stringify(S)));
+  const a3 = await p3.evaluate(() => JSON.parse(localStorage.getItem('cadence.v1') || '{}'));
   check(a3.lanes.piano.inst === 'piano' && a3.lanes.bass.inst === 'bass' && a3.lanes.lead.inst === 'sax' && a3.drumRows.join() === 'kick,snare,tom,crash' && !a3.sec.some(x => x.snd), 'an old anthem beat opens on built-in sounds and plays');
   check(!(await p3.$('[data-go="anthem"]')) && !(await p3.$('#anthem')), 'the anthem maker is gone');
   await p3.close();
