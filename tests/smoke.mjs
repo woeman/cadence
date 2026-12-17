@@ -306,6 +306,56 @@ try {
   await page.waitForTimeout(400);
   ps = await page.evaluate(() => JSON.parse(localStorage.getItem('cadence.v1') || '{}'));
   check(ps.part === 'keys' && ps.lanes.piano.inst === 'grand' && ps.num === 5, 'the Groove chip respawns with your part still out front');
+
+  // Feel: notes can sit a little off the grid. The groove starts at Natural, the Setup slider goes from Tight to Loose, Undo puts it back
+  const sv = () => page.evaluate(() => JSON.parse(localStorage.getItem('cadence.v1') || '{}'));
+  check(ps.feel === .5 && ps.fs === 'swing', 'a new groove starts at a Natural feel in its own style');
+  await page.click('#tabs button[data-t="setup"]');
+  check((await page.inputValue('#feel')) === '0.5' && (await page.textContent('#feelv')) === 'Natural', 'Setup shows Feel at Natural');
+  const setFeel = v => page.$eval('#feel', (e, v) => { e.value = v; e.dispatchEvent(new Event('input', { bubbles: true })); e.dispatchEvent(new Event('change', { bubbles: true })); }, v);
+  await setFeel('0.9');
+  await page.waitForTimeout(400);
+  ps = await sv();
+  check(ps.feel === .9 && (await page.textContent('#feelv')) === 'Loose', 'sliding Feel toward Loose saves it');
+  check(await page.evaluate(() => { const f = document.querySelector('#feel').getBoundingClientRect(), v = document.querySelector('#feelv').getBoundingClientRect(); return document.documentElement.scrollWidth <= innerWidth && f.right <= innerWidth && v.right <= innerWidth + 1; }), 'the Feel slider fits a 390 px phone');
+  await page.click('#undo');
+  await page.waitForTimeout(400);
+  ps = await sv();
+  check(ps.feel === .5, 'Undo puts Feel back');
+  // a pasted pattern keeps each note's lean and the Feel; one without them stays on the grid
+  const base = Object.assign({}, ps); for (const k of ['sec', 'cur', 'order', 'songPlay']) delete base[k];
+  const withFeel = JSON.parse(JSON.stringify(base)); withFeel.feel = .7; withFeel.fs = 'dilla'; withFeel.hits[0].o = .03; withFeel.hits[1].o = 5; withFeel.lanes.bass.notes[0].o = -.02;
+  await page.fill('#pat', JSON.stringify(withFeel));
+  await page.click('#load2');
+  if (await page.isVisible('#modal')) await page.click('#mOk');
+  await page.waitForTimeout(400);
+  ps = await sv();
+  check(ps.feel === .7 && ps.fs === 'dilla' && ps.hits[0].o === .03 && ps.hits[1].o === .12 && ps.lanes.bass.notes[0].o === -.02 && ps.hits[0].t === withFeel.hits[0].t, 'a pasted pattern keeps the Feel and each note\'s lean, capped small, with the note still on the grid');
+  const plain = JSON.parse(JSON.stringify(base)); delete plain.feel; delete plain.fs; for (const h of plain.hits) delete h.o; for (const k in plain.lanes) for (const n of plain.lanes[k].notes) delete n.o;
+  await page.fill('#pat', JSON.stringify(plain));
+  await page.click('#load2');
+  if (await page.isVisible('#modal')) await page.click('#mOk');
+  await page.waitForTimeout(400);
+  ps = await sv();
+  check(ps.feel == null && ps.hits.every(h => h.o == null), 'an old pattern with no Feel stays tight, exactly as before');
+  const fe = await page.evaluate(() => { const C = window.cadenceCore, G = window.cadenceGroove, Lk = window.cadenceLick, out = [];
+    const tight = C.hum('dilla', 0, { f: 'd', k: 'snare', t: 1, v: 100 }, 3, 2, .68); out.push(['Tight leaves time and loudness alone', tight[0] === 0 && tight[1] === 100]);
+    let late = 0; for (let k = 0; k < 20; k++) late += C.hum('dilla', .5, { f: 'd', k: 'snare', t: 1, v: 100 }, 3, k, .68)[0];
+    out.push(['a J Dilla snare lands 25 to 60 ms late', late / 20 > .025 && late / 20 < .06]);
+    let ride = 0; for (let k = 0; k < 20; k++) ride += C.hum('swing', .5, { f: 'd', k: 'ride', t: 1, v: 80 }, 3, k, .4)[0];
+    out.push(['a swing ride rides a touch ahead', ride / 20 < 0 && ride / 20 > -.012]);
+    const hk = []; for (let k = 0; k < 10; k++) hk.push(C.hum('house', .5, { f: 'd', k: 'kick', t: 0, v: 100 }, 1, k, .5)); out.push(['a house kick stays locked', hk.every(h => h[0] === 0 && h[1] === 100)]);
+    const vs = new Set(), ts = []; for (let k = 0; k < 12; k++) { const h = C.hum('funk', .5, { f: 'd', k: 'chh', t: .25, v: 70 }, 5, k, .6); vs.add(h[1]); ts.push(h[0]); }
+    out.push(['hats change a little in time and loudness from pass to pass', vs.size >= 4 && new Set(ts.map(x => x.toFixed(4))).size >= 6 && ts.every(x => Math.abs(x) < .02)]);
+    let ok = true, ghosts = 0; for (const style of ['funk', 'neo', 'swing', 'latin']) for (let i = 0; i < 15; i++) { const g = G({ num: 4, den: 4, group: [2, 2], style, feel: 1, bars: 2, form: 'loop' }); if (g.S.feel !== .5 || g.S.fs !== style) ok = false; for (const h of g.S.hits) if (h.o != null) { ghosts++; if (!(h.o > 0 && h.o < .03 && h.v < 60)) ok = false; } }
+    out.push(['grooves start at Natural in their style, and ghost notes drag a little', ok && ghosts > 10]);
+    const lk = Lk({ num: 4, den: 4, group: [2, 2], style: 'funk', busy: 2, bars: 2 }); out.push(['a bass line starts at Natural in its style', lk.S.feel === .5 && lk.S.fs === 'funk']);
+    const T = window.cadenceTribute.build('dilla', { key: 0 }).S; out.push(['the J Dilla tribute has the Dilla feel', T.feel === .5 && T.fs === 'dilla']);
+    const LS = window.cadenceLessons, B = LS.build(LS.LESSONS.find(l => l.id === 'reggae'), 7);
+    out.push(['lesson parts know which part they are, for the feel', B.layers.every(l => l.ev.every(e => e.ln === l.lane))]);
+    const st = LS.toStudio(B, B.layers, B.bpm); out.push(['a lesson opened in the studio keeps its feel', st.feel === .5 && st.fs === 'reggae']);
+    return out; });
+  for (const [m, c] of fe) check(c, 'feel: ' + m);
   for (const [part, style, tabWant, ok, what] of [
     ['drums', 'funk', 'drums', s => s.drumVol === 1 && s.drumRows.every(k => /^st_/.test(k)) && s.lanes.bass.inst === 'ebassst' && s.lanes.piano.inst === 'clav', 'Drums over funk: studio kit out front, electric bass and clav behind'],
     ['gtr', 'soul', 'piano', s => s.lanes.piano.inst === 'hofner' && s.lanes.piano.vol === 1 && s.lanes.bass.inst === 'ebass' && s.drumRows.every(k => /^rm_/.test(k)), 'Guitar over soul: hollowbody guitar out front, electric bass and room kit behind'],

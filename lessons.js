@@ -198,6 +198,7 @@ function build(L, key) {
       const tt = (b * sb + st) / sp, root = above(ly.rel === 'chord' ? at(b * L.num).pc : key, ly.base || 60);
       ev.push({ t: tt, f: 'n', i, p: fit(root + iv, LANE.lead), d: du / sp, v });
     });
+    for (const e of ev) e.ln = ly.lane || 'drums';
     return { id: ly.id, name: ly.name, why: ly.why, lane: ly.lane || 'drums', inst: i, ev };
   });
   return { L, key, bpm: L.bpm, num: L.num, den: L.den, group: L.group, spb: sp, swing: L.swing, bars: L.bars, len: T, ch, at, layers };
@@ -213,6 +214,8 @@ function voicing(c, lo, shell) {
 // ---------- a small looping player of its own, so a lesson can solo and mute single layers
 const out = ctx.createGain(); out.gain.value = .9; out.connect(C.master);
 const PL = { on: false, t0: 0, cur: 0, timer: 0, src: null, raf: 0 };
+// how each lesson's band sits on the beat (the studio's FEELS)
+const LFEEL = { house: 'house', funk: 'funk', blues: 'blues', rock: 'rock', reggae: 'reggae', dnb: 'dnb', jazz: 'swing', odd: 'funk' };
 const warp = (t, sw) => { if (sw <= .5) return t; const b = Math.floor(t + 1e-9), f = t - b; return b + (f < .5 ? f * 2 * sw : sw + (f - .5) * 2 * (1 - sw)); };
 // samples load per sound, so fetch what a lesson uses before it starts
 const preload = evs => C.load ? C.load([...new Set(evs.filter(e => e.f != 'd').map(e => e.i))], [...new Set(evs.filter(e => e.f == 'd').map(e => e.k))]) : Promise.resolve(0);
@@ -228,10 +231,13 @@ function tick() {
   let k = Math.floor((PL.cur - PL.t0) / L);
   while (PL.t0 + k * L < end) {
     const base = PL.t0 + k * L;
-    for (const e of s.events(k)) {
-      const w = base + warp(e.t, s.swing) * sb; if (w < PL.cur || w >= end) continue;
-      if (e.f == 'd') C.playDrum(e.k, w, e.v);
-      else C.playNote(e.i, e.p, w, (warp(e.t + e.d, s.swing) - warp(e.t, s.swing)) * sb * .98, e.v, out);
+    const evs = s.events(k), fa = s.fs && C.hum ? .5 : 0; // a natural feel: each part leans and wanders a little, like a band
+    for (let i = 0; i < evs.length; i++) {
+      const e = evs[i]; let w = base + warp(e.t, s.swing) * sb, v = e.v;
+      if (fa) { if (w < PL.cur - .25 || w >= end + .25) continue; const h = C.hum(s.fs, fa, e, i, k, sb); w = Math.min(Math.max(w + h[0], base), base + L - 1e-4); v = h[1]; }
+      if (w < PL.cur || w >= end) continue;
+      if (e.f == 'd') C.playDrum(e.k, w, v);
+      else C.playNote(e.i, e.p, w, (warp(e.t + e.d, s.swing) - warp(e.t, s.swing)) * sb * .98, v, out);
     }
     k++;
   }
@@ -257,7 +263,7 @@ function stylesView() { stopPlay(); if (ST.id) return styleLesson(); const el = 
 }
 function styleSrc() {
   const B = ST.B;
-  return { bpm: ST.bpm, len: B.len, swing: B.swing, events: () => {
+  return { bpm: ST.bpm, len: B.len, swing: B.swing, fs: LFEEL[B.L.id], events: () => {
     const on = B.layers.filter((l, i) => i <= ST.step && (ST.solo ? l.id === ST.solo : !ST.mute.has(l.id)));
     return on.flatMap(l => l.ev);
   }, onFrame: p => { lightUp($('#stLights'), B, p); const c = chordNow(B, p), bar = Math.floor(mod(p, B.len) / B.num) + 1, e = $('#stWhere'); if (e) e.textContent = `Bar ${bar} of ${B.bars} · ${c.name}`; },
@@ -303,7 +309,7 @@ function toStudio(B, layers, bpm) {
     if (e.f == 'd') { hits.push({ t: e.t, k: e.k, v: e.v }); if (!rows.includes(e.k)) rows.push(e.k); }
     else { lanes[l.lane].inst = l.inst; lanes[l.lane].notes.push({ t: e.t, d: e.d, p: e.p, v: e.v }); }
   }
-  const s = { v: 1, bpm: bpm || B.bpm, num: B.num, den: B.den, group: B.group.slice(), spb: B.spb, swing: B.swing, bars: B.bars, rev: .2, click: false, drumVol: 1, lanes, drumRows: rows.length ? rows : ['kick', 'snare', 'chh'], hits };
+  const s = { v: 1, bpm: bpm || B.bpm, num: B.num, den: B.den, group: B.group.slice(), spb: B.spb, swing: B.swing, bars: B.bars, rev: .2, click: false, drumVol: 1, lanes, drumRows: rows.length ? rows : ['kick', 'snare', 'chh'], hits, feel: .5, fs: LFEEL[B.L.id] || 'straight' };
   if (B.bars > 8) {
     const per = 4, nsec = Math.ceil(B.bars / per), ids = 'ABCDEFGH', W = per * B.num;
     const cut = (a, i) => a.filter(x => x.t >= i * W - 1e-9 && x.t < (i + 1) * W - 1e-9).map(x => Object.assign({}, x, { t: x.t - i * W }));
@@ -413,7 +419,7 @@ function phrase(B, gb) {
 }
 function soloSrc() {
   const B = SO.B, back = B.layers.filter(l => l.lane !== 'lead'), bev = back.flatMap(l => l.ev), li = inst((LEADS[PF.solo.lead] || LEADS.sax)[1]);
-  return { bpm: B.bpm, len: B.len, swing: B.swing, drumVol: .8, events: k => {
+  return { bpm: B.bpm, len: B.len, swing: B.swing, fs: B.L && LFEEL[B.L.id], drumVol: .8, events: k => {
     if (!PF.solo.cr) return bev;
     const ev = bev.slice();
     for (let b = 0; b < B.bars; b += 2) { const gb = k * B.bars + b; let ph = SO.phrases.get(gb); if (!ph) { ph = phrase(B, gb); SO.phrases.set(gb, ph); SO.lastPhrase = ph; }

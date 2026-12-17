@@ -76,8 +76,8 @@ const R = [
     snd: { piano: ['funkclav', 'clav'], bass: ['moogbass', 'fmbass', 'ebass'] }, vol: { piano: .7, bass: .95, lead: .65 },
     why: 'Jazz-funk in the style of Herbie Hancock: a clav chopping short stabs between the beats, a fat synth bass that answers the kick, and busy sixteenth hats at {bpm} bpm over {chords}. Every bass note on the strong beats is a chord tone and the riffs stay in the five-note scale, so nothing rubs.' },
 
-  { id: 'dilla', name: 'J Dilla', style: 'Lo-fi hip hop', blurb: 'Lazy, heavily swung drums, dusty Rhodes and a round soft bass',
-    bpm: [84, 92], num: 4, den: 4, group: [2, 2], spb: 4, swing: .62, bars: 4, keys: [2, 5, 7, 9, 0, 3],
+  { id: 'dilla', name: 'J Dilla', style: 'Lo-fi hip hop', blurb: 'Lazy drums that lean late, dusty Rhodes and a round soft bass',
+    bpm: [84, 92], num: 4, den: 4, group: [2, 2], spb: 4, swing: .58, bars: 4, keys: [2, 5, 7, 9, 0, 3],
     progs: [[[2, 'm9', 1], [7, '13', 1], [0, 'maj9', 2]], [[0, 'm9', 2], [5, 'm9', 2]], [[5, 'maj9', 2], [4, 'm7', 1], [9, 'm7', 1]], [[0, 'maj9', 2], [3, 'maj9', 2]]],
     kit: { kick: ['lf_kick', 'kick'], snare: ['lf_snare', 'snare'], hat: ['lf_chh', 'chh'], rim: ['lf_xstick', 'stick'] },
     drums: [
@@ -90,7 +90,7 @@ const R = [
       { snd: ['harmon', 'flute'], lo: 62, hi: 82, bars: ['o-----o-o-------', '................', '................'] }],
     snd: { piano: ['rhodesdark', 'rhodes', 'felt'], bass: ['ebassdark', 'ebass', 'bass'] }, vol: { piano: .72, bass: .9, lead: .5 },
     texture: { id: ['tx_vinyl', 'tx_tape'], every: 4, v: .5 },
-    why: 'Lo-fi hip hop in the style of J Dilla: the drums swing hard and lazy at {bpm} bpm, with the hats rising and falling in loudness so nothing sounds like a machine. Under that, warm {chords} chords and a round bass that leaves space. For more of his drunk feel, turn the Swing up in Setup.' },
+    why: 'Lo-fi hip hop in the style of J Dilla: the drums swing lazy at {bpm} bpm and the snare lands late, behind the beat, while the hats drift and rise and fall in loudness, so nothing sounds like a machine. Under that, warm {chords} chords and a round bass that sits back with the snare. For more of his drunk feel, slide Feel toward Loose in Setup.' },
 
   { id: 'heard', name: 'Larry Heard', style: 'Deep house', blurb: 'Four on the floor, jazzy chord stabs, a soulful bass and warm pads',
     bpm: [118, 122], num: 4, den: 4, group: [2, 2], spb: 4, swing: .52, bars: 4, keys: [0, 5, 9, 2, 7],
@@ -284,9 +284,12 @@ function build(id, opts = {}) {
   const uniq = [...new Set(names)], chordsTxt = uniq.length == 1 ? uniq[0] : uniq.slice(0, -1).join(', ') + ' and ' + uniq[uniq.length - 1];
   const leadName = C.instName(lanes.lead.inst).toLowerCase();
   const why = r.why.replace('{bpm}', bpm).replace('{chords}', chordsTxt).replace('{lead}', (L.pad ? 'a ' : 'a ') + leadName) + ' Inspired by their sound, made fresh: no melody, riff or sample is copied from any record.';
-  const S = { v: 1, bpm, num: r.num, den: r.den, group: r.group.slice(), spb: r.spb, swing: r.swing, bars: r.bars, rev: .25, click: false, drumVol: 1, lanes, drumRows: rows.length ? rows : ['kick'], hits, why };
+  const S = { v: 1, bpm, num: r.num, den: r.den, group: r.group.slice(), spb: r.spb, swing: r.swing, bars: r.bars, rev: .25, click: false, drumVol: 1, lanes, drumRows: rows.length ? rows : ['kick'], hits, why, feel: .5, fs: FEEL[r.id] || 'straight' };
   return { S, r, key, chords: uniq, info: `${r.style} in the style of ${r.name}: ${NN[key]} at ${bpm} bpm` };
 }
+
+// how each artist's band sits on the beat (the studio's FEELS): J Dilla's drums and bass lean well behind
+const FEEL = { bukem: 'dnb', herbie: 'funk', dilla: 'dilla', heard: 'house', brubeck: 'swing', booker: 'soul', marley: 'reggae', daft: 'house', evans: 'swing' };
 
 // ---------- the screen
 let PF = { a: 'bukem', key: -1, tex: true };
