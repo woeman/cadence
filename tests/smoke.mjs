@@ -737,6 +737,8 @@ try {
   rm = await saved();
   check(mel(rm) === m1 && dr(rm) !== d1 && rm.remix.seed !== seed1 && rm.lanes.bass.mute === true && (await page.textContent('.songlabel')).startsWith('Remix of In the Hall'), 'Spin again keeps the tune and your mute, with new drums');
   const rt = await page.evaluate(() => { const R = window.cadenceRemix, T = window.cadenceTight, C = window.cadenceCore, out = [];
+    const tuneOf = g => g.melody.map(n => n.t + ':' + n.p).join();
+    for (const t of R.TUNES) for (const sid of [...t.styles, ...R.ODD]) { const a = new Set([1, 2, 3, 4, 5, 6, 7, 8].map(seed => tuneOf(R.build(t.id, sid, { seed })))); if (a.size > 1) out.push(t.id + '/' + sid + ' tune changes between spins'); }
     for (const t of R.TUNES) for (const sid of [...t.styles, ...R.ODD]) for (const seed of [11, 22]) { const g = R.build(t.id, sid, { seed }), S = g.S;
       if (S.sec.length > 8 || S.sec.some(x => x.bars < 1 || x.bars > 16)) out.push(t.id + '/' + sid + ' sections');
       for (const k in S.lanes) if (!C.hasInst(S.lanes[k].inst)) out.push(t.id + '/' + sid + ' sound ' + S.lanes[k].inst);

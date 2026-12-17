@@ -369,11 +369,12 @@ function chordInfo(c, ks, T, tonic, minor) {
 // ---------- fitting a tune into a style's bar
 // mt: how many of the style's quarter notes one of the tune's quarter notes becomes (1/2, 1, 2 or 4). Old tunes are
 // written slow, so the tune is pushed to a brisk pace (about 1.8 times its own tempo, between 135 and 175 quarters a
-// minute, never past 200) and only takes a speed whose notes all land on the style's grid, so nothing smears off the beat.
+// minute, never past 200), and only takes a speed whose notes all land on the style's grid, so nothing smears off
+// the beat. The speed comes from the middle of the style's tempo range, so every spin of a tune and style plays the same notes.
 // Then g tune bars fill h style bars; if they do not quite fit, the longest note in each bar is held a little longer
 // (or cut a little shorter), so every downbeat of the tune lands on a downbeat.
-function pace(t, s, bpm) {
-  const q = bpm * 4 / s.den, target = t.pace || Math.max(135, Math.min(175, t.bpm * 1.8)), dq = s.den / 4;
+function pace(t, s) {
+  const q = (s.bpm[0] + s.bpm[1]) / 2 * 4 / s.den, target = t.pace || Math.max(135, Math.min(175, t.bpm * 1.8)), dq = s.den / 4;
   const ds = [...parseMel(t.mel, 0).flat(), ...(t.pick ? parseMel(t.pick, 0)[0] : [])].map(e => e.d);
   const snaps = mt => ds.filter(d => { const x = d * mt * dq * s.spb; return Math.abs(x - Math.round(x)) < 1e-3; }).length >= ds.length * .95;
   let best = null;
@@ -381,7 +382,7 @@ function pace(t, s, bpm) {
   return best ? best.mt : 1;
 }
 function fit(t, s, bpm) {
-  const mt = pace(t, s, bpm), Lb = barLen(t) * mt, Ls = s.num * 4 / s.den;
+  const mt = pace(t, s), Lb = barLen(t) * mt, Ls = s.num * 4 / s.den;
   let best = null;
   for (let g = 1; g <= 4; g++) for (let h = 1; h <= 4 * g; h++) { const T = h * Ls, cost = Math.abs(T - g * Lb) / (g * Lb) + (T < g * Lb ? .1 : 0) + (g - 1) * .5; if (!best || cost < best.cost) best = { g, h, cost }; }
   return { mt, g: best.g, h: best.h, Ls, Lb };
@@ -445,7 +446,7 @@ function build(tid, sid, opt) {
   // restrike, or a quick run up or down into the next note); short notes are played short; the beats of the
   // style's groups are accented; and in the grooving styles some downbeats are pushed an eighth early. All of it
   // hangs on the tune and the style alone, so Spin again keeps the same tune.
-  { const P = rng(hashS(t.id + '/' + s.id)), Q = dq, g = dt, sn = x => r4(Math.round(x / g) * g), q = bpm * 4 / s.den;
+  { const P = rng(hashS(t.id + '/' + s.id)), Q = dq, g = dt, sn = x => r4(Math.round(x / g) * g), q = (s.bpm[0] + s.bpm[1]) / 2 * 4 / s.den;
     const W = spBar * dt, gstarts = []; { let x = 0; for (const k of s.group) { gstarts.push(x); x += k; } }
     const onGroup = x => gstarts.some(y => Math.abs(((x % W) + W) % W - y) < 1e-6), onBeat = x => Math.abs(x / Q - Math.round(x / Q)) < 1e-6;
     // a run steps through the key's scale, with the chord's own notes in place of any key note a half step off them
