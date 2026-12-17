@@ -114,6 +114,7 @@ textarea{width:100%;min-height:90px;border:1.5px solid rgba(245,219,174,.35);bor
 @media(min-width:760px){.hero{min-height:240px;padding:28px}.hero .fire{width:44%}.panel{padding:20px}}
 .toast{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translate(-50%,140%);display:flex;gap:10px;align-items:center;max-width:min(92vw,380px);padding:8px 14px 8px 8px;background:var(--char2);color:var(--bone);border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 28px rgba(0,0,0,.45);font-weight:600;z-index:50;transition:transform .35s ease}
 .toast.on{transform:translate(-50%,0)}
+.toast:not(.on){pointer-events:none} /* a hidden toast must not catch taps at the bottom of the page */
 .toast img{width:56px;height:56px}
 .toast small{display:block;font-weight:500;color:var(--ash)}
 @media (prefers-reduced-motion: reduce){.toast{transition:none}}
@@ -253,7 +254,7 @@ details.fine{margin:6px 0}details.fine summary{min-height:44px;display:flex;alig
  </div>
  <h2 class="hgrp">Make one for me</h2>
  <div class="more one" id="makers">
-  <button class="row2" data-go="groove"><i class="gl" aria-hidden="true">✦</i><span>Groove maker<small>A full band, or a bass line on its own</small></span></button>
+  <button class="row2" data-go="groove"><i class="gl" aria-hidden="true">✦</i><span>Groove maker<small>Pick your part, mute it and play along with the band</small></span></button>
   <button class="row2" data-go="tribute"><i class="gl" aria-hidden="true">★</i><span>Tribute maker<small>A new beat in the style of an artist you pick</small></span></button>
  </div>
  <h2 class="hgrp">Practise and explore</h2>
@@ -284,7 +285,8 @@ details.fine{margin:6px 0}details.fine summary{min-height:44px;display:flex;alig
 
 <section id="groove" class="label panel" hidden>
  <h2>Groove maker</h2><p class="hint" id="gHint"></p>
- <div class="row"><span class="seg big" id="gMode"><button data-v="band">Full band</button><button data-v="bass">Bass only</button></span></div>
+ <h3>What are you practising?</h3>
+ <div class="row" id="gPart"></div>
  <h3>Time signature</h3>
  <div class="row" id="gMeters"></div>
  <details class="fine"><summary>Something else</summary>
@@ -307,7 +309,7 @@ details.fine{margin:6px 0}details.fine summary{min-height:44px;display:flex;alig
  <h3>Shape</h3>
  <div class="row"><label>Length <span class="seg big" id="lBars"><button data-v="1">1 bar</button><button data-v="2">2</button><button data-v="4">4</button></span></label></div>
  <div class="row"><span class="seg big" id="lBusy"><button data-v="0">Sparse</button><button data-v="1">In the pocket</button><button data-v="2">Busy</button></span></div>
- <div class="row"><button class="chip" id="lDrums" aria-pressed="true">Drums to lock to</button><button class="chip" id="lKeys" aria-pressed="false">Chords on piano</button></div>
+ <div class="row"><button class="chip" id="lDrums" aria-pressed="true">Drums to lock to</button><button class="chip" id="lKeys" aria-pressed="true">Chords on keys</button></div>
  </div>
  <div class="tools"><button class="btn red" id="gGo">Spawn a groove</button><button class="btn" data-go="home">Back</button></div>
  <div class="msg" id="gMsg" role="status"></div>
@@ -364,13 +366,13 @@ details.fine{margin:6px 0}details.fine summary{min-height:44px;display:flex;alig
  <p>Your beat saves by itself. To keep a copy, use <b>Saved songs</b> in Setup. <b>Copy share link</b> makes a link that opens your beat on anyone's phone. <b>Save as audio</b> records it as a sound file.</p>
  <p>To throw your beat away, tap <b>Delete</b> beside Carry on. To start a fresh one in another time signature, tap <b>New beat</b>. To wipe everything, saved songs and sounds included, tap <b>Reset everything</b> at the bottom of the title page. That one asks first, because it can't be undone.</p></details>
  <details><summary>10. Groove maker</summary>
- <p><b>Groove maker</b> on the title page spawns a funky groove for you. With <b>Full band</b> you get vibraphone chords on the Piano track, a double bass line, a basic drum beat and, if you like, a short vibes tune on the Lead track. Pick a time signature, a style (funk, jazz-funk, Latin, swing, soul, Afrobeat, neo-soul or Surprise me), a feel and a length, then tap <b>Spawn a groove</b>. <b>Bass only</b> writes just a bass line (see 11).</p>
- <p>In the Studio, <b>✦ Groove</b> spawns another one in the same time signature and groups. <b>A A B A</b> makes a song with a bridge. Everything it makes can be edited, and <b>Undo</b> brings back what you had.</p>
+ <p><b>Groove maker</b> on the title page spawns a groove to practise with. First pick what you're practising: <b>Bass</b>, <b>Keys</b>, <b>Guitar</b>, <b>Drums</b>, <b>Melody</b>, or <b>Just the band</b>. Your part comes out front, with a band that suits the style behind it: a jazzy style gets grand piano, double bass and the jazz kit, funk gets clav, electric bass and a studio kit. <b>Just the band</b> gives vibraphone chords, a double bass line, a drum beat and, if you like, a short vibes tune. Pick a time signature, a style (funk, jazz-funk, Latin, swing, soul, Afrobeat, neo-soul or Surprise me), a feel and a length, then tap <b>Spawn a groove</b>. <b>Bass</b> writes a bass line to copy (see 11).</p>
+ <p>In the Studio, tap <b>Mute my keys</b> (or bass, guitar, drums, melody) to silence your part and play it yourself over the band; tap it again to hear it. <b>✦ Groove</b> spawns another one in the same time signature and groups. <b>A A B A</b> makes a song with a bridge. Everything it makes can be edited, and <b>Undo</b> brings back what you had.</p>
  <button class="btn" data-go="groove">Open the groove maker</button></details>
- <details><summary>11. Bass lines on their own</summary>
- <p>Open <b>Groove maker</b> and tap <b>Bass only</b>. It writes a bass line for you on the upright bass, every note in the chord's scale and a chord tone on each strong beat. Pick a key and a chord (m7, 7 or maj7), one, two or four chords, a groove (funk, jam rock, soul, reggae, Latin or a jazz walk), a time signature with its groups, a length and how busy it is, then tap <b>Spawn a bass line</b>.</p>
- <p>It opens on the <b>Bass</b> track. Tap <b>Why it works</b> above the notes to read which chord tones it lands on, where the approach notes and ghost notes are, and how it sits on the groups of the bar. <b>Drums to lock to</b> adds a beat whose kick follows the bass, and <b>Chords on piano</b> holds the chords quietly underneath. In the Studio, <b>✦ Lick</b> spawns another with the same choices in the same time signature. Everything can be edited, and <b>Undo</b> brings back what you had.</p>
- <button class="btn" data-go="licks">Open Bass only</button></details>
+ <details><summary>11. Bass lines to copy</summary>
+ <p>Open <b>Groove maker</b> and tap <b>Bass</b>. It writes a bass line for you on electric bass (double bass for a jazz walk), out front of drums and chords, every note in the chord's scale and a chord tone on each strong beat. Pick a key and a chord (m7, 7 or maj7), one, two or four chords, a groove (funk, jam rock, soul, reggae, Latin or a jazz walk), a time signature with its groups, a length and how busy it is, then tap <b>Spawn a bass line</b>.</p>
+ <p>It opens on the <b>Bass</b> track. Tap <b>Why it works</b> above the notes to read which chord tones it lands on, where the approach notes and ghost notes are, and how it sits on the groups of the bar. <b>Drums to lock to</b> adds a beat whose kick follows the bass, and <b>Chords on keys</b> holds the chords quietly underneath. Tap <b>Mute my bass</b> and play the line yourself. In the Studio, <b>✦ Lick</b> spawns another with the same choices in the same time signature. Everything can be edited, and <b>Undo</b> brings back what you had.</p>
+ <button class="btn" data-go="licks">Practise a bass line</button></details>
  <details><summary>12. Style lessons</summary>
  <p><b>Style lessons</b> build a track in a style one layer at a time: house, funk, a blues shuffle, rock, reggae, drum and bass, jazz swing and funk in 7/8. Press <b>Play</b>, then <b>Add the next layer</b>. Each step adds one part and says in a line what it does.</p>
  <p><b>Solo</b> plays one layer on its own and <b>Mute</b> drops it out. You can change the tempo and the key. <b>Open in the Studio</b> puts the layers you have on into the Studio to edit, and <b>Undo</b> there brings back what you had.</p>
@@ -399,6 +401,7 @@ details.fine{margin:6px 0}details.fine summary{min-height:44px;display:flex;alig
  <button class="chip" id="meterBtn" aria-label="Time signature"><span class="meter" id="meterTxt">5/4</span></button>
  <button class="chip" id="click" aria-pressed="false">Click</button>
  <button class="chip" id="grooveBtn" aria-label="Spawn a new groove in this time signature">✦ Groove</button>
+ <button class="chip" id="partBtn" aria-pressed="false" hidden>Mute my part</button>
  <button class="chip" id="undo">Undo</button>
  <div class="load" id="load"><span id="loadTxt">Loading sounds…</span><span class="bar"><i id="loadBar"></i></span></div>
 </div>
@@ -424,6 +427,11 @@ const iname=k=>USER[k]?'Sample: '+USER[k].name:INST[k]?INST[k].n:'Missing sound'
 const okInst=k=>typeof k=='string'&&(has(INST,k)||/^u\d+$/.test(k));
 const okDrum=k=>typeof k=='string'&&(has(DR,k)||/^u\d+$/.test(k));
 const LANES={piano:{name:'Piano',lo:43,hi:79,col:'#e3a83b'},bass:{name:'Bass',lo:28,hi:55,col:'#8fd0c2'},lead:{name:'Lead',lo:53,hi:88,col:'#e86a4c'}};
+// practice-first: the part you are practising (S.part), the track it plays on, and its name in "Mute my ..."
+const PLANE={bass:'bass',keys:'piano',gtr:'piano',lead:'lead',drums:'drums'},PWORD={bass:'bass',keys:'keys',gtr:'guitar',drums:'drums',lead:'melody'};
+const partMuted=()=>S.part=='drums'?!!S.drumMute:!!(S.part&&S.lanes[PLANE[S.part]].mute);
+function partLbl(){const b=document.getElementById('partBtn');if(!b)return;const p=S&&Object.prototype.hasOwnProperty.call(PLANE,S.part)?S.part:null;b.hidden=!p;if(!p)return;
+ const m=partMuted();b.textContent='Mute my '+PWORD[p];b.classList.toggle('on',m);b.setAttribute('aria-pressed',m);b.setAttribute('aria-label','Mute your '+PWORD[p]+' part so you can play it')}
 const NN=['C','C♯','D','E♭','E','F','F♯','G','A♭','A','B♭','B'];
 const nname=p=>NN[p%12]+(Math.floor(p/12)-1);
 
@@ -466,7 +474,7 @@ verb.buffer=(()=>{const n=ctx.sampleRate*2.2,b=ctx.createBuffer(2,n,ctx.sampleRa
 vsend.connect(verb);verb.connect(master);master.connect(comp);comp.connect(ctx.destination);
 const rec=ctx.createMediaStreamDestination?ctx.createMediaStreamDestination():null;if(rec)comp.connect(rec);
 const bus={};for(const k of ['piano','bass','lead','drums']){bus[k]=ctx.createGain();bus[k].connect(master)}
-function setBus(){for(const k in LANES){const L=S.lanes[k];bus[k].gain.value=L.mute?0:L.vol}bus.drums.gain.value=S.drumVol??1;vsend.gain.value=S.rev}
+function setBus(){for(const k in LANES){const L=S.lanes[k];bus[k].gain.value=L.mute?0:L.vol}bus.drums.gain.value=S.drumMute?0:S.drumVol??1;vsend.gain.value=S.rev}
 setBus();
 function onset(b){const d=b.getChannelData(0);let i=0;while(i<d.length&&Math.abs(d[i])<.003)i++;return Math.max(0,i/b.sampleRate-.003)}
 // ---------- sound files: each instrument's notes load the first time a song or the picker needs them
@@ -661,11 +669,11 @@ function bandFill(x,H,cw){const steps=total()*S.spb;let a=0,idx=0;
 // Small pictures beside the drum row names (art/sounds, cut down from art/batch-6). Rows without one keep the plain name.
 const ROWICO={kick:'kick',boom:'kick',snare:'snare',ghost:'snare',clap:'snare',rim:'rim',tom:'tom',tomhi:'tom',tomlo:'tom',pedal:'hi-hat',chh:'hi-hat',ohh:'hi-hat'};
 // swap every row for the same job in another kit (kick for kick, closed hat for closed hat); an empty beat takes the kit's own rows
+function kitOn(s,K){const map={};for(const k of s.drumRows){const d=DR[k];if(!d||k=='k808')continue;const n=K.map[d[2]];if(n&&n!==k)map[k]=n}
+ const rows=[];for(const k of s.drumRows){const n=map[k]||k;if(!rows.includes(n))rows.push(n)}s.drumRows=rows;
+ for(const x of s.sec){const seen={};x.hits=x.hits.map(h=>map[h.k]?Object.assign({},h,{k:map[h.k]}):h).filter(h=>{const id=h.k+'@'+h.t;if(seen[id]){seen[id].v=Math.max(seen[id].v,h.v);return false}seen[id]=h;return true})}}
 function swapKit(id){const K=KITS.find(x=>x.id==id);if(!K)return;stash();snap();
- if(!S.sec.some(x=>x.hits.length)){S.drumRows=K.rows.slice()}
- else{const map={};for(const k of S.drumRows){const d=DR[k];if(!d||k=='k808')continue;const n=K.map[d[2]];if(n&&n!==k)map[k]=n}
-  const rows=[];for(const k of S.drumRows){const n=map[k]||k;if(!rows.includes(n))rows.push(n)}S.drumRows=rows;
-  for(const x of S.sec){const seen={};x.hits=x.hits.map(h=>map[h.k]?Object.assign({},h,{k:map[h.k]}):h).filter(h=>{const id=h.k+'@'+h.t;if(seen[id]){seen[id].v=Math.max(seen[id].v,h.v);return false}seen[id]=h;return true})}}
+ if(!S.sec.some(x=>x.hits.length)){S.drumRows=K.rows.slice()}else kitOn(S,K);
  useSec(S.cur);changed();view();note('Now on the '+K.n+'. Undo puts the old sounds back.')}
 function mkGrid(host,rows,rh,draw,hit){
  const cw=S.spb==4?24:S.spb==3?30:S.spb==1?48:34;
@@ -699,7 +707,7 @@ let tab='drums',noteLen=2;
 function tabs(){$('#tabs').innerHTML=TABS.map(([k,n,c])=>`<button role="tab" aria-selected="${k==tab}" data-t="${k}">${TICO[k]?`<img class="ico" src="art/icons/${TICO[k]}.webp" alt="">`:`<span class="dot" style="background:${c}"></span>`}${n}</button>`).join('');
  for(const b of $('#tabs').children)b.onclick=()=>{tab=b.dataset.t;tabs();view()}}
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function view(){if(REC.on&&REC.k!==tab)recStop();grids=[];const P=$('#panel');
+function view(){partLbl();if(REC.on&&REC.k!==tab)recStop();grids=[];const P=$('#panel');
  if(tab=='drums')drumView(P);else if(LANES[tab])laneView(P,tab);else if(tab=='sampler')samplerView(P);else if(tab=='song')songView(P);else{setupView(P);P.insertAdjacentHTML('beforeend',awardsHTML())}
  if(ART[tab])P.insertAdjacentHTML('afterbegin',`<img class="badge" src="art/${ART[tab]}.png" alt="" onerror="this.remove()">`)}
 // one obvious way to wipe a whole track: every section, plus its sound settings, back to how a new beat starts
@@ -713,7 +721,7 @@ async function clearTrack(k){const dr=k=='drums',nm=dr?'drums':LANES[k].name.toL
  recStop();stash();snap();const B=blank(4,4,100);
  for(const x of S.sec){if(dr)x.hits=[];else x.notes[k]=[]}
  useSec(S.cur);
- if(dr){S.drumRows=B.drumRows.slice();S.drumVol=1;S.k808=Object.assign({},DEF808);hitVel=70}
+ if(dr){S.drumRows=B.drumRows.slice();S.drumVol=1;S.drumMute=false;S.k808=Object.assign({},DEF808);hitVel=70}
  else{const L=S.lanes[k],d=B.lanes[k];L.inst=d.inst;L.vol=d.vol;L.mute=d.mute}
  setBus();changed();view();undoToast(`The ${nm} track is clear.`,undoLast)}
 function drumView(P){
@@ -721,7 +729,7 @@ function drumView(P){
  const addOpts=DGRP.map(([g,n])=>{const ks=Object.keys(DR).filter(k=>DR[k][3]==g&&free(k));return ks.length?`<optgroup label="${esc(n)}">${ks.map(k=>`<option value="${k}">${esc(DR[k][0])}</option>`).join('')}</optgroup>`:''}).join('')
   +(uk.length?`<optgroup label="Your samples">${uk.map(k=>`<option value="${k}">${esc(USER[k].name)}</option>`).join('')}</optgroup>`:'');
  P.innerHTML=`${trackHead('Drums')}<p class="hint">Tap a square to place a hit, tap again to clear it. Tap a name to hear it. Shaded blocks show the ${S.group.join('+')} groups.</p>
- <div class="row"><label>Volume <input type="range" min="0" max="1.2" step=".01" value="${S.drumVol??1}" id="dv"></label>
+ <div class="row"><label>Volume <input type="range" min="0" max="1.2" step=".01" value="${S.drumVol??1}" id="dv"></label><button class="chip ${S.drumMute?'on':''}" id="dmute" aria-pressed="${!!S.drumMute}">${S.drumMute?'Muted':'Mute'}</button>
  <label>Kit <select id="kit"><option value="">Swap kit…</option>${KITS.map(K=>`<option value="${K.id}">${esc(K.n)}</option>`).join('')}</select></label>
  <label>Add a row <select id="addRow"><option value="">Choose…</option>${addOpts}</select></label>
  <label>Hit strength <span class="seg" id="vel">${[[40,'Soft'],[70,'Mid'],[100,'Hard']].map(([v,n])=>`<button data-v="${v}" class="${v==hitVel?'on':''}">${n}</button>`).join('')}</span></label></div><div id="g"></div>
@@ -735,8 +743,9 @@ function drumView(P){
  $('#hear808').onclick=()=>{unlock();kick808(ctx.currentTime+.02,.85)};
  $('#rst808').onclick=()=>{S.k808=Object.assign({},DEF808);changed();view()};
  if($('#add808'))$('#add808').onclick=()=>{snap();S.drumRows.push('k808');changed();view()};
- bus.drums.gain.value=S.drumVol??1;
- $('#dv').oninput=e=>{S.drumVol=+e.target.value;bus.drums.gain.value=S.drumVol;changed()};
+ setBus();
+ $('#dv').oninput=e=>{S.drumVol=+e.target.value;setBus();changed()};
+ $('#dmute').onclick=()=>{S.drumMute=!S.drumMute;setBus();changed();view()};
  $('#addRow').onchange=e=>{const k=e.target.value;if(!k)return;snap();S.drumRows.push(k);changed();view();if(playing)drumFiles(k).forEach(u=>loadFile(u).catch(()=>{}));else hearDrum(k)};
  $('#kit').onchange=e=>{if(e.target.value)swapKit(e.target.value)};
  $('#rmRow').onclick=()=>{if(S.drumRows.length<2)return;snap();S.drumRows.pop();changed();view()};
@@ -1072,6 +1081,7 @@ function clean(n){oldIds(n);if(!n||typeof n!='object'||!n.lanes||typeof n.lanes!
  o.drumRows=(Array.isArray(n.drumRows)?n.drumRows:[]).filter(okDrum);if(!o.drumRows.length)o.drumRows=d.drumRows.slice();
  o.hits=n.hits.filter(h=>h&&fin(h.t)&&h.t>=0&&okDrum(h.k)).map(h=>({t:h.t,k:h.k,v:Math.round(clamp(h.v,1,127,70))}));
  if(fin(n.drumVol))o.drumVol=clamp(n.drumVol,0,1.2,1);
+ if(n.drumMute===true)o.drumMute=true;if(own(PLANE,n.part))o.part=n.part;
  if(typeof n.why=='string'&&n.why)o.why=n.why.slice(0,900);
  if(n.k808&&typeof n.k808=='object'){o.k808={};for(const k in DEF808)o.k808[k]=clamp(n.k808[k],k=='pitch'?30:k=='decay'?.15:0,k=='pitch'?90:k=='decay'?2.5:1,DEF808[k])}
  return songClean(o,n)}
@@ -1266,7 +1276,7 @@ function blank(num,den,bpm){return songify({v:1,bpm,num,den,group:defGroup(num),
 function isEmpty(){const has=x=>x&&(x.hits&&x.hits.length||Object.values(x.notes||{}).some(n=>n&&n.length));
  return !S.hits.length&&!Object.values(S.lanes).some(l=>l.notes.length)&&!(S.sec||[]).some(has)}
 const VIEWS=['home','studio','newbeat','groove','tribute','practice','styles','solo','ear','guide'];let view_='home';
-function show(v){if(v=='licks'){GO.mode='bass';saveGO();v='groove'} // the bass lick maker is now the groove maker's Bass only switch
+function show(v){if(v=='licks'){GO.part='bass';saveGO();v='groove'} // the bass lick maker is now the groove maker's Bass part
  if(!VIEWS.includes(v))v='home';view_=v;for(const id of VIEWS)$('#'+id).hidden=id!=v;
  if(v!='studio'&&playing)stop();if(v!='practice')pStop();
  if(v=='home'){const e=isEmpty();$('#mainTxt').textContent=e?'Start a beat':'Carry on';$('#contTxt').textContent=e?'Tap squares, then tap play':'Your beat in '+S.num+'/'+S.den;$('#delBeat').hidden=e;$('#homeTop').classList.toggle('two',!e)}
@@ -1529,15 +1539,27 @@ function groove(o){
 window.cadenceGroove=groove; // for the smoke test
 // groove maker screen and buttons; the choices are kept on the device
 let GO;try{GO=JSON.parse(localStorage.getItem('cadence.groove'))}catch(e){}
-GO=Object.assign({mode:'band',style:'any',feel:1,bars:4,form:'loop',tune:true},GO&&typeof GO=='object'?GO:{});
+GO=Object.assign({part:'none',style:'any',feel:1,bars:4,form:'loop',tune:true},GO&&typeof GO=='object'?GO:{});
+if(GO.mode){if(!GO.part||GO.part=='none')GO.part=GO.mode=='bass'?'bass':'none';delete GO.mode} // the old Full band / Bass only switch
+const PARTS=[['none','Just the band'],['bass','Bass'],['keys','Keys'],['gtr','Guitar'],['drums','Drums'],['lead','Melody']];
+if(!PARTS.some(([k])=>k==GO.part))GO.part='none';
+// the band behind the part you practise, by style: bass, keys, guitar, the tune when it is not your part, the tune when it is, kit
+const GBAND={funk:['ebassst','clav','gtrmute','vibes','tenor','st'],jazzfunk:['ebass','rhodes','gtrchorus','vibes','tenor','st'],latin:['dbpizz','grand','jazzgtr','vibes','flute','jazz'],
+ swing:['dbpizz','grand','jazzgtr','vibes','tenor','jazz'],soul:['ebass','rhodes','hofner','vibes','tenor','rm'],afro:['ebass','soulorg','gtrmute','vibes','tenor','st'],neo:['ebassdark','rhodessoft','gtrchorus','vibsoft','tenor','lf']};
+// and behind a bass line, by groove: bass, chords on keys, kit
+const LBAND={funk:['ebassst','rhodes','st'],rock:['ebass','rockorg','rm'],soul:['ebass','rhodes','rm'],reggae:['ebassdark','soulorg','rm'],latin:['ebass','grand','jazz'],walk:['dbpizz','grand','jazz']};
+// put your part out front: it plays loud, the band sits back, and the studio shows "Mute my ..." for it
+function bandUp(s,part,b){const L=s.lanes;if(b){L.bass.inst=b[0];L.piano.inst=part=='gtr'?b[2]:b[1];if(b[3])L.lead.inst=part=='lead'?b[4]:b[3];const K=KITS.find(x=>x.id==b[5]);if(K&&b[5]!='jazz')kitOn(s,K)}
+ L.bass.vol=.8;L.piano.vol=.55;L.lead.vol=.45;s.drumVol=.7;if(part=='drums')s.drumVol=1;else L[PLANE[part]].vol=1;
+ for(const k in L)L[k].mute=false;s.drumMute=false;s.part=part;s.hits=s.sec[s.cur].hits;return s}
 const saveGO=()=>{try{localStorage.setItem('cadence.groove',JSON.stringify(GO))}catch(e){}};
 const GSTYLES=[['any','Surprise me']].concat(Object.keys(GST).map(k=>[k,GST[k].name]));
 let gM=null,lastGroove=null; // gM: meter picked on the groove screen; lastGroove: the beat as last spawned, so another spawn needs no question
-async function spawnGroove(num,den,group){
- recStop();const g=groove({num,den,group,style:GO.style,feel:GO.feel,bars:GO.bars,form:GO.form,tune:GO.tune});
+async function spawnGroove(num,den,group){const part=GO.part!='none'&&GO.part!='bass'?GO.part:null;
+ recStop();const g=groove({num,den,group,style:GO.style,feel:GO.feel,bars:GO.bars,form:GO.form,tune:GO.tune||part=='lead'});if(part)bandUp(g.S,part,GBAND[g.style]);
  if(lastGroove&&JSON.stringify(S)===lastGroove){recStop();snap();retime(()=>{S=g.S});curSong=null;saveCur();setBus();changed()}
  else if(!await replaceBeat(()=>{S=g.S}))return false;
- stash();lastGroove=JSON.stringify(S);setMaker('groove');note(`${g.info}: ${g.chords}. Tap Groove for another.`);return true}
+ stash();lastGroove=JSON.stringify(S);setMaker('groove');note(`${g.info}: ${g.chords}.`+(part?` Your ${PWORD[part]} is out front. Tap Mute my ${PWORD[part]} and play along.`:' Tap Groove for another.'));return true}
 function grInit(){if(!gM)gM={num:S.num,den:S.den,group:S.group.slice()};
  const pre=PRE.slice();if(!pre.some(([n,d])=>n==gM.num&&d==gM.den))pre.push([gM.num,gM.den]);
  $('#gMeters').innerHTML=pre.map(([n,d])=>{const on=n==gM.num&&d==gM.den;return`<button class="chip${on?' on':''}" data-n="${n}" data-d="${d}" aria-pressed="${on}"><span class="meter">${n}/${d}</span></button>`}).join('');
@@ -1551,12 +1573,17 @@ function grInit(){if(!gM)gM={num:S.num,den:S.den,group:S.group.slice()};
  const seg=(id,key,val)=>{for(const b of $(id).children){const on=String(GO[key])==b.dataset.v;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);b.onclick=()=>{GO[key]=val(b.dataset.v);saveGO();grInit()}}};
  seg('#gFeel','feel',Number);seg('#gBars','bars',Number);seg('#gForm','form',String);
  $('#gTune').classList.toggle('on',!!GO.tune);$('#gTune').setAttribute('aria-pressed',!!GO.tune);$('#gTune').onclick=()=>{GO.tune=!GO.tune;saveGO();grInit()}
- // Full band or Bass only: the bass-only line is the old bass lick maker, with its own choices
- const bassOnly=GO.mode=='bass';seg('#gMode','mode',String);$('#gBand').hidden=bassOnly;$('#gLick').hidden=!bassOnly;
- $('#gHint').textContent=bassOnly?'A bass line on the upright bass that locks to a simple drum beat, with a short note on why it works. Pick a key, a groove and a time signature, then spawn. It opens on the Bass track, ready to play and edit.'
-  :'Vibraphone chords, double bass and drums in any time signature. Pick a style, then spawn. Every spawn is different, so keep going until one grabs you.';
+ // the part you practise comes first; Bass uses the bass line maker (the old bass lick maker) with its own choices
+ $('#gPart').innerHTML=PARTS.map(([k,n])=>`<button class="chip${GO.part==k?' on':''}" data-p="${k}" aria-pressed="${GO.part==k}">${n}</button>`).join('');
+ for(const c of $('#gPart').children)c.onclick=()=>{GO.part=c.dataset.p;saveGO();grInit()};
+ const part=GO.part,bassOnly=part=='bass',w=PWORD[part];$('#gBand').hidden=bassOnly;$('#gLick').hidden=!bassOnly;$('#gTune').hidden=part=='lead';
+ $('#gHint').textContent=bassOnly?'A bass line on electric bass, out front, with drums and chords behind it. Pick a key, a groove and a time signature, then spawn. In the studio, tap Mute my bass and play it yourself.'
+  :part=='none'?'Vibraphone chords, double bass and drums in any time signature. Pick a style, then spawn. Every spawn is different, so keep going until one grabs you.'
+  :`A groove with your ${w} out front and a band that suits the style behind it. Pick a style and a time signature, then spawn. In the studio, tap Mute my ${w} and play along.`;
  $('#gGo').textContent=bassOnly?'Spawn a bass line':'Spawn a groove';if(bassOnly)lkInit()}
-$('#gGo').onclick=async()=>{unlock();if(GO.mode=='bass'){if(await spawnLick(gM.num,gM.den,gM.group)){tab='bass';go('studio')}}else if(await spawnGroove(gM.num,gM.den,gM.group)){tab='drums';go('studio')}};
+$('#gGo').onclick=async()=>{unlock();const p=GO.part;if(p=='bass'){if(await spawnLick(gM.num,gM.den,gM.group)){tab='bass';go('studio')}}
+ else if(await spawnGroove(gM.num,gM.den,gM.group)){tab=p=='keys'||p=='gtr'?'piano':p=='lead'?'lead':'drums';go('studio')}};
+$('#partBtn').onclick=()=>{if(!S.part)return;if(S.part=='drums')S.drumMute=!S.drumMute;else{const L=S.lanes[PLANE[S.part]];L.mute=!L.mute}setBus();changed();view()};
 let maker='groove';try{maker=localStorage.getItem('cadence.maker')=='lick'?'lick':'groove'}catch(e){}
 function chipLbl(){const b=$('#grooveBtn'),l=maker=='lick';b.textContent=l?'✦ Lick':'✦ Groove';b.setAttribute('aria-label',l?'Spawn a new bass lick in this time signature':'Spawn a new groove in this time signature')}
 function setMaker(m){maker=m;try{localStorage.setItem('cadence.maker',m)}catch(e){}chipLbl()}
@@ -1770,14 +1797,16 @@ window.cadenceLick=lick; // for the smoke test
 
 // bass lick maker screen; the choices are kept on the device
 let LO;try{LO=JSON.parse(localStorage.getItem('cadence.licks'))}catch(e){}
-LO=Object.assign({key:4,chord:'m7',changes:'two',style:'funk',bars:2,busy:1,drums:true,keys:false},LO&&typeof LO=='object'?LO:{});
+LO=Object.assign({key:4,chord:'m7',changes:'two',style:'funk',bars:2,busy:1,drums:true,keys:true},LO&&typeof LO=='object'?LO:{});
+if(LO.band!==1){LO.keys=true;LO.band=1} // practice-first: a bass line now comes with the band, chords on keys included
 const saveLO=()=>{try{localStorage.setItem('cadence.licks',JSON.stringify(LO))}catch(e){}};
 let lastLick=null;
 async function spawnLick(num,den,group){
  recStop();const g=lick({num,den,group,key:LO.key=='any'?null:LO.key,chord:LO.chord,changes:LO.changes,style:LO.style,bars:LO.bars,busy:LO.busy,drums:LO.drums,keys:LO.keys});
+ const b=LBAND[g.style];bandUp(g.S,'bass',b&&[b[0],b[1],null,null,null,b[2]]);
  if(lastLick&&JSON.stringify(S)===lastLick){snap();retime(()=>{S=g.S});curSong=null;saveCur();setBus();changed()}
  else if(!await replaceBeat(()=>{S=g.S}))return false;
- stash();lastLick=JSON.stringify(S);setMaker('lick');note(`${g.info}. Tap Lick for another.`);return true}
+ stash();lastLick=JSON.stringify(S);setMaker('lick');note(`${g.info}. Your bass is out front. Tap Mute my bass and play it yourself.`);return true}
 function lkInit(){ // the Bass only choices on the groove maker screen (time signature is shared with Full band)
  $('#lKey').innerHTML=['<option value="any">Surprise me</option>'].concat(LKEYS.map(k=>`<option value="${k}">${['C','D♭','D','E♭','E','F','F♯','G','A♭','A','B♭','B'][k]}</option>`)).join('');$('#lKey').value=String(LO.key);
  $('#lKey').onchange=e=>{LO.key=e.target.value=='any'?'any':+e.target.value;saveLO()};
