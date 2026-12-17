@@ -102,7 +102,7 @@ input[type=range]{accent-color:var(--emb);width:130px;height:32px}
 .list li{display:flex;gap:8px;align-items:center;justify-content:space-between;border:1px dashed rgba(245,219,174,.35);border-radius:4px;padding:6px 6px 6px 10px;font-weight:600}
 .msg{font-size:15px;font-weight:600;color:var(--fl);min-height:1.3em;margin:6px 0}
 textarea{width:100%;min-height:90px;border:1.5px solid rgba(245,219,174,.35);border-radius:6px;background:#022f2d;color:var(--bone);font:13px/1.4 ui-monospace,monospace;padding:8px}
-.fx{margin-top:14px}.fx .fxin{padding:0 12px 10px}.fx .fxin .hint{margin-top:0}
+.fx,.chords{margin-top:14px}.fxin{padding:0 12px 10px}.fxin .hint{margin-top:0;padding:0}
 .groove{margin-top:18px;padding-top:14px;border-top:1.5px dashed rgba(245,219,174,.25)}
 .k808{margin-top:18px;padding-top:14px;border-top:1.5px dashed rgba(245,219,174,.25)}
 .dials{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:6px 16px;margin-bottom:10px}
@@ -856,6 +856,52 @@ function drumView(P){
    for(let b=0;b<S.bars;b++)for(let j=0;j<n;j++){const X=(b*S.num+j*S.num/n)*S.spb*g.cw,Y=i*40+20,r=j?6:8;x.beginPath();x.moveTo(X,Y-r);x.lineTo(X+r,Y);x.lineTo(X,Y+r);x.lineTo(X-r,Y);x.closePath();x.fill();x.stroke()}}},
  (col,row,mode)=>{const k=S.drumRows[row];if(k==null)return;const t=col/S.spb;const i=S.hits.findIndex(h=>h.k==k&&Math.abs(h.t-t)<1e-6);snap();
    if(i>=0)S.hits.splice(i,1);else{const h={t,k,v:hitVel};if(hitChance<1)h.c=hitChance;S.hits.push(h);unlock();playDrum(k,ctx.currentTime+.01,hitVel)}changed();grids[0].redraw();return null})}
+// ---------- chords and scales in the piano rolls
+// S.key = {r: 0-11, sc: scale id} lights the scale's rows; CT holds this session's chord tool settings
+const SCALES={major:['Major',[0,2,4,5,7,9,11]],minor:['Minor',[0,2,3,5,7,8,10]],dorian:['Dorian',[0,2,3,5,7,9,10]],mixo:['Mixolydian',[0,2,4,5,7,9,10]],lydian:['Lydian',[0,2,4,6,7,9,11]],
+ harm:['Harmonic minor',[0,2,3,5,7,8,11]],melmin:['Melodic minor',[0,2,3,5,7,9,11]],pmaj:['Major pentatonic',[0,2,4,7,9]],pmin:['Minor pentatonic',[0,3,5,7,10]],blues:['Blues',[0,3,5,6,7,10]]};
+const CHORDS=[['auto','From the key',null],['M','Major',[0,4,7]],['m','Minor',[0,3,7]],['7','7',[0,4,7,10]],['m7','m7',[0,3,7,10]],['M7','maj7',[0,4,7,11]],['h7','m7♭5',[0,3,6,10]],['o7','dim7',[0,3,6,9]],
+ ['sus','7sus4',[0,5,7,10]],['6','6',[0,4,7,9]],['m6','m6',[0,3,7,9]],['9','9',[0,4,7,10,14]],['m9','m9',[0,3,7,10,14]],['M9','maj9',[0,4,7,11,14]],['69','6/9',[0,4,7,9,14]],['13','13',[0,4,10,14,21]],['alt','7alt',[0,4,10,15,20]]];
+const VOICES=[['close','Close'],['shell','Shell (root, 3rd, 7th)'],['rlA','Rootless A (3-5-7-9)'],['rlB','Rootless B (7-9-3-5)'],['drop2','Drop 2'],['fourths','Fourths (So What)']];
+const CT={on:false,ch:'m7',vo:'rlA',snap:false};
+const keyOf=()=>S.key&&SCALES[S.key.sc]?S.key:null;
+function toScale(p){const K=keyOf();if(!K)return p;const sc=SCALES[K.sc][1];for(let d=0;d<7;d++)for(const q of [p-d,p+d])if(sc.includes((q-K.r+120)%12))return q;return p}
+// the chord's intervals above its root: a named type, or stacked thirds from the key's scale
+function chordIv(p){if(CT.ch!='auto')return CHORDS.find(c=>c[0]==CT.ch)[2].slice();const K=keyOf();if(!K)return[0,3,7,10];
+ const sc=SCALES[K.sc][1];if(sc.length<7)return[0,3,7,10];const deg=sc.indexOf((p-K.r+120)%12);if(deg<0)return[0,4,7];
+ const at=j=>sc[(deg+j)%7]+12*Math.floor((deg+j)/7)-sc[deg];return[at(0),at(2),at(4),at(6),at(8)]}
+function chordName(p,k){const iv=chordIv(p),has=x=>iv.some(y=>y%12==x),third=has(4)?'':has(3)?'m':'sus';const sev=has(11)?'maj7':has(10)?'7':has(9)&&has(6)?'dim7':'';
+ if(CT.ch!='auto')return nname(p).replace(/\d+$/,'')+CHORDS.find(c=>c[0]==CT.ch)[1].replace(/^Major$/,'').replace(/^Minor$/,'m');
+ return nname(p).replace(/\d+$/,'')+(third=='m'&&has(6)&&sev=='7'?'m7♭5':third+(sev=='maj7'&&third=='m'?'(maj7)':sev))}
+function voiceIt(iv,vo){const third=iv.find(x=>[3,4,5].includes(x%12)),sev=iv.find(x=>[9,10,11].includes(x%12)&&x<12),fifth=iv.find(x=>[6,7,8].includes(x%12)),nine=iv.find(x=>x>12&&[13,14,15].includes(x))??(sev!=null?14:null);
+ let ps;
+ if(vo=='shell')ps=[0,third??7,sev??fifth??12];
+ else if(vo=='rlA')ps=[third,fifth,sev,nine].filter(x=>x!=null);
+ else if(vo=='rlB')ps=[sev,nine,third!=null?third+12:null,fifth!=null?fifth+12:null].filter(x=>x!=null);
+ else if(vo=='drop2'){const c=iv.filter(x=>x<12).slice(0,4).sort((a,b)=>a-b);if(c.length>=4){c[c.length-2]-=12}ps=c.map(x=>x+12)}
+ else if(vo=='fourths')ps=[0,5,10,15,19];
+ else ps=iv;
+ return[...new Set(ps)].sort((a,b)=>a-b)}
+function chordAt(p,k){const D=LANES[k];let ps=voiceIt(chordIv(p),CT.vo).map(x=>p+x);
+ while(Math.max(...ps)>D.hi&&Math.min(...ps)-12>=D.lo)ps=ps.map(x=>x-12);
+ while(Math.min(...ps)<D.lo)ps=ps.map(x=>x+12);return ps.filter(x=>x<=D.hi)}
+function chordBar(k){const K=keyOf();
+ return `<details class="why chords" id="chordBox"${CT.on||K?' open':''}><summary>Chords and scales</summary><div class="fxin">
+ <p class="hint">Pick a key to light its notes on the grid. Turn on Chords and one tap places a whole chord with that note as the root. Rootless and shell voicings are how jazz pianists comp; Fourths is the open, modal sound.</p>
+ <div class="row"><label>Key <select id="keyR" aria-label="Key note"><option value="">None</option>${NN.map((n,i)=>`<option value="${i}"${K&&K.r==i?' selected':''}>${n}</option>`).join('')}</select></label>
+ <select id="keySc" aria-label="Scale"${K?'':' disabled'}>${Object.entries(SCALES).map(([id,[n]])=>`<option value="${id}"${(K?K.sc:'major')==id?' selected':''}>${n}</option>`).join('')}</select>
+ <button class="chip${CT.snap?' on':''}" id="keySnap" aria-pressed="${CT.snap}"${K?'':' disabled'}>Keep to the key</button></div>
+ <div class="row"><button class="chip${CT.on?' on':''}" id="chOn" aria-pressed="${CT.on}">${CT.on?'Chords on':'Chords off'}</button>
+ <label>Chord <select id="chT">${CHORDS.map(([id,n])=>`<option value="${id}"${CT.ch==id?' selected':''}>${n}</option>`).join('')}</select></label>
+ <label>Voicing <select id="chV">${VOICES.map(([id,n])=>`<option value="${id}"${CT.vo==id?' selected':''}>${n}</option>`).join('')}</select></label></div>
+ <small id="chordSay" role="status">${CT.ch=='auto'&&!K?'From the key needs a key with seven notes.':''}</small></div></details>`}
+function chordWire(k){if(!$('#chordBox'))return;
+ const keyset=()=>{const r=$('#keyR').value;snap();if(r==='')delete S.key;else S.key={r:+r,sc:$('#keySc').value};changed();view()};
+ $('#keyR').onchange=keyset;$('#keySc').onchange=keyset;
+ $('#keySnap').onclick=()=>{CT.snap=!CT.snap;view()};
+ $('#chOn').onclick=()=>{CT.on=!CT.on;view()};
+ $('#chT').onchange=e=>{CT.ch=e.target.value;CT.on=true;view()};
+ $('#chV').onchange=e=>{CT.vo=e.target.value;CT.on=true;view()}}
 // ---------- effects box under each track
 let fxOpen=false;
 const FXPRE=[['Clean',{}],['Warm',{flt:-.3,cmp:.3,rev:.15}],['Dub',{flt:-.2,dly:.45,dt:.75,fb:.55,rev:.25}],['Space',{rev:.6,dly:.2,dt:1,fb:.3}],['Lo-fi',{flt:-.55,cmp:.6,rev:.1}],['Pump',{sc:.7,cmp:.35}]];
@@ -902,6 +948,7 @@ function laneView(P,k){const L=S.lanes[k],D=LANES[k];
  <button class="chip ${L.mute?'on':''}" id="mute" aria-pressed="${L.mute}">${L.mute?'Muted':'Mute'}</button></div>
  <div class="row"><label>Note length <span class="seg" id="len">${[1,2,3,4,6,8].map(n=>`<button data-n="${n}" class="${n==noteLen?'on':''}">${n}</button>`).join('')}</span></label><small>steps (${S.spb} per beat)</small></div>
  <div class="row"><label>Chance for new notes ${chanceSeg()}</label></div>
+ ${chordBar(k)}
  ${k=='bass'&&S.why?`<details class="why" id="why"><summary>Why it works</summary><p>${esc(S.why)}</p><button class="linkbtn" id="whyX">Hide this note</button></details>`:''}
  <div id="g" class="rollwrap"></div>
  <div class="tools">${secOnly('notes')}<button class="btn" id="oct">Shift up an octave</button><button class="btn" id="octd">Shift down</button></div>
@@ -913,6 +960,7 @@ function laneView(P,k){const L=S.lanes[k],D=LANES[k];
  $('#mute').onclick=()=>{L.mute=!L.mute;setBus();changed();view()};
  for(const b of $('#len').children)b.onclick=()=>{noteLen=+b.dataset.n;for(const x of $('#len').children)x.classList.toggle('on',x==b)};
  for(const b of $('#chance').children)b.onclick=()=>{hitChance=+b.dataset.c;for(const x of $('#chance').children){x.classList.toggle('on',x==b);x.setAttribute('aria-pressed',x==b)}};
+ chordWire(k);
  if($('#clr'))$('#clr').onclick=()=>{snap();L.notes=[];changed();view()};
  $('#clrTrack').onclick=()=>clearTrack(k);
  if($('#whyX'))$('#whyX').onclick=()=>{delete S.why;changed();view()};
@@ -920,14 +968,19 @@ function laneView(P,k){const L=S.lanes[k],D=LANES[k];
  $('#octd').onclick=()=>{snap();L.notes.forEach(n=>n.p=Math.max(21,n.p-12));changed();view()};
  const pitches=[];for(let p=D.hi;p>=D.lo;p--)pitches.push(p);
  const rows=pitches.map(p=>({label:nname(p),blk:[1,3,6,8,10].includes(p%12),aud:()=>{unlock();playNote(L.inst,p,ctx.currentTime+.01,.5,90,bus[k])},w:'58px'}));
- const g=mkGrid($('#g'),rows,26,(x,g)=>{for(const n of L.notes){const i=D.hi-n.p;if(i<0||i>=pitches.length||n.t>=total())continue;
+ const g=mkGrid($('#g'),rows,26,(x,g)=>{const K=keyOf();if(K){x.fillStyle='rgba(242,200,104,.09)';const sc=SCALES[K.sc][1];pitches.forEach((p,i)=>{const d=(p-K.r+120)%12;if(sc.includes(d)){x.fillStyle=d?'rgba(242,200,104,.08)':'rgba(242,200,104,.17)';x.fillRect(0,i*26,g.c.width,26)}})}
+  for(const n of L.notes){const i=D.hi-n.p;if(i<0||i>=pitches.length||n.t>=total())continue;
    const X=n.t*S.spb*g.cw,Wd=Math.max(6,n.d*S.spb*g.cw-2);x.globalAlpha=(.55+.45*n.v/100)*(n.c?.45+.4*n.c:1);x.fillStyle=D.col;x.strokeStyle='#011f1d';x.lineWidth=1.5;
    x.beginPath();x.roundRect(X+1,i*26+3,Wd,20,4);x.fill();x.stroke();x.globalAlpha=1;if(n.c)chanceMark(x,X+Math.min(Wd/2,14),i*26+13,n.c)}},
- (col,row,mode)=>{const p=pitches[row];if(p==null)return;const t=col/S.spb,eps=1e-6;
+ (col,row,mode)=>{let p=pitches[row];if(p==null)return;const t=col/S.spb,eps=1e-6;
    const i=L.notes.findIndex(n=>n.p==p&&n.t<=t+eps&&t<n.t+n.d-eps);snap();
    if(i>=0){L.notes.splice(i,1);changed();g.redraw();return null}
-   const n={t,d:noteLen/S.spb,p,v:85};if(hitChance<1)n.c=hitChance;L.notes.push(n);unlock();playNote(L.inst,p,ctx.currentTime+.01,Math.min(.6,n.d*spBeat()),85,bus[k]);changed();g.redraw();
-   return{drag:c2=>{const d=Math.max(1,c2-col+1)/S.spb;if(d!==n.d){n.d=d;g.redraw();changed()}}}});
+   if(CT.snap&&keyOf())p=toScale(p);
+   const ps=CT.on?chordAt(p,k):[p],add=[];
+   for(const q of ps){if(L.notes.some(n=>n.p==q&&n.t<=t+eps&&t<n.t+n.d-eps))continue;const n={t,d:noteLen/S.spb,p:q,v:CT.on?78:85};if(hitChance<1)n.c=hitChance;L.notes.push(n);add.push(n)}
+   unlock();for(const n of add)playNote(L.inst,n.p,ctx.currentTime+.01,Math.min(.6,n.d*spBeat()),n.v,bus[k]);changed();g.redraw();
+   if(CT.on&&add.length)$('#chordSay').textContent='Placed '+chordName(p,k)+': '+add.map(n=>nname(n.p)).join(' ');
+   return{drag:c2=>{const d=Math.max(1,c2-col+1)/S.spb;if(add.length&&d!==add[0].d){for(const n of add)n.d=d;g.redraw();changed()}}}});
  // start scrolled near the middle of the range
  const mid=Math.max(0,(D.hi-(k=='bass'?45:k=='lead'?77:68))*26);g.sc.scrollTop=mid;g.keys.scrollTop=mid;
  if(!L.notes.length){const em=document.createElement('div');em.className='empty';em.textContent=k=='lead'?'Your melody goes here. Pick a note length, then tap the grid. Tap the keys on the left to find notes by ear.':'Nothing here yet. Tap the grid to add notes.';g.sc.parentNode.append(em)}
@@ -1231,6 +1284,7 @@ function clean(n){oldIds(n);if(!n||typeof n!='object'||!n.lanes||typeof n.lanes!
  if(typeof n.label=='string'&&n.label)o.label=n.label.slice(0,80);
  if(n.remix&&typeof n.remix=='object'&&typeof n.remix.tune=='string'&&typeof n.remix.style=='string')o.remix={tune:n.remix.tune.slice(0,24),style:n.remix.style.slice(0,24),seed:Number.isInteger(n.remix.seed)?n.remix.seed>>>0:1,part:typeof n.remix.part=='string'?n.remix.part.slice(0,12):'listen'};
  if(n.poly&&typeof n.poly=='object'){const p={};for(const k in n.poly)if(own(n.poly,k)&&okDrum(k)&&Number.isInteger(n.poly[k])&&n.poly[k]>=2&&n.poly[k]<=12)p[k]=n.poly[k];if(Object.keys(p).length)o.poly=p}
+ if(n.key&&typeof n.key=='object'&&Number.isInteger(n.key.r)&&n.key.r>=0&&n.key.r<12&&own(SCALES,n.key.sc))o.key={r:n.key.r,sc:n.key.sc};
  if(n.fx&&typeof n.fx=='object'){const fx={};for(const k of ['piano','bass','lead','drums']){const F=n.fx[k];if(!F||typeof F!='object')continue;
    const f={flt:clamp(F.flt,-1,1,0),cmp:clamp(F.cmp,0,1,0),rev:clamp(F.rev,0,1,0),dly:clamp(F.dly,0,1,0),dt:DTIMES.some(d=>d[0]===F.dt)?F.dt:FXD.dt,fb:clamp(F.fb,0,.85,FXD.fb),sc:k=='drums'?0:clamp(F.sc,0,1,0)};
    for(const x in f)f[x]=Math.round(f[x]*100)/100;fx[k]=f}if(Object.keys(fx).length)o.fx=fx}
