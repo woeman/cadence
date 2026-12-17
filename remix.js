@@ -482,7 +482,7 @@ function build(tid, sid, opt) {
   const T = window.cadenceTight, okI = i => C.hasInst(i), okD = k => C.hasDrum(k);
   const bpm = Math.round(s.bpm[0] + R() * (s.bpm[1] - s.bpm[0] + .99) - .49);
   const F = fit(t, s, bpm), dq = s.den / 4; // dq: style beats per quarter note
-  const spBar = s.num * s.spb, dt = 1 / s.spb;
+  const spBar = s.num * s.spb, dt = 1 / s.spb, BW = spBar * dt;
   const M = modeOf(t, opt.mode), tonic = M.parent, ks = M.ks, minorK = M.minor;
   // the tune, bar by bar, laid out in quarter notes of the style (moved into the chosen mode)
   const mb = parseMel(t.mel, t.tr), cb = parseCh(t.ch, t.tr, barLen(t));
@@ -511,13 +511,17 @@ function build(tid, sid, opt) {
   let melN = notes.map(n => ({ t: B(n.t), d: r4(n.d * dq), p: n.p })).sort((a, b) => a.t - b.t);
   // after the tune, a solo over its chords (up to 16 bars), then the first part of the tune comes back
   const tuneBars = Math.round(totalQ / F.Ls), soloBars = opt.solo === false ? 0 : Math.min(16, Math.max(F.h, Math.round(Math.min(16, tuneBars) / F.h) * F.h));
-  const bars = introBars + tuneBars + soloBars, N = bars * spBar, stepOf = b => Math.max(0, Math.min(N - 1, Math.round(b * s.spb)));
+  // the first part of the tune again to finish (the head out), with a harmony line under it
+  const nParts = (() => { const groups = F.h, per = Math.max(groups, Math.floor(16 / groups) * groups); let n = Math.ceil(tuneBars / per); while (n > (soloBars ? 5 : 7)) n--; return n; })();
+  const each = Math.ceil(tuneBars / nParts / F.h) * F.h, headBars = soloBars ? Math.min(each, tuneBars) : 0;
+  const soloAt = introBars + tuneBars, headAt = soloAt + soloBars;
+  const bars = introBars + tuneBars + soloBars + headBars, N = bars * spBar, stepOf = b => Math.max(0, Math.min(N - 1, Math.round(b * s.spb)));
   // chord for every step (the intro takes the tune's first chords)
   const info = new Map(), ci = c => { const k = c.root + c.q; if (!info.has(k)) info.set(k, chordInfo(c, ks, T, tonic, minorK)); return info.get(k); };
   const chAt = new Array(N);
   for (const c of chs) { const a = stepOf(B(c.t)), z = Math.min(N, Math.round(B(c.e) * s.spb)); for (let i = a; i < z; i++) chAt[i] = ci(c.c); }
   { const first = chs[0] ? ci(chs[0].c) : null; const iz = introBars * spBar; for (let i = 0; i < iz; i++) chAt[i] = chAt[iz + (i % Math.max(1, Math.min(iz, 2 * spBar)))] || first; }
-  { const a = (introBars + tuneBars) * spBar, iz = introBars * spBar, L = tuneBars * spBar; for (let i = a; i < N; i++) chAt[i] = chAt[iz + ((i - a) % L)]; }
+  { const iz = introBars * spBar, L = tuneBars * spBar; for (const a of [soloAt * spBar, headAt * spBar]) for (let i = a; i < N; i++) chAt[i] = chAt[iz + ((i - a) % L)]; }
   for (let i = 0; i < N; i++) if (!chAt[i]) chAt[i] = chAt[i - 1] || ci(chs[0].c);
   // the tune, made to snap. Every note sits on the grid; a note held two beats or more becomes rhythm (a 3+3+2
   // restrike, or a quick run up or down into the next note); short notes are played short; the beats of the
@@ -558,15 +562,31 @@ function build(tid, sid, opt) {
     for (let i = 1; i < out.length; i++) { const n = out[i], pv = out[i - 1];
       if (n.k != 'tune' || Math.abs(n.t / W - Math.round(n.t / W)) > 1e-6 || n.t - push - pv.t < Q - 1e-6 || P() >= pushP) continue;
       n.t = r4(n.t - push); n.d = r4(n.d + push); n.v = .97; pv.d = r4(Math.min(pv.d, n.t - pv.t)); }
-    // jazz ornaments, more in the funk and jazz styles: a grace note from a half step below, an enclosure (the scale
-    // note above, then the half step below, then the target), or a mordent that flicks up to the next scale note
-    const orn = s.orn ?? ({ funk: .35, latin: .25, hiphop: .2, house: .15, dnb: .15, rock: .15 }[s.genre] || .1), extra = [];
-    for (let i = 1; i < out.length; i++) { const n = out[i], pv = out[i - 1]; if (n.k != 'tune') continue;
-      const room = n.t - pv.t, r = P(), up = stepTo(n.p, 1, scAt(n.t));
-      if (r < orn * .45 && room >= 4 * g - 1e-6) { pv.d = r4(Math.min(pv.d, n.t - 2 * g - pv.t)); extra.push({ t: r4(n.t - 2 * g), d: r4(g * .8), p: up, v: .6, k: 'orn' }, { t: r4(n.t - g), d: r4(g * .8), p: n.p - 1, v: .66, k: 'orn' }); }
-      else if (r < orn && room >= 3 * g - 1e-6) { pv.d = r4(Math.min(pv.d, n.t - g - pv.t)); extra.push({ t: r4(n.t - g), d: r4(g * .7), p: s.genre == 'latin' ? up : n.p - 1, v: .62, k: 'orn' }); }
-      else if (r > 1 - orn * .5 && n.d >= Q * .7 && (out[i + 1] ? out[i + 1].t - n.t : n.d) >= 4 * g - 1e-6) { const rest = n.d - 2 * g;
-        n.d = r4(g * .8); extra.push({ t: r4(n.t + g), d: r4(g * .8), p: up, v: .7, k: 'orn' }, { t: r4(n.t + 2 * g), d: r4(Math.max(g * .8, rest)), p: n.p, v: .78, k: 'orn' }); } }
+    // ornaments, placed the way a player would: at most one every couple of bars, on notes that can carry one. A turn
+    // (upper, main, lower, main) at the tail of a long note, leading on to the next; a quick mordent on a repeated note;
+    // a grace note from the neighbouring scale step into a note reached by a leap; and a trill on the tune's last note.
+    // They run at about 60 ms a note whatever the tempo, softer than the tune, and the tune's own notes stay on the grid.
+    const bm = (s.bpm[0] + s.bpm[1]) / 2, gb = r4(Math.min(g * .5, .062 * bm / 60)), extra = [];
+    const orn = Math.min(.9, 1.6 * (s.orn ?? ({ funk: .35, latin: .3, hiphop: .25, house: .2, dnb: .2, rock: .2 }[s.genre] || .15)));
+    const O = (t_, d_, p, v) => extra.push({ t: r4(t_), d: r4(d_), p, v, k: 'orn' });
+    let lastBar = -9;
+    for (let i = 0; i < out.length; i++) { const n = out[i], pv = out[i - 1], nx = out[i + 1]; if (n.k != 'tune' && n.k != 'chop') continue;
+      const bar = Math.floor(n.t / W + 1e-6); if (nx && bar - lastBar < 2) continue;
+      const span = (nx ? nx.t : n.t + n.d) - n.t, up = stepTo(n.p, 1, scAt(n.t)), dn = stepTo(n.p, -1, scAt(n.t)), r = P(); let done = false;
+      if (!nx && n.d >= Q) { // a trill that settles on the last note
+        const k = Math.max(4, Math.floor(n.d * .4 / gb) & ~1), d0 = n.d; n.d = r4(gb * .9);
+        for (let j = 1; j < k; j++) O(n.t + j * gb, gb * .9, j % 2 ? up : n.p, .5 + .04 * (j % 2));
+        O(n.t + k * gb, d0 - k * gb, n.p, .8); done = true;
+      } else if (nx && span >= 1.5 * Q - 1e-6 && nx.p != n.p && r < orn) { // a turn into the next note
+        const st = nx.t - 4 * gb; n.d = r4(Math.min(n.d, st - n.t - gb * .2));
+        [up, n.p, dn, n.p].forEach((p, j) => O(st + j * gb, gb * .9, p, .5 + .05 * j)); done = true;
+      } else if (pv && pv.p == n.p && span >= Q - 1e-6 && n.d >= 4 * gb && r < orn) { // a mordent on a repeated note
+        const d0 = n.d; n.d = r4(gb * .9); O(n.t + gb, gb * .9, up, .62); O(n.t + 2 * gb, d0 - 2 * gb, n.p, n.v * .92); done = true;
+      } else if (pv && Math.abs(n.p - pv.p) >= 3 && Math.abs(n.t / Q - Math.round(n.t / Q)) < 1e-6 && n.t - pv.t >= Q * .5 - 1e-6 && r < orn * .8) { // a grace note into a leap
+        pv.d = r4(Math.min(pv.d, n.t - gb - pv.t)); O(n.t - gb, gb * .9, n.p > pv.p ? dn : up, .52); done = true;
+      }
+      if (done) lastBar = bar;
+    }
     out.push(...extra); out.sort((a, b) => a.t - b.t);
     melN = out; }
   // colour notes rub against the tune: drop a 7th or 9th that sits a half step from a tune note in the same chord
@@ -580,9 +600,10 @@ function build(tid, sid, opt) {
   const isStrong = i => strongSet.has(i % spBar);
 
   // sections: the intro, then the tune in parts of up to 16 bars (cut where the tune's bar groups end)
-  const tuneEnd = introBars + tuneBars, cuts = [0, introBars]; { const melBars = tuneBars, groups = F.h, per = Math.max(groups, Math.floor(16 / groups) * groups);
-    let n = Math.ceil(melBars / per); while (n > (soloBars ? 6 : 7)) n--; const each = Math.ceil(melBars / n / groups) * groups;
-    for (let b = introBars + each; b < tuneEnd; b += each) cuts.push(b); cuts.push(tuneEnd); if (soloBars) cuts.push(bars); }
+  const tuneEnd = soloAt, cuts = [0, introBars]; { for (let b = introBars + each; b < tuneEnd; b += each) cuts.push(b); cuts.push(tuneEnd); if (soloBars) cuts.push(headAt, bars); }
+  // how much is going on in each section: the first time through the tune is lighter, the solo and head out are the fullest
+  const energy = si => si == 0 ? 0 : si == 1 && cuts.length > 3 ? 1 : cuts[si] >= soloAt ? 3 : 2;
+  const breakBar = soloBars ? headAt - 1 : -1, lastBar_ = bars - 1;
   const secOf = bar => { for (let i = cuts.length - 2; i >= 0; i--) if (bar >= cuts[i]) return i; return 0; };
 
   // ---------- the solo: phrases of call and response over the tune's chords, made fresh from the tune and style (the
@@ -630,10 +651,20 @@ function build(tid, sid, opt) {
   const melLane = s.mel.on == 'bass' ? 'bass' : 'lead';
   lanes[melLane].inst = melSnd; lanes[melLane].vol = s.mel.vol;
 
+  // a harmony line under the tune: the nearest chord tone a third to a sixth below, else the scale step a third below
+  const harm = (t_, d_, p, v) => { if (s.mel.on == 'bass') return; const ch = chAt[stepOf(t_)]; let h = null; for (let x = p - 3; x >= p - 9; x--) if (ch.base.includes(pcOf(x))) { h = x; break; }
+    if (h == null) { h = p - 3; while (!ch.sc.includes(pcOf(h)) && h > p - 5) h--; }
+    lanes[melLane].notes.push({ t: r4(t_), d: r4(d_), p: h, v: jit(Math.min(.8, v * .72), .04), orn: 1 }); };
   // the tune, moved by octaves into the sound's best range
   { let best = 0, bc = 1e9; for (let k = -4; k <= 4; k++) { const sh = 12 * k; let c = 0; for (const n of melN) { const p = n.p + sh; if (p < s.mel.lo) c += s.mel.lo - p; if (p > s.mel.hi) c += p - s.mel.hi; } c += Math.abs(k) * .01; if (c < bc) { bc = c; best = sh; } }
-    for (const n of melN) { lanes[melLane].notes.push({ t: n.t, d: r4(Math.max(.05, n.d * (s.mel.on == 'bass' ? .8 : 1))), p: n.p + best, v: jit(n.v, .04) }); }
-    if (soloBars) for (const n of solo(melN.map(x => x.p + best))) lanes[melLane].notes.push(Object.assign(n, { v: jit(n.v, .04) })); }
+    for (const n of melN) { lanes[melLane].notes.push(Object.assign({ t: n.t, d: r4(Math.max(.03, n.d * (s.mel.on == 'bass' ? .8 : 1))), p: n.p + best, v: jit(n.v, .04) }, n.k == 'orn' ? { orn: 1 } : {})); }
+    if (soloBars) for (const n of solo(melN.map(x => x.p + best))) lanes[melLane].notes.push(Object.assign(n, { v: jit(n.v, .04) }));
+    if (headBars) { const a = introBars * BW, z = (introBars + headBars) * BW, sh = (headAt - introBars) * BW;
+      for (const n of melN) { if (n.t < a - 1e-6 || n.t >= z - 1e-6) continue; const t_ = r4(n.t + sh), p = n.p + best;
+        lanes[melLane].notes.push(Object.assign({ t: t_, d: r4(Math.min(n.d, z + sh - t_)), p, v: jit(Math.min(1.05, n.v * 1.04), .04) }, n.k == 'orn' ? { orn: 1 } : {}));
+        if (n.k != 'orn' && n.d >= 1.5 * dt) harm(t_, Math.min(n.d, z + sh - t_), p, n.v); } }
+    // later times through the tune get the harmony too, so the arrangement keeps building
+    if (cuts.length > 4) for (const n of melN) { const b = Math.floor(n.t / BW + 1e-6), si = secOf(b); if (si > 1 && energy(si) == 2 && n.k != 'orn' && n.d >= 1.5 * dt) harm(n.t, n.d, n.p + best, n.v); } }
 
   // drums
   const hits = [], rows = [], kmap = {};
@@ -646,10 +677,16 @@ function build(tid, sid, opt) {
   for (let b = 0; b < bars; b++) {
     const si = secOf(b), intro = b < introBars, build_ = s.build && si == 1 && b < cuts[2] - (cuts[2] - cuts[1]) / 2;
     let pat = s.drums[(secVar[si] + ((b - cuts[si]) % 4 == 3 && chance(.4) ? 1 : 0)) % s.drums.length];
-    if (fills.has(b) && !intro && chance(.85)) pat = Object.assign({}, pat, s.fill);
+    const en = energy(si);
+    if (((fills.has(b) && chance(.85)) || (en == 3 && (b - cuts[si]) % 4 == 3 && chance(.5))) && !intro) pat = Object.assign({}, pat, s.fill);
+    if (b == breakBar || b == lastBar_) { // a stop before the head out, and a last hit to end on
+      if (kmap.kick) hit(b * spBar, kmap.kick, 1); if (b == lastBar_ && kmap.crash) hit(b * spBar, kmap.crash, .9);
+      if (b == breakBar && (kmap.snare || kmap.clap)) for (let i = spBar - 2; i < spBar; i++) hit(b * spBar + i, kmap.snare || kmap.clap, .7 + .15 * (i - spBar + 2));
+      continue; }
     for (const role in pat) {
       if (intro && !(PADROLES.includes(role) || (b == introBars - 1 && role == 'kick' && chance(.5)))) continue;
       if (build_ && !['kick', 'hat', 'shaker', 'open'].includes(role)) continue;
+      if (en == 1 && ['ghost', 'open', 'ride', 'tamb', 'cowbell'].includes(role)) continue;
       const k = kmap[role]; if (!k) continue; const str = pat[role];
       for (let i = 0; i < spBar && i < str.length; i++) { const c = str[i]; if (!VEL[c]) continue;
         if ((role == 'hat' || role == 'shaker') && c != 'X' && chance(.05)) continue;
@@ -727,6 +764,11 @@ function build(tid, sid, opt) {
     for (const ev of runs(str)) { if (ev.i < introBars * spBar) continue; const sg = segAt[ev.i], vc = voice(sg, 70);
       for (const p of vc) lanes.lead.notes.push({ t: r4(ev.i * dt), d: r4(dt * 1.4), p, v: jit(.72, .05) }); } }
 
+  // the band stops with the drums on the break, and holds the last chord to finish
+  for (const k of ['bass', 'piano', 'lead']) { if (k == melLane) continue;
+    const inB = (n, b) => n.t >= b * BW - 1e-6 && n.t < (b + 1) * BW - 1e-6, at0 = (n, b) => Math.abs(n.t - b * BW) < 1e-6;
+    lanes[k].notes = lanes[k].notes.filter(n => !((inB(n, breakBar) || inB(n, lastBar_)) && !(at0(n, breakBar) || at0(n, lastBar_))));
+    for (const n of lanes[k].notes) { if (at0(n, lastBar_)) n.d = r4(BW * .97); else if (at0(n, breakBar)) n.d = r4(Math.min(n.d, BW * .45)); } }
   // last pass through the makers' shared scale rule, so every maker judges notes the same way
   const tcOf = i => chAt[i].tc, o = { chordAt: x => tcOf(stepOf(x)), strong: x => isStrong(stepOf(x)) && Math.abs(x * s.spb - Math.round(x * s.spb)) < 1e-6, beat: 1 / dq * 1, style: 'funk', key: tonic, minor: minorK,
     next: x => { const i = stepOf(x), c = chAt[i]; for (let j = i + 1; j < N; j++) if (chAt[j] !== c) return { t: j * dt, c: chAt[j].tc }; return null; } };
@@ -736,9 +778,9 @@ function build(tid, sid, opt) {
   const ids = 'ABCDEFGH', W = spBar * dt;
   const cut = (arr, a, z) => arr.filter(x => x.t >= a * W - 1e-6 && x.t < z * W - 1e-6).map(x => Object.assign({}, x, { t: r4(x.t - a * W) }, x.d != null ? { d: r4(Math.min(x.d, z * W - x.t)) } : {}));
   const sec = []; for (let i = 0; i < cuts.length - 1; i++) { const a = cuts[i], z = cuts[i + 1];
-    sec.push({ id: ids[i], name: i == 0 ? 'Intro' : soloBars && i == cuts.length - 2 ? 'Solo' : cuts.length > (soloBars ? 4 : 3) ? 'Tune part ' + i : 'The tune', bars: z - a, hits: cut(hits, a, z), notes: { piano: cut(lanes.piano.notes, a, z), bass: cut(lanes.bass.notes, a, z), lead: cut(lanes.lead.notes, a, z) } }); }
+    sec.push({ id: ids[i], name: i == 0 ? 'Intro' : soloBars && a == headAt ? 'Head out' : soloBars && a == soloAt ? 'Solo' : cuts.length > (soloBars ? 5 : 3) ? 'Tune part ' + i : 'The tune', bars: z - a, hits: cut(hits, a, z), notes: { piano: cut(lanes.piano.notes, a, z), bass: cut(lanes.bass.notes, a, z), lead: cut(lanes.lead.notes, a, z) } }); }
   const S = { v: 1, bpm, num: s.num, den: s.den, group: s.group.slice(), spb: s.spb, swing: s.swing, bars: sec[0].bars, rev: s.rev ?? .25, click: false, drumVol: .9, lanes, drumRows: rows, hits: sec[0].hits,
-    sec, cur: 0, order: soloBars ? [...sec.map(x => x.id), sec[1].id] : sec.map(x => x.id), songPlay: true };
+    sec, cur: 0, order: sec.map(x => x.id), songPlay: true };
   for (const k in lanes) lanes[k].notes = sec[0].notes[k];
   // the part being practised goes out front
   const part = opt.part && opt.part != 'listen' ? partOf(s, opt.part) : null;
