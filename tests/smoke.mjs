@@ -931,6 +931,35 @@ try {
     await x.close();
   }
 
+  // Arranger: tracks sit out in chosen parts of the form, and an automation line moves a track's volume in Play song
+  {
+    const a = await ctx.newPage();
+    a.on('pageerror', e => errors.push('page error (arranger): ' + e.message));
+    await a.goto(url); await a.evaluate(() => localStorage.clear()); await a.reload();
+    await a.click('[data-go="demo"]'); await a.waitForSelector('#studio', { state: 'visible' });
+    await a.click('#secAdd');
+    await a.click('#tabs button[data-t="song"]');
+    await a.click('#aaba');
+    check((await a.$$eval('#arr [data-clip]', b => b.length)) === 16 && (await a.$$eval('#arr .ahd', h => h.map(x => x.textContent).join(' '))) === 'A A B A', 'the arrangement shows four tracks across A A B A');
+    await a.click('#arr [data-clip="0"][data-tr="d"]');
+    await a.click('#arr [data-clip="2"][data-tr="b"]');
+    await a.click('#pmode button[data-m="1"]');
+    const ar = await a.evaluate(() => { const S = cadenceCore.song(), ev = cadenceCore.events(), B = S.sec[0].bars * S.num;
+      return { om: S.omute, drumsIn1: ev.filter(e => e.f == 'd' && e.t < B).length, drumsIn2: ev.filter(e => e.f == 'd' && e.t >= B && e.t < 2 * B).length, bassIn3: ev.filter(e => e.k == 'bass' && e.t >= 2 * B && e.t < 3 * B).length, bassIn4: ev.filter(e => e.k == 'bass' && e.t >= 3 * B).length }; });
+    check(ar.om.join() === 'd,,b,' && ar.drumsIn1 === 0 && ar.drumsIn2 > 0 && ar.bassIn3 === 0 && ar.bassIn4 > 0, 'no drums in the first A and no bass in B, and the rest plays: ' + JSON.stringify(ar));
+    await a.selectOption('#autoK', 'bass'); await a.selectOption('#autoX', 'vol'); await a.click('#autoAdd');
+    await a.locator('.alane').first().tap({ position: { x: 2, y: 54 } });
+    check(await a.evaluate(() => JSON.stringify(cadenceCore.song().auto)) === '[{"k":"bass","x":"vol","pts":[[0,0]]}]', 'tapping the lane bottom at the start sets the bass volume line to silent');
+    await a.click('#play'); await a.waitForTimeout(700);
+    const g1 = await a.evaluate(() => cadenceCore.bus.bass.gain.value);
+    await a.click('#play'); await a.waitForTimeout(100);
+    const g2 = await a.evaluate(() => cadenceCore.bus.bass.gain.value);
+    check(g1 < 0.05 && g2 > 0.8, `the automation turns the bass down in Play song (${g1.toFixed(2)}) and Stop puts it back (${g2.toFixed(2)})`);
+    await a.click('#tabs button[data-t="setup"]'); await a.click('#copy'); await a.click('#load2'); await a.waitForTimeout(300);
+    check(await a.evaluate(() => { const S = cadenceCore.song(); return S.omute.join() === 'd,,b,' && S.auto.length === 1; }), 'the arrangement and automation survive copy and paste');
+    await a.close();
+  }
+
   // Desktop: Clear track still sits beside the track title
   const desk = await browser.newContext({ viewport: { width: 1280, height: 800 } });
   const dp = await desk.newPage();

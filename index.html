@@ -104,6 +104,11 @@ input[type=range]{accent-color:var(--emb);width:130px;height:32px}
 textarea{width:100%;min-height:90px;border:1.5px solid rgba(245,219,174,.35);border-radius:6px;background:#022f2d;color:var(--bone);font:13px/1.4 ui-monospace,monospace;padding:8px}
 .fx,.chords{margin-top:14px}.fxin{padding:0 12px 10px}.fxin .hint{margin-top:0;padding:0}
 .hum{margin-top:18px;padding-top:14px;border-top:1.5px dashed rgba(245,219,174,.25)}
+.arr{overflow-x:auto;border:1.5px solid var(--line);border-radius:8px;background:rgba(0,0,0,.2);padding:6px 0}
+.arow{display:flex;align-items:center;min-height:40px}.arow .alab{position:sticky;left:0;z-index:2;flex:none;width:86px;padding:0 6px;background:#022f2d;font-weight:700;font-size:14px;align-self:stretch;display:flex;align-items:center;gap:4px;line-height:1.1}
+.acells{position:relative;height:40px;flex:none}.ahead .acells{height:24px}.ahd{position:absolute;top:0;height:24px;border-left:1.5px solid rgba(245,219,174,.35);padding-left:4px;font-weight:700;color:var(--fl)}.ahd.now{background:rgba(242,200,104,.25)}
+.clip{position:absolute;top:4px;height:32px;border-radius:5px;border:1.5px solid var(--c);background:transparent;padding:0;min-width:10px}.clip.on{background:var(--c)}.clip.empty{border-style:dashed;opacity:.55}.clip.on.empty{background:transparent}
+.alane{display:block;flex:none;height:56px;touch-action:manipulation}.arow .x{min-width:32px;min-height:32px;border:0;background:none;color:var(--bone);font-size:18px}
 .groove{margin-top:18px;padding-top:14px;border-top:1.5px dashed rgba(245,219,174,.25)}
 .k808{margin-top:18px;padding-top:14px;border-top:1.5px dashed rgba(245,219,174,.25)}
 .dials{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:6px 16px;margin-bottom:10px}
@@ -697,12 +702,12 @@ let playing=false,t0=0,cursor=0;
 function events(){const ev=[];let T=0;
  const fl=feelAmt()>0;
  for(const d of playSecs()){const B=d.bars*S.num;
-  for(const k in LANES){const L=S.lanes[k];if(L.mute)continue;const a=d.notes[k].filter(n=>n.t<B-1e-6);
+  for(const k in LANES){const L=S.lanes[k];if(L.mute||d.out&&d.out.includes(k[0]))continue;const a=d.notes[k].filter(n=>n.t<B-1e-6);
    if(fl)a.sort((x,y)=>x.t-y.t||x.p-y.p); // chord notes roll up from the bottom, like fingers
    let rk=0,pt=-1;for(const n of a){rk=Math.abs(n.t-pt)<1e-6?rk+1:0;pt=n.t;ev.push({t:T+n.t,f:'n',k,n,r:k,o:n.o||0,rk})}}
-  for(const h of d.hits)if(h.t<B-1e-6&&S.drumRows.includes(h.k))ev.push({t:T+h.t,f:'d',h,r:drole(h.k),o:h.o||0,rk:0});
+  if(!(d.out&&d.out.includes('d')))for(const h of d.hits)if(h.t<B-1e-6&&S.drumRows.includes(h.k))ev.push({t:T+h.t,f:'d',h,r:drole(h.k),o:h.o||0,rk:0});
   // polyrhythm: n hits spread evenly over every bar of a row, off the grid and never swung
-  if(S.poly)for(const k in S.poly)if(S.drumRows.includes(k)){const n=S.poly[k];for(let b=0;b<d.bars;b++)for(let j=0;j<n;j++)ev.push({t:T+b*S.num+j*S.num/n,f:'d',h:{k,v:j?72:94},r:drole(k),o:0,rk:0,nw:1})}
+  if(S.poly&&!(d.out&&d.out.includes('d')))for(const k in S.poly)if(S.drumRows.includes(k)){const n=S.poly[k];for(let b=0;b<d.bars;b++)for(let j=0;j<n;j++)ev.push({t:T+b*S.num+j*S.num/n,f:'d',h:{k,v:j?72:94},r:drole(k),o:0,rk:0,nw:1})}
   T+=B}
  if(S.click&&!bouncing){const gs=new Set();let a=0;for(const g of S.group){gs.add(a);a+=g}for(let b=0;b<T;b++){const ib=b%S.num;ev.push({t:b,f:'c',acc:ib==0?2:gs.has(ib)?1:0})}}
  return ev}
@@ -718,6 +723,7 @@ function tick(){if(!playing)return;const end=Math.min(ctx.currentTime+.15,playUn
    if(w>=cursor&&w<end){
    if(e.f=='n'){const d=(warp(e.t+e.n.d)-warp(e.t))*sb*.98;playNote(S.lanes[e.k].inst,e.n.p,w,d,v,bus[e.k])}
    else if(e.f=='d'){playDrum(e.h.k,w,v);if(e.r=='kick')duck(w)}else clickAt(w,e.acc)}}k++}
+ autoRun();
  cursor=end;if(ctx.currentTime>=t0){const p=pos();if(p<lastP){passes++;ST.loops++}lastP=p}if(Date.now()-lastCk>1000){lastCk=Date.now();checkAwards()}}
 let timer,passes=0,lastP=0,lastCk=0,playUntil=Infinity,bouncing=null;
 const AWARDS=[['first-spark','First spark','Press Play for the first time'],['night-owl','Night owl','Play between 11 pm and 4 am'],['odd-meter','Odd meter','Play in 7, 9, 11, 13 or 15'],['tempo-climber','Tempo climber','Play at 220 bpm or faster'],['ten-in-a-row','Ten in a row','Let the loop run ten times without stopping'],['first-week','First week','Play on seven different days'],['ten-sessions','Ten sessions','Play ten separate sessions'],['hundred-club','Hundred club','Play the loop a hundred times in all'],['comeback','Comeback','Come back and play after a week or more away'],['streak-3','3 day streak','Play three days in a row'],['streak-7','7 day streak','Play seven days in a row'],['streak-30','30 day streak','Play thirty days in a row'],['streak-100','100 day streak','Play a hundred days in a row']];
@@ -741,7 +747,7 @@ function checkAwards(){award('first-spark');const h=new Date().getHours();if(h>=
  if(S.num>=7&&S.num%2)award('odd-meter');if(S.bpm>=220)award('tempo-climber');if(passes>=10)award('ten-in-a-row');if(ST.days.length>=7)award('first-week');if(ST.sessions>=10)award('ten-sessions');if(ST.loops>=100)award('hundred-club');for(const n of [3,7,30,100])if(ST.streak>=n)award('streak-'+n);if(playing){ST.last=Date.now();saveST()}}
 function awardsHTML(){return `<div id="awards"><h2 style="margin-top:18px">Badges</h2><p class="hint">${AWARDS.filter(a=>GOT[a[0]]).length} of ${AWARDS.length} earned. Badges are kept on this device.</p><ul class="awards">${AWARDS.map(([k,n,d])=>`<li class="${GOT[k]?'got':''}"><img src="art/achievements/${k}.webp" alt="" onerror="this.remove()"><b>${n}</b>${d}</li>`).join('')}</ul></div>`}
 function start(delay){unlock();if(playing)return;if(!isReady())ready();playUntil=Infinity;playing=true;t0=ctx.currentTime+.08+(delay||0);cursor=t0;passes=0;lastP=0;tick();timer=setInterval(tick,25);setPlayIco();anim();startStats();checkAwards()}
-function stop(){recStop();playing=false;clearInterval(timer);setPlayIco();$('#blaze').style.transform='';for(const h of document.querySelectorAll('.head'))h.style.transform='translateX(-10px)';markNow(-1)}
+function stop(){recStop();playing=false;if(autoOn){autoOn=false;setBus()}clearInterval(timer);setPlayIco();$('#blaze').style.transform='';for(const h of document.querySelectorAll('.head'))h.style.transform='translateX(-10px)';markNow(-1)}
 function setPlayIco(){$('#playIco').innerHTML=playing?'<rect x="6" y="5" width="12" height="14" rx="1" fill="#012a28"/>':'<path d="M7 4l14 8-14 8z" fill="#012a28"/>';$('#play').setAttribute('aria-label',playing?'Stop':'Play')}
 function pos(){const L=plen()*spBeat();return(((ctx.currentTime-t0)%L)+L)%L/spBeat()}
 let lastTouch=0;const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -908,6 +914,45 @@ function chordWire(k){if(!$('#chordBox'))return;
  $('#chOn').onclick=()=>{CT.on=!CT.on;view()};
  $('#chT').onchange=e=>{CT.ch=e.target.value;CT.on=true;view()};
  $('#chV').onchange=e=>{CT.vo=e.target.value;CT.on=true;view()}}
+// ---------- arranger: the form as a timeline, one row per track, plus automation lanes drawn over the song
+// S.auto = [{k: track, x: 'vol'|'flt'|'rev'|'dly', pts: [[beat in the song, 0-1], ...]}], played in Play song
+const ATR=[['drums','Drums','d','#f5dbae'],['piano','Piano','p',LANES.piano.col],['bass','Bass','b',LANES.bass.col],['lead','Lead','l',LANES.lead.col]];
+const AUTOX=[['vol','Volume'],['flt','Filter'],['rev','Reverb'],['dly','Delay']];
+const APX=6; // pixels per beat on the timeline
+let autoOn=false;
+function autoVal(pts,b){if(!pts.length)return null;if(b<=pts[0][0])return pts[0][1];for(let i=1;i<pts.length;i++)if(b<=pts[i][0]){const[a,va]=pts[i-1],[z,vz]=pts[i];return z>a?va+(vz-va)*(b-a)/(z-a):vz}return pts[pts.length-1][1]}
+// every tick while the song plays: move each automated setting to where its line is now
+function autoRun(){if(!S.songPlay||!S.auto||!S.auto.length)return;const b=pos(),now=ctx.currentTime;autoOn=true;
+ for(const A of S.auto){const v=autoVal(A.pts,b);if(v==null)continue;const n=FXN[A.k],F=fxOf(A.k);
+  if(A.x=='vol'){const base=A.k=='drums'?(S.drumMute?0:S.drumVol??1):(S.lanes[A.k].mute?0:S.lanes[A.k].vol);bus[A.k].gain.setTargetAtTime(base*v,now,.03)}
+  else if(A.x=='flt'){const f=v*2-1;n.flt.type=f>0?'highpass':'lowpass';n.flt.frequency.setTargetAtTime(Math.abs(f)<.02?20000:fltHz(f),now,.03)}
+  else if(A.x=='rev')n.rsend.gain.setTargetAtTime(v*.9,now,.03);
+  else if(A.x=='dly')n.dsend.gain.setTargetAtTime(v*.8,now,.03)}}
+function slotBeats(){return S.order.map(id=>{const i=secIx(id);return(i==S.cur?S.bars:S.sec[i].bars)*S.num})}
+function arrHTML(){const sb=slotBeats(),W=sb.reduce((a,b)=>a+b,0)*APX,om=omPad();let x=0;
+ const head=S.order.map((id,oi)=>{const w=sb[oi]*APX,h=`<span class="ahd" data-oi="${oi}" style="left:${x}px;width:${w}px">${id}</span>`;x+=w;return h}).join('');
+ const rows=ATR.map(([k,n,c,col])=>{let x=0;return `<div class="arow"><span class="alab">${n}</span><div class="acells" style="width:${W}px">${S.order.map((id,oi)=>{const w=sb[oi]*APX,i=secIx(id),d=secD(i),has=k=='drums'?d.hits.length>0||!!(S.poly&&Object.keys(S.poly).length):d.notes[k].length>0,on=!om[oi].includes(c);
+  const b=`<button class="clip${on?' on':''}${has?'':' empty'}" data-clip="${oi}" data-tr="${c}" style="left:${x}px;width:${w-2}px;--c:${col}" aria-pressed="${on}" aria-label="${n} in ${id}, number ${oi+1} in the form: ${on?'playing':'sitting out'}${has?'':' (nothing written)'}"></button>`;x+=w;return b}).join('')}</div></div>`}).join('');
+ const lanes=(S.auto||[]).map((A,ai)=>`<div class="arow"><span class="alab">${ATR.find(t=>t[0]==A.k)[1]} ${AUTOX.find(t=>t[0]==A.x)[1].toLowerCase()}<button class="x" data-rmauto="${ai}" aria-label="Remove this automation lane">×</button></span><canvas class="alane" data-ai="${ai}" width="${W}" height="56" style="width:${W}px" aria-label="Automation line. Tap to add a point, tap a point to remove it."></canvas></div>`).join('');
+ return `<h3>Arrangement</h3><p class="hint">Each block is one track in one part of the form. Tap a block to make that track sit out there, such as no drums in the first A, or the bass only in the bridge. Automation lines move a track's volume, filter, reverb or delay across the song: tap a lane to add a point, tap a point to take it away. They play in Play song.</p>
+ <div class="arr" id="arr"><div class="arow ahead"><span class="alab"></span><div class="acells" style="width:${W}px">${head}</div></div>${rows}${lanes}</div>
+ <div class="row" style="margin-top:8px"><label>Automate <select id="autoK">${ATR.map(([k,n])=>`<option value="${k}">${n}</option>`).join('')}</select></label><select id="autoX" aria-label="Setting to automate">${AUTOX.map(([x,n])=>`<option value="${x}">${n}</option>`).join('')}</select><button class="btn mus" id="autoAdd">Add lane</button></div>`}
+function arrWire(P){if(!$('#arr'))return;const say=t=>{const e=$('#sgmsg');if(e)e.textContent=t};
+ for(const b of P.querySelectorAll('[data-clip]'))b.onclick=()=>{const oi=+b.dataset.clip,c=b.dataset.tr,om=omPad();snap();om[oi]=om[oi].includes(c)?om[oi].replace(c,''):om[oi]+c;S.omute=om;changed();
+  const on=!om[oi].includes(c);b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);b.setAttribute('aria-label',b.getAttribute('aria-label').replace(/playing|sitting out/,on?'playing':'sitting out'));if(!S.songPlay)say('Tap Play song to hear the arrangement.')};
+ $('#autoAdd').onclick=()=>{const k=$('#autoK').value,x=$('#autoX').value;S.auto=S.auto||[];if(S.auto.some(A=>A.k==k&&A.x==x)){say('That lane is already there.');return}if(S.auto.length>=8){say('Eight automation lanes is the most.');return}
+  snap();const F=fxOf(k),start=x=='vol'?1:x=='flt'?(F.flt+1)/2:x=='rev'?F.rev:F.dly;S.auto.push({k,x,pts:[[0,Math.round(start*100)/100]]});changed();view();if(!S.songPlay)say('Automation plays in Play song.')};
+ for(const b of P.querySelectorAll('[data-rmauto]'))b.onclick=()=>{snap();S.auto.splice(+b.dataset.rmauto,1);if(!S.auto.length)delete S.auto;changed();if(!playing)setBus();view()};
+ const tot=slotBeats().reduce((a,b)=>a+b,0);
+ for(const c of P.querySelectorAll('.alane')){const A=S.auto[+c.dataset.ai],H=56;
+  const draw=()=>{const x=c.getContext('2d'),W=c.width;x.clearRect(0,0,W,H);x.fillStyle='rgba(0,0,0,.25)';x.fillRect(0,0,W,H);
+   let a=0;x.strokeStyle='rgba(245,219,174,.25)';for(const b of slotBeats()){a+=b;x.beginPath();x.moveTo(a*APX+.5,0);x.lineTo(a*APX+.5,H);x.stroke()}
+   const col=ATR.find(t=>t[0]==A.k)[3],Y=v=>H-4-v*(H-8);x.strokeStyle=col;x.lineWidth=2;x.beginPath();x.moveTo(0,Y(autoVal(A.pts,0)));for(const[b,v] of A.pts)x.lineTo(b*APX,Y(v));x.lineTo(W,Y(A.pts.length?A.pts[A.pts.length-1][1]:0));x.stroke();
+   x.fillStyle=col;for(const[b,v] of A.pts){x.beginPath();x.arc(b*APX,Y(v),5,0,7);x.fill()}};
+  draw();
+  c.onpointerdown=e=>{const r=c.getBoundingClientRect(),px=e.clientX-r.left,py=e.clientY-r.top,b=Math.max(0,Math.min(tot,Math.round(px/APX))),v=Math.round(Math.max(0,Math.min(1,(H-4-py)/(H-8)))*100)/100;
+   snap();const i=A.pts.findIndex(([pb,pv])=>Math.abs(pb*APX-px)<12&&Math.abs(H-4-pv*(H-8)-py)<16);
+   if(i>=0&&A.pts.length>1)A.pts.splice(i,1);else{A.pts=A.pts.filter(p=>p[0]!=b);A.pts.push([b,v]);A.pts.sort((p,q)=>p[0]-q[0])}changed();draw()}}}
 // ---------- effects box under each track
 let fxOpen=false;
 const FXPRE=[['Clean',{}],['Warm',{flt:-.3,cmp:.3,rev:.15}],['Dub',{flt:-.2,dly:.45,dt:.75,fb:.55,rev:.25}],['Space',{rev:.6,dly:.2,dt:1,fb:.3}],['Lo-fi',{flt:-.55,cmp:.6,rev:.1}],['Pump',{sc:.7,cmp:.35}]];
@@ -1357,6 +1402,9 @@ function clean(n){oldIds(n);if(!n||typeof n!='object'||!n.lanes||typeof n.lanes!
  if(n.remix&&typeof n.remix=='object'&&typeof n.remix.tune=='string'&&typeof n.remix.style=='string')o.remix={tune:n.remix.tune.slice(0,24),style:n.remix.style.slice(0,24),seed:Number.isInteger(n.remix.seed)?n.remix.seed>>>0:1,part:typeof n.remix.part=='string'?n.remix.part.slice(0,12):'listen'};
  if(n.poly&&typeof n.poly=='object'){const p={};for(const k in n.poly)if(own(n.poly,k)&&okDrum(k)&&Number.isInteger(n.poly[k])&&n.poly[k]>=2&&n.poly[k]<=12)p[k]=n.poly[k];if(Object.keys(p).length)o.poly=p}
  if(n.key&&typeof n.key=='object'&&Number.isInteger(n.key.r)&&n.key.r>=0&&n.key.r<12&&own(SCALES,n.key.sc))o.key={r:n.key.r,sc:n.key.sc};
+ if(Array.isArray(n.auto)){const a=[];for(const L of n.auto.slice(0,8))if(L&&typeof L=='object'&&own(LANES,L.k)||L&&L.k=='drums'){if(!AUTOX.some(x=>x[0]==L.x)||!Array.isArray(L.pts))continue;
+   const pts=L.pts.filter(p=>Array.isArray(p)&&fin(p[0])&&fin(p[1])&&p[0]>=0).slice(0,64).map(p=>[Math.round(p[0]*4)/4,Math.round(clamp(p[1],0,1,1)*100)/100]).sort((a,b)=>a[0]-b[0]);
+   if(!a.some(y=>y.k==L.k&&y.x==L.x))a.push({k:L.k,x:L.x,pts})}if(a.length)o.auto=a}
  if(n.fx&&typeof n.fx=='object'){const fx={};for(const k of ['piano','bass','lead','drums']){const F=n.fx[k];if(!F||typeof F!='object')continue;
    const f={flt:clamp(F.flt,-1,1,0),cmp:clamp(F.cmp,0,1,0),rev:clamp(F.rev,0,1,0),dly:clamp(F.dly,0,1,0),dt:DTIMES.some(d=>d[0]===F.dt)?F.dt:FXD.dt,fb:clamp(F.fb,0,.85,FXD.fb),sc:k=='drums'?0:clamp(F.sc,0,1,0)};
    for(const x in f)f[x]=Math.round(f[x]*100)/100;fx[k]=f}if(Object.keys(fx).length)o.fx=fx}
@@ -1509,7 +1557,10 @@ function songify(s){const top={id:'A',name:'',bars:s.bars,notes:{},hits:s.hits};
  if(!sec.length)sec=[top];else{top.id=sec[cur].id;top.name=sec[cur].name;sec[cur]=top}
  for(const x of sec){x.name=typeof x.name=='string'?x.name.slice(0,20):'';x.bars=Number.isInteger(x.bars)&&x.bars>=1&&x.bars<=16?x.bars:4;
   if(!x.notes||typeof x.notes!='object')x.notes={};for(const k of ['piano','bass','lead'])if(!Array.isArray(x.notes[k]))x.notes[k]=[];if(!Array.isArray(x.hits))x.hits=[]}
- s.sec=sec;s.cur=cur;s.order=(Array.isArray(s.order)?s.order:[]).filter(i=>sec.some(x=>x.id===i)).slice(0,32);if(!s.order.length)s.order=sec.map(x=>x.id);
+ const om=Array.isArray(s.omute)&&Array.isArray(s.order)&&s.omute.length==s.order.length?s.omute:[],keep=[];
+ s.sec=sec;s.cur=cur;s.order=(Array.isArray(s.order)?s.order:[]).filter((i,oi)=>sec.some(x=>x.id===i)&&keep.push(om[oi])).slice(0,32);if(!s.order.length)s.order=sec.map(x=>x.id);
+ // arranger: which tracks sit out in each slot of the form, as letters d p b l (drums, piano, bass, lead)
+ s.omute=s.order.map((_,oi)=>typeof keep[oi]=='string'?[...new Set(keep[oi].replace(/[^dpbl]/g,''))].join(''):'');
  s.songPlay=!!s.songPlay;return s}
 // pattern from outside: check its sections the same way clean() checks the top-level pattern
 // a note's own lean off the grid, kept small
@@ -1518,12 +1569,12 @@ function songClean(o,n){
  const notes=a=>(Array.isArray(a)?a:[]).filter(x=>x&&fin(x.t)&&fin(x.d)&&fin(x.p)&&x.t>=0&&x.d>0).map(x=>lean({t:x.t,d:x.d,p:Math.round(clamp(x.p,0,127,60)),v:Math.round(clamp(x.v,1,127,85))},x));
  if(Array.isArray(n.sec)){o.sec=n.sec.slice(0,8).filter(x=>x&&typeof x=='object').map(x=>{const nt={};for(const k in LANES)nt[k]=notes(x.notes&&x.notes[k]);
   return{id:x.id,name:typeof x.name=='string'?x.name:'',bars:Math.round(clamp(x.bars,1,16,4)),notes:nt,hits:(Array.isArray(x.hits)?x.hits:[]).filter(h=>h&&fin(h.t)&&h.t>=0&&okDrum(h.k)).map(h=>lean({t:h.t,k:h.k,v:Math.round(clamp(h.v,1,127,70))},h))}});
-  o.cur=n.cur;o.order=Array.isArray(n.order)?n.order:[]}
+  o.cur=n.cur;o.order=Array.isArray(n.order)?n.order:[];if(Array.isArray(n.omute))o.omute=n.omute.slice(0,32)}
  o.songPlay=!!n.songPlay;return songify(o)}
 // section i as played: the one being edited comes from the live pattern
 function secD(i){if(i==S.cur){const notes={};for(const k in LANES)notes[k]=S.lanes[k].notes;return{id:S.sec[i].id,bars:S.bars,notes,hits:S.hits}}const x=S.sec[i];return{id:x.id,bars:x.bars,notes:x.notes,hits:x.hits}}
 const secIx=id=>S.sec.findIndex(x=>x.id==id);
-function playSecs(){return S.songPlay?S.order.map(id=>secD(secIx(id))).filter(d=>d.notes):[secD(S.cur)]}
+function playSecs(){return S.songPlay?S.order.map((id,oi)=>{const d=secD(secIx(id));d.out=S.omute&&S.omute[oi]||'';return d}).filter(d=>d.notes):[secD(S.cur)]}
 const songBeats=()=>playSecs().reduce((a,d)=>a+d.bars*S.num,0);
 const plen=()=>S.songPlay?songBeats():total();
 // where a play position (in beats) falls: which slot of the order, and the beat inside that section
@@ -1533,19 +1584,21 @@ function where(p){if(!S.songPlay)return{oi:-1,mine:true,local:p};let a=0;const L
 let nowOi=-2;
 function markNow(oi){if(oi===nowOi)return;nowOi=oi;const id=oi>=0?S.order[oi]:null;
  for(const b of document.querySelectorAll('#secbar [data-sec]'))b.classList.toggle('now',b.dataset.sec===id);
- for(const li of document.querySelectorAll('#form [data-oi]'))li.classList.toggle('now',+li.dataset.oi===oi)}
+ for(const li of document.querySelectorAll('#form [data-oi],#arr [data-oi]'))li.classList.toggle('now',+li.dataset.oi===oi)}
 // keep the section being edited written back into S.sec before the sections are changed
 function stash(){const x=S.sec[S.cur];x.bars=S.bars;x.hits=S.hits;x.notes={};for(const k in LANES)x.notes[k]=S.lanes[k].notes}
 function useSec(i){S.cur=i;const x=S.sec[i];S.bars=x.bars;S.hits=x.hits;for(const k in LANES)S.lanes[k].notes=x.notes[k]}
 function goSec(id){const i=secIx(id);if(i<0||i==S.cur)return;stash();retime(()=>useSec(i));changed();sync()}
 function newSec(copy){if(S.sec.length>=SIDS.length)return null;stash();const id=[...SIDS].find(c=>!S.sec.some(x=>x.id==c)),me=S.sec[S.cur];
  const x=copy?{id,name:'',bars:me.bars,notes:dup(me.notes),hits:dup(me.hits)}:{id,name:'',bars:me.bars,notes:{piano:[],bass:[],lead:[]},hits:[]};
- snap();retime(()=>{S.sec.push(x);if(S.order.length<32)S.order.push(id);useSec(S.sec.length-1)});changed();sync();return id}
+ snap();retime(()=>{S.sec.push(x);if(S.order.length<32){S.order.push(id);S.omute=omPad();S.omute[S.order.length-1]=''}useSec(S.sec.length-1)});changed();sync();return id}
+const omPad=()=>S.order.map((_,i)=>S.omute&&S.omute[i]||'');
 function delSec(id){const i=secIx(id);if(i<0||S.sec.length<2)return;stash();snap();
- retime(()=>{const curId=S.sec[S.cur].id;S.sec.splice(i,1);S.order=S.order.filter(x=>x!=id);if(!S.order.length)S.order=[S.sec[0].id];
+ retime(()=>{const curId=S.sec[S.cur].id,om=omPad();S.sec.splice(i,1);S.omute=om.filter((_,oi)=>S.order[oi]!=id);S.order=S.order.filter(x=>x!=id);if(!S.order.length){S.order=[S.sec[0].id];S.omute=['']}
   if(curId==id)useSec(0);else S.cur=secIx(curId)});changed();sync()}
-function setOrder(o){snap();retime(()=>{S.order=o.slice(0,32);if(!S.order.length)S.order=[S.sec[S.cur].id]});changed();if(tab=='song')view();secbar()}
-function setPlayMode(on){if(!!S.songPlay==on)return;retime(()=>S.songPlay=on);changed();secbar()}
+// o: the new form; om: which tracks sit out in each slot (left out, slots keep theirs by position and new ones play everything)
+function setOrder(o,om){const was=omPad();snap();retime(()=>{S.order=o.slice(0,32);if(!S.order.length)S.order=[S.sec[S.cur].id];S.omute=S.order.map((_,i)=>(om?om[i]:was[i])||'')});changed();if(tab=='song')view();secbar()}
+function setPlayMode(on){if(!!S.songPlay==on)return;if(!on&&autoOn){autoOn=false;setBus()}retime(()=>S.songPlay=on);changed();secbar()}
 const mmss=s=>Math.floor(s/60)+':'+String(Math.round(s%60)).padStart(2,'0');
 function secbar(){const el=$('#secbar');if(!el)return;nowOi=-2;const me=S.sec[S.cur];
  el.innerHTML=`<span class="lbl">Section</span><span class="secs">${S.sec.map(x=>`<button class="sec${x.id==me.id?' on':''}" data-sec="${x.id}" aria-pressed="${x.id==me.id}" aria-label="Edit section ${x.id}${x.name?' '+esc(x.name):''}">${x.id}${x.name?`<small>${esc(x.name)}</small>`:''}</button>`).join('')}${S.sec.length<SIDS.length?`<button class="sec add" id="secAdd" aria-label="New section, a copy of ${me.id}">+</button>`:''}</span>
@@ -1559,11 +1612,13 @@ function songView(P){const me=S.sec[S.cur],beats=S.order.reduce((a,id)=>{const i
  <p class="hint">${bars} bar${bars==1?'':'s'} · ${mmss(beats*spBeat())} at ${S.bpm} bpm</p>
  <div class="tools" style="margin-top:0;align-items:center"><span>Add to the end:</span>${S.sec.map(x=>`<button class="btn" data-addo="${x.id}" aria-label="Add ${x.id} to the end">${x.id}</button>`).join('')}${S.sec.length>=2?`<button class="btn mus" id="aaba">Make it ${S.sec[0].id} ${S.sec[0].id} ${S.sec[1].id} ${S.sec[0].id}</button>`:''}</div>
  <h3>Sections</h3><ul class="list secl">${S.sec.map((x,i)=>{const cur=i==S.cur,b=cur?S.bars:x.bars;return `<li${cur?' class="cur"':''}><span class="slet">${x.id}</span><input class="field" data-nm="${x.id}" value="${esc(x.name)}" maxlength="20" placeholder="Name, e.g. Bridge" aria-label="Name of section ${x.id}"><select data-bars="${x.id}" aria-label="Bars in section ${x.id}">${[1,2,3,4,6,8].map(n=>`<option value="${n}"${n==b?' selected':''}>${n} bar${n==1?'':'s'}</option>`).join('')}</select><span class="sbtns">${cur?'<button class="btn" disabled>Editing</button>':`<button class="btn mus" data-ed="${x.id}">Edit</button>`}${S.sec.length>1?`<button class="btn" data-del="${x.id}">Delete</button>`:''}</span></li>`}).join('')}</ul>
+ ${arrHTML()}
  <div class="tools">${S.sec.length<SIDS.length?`<button class="btn red" id="secCopy">Copy ${me.id} to a new section</button><button class="btn" id="secNew">New empty section</button>`:'<span class="hint">Eight sections is the most a song can have.</span>'}</div><div class="msg" id="sgmsg" role="status"></div>`;
  const say=t=>{const e=$('#sgmsg');if(e)e.textContent=t};
- for(const b of P.querySelectorAll('[data-rm]'))b.onclick=()=>{if(S.order.length<2){say('A song needs at least one section in its form.');return}const o=S.order.slice();o.splice(+b.dataset.rm,1);setOrder(o)};
+ for(const b of P.querySelectorAll('[data-rm]'))b.onclick=()=>{if(S.order.length<2){say('A song needs at least one section in its form.');return}const o=S.order.slice(),om=omPad();o.splice(+b.dataset.rm,1);om.splice(+b.dataset.rm,1);setOrder(o,om)};
  for(const b of P.querySelectorAll('[data-addo]'))b.onclick=()=>{if(S.order.length>=32){say('The form is full at 32 sections.');return}setOrder(S.order.concat(b.dataset.addo))};
- if($('#aaba'))$('#aaba').onclick=()=>{const a=S.sec[0].id,b=S.sec[1].id;setOrder([a,a,b,a])};
+ if($('#aaba'))$('#aaba').onclick=()=>{const a=S.sec[0].id,b=S.sec[1].id;setOrder([a,a,b,a],['','','',''])};
+ arrWire(P);
  for(const i of P.querySelectorAll('[data-nm]'))i.onchange=()=>{const x=S.sec[secIx(i.dataset.nm)];if(!x)return;snap();x.name=i.value.trim().slice(0,20);changed();secbar();view()};
  for(const sl of P.querySelectorAll('[data-bars]'))sl.onchange=()=>{const i=secIx(sl.dataset.bars);if(i<0)return;snap();retime(()=>{if(i==S.cur)S.bars=+sl.value;else S.sec[i].bars=+sl.value});changed();view()};
  for(const b of P.querySelectorAll('[data-ed]'))b.onclick=()=>goSec(b.dataset.ed);
