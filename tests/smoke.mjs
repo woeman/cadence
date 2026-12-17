@@ -281,21 +281,27 @@ try {
   });
   check(sweep.bad.length === 0, `${sweep.n} spawned grooves across 2/4 to 13/8 and every style sit on the grid` + (sweep.bad.length ? ': ' + sweep.bad.join('; ') : ''));
 
-  // Bass lick maker: from the title page, spawn a funk lick in 7/8, land on the Bass track with the why note, and respawn from the chip
+  // Bass only (the old bass lick maker, now a switch on the groove maker): spawn a funk line in 7/8, land on the Bass track
+  // with a closed "Why it works" dropdown, and respawn from the chip
   await page.click('#homeBtn');
-  await page.click('#home [data-go="licks"]');
-  await page.waitForSelector('#licks', { state: 'visible' });
-  const lfit = await page.evaluate(() => [...document.querySelectorAll('#licks button, #licks select')].filter(b => b.offsetParent).every(b => { const r = b.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth + 1; }) && document.documentElement.scrollWidth <= innerWidth);
-  check(lfit, 'every control on the bass lick screen fits a 390 px phone');
-  await page.click('#lMeters [data-n="7"][data-d="8"]');
+  check(!(await page.$('#home [data-go="licks"]')) && (await page.$$('#makers [data-go]')).length >= 1, 'the title page has no separate bass lick button');
+  await page.click('#home [data-go="groove"]');
+  await page.click('#gMode [data-v="bass"]');
+  await page.waitForSelector('#gLick', { state: 'visible' });
+  check(!(await page.isVisible('#gBand')) && (await page.textContent('#gGo')).includes('bass'), 'Bass only swaps the groove choices for the bass line choices');
+  const lfit = await page.evaluate(() => [...document.querySelectorAll('#groove button, #groove select')].filter(b => b.offsetParent).every(b => { const r = b.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth + 1; }) && document.documentElement.scrollWidth <= innerWidth);
+  check(lfit, 'every control on the Bass only screen fits a 390 px phone');
+  await page.click('#gMeters [data-n="7"][data-d="8"]');
   await page.click('#lStyles [data-s="funk"]');
   await page.selectOption('#lKey', '4');
-  await page.click('#lGo');
+  await page.click('#gGo');
   if (await page.isVisible('#modal')) await page.click('#mOk');
   await page.waitForSelector('#studio', { state: 'visible' });
   let ls = await page.evaluate(() => JSON.parse(localStorage.getItem('cadence.v1') || '{}'));
-  check((await page.textContent('#meterTxt')) === '7/8' && ls.lanes.bass.inst === 'bass' && ls.lanes.bass.notes.length > 3 && ls.hits.some(h => h.k === 'kick'), 'the lick maker spawns a 7/8 bass line with drums');
-  check(await page.isVisible('#why') && /root/.test(await page.textContent('#why')) && await page.evaluate(() => document.querySelector('#tabs [aria-selected="true"], #tabs .on')?.dataset.t) === 'bass', 'it opens on the Bass track with a "Why it works" note');
+  check((await page.textContent('#meterTxt')) === '7/8' && ls.lanes.bass.inst === 'bass' && ls.lanes.bass.notes.length > 3 && ls.hits.some(h => h.k === 'kick'), 'Bass only spawns a 7/8 bass line with drums');
+  check(await page.isVisible('#why summary') && !(await page.$eval('#why', d => d.open)) && !(await page.isVisible('#why p')) && await page.evaluate(() => document.querySelector('#tabs [aria-selected="true"], #tabs .on')?.dataset.t) === 'bass', 'it opens on the Bass track with "Why it works" as a closed dropdown');
+  await page.click('#why summary');
+  check(await page.isVisible('#why p') && /root/.test(await page.textContent('#why p')), 'tapping Why it works opens the note');
   check((await page.textContent('#grooveBtn')).includes('Lick'), 'the studio chip turns into ✦ Lick');
   const firstBass = JSON.stringify(ls.lanes.bass.notes);
   await page.click('#grooveBtn');
@@ -303,8 +309,16 @@ try {
   await page.waitForTimeout(400);
   ls = await page.evaluate(() => JSON.parse(localStorage.getItem('cadence.v1') || '{}'));
   check(JSON.stringify(ls.lanes.bass.notes) !== firstBass && ls.num === 7 && ls.den === 8, 'the Lick chip spawns a different lick in the same meter');
+  await page.click('#why summary');
   await page.click('#whyX');
   check(!(await page.isVisible('#why')), 'Hide takes the why note away');
+  const p4 = await ctx.newPage();
+  await p4.addInitScript(() => { if (!sessionStorage.getItem('seeded')) { sessionStorage.setItem('seeded', '1'); localStorage.setItem('cadence.maker', 'lick'); } });
+  await p4.goto(url);
+  await p4.click('#mainGo');
+  await p4.waitForSelector('#studio', { state: 'visible' });
+  check((await p4.textContent('#grooveBtn')).includes('Lick'), 'an old ✦ Lick choice still shows the Lick chip');
+  await p4.close();
   const lsweep = await page.evaluate(() => {
     const bad = []; let n = 0;
     for (const den of [4, 8]) for (let num = 2; num <= 15; num++) for (const style of ['any', 'funk', 'rock', 'soul', 'reggae', 'latin', 'walk']) for (const busy of [0, 1, 2]) {
@@ -324,6 +338,42 @@ try {
     return { n, bad: [...new Set(bad)].slice(0, 12) };
   });
   check(lsweep.bad.length === 0, `${lsweep.n} spawned licks across 2/4 to 15/8 and every groove sit on the grid, stay in bass range and lock the kick to the bass` + (lsweep.bad.length ? ': ' + lsweep.bad.join('; ') : ''));
+
+
+  // The scale rule: every note in its chord's scale, chord tones on the strong beats, and chromatic notes only where the
+  // style allows them (never in funk), as short approach notes a half step from the next note. The judge has its own tables.
+  const tight = await page.evaluate(() => {
+    const MODE = { m7: [0, 2, 3, 5, 7, 9, 10], m9: [0, 2, 3, 5, 7, 9, 10], m11: [0, 2, 3, 5, 7, 9, 10], m6: [0, 2, 3, 5, 7, 9, 10], d7: [0, 2, 4, 5, 7, 9, 10], d9: [0, 2, 4, 5, 7, 9, 10], d13: [0, 2, 4, 5, 7, 9, 10],
+      s9: [0, 2, 3, 4, 5, 7, 9, 10], b9: [0, 1, 3, 4, 5, 7, 8, 10], alt: [0, 1, 3, 4, 6, 8, 10], sus: [0, 2, 5, 7, 9, 10], M7: [0, 2, 4, 5, 7, 9, 11], M9: [0, 2, 4, 5, 7, 9, 11], six9: [0, 2, 4, 5, 7, 9, 11], h7: [0, 1, 3, 5, 6, 8, 10] };
+    const TONE = { m7: [0, 3, 7, 10], m9: [0, 3, 7, 10], m11: [0, 3, 7, 10], m6: [0, 3, 7, 9], d7: [0, 4, 7, 10], d9: [0, 4, 7, 10], d13: [0, 4, 7, 10], s9: [0, 4, 7, 10], b9: [0, 4, 7, 10], alt: [0, 4, 8, 10], sus: [0, 5, 7, 10], M7: [0, 4, 7, 11], M9: [0, 4, 7, 11], six9: [0, 4, 7, 9], h7: [0, 3, 6, 10] };
+    const pc = p => ((p % 12) + 12) % 12, NM = ['C', 'C#', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'Bb', 'B'];
+    // extra(c): notes a chord may borrow from its key (vi is Aeolian in a major key, a maj7 is Lydian in a minor key)
+    const judge = (notes, chords, len, strong, chrom, extra) => { const out = []; notes = notes.slice().sort((a, b) => a.t - b.t);
+      const at = t => { let c = chords[0]; for (const x of chords) if (x.t <= t + 1e-6) c = x; return c; };
+      const nx = t => { for (const x of chords) if (x.t > t + 1e-6) return x; return Object.assign({}, chords[0], { t: len }); };
+      const inS = (c, p) => MODE[c.q].concat(extra ? extra(c) : []).some(i => pc(c.pc + i) === pc(p)), inT = (c, p) => TONE[c.q].some(i => pc(c.pc + i) === pc(p));
+      notes.forEach((n, i) => { const c = at(n.t), u = nx(n.t), ant = u.t - n.t <= 1 + 1e-6 && n.t + n.d >= u.t - 1e-6, nn = notes[i + 1] || notes[0];
+        if (strong(n.t)) { if (!inT(c, n.p) && !(ant && inT(u, n.p))) out.push(`${NM[pc(n.p)]} on a strong beat over ${NM[c.pc]}${c.q}`); }
+        else if (!inS(c, n.p) && !(ant && inS(u, n.p)) && !(chrom && n.d <= 1 + 1e-6 && Math.abs(nn.p - n.p) === 1)) out.push(`${NM[pc(n.p)]} out of the scale over ${NM[c.pc]}${c.q}`); });
+      return out; };
+    const bad = [], per = {}; let n = 0, m = 0;
+    const meters = [[4, 4], [3, 4], [5, 4], [7, 4], [6, 8], [7, 8], [9, 8]];
+    for (const style of ['funk', 'rock', 'soul', 'reggae', 'latin', 'walk']) for (let key = 0; key < 12; key++) for (const chord of ['m7', 'd7', 'M7']) for (const changes of ['vamp', 'two', 'four']) for (const k of [0, 1]) {
+      const [num, den] = meters[(n + k) % meters.length], g = window.cadenceLick({ num, den, style, chord, changes, key, busy: n % 3, bars: [1, 2, 4][n % 3], drums: true, seed: n + 11 }); n++; per[style] = (per[style] || 0) + 1;
+      if (style === 'funk' && g.chrom) bad.push('funk lick allows chromatic notes');
+      const par = (key + { m7: 10, d7: 5, M7: 0 }[chord]) % 12, maj = [0, 2, 4, 5, 7, 9, 11].map(i => (par + i) % 12);
+      const extra = c => maj.map(x => pc(x - c.pc)).concat(chord === 'm7' && /^M/.test(c.q) ? [6] : []);
+      for (const e of judge(g.S.lanes.bass.notes, g.harm, g.len, g.strong, g.chrom, extra)) bad.push(`${style} lick in ${NM[key]} ${chord} ${changes} ${num}/${den}: ${e}`);
+    }
+    for (const style of ['funk', 'jazzfunk', 'latin', 'swing', 'soul', 'afro', 'neo']) for (let i = 0; i < 60; i++) {
+      const [num, den] = meters[i % meters.length], g = window.cadenceGroove({ num, den, style, feel: i % 3, bars: i % 2 ? 2 : 4, form: i % 5 ? 'loop' : 'aaba', tune: true, seed: i + 101 }); m++;
+      if (style === 'funk' && g.chrom) bad.push('funk groove allows chromatic notes');
+      g.S.sec.forEach((sec, j) => { for (const lane of ['bass', 'lead']) for (const e of judge(sec.notes[lane], g.harm[j], g.len, g.strong, g.chrom)) bad.push(`${style} groove ${lane} ${num}/${den}: ${e}`); });
+    }
+    return { n, m, per, bad: [...new Set(bad)].slice(0, 10), total: bad.length };
+  });
+  check(tight.total === 0, `${tight.n} bass licks (${Object.values(tight.per)[0]} per style, every key) and ${tight.m} grooves keep every note in the scale, chord tones on strong beats, no chromatic notes in funk` + (tight.total ? `: ${tight.total} wrong, e.g. ${tight.bad.join('; ')}` : ''));
+  check(await page.evaluate(() => typeof window.cadenceTight?.check === 'function' && typeof window.cadenceTight?.fix === 'function'), 'the scale rule is shared as window.cadenceTight');
 
   // Lessons: style builds, soloing practice and ear training
   await page.click('#homeBtn');
