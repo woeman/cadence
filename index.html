@@ -237,6 +237,8 @@ details.fine{margin:6px 0}details.fine summary{min-height:44px;display:flex;alig
 .snds button b{font-size:16px}.snds button small{color:var(--ash);font-size:13px}
 .snds button.on{border-color:var(--emb);background:#04403c;box-shadow:inset 4px 0 0 var(--emb)}
 .snds button.wait b::after{content:" · loading";font-weight:400;color:var(--ash)}
+.sheet .find{width:100%;box-sizing:border-box;min-height:44px;margin:0 0 8px;padding:8px 12px;border-radius:8px;border:1.5px solid rgba(245,219,174,.35);background:#022f2d;color:var(--bone);font:inherit;font-size:16px;flex:none}
+.fams.dim{opacity:.45}.snds .none{color:var(--ash);padding:10px 4px}
 </style>
 </head>
 <body>
@@ -1013,18 +1015,31 @@ function pickSound(k){const L=S.lanes[k];const old=$('#sheet');if(old)old.remove
  document.body.append(el);
  const fams=()=>FAMS.map(f=>[f[0],f[1]]).concat(Object.keys(USER).length?[['user','Your samples']]:[]);
  const list=f=>f=='user'?Object.keys(USER).map(id=>[id,USER[id].name,'Recorded on the Sampler tab']):Object.keys(INST).filter(id=>INST[id].f==f).map(id=>[id,INST[id].n,INST[id].d||'']);
- const draw=()=>{el.innerHTML=`<div class="sheetin"><div class="sheethead"><b>Sound for ${esc(LANES[k].name)}</b><button class="btn mus" id="shDone">Done</button></div>
-  <div class="fams" role="tablist" aria-label="Families">${fams().map(([f,n])=>`<button class="chip${f==pickFam?' on':''}" role="tab" aria-selected="${f==pickFam}" data-fam="${f}">${esc(n)}</button>`).join('')}</div>
-  <p class="hint">${playing?'Tap a sound and the loop carries on: the new sound takes over from the next note.':'Tap a sound to hear it in this song\'s key. It plays this track straight away.'}</p>
-  <ul class="snds">${list(pickFam).map(([id,n,d])=>`<li><button data-snd="${esc(id)}" aria-pressed="${id==L.inst}"${id==L.inst?' class="on"':''}><b>${esc(n)}</b><small>${esc(d)}</small></button></li>`).join('')}</ul></div>`;
-  $('#shDone').onclick=close;
-  for(const b of el.querySelectorAll('[data-fam]'))b.onclick=()=>{pickFam=b.dataset.fam;draw();const c=el.querySelector('.fams .on');if(c)c.scrollIntoView({inline:'center',block:'nearest'})};
-  for(const b of el.querySelectorAll('[data-snd]'))b.onclick=async()=>{const id=b.dataset.snd;unlock();if(L.inst!==id){snap();L.inst=id;changed()}
+ // search: every word must appear in the sound's name, its line or its family; results come from all families
+ let q='';const famName=f=>(FAMS.find(x=>x[0]==f)||[0,''])[1];
+ // sounds that match on their own name or line come first, and family-only matches show only when nothing else matches ("sax" is not the flute)
+ const found=()=>{const w=q.toLowerCase().split(/\s+/).filter(Boolean),all=w2=>h=>w2.every(x=>h.includes(x)),sc={};
+  for(const id in INST){const I=INST[id],n=I.n.toLowerCase(),d=n+' '+(I.d||'').toLowerCase();sc[id]=all(w)(n)?3:all(w)(d)?2:all(w)(d+' '+famName(I.f).toLowerCase())?1:0}
+  const ids=Object.keys(INST).filter(id=>sc[id]),top=ids.some(id=>sc[id]>1)?ids.filter(id=>sc[id]>1):ids;
+  return top.sort((x,y)=>sc[y]-sc[x]).map(id=>[id,INST[id].n,famName(INST[id].f)+' · '+(INST[id].d||'')])};
+ const items=()=>{const a=q.trim()?found():list(pickFam);return a.length?a.map(([id,n,d])=>`<li><button data-snd="${esc(id)}" aria-pressed="${id==L.inst}"${id==L.inst?' class="on"':''}><b>${esc(n)}</b><small>${esc(d)}</small></button></li>`).join(''):`<li class="none">No sound matches "${esc(q.trim())}". Try a shorter word, like sax, pad or bell.</li>`};
+ const hint=()=>q.trim()?`${found().length} sounds match.`:playing?'Tap a sound and the loop carries on: the new sound takes over from the next note.':'Tap a sound to hear it in this song\'s key. It plays this track straight away.';
+ const bind=()=>{for(const b of el.querySelectorAll('[data-snd]'))b.onclick=async()=>{const id=b.dataset.snd;unlock();if(L.inst!==id){snap();L.inst=id;changed()}
    for(const x of el.querySelectorAll('[data-snd]')){const on=x==b;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on)}
    const fs=instFiles(id).filter(u=>!BUF[u]);if(fs.length){b.classList.add('wait');await ensure(fs);b.classList.remove('wait')}
    if(L.inst!==id||playing)return;const t=ctx.currentTime+.03;PREVIEWS.push(preview(k).flatMap(x=>x[1]));for(const[o,ps] of preview(k))for(const p of ps)playNote(id,p,t+o,k=='piano'?1.1:.3,88,bus[k])}};
+ const refill=()=>{el.querySelector('.snds').innerHTML=items();el.querySelector('.hint').textContent=hint();el.querySelector('.fams').classList.toggle('dim',!!q.trim());el.querySelector('.snds').scrollTop=0;bind()};
+ const draw=()=>{el.innerHTML=`<div class="sheetin"><div class="sheethead"><b>Sound for ${esc(LANES[k].name)}</b><button class="btn mus" id="shDone">Done</button></div>
+  <input id="shFind" class="find" type="search" placeholder="Search ${Object.keys(INST).length} sounds" aria-label="Search sounds" autocomplete="off" value="${esc(q)}">
+  <div class="fams${q.trim()?' dim':''}" role="tablist" aria-label="Families">${fams().map(([f,n])=>`<button class="chip${f==pickFam?' on':''}" role="tab" aria-selected="${f==pickFam}" data-fam="${f}">${esc(n)}</button>`).join('')}</div>
+  <p class="hint">${hint()}</p>
+  <ul class="snds">${items()}</ul></div>`;
+  $('#shDone').onclick=close;
+  const fi=$('#shFind');fi.oninput=()=>{q=fi.value;refill()};
+  for(const b of el.querySelectorAll('[data-fam]'))b.onclick=()=>{pickFam=b.dataset.fam;q='';draw();const c=el.querySelector('.fams .on');if(c)c.scrollIntoView({inline:'center',block:'nearest'})};
+  bind()};
  const close=()=>{el.remove();document.removeEventListener('keydown',esc_);if(tab==k)view();const b=$('#inst');if(b)b.focus()};
- const esc_=e=>{if(e.key=='Escape')close()};document.addEventListener('keydown',esc_);
+ const esc_=e=>{if(e.key!='Escape')return;if(q.trim()){q='';const fi=$('#shFind');if(fi)fi.value='';refill();return}close()};document.addEventListener('keydown',esc_);
  el.onclick=e=>{if(e.target==el)close()};
  draw();const c=el.querySelector('.fams .on');if(c)c.scrollIntoView({inline:'center',block:'nearest'});const on=el.querySelector('.snds .on');if(on)on.scrollIntoView({block:'nearest'})}
 
