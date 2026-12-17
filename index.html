@@ -362,7 +362,15 @@ function demo(){
   [[0,92],[1,78],[1.5,58],[2,84],[3,90],[3.5,60],[4,80]].forEach(([t,v])=>h(t,'ride',v));
   h(1,'hat',70);h(3,'hat',72);h(3,'kick',45);if(b%2==0){h(0,'kick',58);h(2.5,'ghost',42)}else{h(4,'stick',72);h(4.5,'ghost',36)}}
  return songify(s)}
-let S;try{S=JSON.parse(localStorage.getItem('cadence.v1'))}catch(e){}
+// songs made with the old anthem maker used its own sounds; play them on the nearest built-in ones
+const OLDKIT={rkick:'kick',rsnare:'snare',thigh:'tom',tlow:'tom'},OLDINST={acoustic:'piano',dist:'piano',rbass:'bass',voice:'sax'};
+function oldIds(n){if(!n||typeof n!='object')return n;const hk=h=>{if(h&&typeof h=='object'&&OLDKIT[h.k])h.k=OLDKIT[h.k]};
+ if(n.lanes&&typeof n.lanes=='object')for(const k in n.lanes){const L=n.lanes[k];if(L&&typeof L=='object'&&typeof L.inst=='string'&&Object.prototype.hasOwnProperty.call(OLDINST,L.inst))L.inst=OLDINST[L.inst]}
+ if(Array.isArray(n.drumRows))n.drumRows=[...new Set(n.drumRows.map(k=>OLDKIT[k]||k))];
+ if(Array.isArray(n.hits))n.hits.forEach(hk);
+ if(Array.isArray(n.sec))for(const x of n.sec)if(x&&typeof x=='object'){if(Array.isArray(x.hits))x.hits.forEach(hk);delete x.snd}
+ return n}
+let S;try{S=oldIds(JSON.parse(localStorage.getItem('cadence.v1')))}catch(e){}
 if(!S||S.v!==1)S=blank(4,4,100);else S=songify(S);
 const hist=[],histSong=[];let saveT;
 // which saved song is loaded right now (kept alongside undo so Undo puts it back too)
@@ -842,7 +850,7 @@ const own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
 const isUser=k=>typeof k=='string'&&/^u\d+$/.test(k);
 const fin=x=>typeof x=='number'&&isFinite(x);
 const clamp=(x,a,b,d)=>fin(x)?Math.min(b,Math.max(a,x)):d;
-function clean(n){if(!n||typeof n!='object'||!n.lanes||typeof n.lanes!='object'||!Array.isArray(n.hits)||!fin(n.num))throw 0;
+function clean(n){oldIds(n);if(!n||typeof n!='object'||!n.lanes||typeof n.lanes!='object'||!Array.isArray(n.hits)||!fin(n.num))throw 0;
  const d=demo(),num=Math.round(n.num);if(num<2||num>15)throw 0;
  const o={v:1,bpm:Math.round(clamp(n.bpm,30,320,d.bpm)),num,den:n.den==8?8:4,group:defGroup(num),spb:[1,2,3,4].includes(n.spb)?n.spb:2,
   swing:clamp(n.swing,.5,.75,d.swing),bars:Math.round(clamp(n.bars,1,16,4)),rev:clamp(n.rev,0,1,d.rev),click:!!n.click,lanes:{},drumRows:[],hits:[]};

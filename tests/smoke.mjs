@@ -209,6 +209,26 @@ try {
   check((await p2.$$eval('#secbar [data-sec]', b => b.map(x => x.dataset.sec).join(''))) === 'A', 'an old saved pattern opens as section A');
   await p2.close();
 
+  // A beat made with the old anthem maker (its own guitar, voice and rock drum sounds) still opens and plays on built-in sounds
+  const anth = JSON.parse(JSON.stringify(st));
+  anth.lanes.piano.inst = 'dist'; anth.lanes.bass.inst = 'rbass'; anth.lanes.lead.inst = 'voice';
+  anth.drumRows = ['rkick', 'rsnare', 'thigh', 'tlow', 'crash'];
+  anth.hits = [{ t: 0, k: 'rkick', v: 100 }, { t: 1, k: 'rsnare', v: 100 }, { t: 2, k: 'tlow', v: 90 }];
+  anth.sec.forEach(x => { x.snd = { piano: 'acoustic' }; x.hits = anth.hits; });
+  const p3 = await ctx.newPage();
+  p3.on('pageerror', e => errors.push('page error (anthem save): ' + e.message));
+  await p3.goto(url);
+  await p3.evaluate(o => localStorage.setItem('cadence.v1', JSON.stringify(o)), anth);
+  await p3.reload();
+  await p3.click('#mainGo');
+  await p3.waitForSelector('#studio', { state: 'visible' });
+  await p3.click('#play'); await p3.waitForTimeout(900); await p3.click('#play');
+  await p3.waitForTimeout(400);
+  const a3 = await p3.evaluate(() => JSON.parse(localStorage.getItem('cadence.v1') || '{}'));
+  check(a3.lanes.piano.inst === 'piano' && a3.lanes.bass.inst === 'bass' && a3.lanes.lead.inst === 'sax' && a3.drumRows.join() === 'kick,snare,tom,crash' && !a3.sec.some(x => x.snd), 'an old anthem beat opens on built-in sounds and plays');
+  check(!(await p3.$('[data-go="anthem"]')) && !(await p3.$('#anthem')), 'the anthem maker is gone');
+  await p3.close();
+
   // Groove maker: spawn a funky 7/8 groove on vibes, double bass and drums, respawn it, and check many meters and styles
   await page.click('#homeBtn');
   await page.waitForSelector('#home', { state: 'visible' });
