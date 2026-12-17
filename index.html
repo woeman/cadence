@@ -219,7 +219,7 @@ details.fine{margin:6px 0}details.fine summary{min-height:44px;display:flex;alig
 .sheet{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:75;display:flex;align-items:flex-end;justify-content:center}
 .sheetin{width:100%;max-width:640px;max-height:86vh;display:flex;flex-direction:column;background:var(--char);border:1.5px solid var(--line);border-bottom:0;border-radius:14px 14px 0 0;padding:12px 12px max(12px,env(safe-area-inset-bottom));box-shadow:0 -8px 30px rgba(0,0,0,.5)}
 .sheethead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}.sheethead b{font-size:18px}
-.fams{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;flex:none;scrollbar-width:none}.fams::-webkit-scrollbar{display:none}
+.fams{display:flex;gap:8px;overflow-x:auto;padding:0 14px 6px;margin:0 -12px;flex:none;scrollbar-width:none;scroll-padding:0 28px;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 14px,#000 calc(100% - 22px),transparent);mask-image:linear-gradient(90deg,transparent 0,#000 14px,#000 calc(100% - 22px),transparent)}.fams .chip{flex:none;min-width:max-content;padding:0 14px}.fams::-webkit-scrollbar{display:none}
 .sheet .hint{margin:4px 0 8px}
 .snds{list-style:none;margin:0;padding:0;overflow-y:auto;display:grid;gap:6px;overscroll-behavior:contain}
 .snds button{width:100%;min-height:52px;text-align:left;padding:8px 12px;border-radius:8px;border:1.5px solid rgba(245,219,174,.25);background:#022f2d;color:var(--bone);display:flex;flex-direction:column;gap:2px}
