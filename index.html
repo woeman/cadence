@@ -182,6 +182,11 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none}
 .go{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;width:100%;min-height:124px;border-radius:10px;border:2px solid #011f1d;background:radial-gradient(circle at 50% 30%,#f7dc9a,var(--emb) 60%,var(--red));color:#012a28;box-shadow:0 0 0 3px rgba(217,162,59,.25),0 0 26px rgba(217,162,59,.4)}
 .go b{font:400 40px/1 "Rubik Distressed","Archivo Narrow",sans-serif}.go span{font-weight:700;font-size:16px;opacity:.85}
 .go:active{transform:scale(.98)}
+.hometop{display:grid;grid-template-columns:1fr;gap:8px}.hometop.two{grid-template-columns:1fr 92px}
+.del{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:124px;border-radius:10px;border:2px solid #011f1d;background:#2b1512 url("art/textures/worn-paper-dark.webp") 0 0/512px 512px;color:var(--bone);box-shadow:inset 0 0 0 3px rgba(232,106,76,.55);font:400 19px/1 "Rubik Distressed","Archivo Narrow",sans-serif;letter-spacing:.02em}
+.del svg{width:34px;height:34px;stroke:#f08a6c;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.del:active{transform:scale(.97);box-shadow:inset 0 0 0 3px #e86a4c}.del[hidden]{display:none}
+.toast.undo{padding:8px 8px 8px 14px;z-index:55}.toast.undo span{flex:1}.toast.undo .btn{min-height:40px;flex:none}
 .more{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
 .more.one{grid-template-columns:1fr}
 .why{margin:0 0 10px;border:1.5px dashed rgba(217,162,59,.45);border-radius:8px;background:rgba(0,0,0,.2)}.why summary{min-height:44px;display:flex;align-items:center;gap:8px;padding:0 12px;color:var(--fl);font-weight:700;font-size:15px;letter-spacing:.04em;cursor:pointer;list-style:none}.why summary::-webkit-details-marker{display:none}.why summary::after{content:'▾';margin-left:auto;transition:transform .15s}.why[open] summary::after{transform:rotate(180deg)}.why p{margin:0;padding:0 12px;font-size:15px;line-height:1.45}.why .linkbtn{display:block;margin:2px 4px 4px auto;min-height:40px}
@@ -237,7 +242,10 @@ details.fine{margin:6px 0}details.fine summary{min-height:44px;display:flex;alig
 </header>
 
 <section id="home" class="home" aria-label="Cadence home">
- <button class="go" id="mainGo" data-go="studio"><b id="mainTxt">Start a beat</b><span id="contTxt">Tap squares, then tap play</span></button>
+ <div class="hometop" id="homeTop">
+  <button class="go" id="mainGo" data-go="studio"><b id="mainTxt">Start a beat</b><span id="contTxt">Tap squares, then tap play</span></button>
+  <button class="del" id="delBeat" hidden aria-label="Delete this beat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13M10 11v6M14 11v6"/></svg>Delete</button>
+ </div>
  <h2 class="hgrp">Your beats</h2>
  <div class="more">
   <button class="row2" data-go="newbeat"><i class="gl" aria-hidden="true">+</i>New beat</button>
@@ -246,6 +254,7 @@ details.fine{margin:6px 0}details.fine summary{min-height:44px;display:flex;alig
  <h2 class="hgrp">Make one for me</h2>
  <div class="more one" id="makers">
   <button class="row2" data-go="groove"><i class="gl" aria-hidden="true">✦</i><span>Groove maker<small>Pick your part, mute it and play along with the band</small></span></button>
+  <button class="row2" data-go="tribute"><i class="gl" aria-hidden="true">★</i><span>Tribute maker<small>A new beat in the style of an artist you pick</small></span></button>
  </div>
  <h2 class="hgrp">Practise and explore</h2>
  <div class="more one" id="lessons">
@@ -319,6 +328,7 @@ details.fine{margin:6px 0}details.fine summary{min-height:44px;display:flex;alig
 </section>
 
 <!-- filled in by lessons.js -->
+<section id="tribute" class="label panel" hidden></section>
 <section id="styles" class="label panel" hidden></section>
 <section id="solo" class="label panel" hidden></section>
 <section id="ear" class="label panel" hidden></section>
@@ -327,13 +337,13 @@ details.fine{margin:6px 0}details.fine summary{min-height:44px;display:flex;alig
  <h2>How to use Cadence</h2>
  <p class="hint">Tap a heading to open it. Everything you make saves on this phone as you go.</p>
  <details open><summary>1. Start here</summary>
- <p>The big button opens the <b>Studio</b>, where you make your beat. It says <b>Start a beat</b> when the Studio is empty and <b>Carry on</b> once you've made something.</p>
+ <p>The big button opens the <b>Studio</b>, where you make your beat. It says <b>Start a beat</b> when the Studio is empty and <b>Carry on</b> once you've made something. Beside it, <b>Delete</b> throws the beat away at once, with no question. An <b>Undo</b> note shows for a few seconds in case you change your mind, and a copy in Saved songs stays there. Nothing in Cadence asks "are you sure" any more, apart from Reset everything: things just go, and Undo brings them back.</p>
  <p>Under it the title page has three groups. <b>Your beats</b>: <b>New beat</b> starts fresh in any time signature, and <b>Saved songs</b> keeps the beats you've kept. <b>Make one for me</b>: the makers write a part for you in any time signature, and it lands in the Studio ready to edit. <b>Practise and explore</b>: <b>Style lessons</b>, <b>Soloing practice</b> and <b>Ear training</b> teach you as you play, <b>Meter practice</b> is a counting click for odd meters, <b>Sampler</b> turns your own sounds into instruments, and <b>Jazz demo</b> loads a finished 5/4 groove to play with.</p></details>
  <details><summary>2. Play and stop</summary>
  <p>In the Studio, the round match button plays and stops. <b>−</b> and <b>+</b> change the tempo. The time signature button, like <b>4/4</b>, opens Setup. <b>Click</b> turns the counting click on and off. <b>Undo</b> takes back your last change. <b>Home</b> brings you back to the title page.</p></details>
  <details><summary>3. Drums</summary>
  <p>Each row is a drum and each square is a step in time. Tap a square to add a hit and tap it again to clear it. Shaded blocks show how the bar is grouped, like 3+2 in 5/4. <b>Soft</b>, <b>Mid</b> and <b>Hard</b> set how hard the next hit is. Tap a drum's name to hear it.</p>
- <p>To wipe a whole track, tap <b>Clear track</b> at the top of it. It asks first, then removes everything on that track in every section and puts its sound back to the start. <b>Undo</b> brings it back.</p>
+ <p>To wipe a whole track, tap <b>Clear track</b> at the top of it. It removes everything on that track in every section straight away and puts its sound back to the start. Tap <b>Undo</b> on the note that pops up, or in the Studio, to bring it back.</p>
  <button class="btn" data-show="drums">Show me the drums</button></details>
  <details><summary>4. The 808 kick</summary>
  <p>Under the drum grid is a deep 808 bass drum made right in the app. <b>Pitch</b> sets how low it booms, <b>Depth</b> how far it drops, <b>Decay</b> how long it rings and <b>Punch</b> how hard it hits.</p></details>
@@ -353,7 +363,7 @@ details.fine{margin:6px 0}details.fine summary{min-height:44px;display:flex;alig
  <button class="btn" data-show="setup">Show me setup</button></details>
  <details><summary>9. Saving, sharing and starting over</summary>
  <p>Your beat saves by itself. To keep a copy, use <b>Saved songs</b> in Setup. <b>Copy share link</b> makes a link that opens your beat on anyone's phone. <b>Save as audio</b> records it as a sound file.</p>
- <p>To start again, tap <b>New beat</b>. To wipe everything, tap <b>Reset everything</b> at the bottom of the title page.</p></details>
+ <p>To throw your beat away, tap <b>Delete</b> beside Carry on. To start a fresh one in another time signature, tap <b>New beat</b>. To wipe everything, saved songs and sounds included, tap <b>Reset everything</b> at the bottom of the title page. That one asks first, because it can't be undone.</p></details>
  <details><summary>10. Groove maker</summary>
  <p><b>Groove maker</b> on the title page spawns a groove to practise with. First pick what you're practising: <b>Bass</b>, <b>Keys</b>, <b>Guitar</b>, <b>Drums</b>, <b>Melody</b>, or <b>Just the band</b>. Your part comes out front, with a band that suits the style behind it: a jazzy style gets grand piano, double bass and the jazz kit, funk gets clav, electric bass and a studio kit. <b>Just the band</b> gives vibraphone chords, a double bass line, a drum beat and, if you like, a short vibes tune. Pick a time signature, a style (funk, jazz-funk, Latin, swing, soul, Afrobeat, neo-soul or Surprise me), a feel and a length, then tap <b>Spawn a groove</b>. <b>Bass</b> writes a bass line to copy (see 11).</p>
  <p>In the Studio, tap <b>Mute my keys</b> (or bass, guitar, drums, melody) to silence your part and play it yourself over the band; tap it again to hear it. <b>✦ Groove</b> spawns another one in the same time signature and groups. <b>A A B A</b> makes a song with a bridge. Everything it makes can be edited, and <b>Undo</b> brings back what you had.</p>
@@ -373,6 +383,10 @@ details.fine{margin:6px 0}details.fine summary{min-height:44px;display:flex;alig
  <details><summary>14. Ear training</summary>
  <p>Rounds of ten questions. <b>Name the note</b> plays a note with no help, which is how perfect pitch is trained: start with C, E and G, then the white keys, then all twelve. <b>Intervals</b> and <b>Chords</b> train your relative pitch. <b>Sing or play it</b> shows a note and listens through the mic until you hold it in tune; <b>From memory</b> gives you no starting note.</p>
  <button class="btn" data-go="ear">Open ear training</button></details>
+ <details><summary>15. Tribute maker</summary>
+ <p><b>Tribute maker</b>, under Make one for me, makes a new beat in the style of an artist you pick: LTJ Bukem's liquid drum and bass, Herbie Hancock's jazz-funk, J Dilla's lo-fi hip hop, Larry Heard's deep house, Dave Brubeck's cool jazz in 5/4, Booker T. &amp; the M.G.'s Memphis soul, Bob Marley's roots reggae, Daft Punk's French house or Bill Evans's jazz waltz. Pick a key or leave it on Any, then tap <b>Make it</b>.</p>
+ <p>Each artist is a recipe: tempo, drum feel, chord colours, how the bass moves and which sounds to use. The drums, chords, bass and lead are generated fresh every time, and nothing is copied from their records. Notes stay in the scale of each chord and land on chord tones on the strong beats. It opens on the <b>Bass</b> track with a note on what makes the style, ready to play and edit.</p>
+ <button class="btn" data-go="tribute">Open the tribute maker</button></details>
  <div class="tools"><button class="btn red" data-go="home">Back to the title page</button></div>
 </section>
 
@@ -703,13 +717,12 @@ const secOnly=w=>S.sec.length>1?`<button class="btn" id="clr">Clear ${w} in ${S.
 async function clearTrack(k){const dr=k=='drums',nm=dr?'drums':LANES[k].name.toLowerCase(),many=S.sec.length>1;
  const where=many?` in every section (${S.sec.map(x=>x.id).join(', ')})`:'';
  const what=dr?`every hit${where} and puts the drum rows, drum volume and 808 sound back to how a new beat starts`:`every note${where} and puts its sound, volume and mute back to how a new beat starts`;
- if(!await modal(`Clear the whole ${nm} track? This removes ${what}. Undo brings it back.`,'Clear track'))return;
  recStop();stash();snap();const B=blank(4,4,100);
  for(const x of S.sec){if(dr)x.hits=[];else x.notes[k]=[]}
  useSec(S.cur);
  if(dr){S.drumRows=B.drumRows.slice();S.drumVol=1;S.drumMute=false;S.k808=Object.assign({},DEF808);hitVel=70}
  else{const L=S.lanes[k],d=B.lanes[k];L.inst=d.inst;L.vol=d.vol;L.mute=d.mute}
- setBus();changed();view();note(`The ${nm} track is clear. Undo brings it back.`)}
+ setBus();changed();view();undoToast(`The ${nm} track is clear.`,undoLast)}
 function drumView(P){
  const free=k=>!S.drumRows.includes(k),uk=Object.keys(USER).filter(free);
  const addOpts=DGRP.map(([g,n])=>{const ks=Object.keys(DR).filter(k=>DR[k][3]==g&&free(k));return ks.length?`<optgroup label="${esc(n)}">${ks.map(k=>`<option value="${k}">${esc(DR[k][0])}</option>`).join('')}</optgroup>`:''}).join('')
@@ -1087,6 +1100,7 @@ async function unpackPat(data){data=String(data).trim();const dot=data.indexOf('
  return clean(JSON.parse(new TextDecoder().decode(u)))}
 function clearHash(){try{history.replaceState(history.state,'',location.pathname+location.search)}catch(e){location.hash=''}}
 function note(t){let n=$('#note');if(!n){n=document.createElement('div');n.id='note';n.className='toast';n.setAttribute('role','status');document.body.append(n)}
+ const u=document.getElementById('undoT');n.style.bottom=u&&u.classList.contains('on')?'calc(76px + env(safe-area-inset-bottom))':'';
  n.textContent=t;clearTimeout(n._t);requestAnimationFrame(()=>requestAnimationFrame(()=>n.classList.add('on')));n._t=setTimeout(()=>n.classList.remove('on'),4000)}
 async function checkHash(){if(!location.hash.startsWith('#p='))return;let pat;
  try{pat=await unpackPat(location.hash.slice(3))}catch(e){clearHash();note(e=='nozip'?'This browser cannot open that link. Try another browser.':'That link looks broken.');return}
@@ -1122,9 +1136,9 @@ function renderSongs(){const ul=$('#songs');if(!ul)return;const a=songs(),cur=a.
  if(ok){ok.onclick=rnDone;ul.querySelector('[data-rnx]').onclick=()=>{renaming=null;renderSongs()};
   $('#rnIn').onkeydown=e=>{if(e.key=='Enter')rnDone();else if(e.key=='Escape'){renaming=null;renderSongs()}}}
  for(const b of ul.querySelectorAll('[data-del]'))b.onclick=()=>{const id=b.dataset.del;clearTimeout(armT);
-  if(armed!=id){armed=id;armT=setTimeout(()=>{armed=null;renderSongs()},3000);renderSongs();return}
-  armed=null;const all=songs(),x=all.find(s=>s.id==id);if(!putSongs(all.filter(s=>s.id!=id))){songSay('Could not delete that song.');return}
-  if(curSong==id){curSong=null;saveCur()}renderSongs();songSay('Deleted '+(x?x.name:'the song')+'.')}}
+  armed=null;const all=songs(),i=all.findIndex(s=>s.id==id),x=all[i],wasCur=curSong==id;if(!x||!putSongs(all.filter(s=>s.id!=id))){songSay('Could not delete that song.');return}
+  if(wasCur){curSong=null;saveCur()}renderSongs();songSay('');
+  undoToast('Deleted '+x.name+'.',()=>{const a=songs();if(!a.some(s=>s.id==x.id)){a.splice(Math.min(i,a.length),0,x);putSongs(a)}if(wasCur){curSong=x.id;saveCur()}renderSongs()})}}
 function loadSong(id){const x=songs().find(s=>s.id==id);if(!x)return;let p;
  try{p=clean(dup(x.S))}catch(e){songSay('That song could not be opened.');return}
  renaming=null;armed=null;snap();retime(()=>{S=p});curSong=id;saveCur();setBus();changed();sync();songSay('Loaded '+x.name+'. Undo brings back what you had.')}
@@ -1233,8 +1247,7 @@ function songView(P){const me=S.sec[S.cur],beats=S.order.reduce((a,id)=>{const i
  for(const b of P.querySelectorAll('[data-ed]'))b.onclick=()=>goSec(b.dataset.ed);
  let armed=null,armT;
  for(const b of P.querySelectorAll('[data-del]'))b.onclick=()=>{const id=b.dataset.del;clearTimeout(armT);
-  if(armed!==id){armed=id;for(const x of P.querySelectorAll('[data-del]')){x.textContent=x.dataset.del==id?'Tap again to delete':'Delete';x.classList.toggle('red',x.dataset.del==id)}armT=setTimeout(()=>{armed=null;b.textContent='Delete';b.classList.remove('red')},3000);return}
-  delSec(id)};
+  armed=null;const n=S.sec.length;delSec(id);if(S.sec.length<n)undoToast('Section '+id+' deleted.',undoLast)};
  if($('#secCopy'))$('#secCopy').onclick=()=>{const from=S.sec[S.cur].id,id=newSec(true);if(id)say(id+' is a copy of '+from+' and is added to the end of the form.')};
  if($('#secNew'))$('#secNew').onclick=()=>{const id=newSec(false);if(id)say(id+' is empty and added to the end of the form. Sounds and drum rows are shared.')};
  nowOi=-2}
@@ -1261,20 +1274,31 @@ function blank(num,den,bpm){return songify({v:1,bpm,num,den,group:defGroup(num),
  drumRows:['chh','ohh','snare','kick','k808'],hits:[]})}
 function isEmpty(){const has=x=>x&&(x.hits&&x.hits.length||Object.values(x.notes||{}).some(n=>n&&n.length));
  return !S.hits.length&&!Object.values(S.lanes).some(l=>l.notes.length)&&!(S.sec||[]).some(has)}
-const VIEWS=['home','studio','newbeat','groove','practice','styles','solo','ear','guide'];let view_='home';
+const VIEWS=['home','studio','newbeat','groove','tribute','practice','styles','solo','ear','guide'];let view_='home';
 function show(v){if(v=='licks'){GO.part='bass';saveGO();v='groove'} // the bass lick maker is now the groove maker's Bass part
  if(!VIEWS.includes(v))v='home';view_=v;for(const id of VIEWS)$('#'+id).hidden=id!=v;
  if(v!='studio'&&playing)stop();if(v!='practice')pStop();
- if(v=='home'){const e=isEmpty();$('#mainTxt').textContent=e?'Start a beat':'Carry on';$('#contTxt').textContent=e?'Tap squares, then tap play':'Your beat in '+S.num+'/'+S.den}
+ if(v=='home'){const e=isEmpty();$('#mainTxt').textContent=e?'Start a beat':'Carry on';$('#contTxt').textContent=e?'Tap squares, then tap play':'Your beat in '+S.num+'/'+S.den;$('#delBeat').hidden=e;$('#homeTop').classList.toggle('two',!e)}
  else $('#homeMsg').textContent='';
- if(v=='studio'){tabs();sync()}if(v=='newbeat')nbInit();if(v=='groove'){gM=null;grInit()}if(v=='practice')pInit();if(window.cadenceLessons)cadenceLessons.show(v);scrollTo(0,0)}
+ if(v=='studio'){tabs();sync()}if(v=='newbeat')nbInit();if(v=='groove'){gM=null;grInit()}if(v=='practice')pInit();if(window.cadenceLessons)cadenceLessons.show(v);if(window.cadenceTribute)cadenceTribute.show(v);scrollTo(0,0)}
 // views live in history state, not the hash, because #p= is the share link
 function go(v){if(v!=view_){try{history.pushState({v},'')}catch(e){}}show(v)}
 addEventListener('popstate',e=>{if($('#modal').hidden)show(e.state&&e.state.v||'home');else{$('#mNo').click();try{history.pushState({v:view_},'')}catch(x){}}});
 function modal(text,ok){return new Promise(res=>{$('#mText').textContent=text;$('#mOk').textContent=ok;$('#modal').hidden=false;$('#mOk').focus();
  const end=v=>{$('#modal').hidden=true;res(v)};$('#mOk').onclick=()=>end(true);$('#mNo').onclick=()=>end(false)})}
-async function replaceBeat(fn){if(!isEmpty()&&!await modal('This replaces the beat you have now. Undo in the Studio brings it back.','Replace it'))return false;
- snap();retime(fn);curSong=null;saveCur();setBus();changed();return true}
+// no "are you sure": swap it straight away and offer Undo for a few seconds
+async function replaceBeat(fn){const had=!isEmpty();snap();retime(fn);curSong=null;saveCur();setBus();changed();
+ if(had)undoToast('Your old beat is swapped out.',undoLast);return true}
+function undoLast(){$('#undo').click();if(view_=='home')show('home')}
+function undoToast(text,fn){const n=$('#note');if(n)n.classList.remove('on');
+ let t=$('#undoT');if(!t){t=document.createElement('div');t.id='undoT';t.className='toast undo';t.setAttribute('role','status');t.innerHTML='<span></span><button class="btn red">Undo</button>';document.body.append(t)}
+ t.firstChild.textContent=text;clearTimeout(t._t);const b=t.lastChild;
+ b.onclick=()=>{clearTimeout(t._t);t.classList.remove('on');b.onclick=null;fn()};
+ requestAnimationFrame(()=>requestAnimationFrame(()=>t.classList.add('on')));t._t=setTimeout(()=>{t.classList.remove('on');b.onclick=null},6000)}
+// the big Delete on the title page: clears the beat at once; a saved copy in Saved songs stays
+$('#delBeat').onclick=()=>{if(isEmpty())return;recStop();if(playing)stop();const was=curSong&&songs().find(x=>x.id==curSong);
+ snap();retime(()=>{S=blank(S.num,S.den,S.bpm)});curSong=null;saveCur();setBus();changed();tab='drums';show('home');
+ undoToast(was?'Beat deleted. Your saved copy is still in Saved songs.':'Beat deleted.',undoLast)};
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-go],[data-show]');if(!b)return;unlock();
  if(b.dataset.show){tab=b.dataset.show;go('studio');return}
  const g=b.dataset.go;
@@ -1800,5 +1824,6 @@ checkHash();addEventListener('hashchange',checkHash);
 }
 </script>
 <script src="lessons.js"></script>
+<script src="tribute.js"></script>
 </body>
 </html>
