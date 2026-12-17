@@ -593,8 +593,33 @@ try {
   await page.click('#sheet [data-snd="rhodestrem"]');
   await page.click('#shDone');
   check(!(await page.$('#sheet')) && (await page.textContent('#inst')).includes('Rhodes suitcase'), 'picking Rhodes suitcase closes the sheet and names it on the Sound button');
+  // Search on the sound sheet finds sounds in any family; Escape clears the search before it closes the sheet
+  await page.click('#inst');
+  await page.fill('#shFind', 'koto');
+  const kt = await page.evaluate(() => [...document.querySelectorAll('#sheet [data-snd]')].map(b => b.dataset.snd));
+  check(kt.includes('koto') && kt.length <= 4, `searching "koto" finds the koto (${kt.join(', ')})`);
+  await page.fill('#shFind', 'warm pad');
+  const wp = await page.evaluate(() => [...document.querySelectorAll('#sheet [data-snd]')].map(b => b.dataset.snd));
+  check(wp.includes('warmpad') && wp.includes('warmpad2'), 'searching two words ("warm pad") matches both words across families');
+  await page.fill('#shFind', 'zzqx');
+  check((await page.textContent('#sheet .snds')).includes('No sound matches'), 'a search with no match says so');
+  await page.fill('#shFind', 'sitar');
+  await page.click('#sheet [data-snd="sitar"]');
+  await page.keyboard.press('Escape');
+  const esc1 = await page.evaluate(() => ({ open: !!document.querySelector('#sheet'), q: document.querySelector('#shFind') && document.querySelector('#shFind').value }));
+  check(esc1.open && esc1.q === '', 'Escape clears the search first and keeps the sheet open');
+  await page.keyboard.press('Escape');
+  check(!(await page.$('#sheet')) && (await page.textContent('#inst')).includes('Sitar'), 'picking Sitar from a search uses it and names it on the Sound button');
   const lib = await page.evaluate(() => ({ n: window.cadenceSounds.ids().length, d: window.cadenceSounds.drums().length, sax: window.cadenceSounds.name('sax'), kits: window.cadenceSounds.kits.map(k => k.id).join() }));
-  check(lib.n >= 120 && lib.d >= 100 && lib.sax === 'Alto sax' && /house/.test(lib.kits) && /808/.test(lib.kits), `the library has ${lib.n} instruments, ${lib.d} drum and texture sounds, and house and 808 kits`);
+  check(lib.n >= 280 && lib.d >= 280 && lib.sax === 'Alto sax' && /house/.test(lib.kits) && /808/.test(lib.kits) && /brush/.test(lib.kits) && /world/.test(lib.kits), `the library has ${lib.n} instruments, ${lib.d} drum and texture sounds, and house, 808, brush and world kits`);
+  // every kit's sounds exist, and every family in the picker has sounds
+  const libOk = await page.evaluate(() => { const L = window.cadenceSounds.lib, bad = [];
+    for (const K of L.KITS) { for (const r in K.map) if (!L.DR[K.map[r]]) bad.push(K.id + ' ' + r); for (const id of K.rows) if (!L.DR[id]) bad.push(K.id + ' row ' + id); }
+    for (const f of L.FAMS) if (!Object.values(L.I).some(I => I.f == f[0])) bad.push('empty family ' + f[1]);
+    for (const id in L.I) if (!L.FAMS.some(f => f[0] == L.I[id].f)) bad.push(id + ' has no family');
+    for (const k in L.DR) if (!L.DGRP.some(g => g[0] == L.DR[k][3])) bad.push(k + ' has no group');
+    return bad; });
+  check(libOk.length === 0, 'every kit, family and drum group in the library is complete' + (libOk.length ? ': ' + libOk.slice(0, 8).join('; ') : ''));
   const self = await page.evaluate(() => window.cadenceSounds.selfTest());
   check(self.length === 0, 'every instrument, drum and texture sound loads and plays' + (self.length ? ': ' + self.slice(0, 12).join('; ') : ''));
   await page.click('#tabs button[data-t="drums"]');
