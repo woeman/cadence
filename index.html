@@ -184,7 +184,7 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none}
 .go:active{transform:scale(.98)}
 .more{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
 .more.one{grid-template-columns:1fr}
-.why{margin:0 0 12px;padding:10px 12px 2px;border:1.5px dashed rgba(217,162,59,.55);border-radius:8px;background:rgba(0,0,0,.25)}.why b{color:var(--fl);font-size:15px;letter-spacing:.04em}.why p{margin:4px 0 0;font-size:15px;line-height:1.45}.why .linkbtn{margin:0 0 0 auto;min-height:40px}
+.why{margin:0 0 10px;border:1.5px dashed rgba(217,162,59,.45);border-radius:8px;background:rgba(0,0,0,.2)}.why summary{min-height:44px;display:flex;align-items:center;gap:8px;padding:0 12px;color:var(--fl);font-weight:700;font-size:15px;letter-spacing:.04em;cursor:pointer;list-style:none}.why summary::-webkit-details-marker{display:none}.why summary::after{content:'▾';margin-left:auto;transition:transform .15s}.why[open] summary::after{transform:rotate(180deg)}.why p{margin:0;padding:0 12px;font-size:15px;line-height:1.45}.why .linkbtn{display:block;margin:2px 4px 4px auto;min-height:40px}
 .hgrp{margin:20px 2px 0;font:700 13px/1 "Archivo Narrow",sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--emb);display:flex;align-items:center;gap:10px}
 .hgrp::after{content:"";flex:1;border-top:1.5px dashed rgba(245,219,174,.25)}
 .row2{display:flex;align-items:center;gap:10px;min-height:58px;padding:0 12px;border-radius:8px;border:1.5px solid rgba(245,219,174,.25);background:var(--char) url("art/textures/worn-paper-dark.webp") 0 0/512px 512px;color:var(--bone);font-weight:700;font-size:17px;text-align:left;line-height:1.15}
@@ -245,8 +245,7 @@ details.fine{margin:6px 0}details.fine summary{min-height:44px;display:flex;alig
  </div>
  <h2 class="hgrp">Make one for me</h2>
  <div class="more one" id="makers">
-  <button class="row2" data-go="groove"><i class="gl" aria-hidden="true">✦</i><span>Groove maker<small>Vibes, double bass and drums</small></span></button>
-  <button class="row2" data-go="licks"><img src="art/labels/upright-bass.png" alt="" width="28" height="28"><span>Bass lick maker<small>A bass line that locks to the drums, with why it works</small></span></button>
+  <button class="row2" data-go="groove"><i class="gl" aria-hidden="true">✦</i><span>Groove maker<small>A full band, or a bass line on its own</small></span></button>
  </div>
  <h2 class="hgrp">Practise and explore</h2>
  <div class="more one" id="lessons">
@@ -275,40 +274,34 @@ details.fine{margin:6px 0}details.fine summary{min-height:44px;display:flex;alig
 </section>
 
 <section id="groove" class="label panel" hidden>
- <h2>Groove maker</h2><p class="hint">Pick a time signature and a style, then spawn. You get a fresh groove on vibraphone, double bass and drums, ready to play and edit like any beat. Every spawn is different, so keep going until one grabs you.</p>
+ <h2>Groove maker</h2><p class="hint" id="gHint"></p>
+ <div class="row"><span class="seg big" id="gMode"><button data-v="band">Full band</button><button data-v="bass">Bass only</button></span></div>
  <h3>Time signature</h3>
  <div class="row" id="gMeters"></div>
  <details class="fine"><summary>Something else</summary>
  <div class="row"><label>Beats per bar <select id="gNum"></select></label><label>Beat note <select id="gDen"><option value="4">quarter (/4)</option><option value="8">eighth (/8)</option></select></label><label>Groups <input class="field" id="gGrp" style="width:100px" inputmode="numeric"></label></div>
  </details>
+ <div id="gBand">
  <h3>Style</h3>
  <div class="row" id="gStyles"></div>
  <h3>Feel</h3>
  <div class="row"><span class="seg big" id="gFeel"><button data-v="0">Laid back</button><button data-v="1">In the pocket</button><button data-v="2">Busy</button></span></div>
  <div class="row"><label>Length <span class="seg big" id="gBars"><button data-v="2">2 bars</button><button data-v="4">4 bars</button></span></label><label>Form <span class="seg big" id="gForm"><button data-v="loop">Loop</button><button data-v="aaba">A A B A</button></span></label></div>
  <div class="row"><button class="chip" id="gTune" aria-pressed="true">Vibes tune on top</button></div>
- <div class="tools"><button class="btn red" id="gGo">Spawn a groove</button><button class="btn" data-go="home">Back</button></div>
- <div class="msg" id="gMsg" role="status"></div>
-</section>
-
-<section id="licks" class="label panel" hidden>
- <h2>Bass lick maker</h2><p class="hint">Pick a key, a groove and a time signature, then spawn. You get a bass line that locks to a simple drum beat, and a short note on why it works. It opens on the Bass track, ready to play and edit.</p>
+ </div>
+ <div id="gLick" hidden>
  <h3>Key and chord</h3>
  <div class="row"><label>Key <select id="lKey"></select></label><span class="seg big" id="lChord"><button data-v="m7">m7</button><button data-v="d7">7</button><button data-v="M7">maj7</button><button data-v="any">Any</button></span></div>
  <div class="row"><label>Changes <span class="seg big" id="lChg"><button data-v="vamp">One chord</button><button data-v="two">Two</button><button data-v="four">Four</button></span></label></div>
  <h3>Groove</h3>
  <div class="row" id="lStyles"></div>
- <h3>Time signature</h3>
- <div class="row" id="lMeters"></div>
- <details class="fine"><summary>Something else</summary>
- <div class="row"><label>Beats per bar <select id="lNum"></select></label><label>Beat note <select id="lDen"><option value="4">quarter (/4)</option><option value="8">eighth (/8)</option></select></label><label>Groups <input class="field" id="lGrp" style="width:100px" inputmode="numeric"></label></div>
- </details>
  <h3>Shape</h3>
  <div class="row"><label>Length <span class="seg big" id="lBars"><button data-v="1">1 bar</button><button data-v="2">2</button><button data-v="4">4</button></span></label></div>
  <div class="row"><span class="seg big" id="lBusy"><button data-v="0">Sparse</button><button data-v="1">In the pocket</button><button data-v="2">Busy</button></span></div>
  <div class="row"><button class="chip" id="lDrums" aria-pressed="true">Drums to lock to</button><button class="chip" id="lKeys" aria-pressed="false">Chords on piano</button></div>
- <div class="tools"><button class="btn red" id="lGo">Spawn a lick</button><button class="btn" data-go="home">Back</button></div>
- <div class="msg" id="lMsg" role="status"></div>
+ </div>
+ <div class="tools"><button class="btn red" id="gGo">Spawn a groove</button><button class="btn" data-go="home">Back</button></div>
+ <div class="msg" id="gMsg" role="status"></div>
 </section>
 
 <section id="practice" class="label panel" hidden>
@@ -361,13 +354,13 @@ details.fine{margin:6px 0}details.fine summary{min-height:44px;display:flex;alig
  <p>Your beat saves by itself. To keep a copy, use <b>Saved songs</b> in Setup. <b>Copy share link</b> makes a link that opens your beat on anyone's phone. <b>Save as audio</b> records it as a sound file.</p>
  <p>To start again, tap <b>New beat</b>. To wipe everything, tap <b>Reset everything</b> at the bottom of the title page.</p></details>
  <details><summary>10. Groove maker</summary>
- <p><b>Groove maker</b> on the title page spawns a funky groove for you: vibraphone chords on the Piano track, a double bass line, a basic drum beat and, if you like, a short vibes tune on the Lead track. Pick a time signature, a style (funk, jazz-funk, Latin, swing, soul, Afrobeat, neo-soul or Surprise me), a feel and a length, then tap <b>Spawn a groove</b>.</p>
+ <p><b>Groove maker</b> on the title page spawns a funky groove for you. With <b>Full band</b> you get vibraphone chords on the Piano track, a double bass line, a basic drum beat and, if you like, a short vibes tune on the Lead track. Pick a time signature, a style (funk, jazz-funk, Latin, swing, soul, Afrobeat, neo-soul or Surprise me), a feel and a length, then tap <b>Spawn a groove</b>. <b>Bass only</b> writes just a bass line (see 11).</p>
  <p>In the Studio, <b>✦ Groove</b> spawns another one in the same time signature and groups. <b>A A B A</b> makes a song with a bridge. Everything it makes can be edited, and <b>Undo</b> brings back what you had.</p>
  <button class="btn" data-go="groove">Open the groove maker</button></details>
- <details><summary>11. Bass lick maker</summary>
- <p><b>Bass lick maker</b> on the title page writes a bass line for you on the upright bass. Pick a key and a chord (m7, 7 or maj7), one, two or four chords, a groove (funk, jam rock, soul, reggae, Latin or a jazz walk), a time signature with its groups, a length and how busy it is, then tap <b>Spawn a lick</b>.</p>
- <p>It opens on the <b>Bass</b> track with a short <b>Why it works</b> note: which chord tones it lands on, where the approach notes and ghost notes are, and how it sits on the groups of the bar. <b>Drums to lock to</b> adds a beat whose kick follows the bass, and <b>Chords on piano</b> holds the chords quietly underneath. In the Studio, <b>✦ Lick</b> spawns another with the same choices in the same time signature. Everything can be edited, and <b>Undo</b> brings back what you had.</p>
- <button class="btn" data-go="licks">Open the bass lick maker</button></details>
+ <details><summary>11. Bass lines on their own</summary>
+ <p>Open <b>Groove maker</b> and tap <b>Bass only</b>. It writes a bass line for you on the upright bass, every note in the chord's scale and a chord tone on each strong beat. Pick a key and a chord (m7, 7 or maj7), one, two or four chords, a groove (funk, jam rock, soul, reggae, Latin or a jazz walk), a time signature with its groups, a length and how busy it is, then tap <b>Spawn a bass line</b>.</p>
+ <p>It opens on the <b>Bass</b> track. Tap <b>Why it works</b> above the notes to read which chord tones it lands on, where the approach notes and ghost notes are, and how it sits on the groups of the bar. <b>Drums to lock to</b> adds a beat whose kick follows the bass, and <b>Chords on piano</b> holds the chords quietly underneath. In the Studio, <b>✦ Lick</b> spawns another with the same choices in the same time signature. Everything can be edited, and <b>Undo</b> brings back what you had.</p>
+ <button class="btn" data-go="licks">Open Bass only</button></details>
  <details><summary>12. Style lessons</summary>
  <p><b>Style lessons</b> build a track in a style one layer at a time: house, funk, a blues shuffle, rock, reggae, drum and bass, jazz swing and funk in 7/8. Press <b>Play</b>, then <b>Add the next layer</b>. Each step adds one part and says in a line what it does.</p>
  <p><b>Solo</b> plays one layer on its own and <b>Mute</b> drops it out. You can change the tempo and the key. <b>Open in the Studio</b> puts the layers you have on into the Studio to edit, and <b>Undo</b> there brings back what you had.</p>
@@ -749,7 +742,7 @@ function laneView(P,k){const L=S.lanes[k],D=LANES[k];
  <div class="row"><label>Sound <img class="ithumb" id="ith" alt="" hidden onerror="this.hidden=true"><button class="btn snd" id="inst" aria-haspopup="dialog">${esc(iname(L.inst))} <span aria-hidden="true">▾</span></button></label><label>Volume <input type="range" min="0" max="1.2" step=".01" value="${L.vol}" id="vol"></label>
  <button class="chip ${L.mute?'on':''}" id="mute" aria-pressed="${L.mute}">${L.mute?'Muted':'Mute'}</button></div>
  <div class="row"><label>Note length <span class="seg" id="len">${[1,2,3,4,6,8].map(n=>`<button data-n="${n}" class="${n==noteLen?'on':''}">${n}</button>`).join('')}</span></label><small>steps (${S.spb} per beat)</small></div>
- ${k=='bass'&&S.why?`<div class="why" id="why"><b>Why it works</b><p>${esc(S.why)}</p><button class="linkbtn" id="whyX">Hide this note</button></div>`:''}
+ ${k=='bass'&&S.why?`<details class="why" id="why"><summary>Why it works</summary><p>${esc(S.why)}</p><button class="linkbtn" id="whyX">Hide this note</button></details>`:''}
  <div id="g" class="rollwrap"></div>
  <div class="tools">${secOnly('notes')}<button class="btn" id="oct">Shift up an octave</button><button class="btn" id="octd">Shift down</button></div>`;
  const ith=()=>{const a=USER[L.inst]?'badges/sampler':famArt(L.inst),im=$('#ith');im.hidden=!a||a==ART[k];if(!im.hidden)im.src='art/'+a+'.png'};ith();
@@ -1253,12 +1246,13 @@ function blank(num,den,bpm){return songify({v:1,bpm,num,den,group:defGroup(num),
  drumRows:['chh','ohh','snare','kick','k808'],hits:[]})}
 function isEmpty(){const has=x=>x&&(x.hits&&x.hits.length||Object.values(x.notes||{}).some(n=>n&&n.length));
  return !S.hits.length&&!Object.values(S.lanes).some(l=>l.notes.length)&&!(S.sec||[]).some(has)}
-const VIEWS=['home','studio','newbeat','groove','licks','practice','styles','solo','ear','guide'];let view_='home';
-function show(v){if(!VIEWS.includes(v))v='home';view_=v;for(const id of VIEWS)$('#'+id).hidden=id!=v;
+const VIEWS=['home','studio','newbeat','groove','practice','styles','solo','ear','guide'];let view_='home';
+function show(v){if(v=='licks'){GO.mode='bass';saveGO();v='groove'} // the bass lick maker is now the groove maker's Bass only switch
+ if(!VIEWS.includes(v))v='home';view_=v;for(const id of VIEWS)$('#'+id).hidden=id!=v;
  if(v!='studio'&&playing)stop();if(v!='practice')pStop();
  if(v=='home'){const e=isEmpty();$('#mainTxt').textContent=e?'Start a beat':'Carry on';$('#contTxt').textContent=e?'Tap squares, then tap play':'Your beat in '+S.num+'/'+S.den}
  else $('#homeMsg').textContent='';
- if(v=='studio'){tabs();sync()}if(v=='newbeat')nbInit();if(v=='groove'){gM=null;grInit()}if(v=='licks'){lM=null;lkInit()}if(v=='practice')pInit();if(window.cadenceLessons)cadenceLessons.show(v);scrollTo(0,0)}
+ if(v=='studio'){tabs();sync()}if(v=='newbeat')nbInit();if(v=='groove'){gM=null;grInit()}if(v=='practice')pInit();if(window.cadenceLessons)cadenceLessons.show(v);scrollTo(0,0)}
 // views live in history state, not the hash, because #p= is the share link
 function go(v){if(v!=view_){try{history.pushState({v},'')}catch(e){}}show(v)}
 addEventListener('popstate',e=>{if($('#modal').hidden)show(e.state&&e.state.v||'home');else{$('#mNo').click();try{history.pushState({v:view_},'')}catch(x){}}});
@@ -1308,6 +1302,40 @@ function pStop(){pPlay=false;clearInterval(pTimer);pQ=[];if($('#pGo')){$('#pGo')
 $('#pGo').onclick=()=>{unlock();if(pPlay){pStop();return}if(pG.reduce((a,b)=>a+b,0)!=pN)pG=defGroup(pN);pDraw();pPlay=true;pBeat=0;pNext=ctx.currentTime+.1;pTick();pTimer=setInterval(pTick,25);$('#pGo').textContent='Stop';pAnim()};
 // ---------- groove maker: spawns a funky groove on vibraphone, double bass and drums in any meter
 // chord kinds: rootless vibes voicing (semitones above the root) and the name shown
+// ---- the scale rule the makers share (groove, bass lick, tribute): which notes may sound over a chord, and where.
+// A chord is {pc, q}: q is a chord kind from either maker (m7 d7 M7 from the lick maker; m9 d9 s9 … from the groove maker).
+// Strong beats take chord tones; other notes stay in the chord's scale. A chromatic note is allowed only in a style that
+// uses them, off the beat, no longer than a beat, and only when the next note is a half step away (an approach or passing note).
+const TIGHT=(()=>{
+ const MODE={dor:[0,2,3,5,7,9,10],aeo:[0,2,3,5,7,8,10],mix:[0,2,4,5,7,9,10],ion:[0,2,4,5,7,9,11],lyd:[0,2,4,6,7,9,11],loc:[0,1,3,5,6,8,10],
+  s9:[0,2,3,4,5,7,9,10],b9:[0,1,3,4,5,7,8,10],alt:[0,1,3,4,6,8,10],sus:[0,2,5,7,9,10]};
+ const KIND={m7:'dor',m9:'dor',m11:'dor',m6:'dor',d7:'mix',d9:'mix',d13:'mix',s9:'s9',b9:'b9',alt:'alt',sus:'sus',M7:'ion',M9:'ion',six9:'ion',h7:'loc'};
+ const TONES={m7:[0,3,7,10],m9:[0,3,7,10],m11:[0,3,7,10],m6:[0,3,7,9],d7:[0,4,7,10],d9:[0,4,7,10],d13:[0,4,7,10],s9:[0,4,7,10],b9:[0,4,7,10],
+  alt:[0,4,8,10],sus:[0,5,7,10],M7:[0,4,7,11],M9:[0,4,7,11],six9:[0,4,7,9],h7:[0,3,6,10]};
+ const CHROM={walk:1,swing:1,jazzfunk:1,soul:1}; // the styles that may lean in from a half step away
+ const pcOf=p=>((p%12)+12)%12,has=(set,p)=>set.includes(pcOf(p));
+ const major=k=>MODE.ion.map(i=>(k+i)%12);
+ // the notes over chord c. key (optional): the pitch class of the parent major scale; a chord whose tones all sit in it
+ // takes that scale (so vi is Aeolian, not Dorian); otherwise the chord's own mode (Lydian for a major 7 in a minor key)
+ function scale(c,key,minor){const tn=tones(c);if(key!=null){const M=major(key);if(tn.every(x=>M.includes(x)))return M}
+  return MODE[minor&&/^M/.test(c.q)?'lyd':KIND[c.q]||'ion'].map(i=>(c.pc+i)%12)}
+ function tones(c){return(TONES[c.q]||[0,4,7]).map(i=>(c.pc+i)%12)}
+ const chromOK=style=>!!CHROM[style];
+ // the nearest note in lo..hi whose pitch class is in set (ties go down)
+ function snap(p,set,lo,hi){let best=null,bd=1e9;for(let q=lo;q<=hi;q++)if(has(set,q)){const d=Math.abs(q-p)+(q>p?.1:0);if(d<bd){bd=d;best=q}}return best??p}
+ // judge a line. notes [{t,d,p}] sorted by t, in any time unit. o: {chordAt(t), next(t) -> {t, c} (wrapping), strong(t), beat (units),
+ // style, key, minor}. Returns [{i, why}] for every note that breaks the rule
+ function check(notes,o){const bad=[],sc=c=>scale(c,o.key,o.minor);
+  notes.forEach((n,i)=>{const c=o.chordAt(n.t),u=o.next(n.t),ant=u&&u.t>n.t&&u.t-n.t<=o.beat&&n.t+n.d>=u.t,nx=notes[i+1]||notes[0];
+   if(o.strong(n.t)){if(!has(tones(c),n.p)&&!(ant&&has(tones(u.c),n.p)))bad.push({i,why:'strong'})}
+   else if(!has(sc(c),n.p)&&!(ant&&has(sc(u.c),n.p))&&!(chromOK(o.style)&&n.d<=o.beat&&nx&&Math.abs(nx.p-n.p)==1))bad.push({i,why:'out'})});
+  return bad}
+ // move any note that breaks the rule to the nearest chord tone (strong beats) or scale note (the rest), in lo..hi
+ function fix(notes,o,lo,hi){for(let k=0;k<4;k++){const bad=check(notes,o);if(!bad.length)break;
+  for(const{i,why}of bad){const n=notes[i],c=o.chordAt(n.t);n.p=snap(n.p,why=='strong'?tones(c):scale(c,o.key,o.minor),lo,hi);n.fixed=1}}
+  return notes}
+ return{MODE,KIND,TONES,scale,tones,has,snap,chromOK,check,fix}})();
+window.cadenceTight=TIGHT;
 const GQ={m7:[[3,7,10],'m7'],m9:[[3,7,10,14],'m9'],m11:[[3,10,14,17],'m11'],m6:[[3,9,14],'m6'],d9:[[4,10,14],'9'],d13:[[10,14,16,21],'13'],s9:[[4,10,15],'7♯9'],b9:[[4,10,13],'7♭9'],sus:[[5,10,14],'9sus4'],alt:[[4,10,15,20],'7alt'],M7:[[4,7,11],'maj7'],M9:[[4,7,11,14],'maj9'],six9:[[4,9,14],'6/9'],h7:[[3,6,10],'m7♭5']};
 // the notes a vibes tune can use over each chord kind
 const GSC={m7:[0,2,3,5,7,10],m9:[0,2,3,5,7,10],m11:[0,2,3,5,7,10],m6:[0,2,3,7,9],d9:[0,2,4,7,9,10],d13:[0,2,4,7,9,10],s9:[0,3,4,7,10],b9:[0,1,4,7,10],sus:[0,2,5,7,10],alt:[0,3,4,8,10],M7:[0,2,4,7,9,11],M9:[0,2,4,7,9,11],six9:[0,2,4,7,9],h7:[0,3,5,6,10]};
@@ -1342,6 +1370,7 @@ function groove(o){
  const N=num*spb,T=bars*N,GS=[];{let a=0;for(const g of group){GS.push(a*spb);a+=g}}
  const isG=s=>GS.includes(((s%N)+N)%N),isQ=s=>den==8?isG(s):s%spb==0,isE=s=>den==8?s%2==0:spb==4?s%2==0:spb==3?s%3!=1:true;
  const lvl=s=>isG(s)?3:isQ(s)?2:isE(s)?1:0;
+ const strongG=s=>isG(s)||den==4&&sk!='swing'&&isQ(s); // where the bass must play a chord tone
  const eighth=den==8?2:spb==4?2:1; // an eighth note in steps (the swung "and" on the triplet grid)
  const steps=[...Array(N).keys()],sc=(den==8?num*2:num*4)/16; // sc: bar length against a 4/4 bar
  const half=(()=>{let b=-1;for(const x of GS)if(x>0&&(b<0||Math.abs(x-N/2)<Math.abs(b-N/2)))b=x;return b>0?b:Math.max(spb,Math.round(num/2)*spb)})();
@@ -1413,13 +1442,18 @@ function groove(o){
    if(dd<1)return;const ps=vo.get(c)||gVoice(c,66);
    ps.forEach((p,j)=>{const off=roll&&j<dd?j:0;out.push({t:(abs+off)/spb,d:(dd-off)/spb,p,v:hv(v-(roll?j*3:0))})})});
   return out}
+ // the scale rule for a line over these chords (times in beats): see TIGHT
+ const tOpt=ch=>({chordAt:t=>chordAt(ch,Math.round(t*spb)),next:t=>{const s=Math.round(t*spb),x=ch.find(x=>x.s>s);return x?{t:x.s/spb,c:x}:{t:T/spb,c:ch[0]}},strong:t=>strongG(Math.round(t*spb)),beat:1,style:sk});
  // ---- double bass, following the chords and the groups of the bar
  const bRoot=pc=>28+((pc+8)%12); // E1 to E♭2
  const fold=p=>{while(p>52)p-=12;while(p<28)p+=12;return p};
  function bassTone(role,c,nc,prev){const r=bRoot(c.pc);
   switch(role){case 'oct':return fold(r+12);case 'fifth':return fold(r+gFifth(c.q));case 'b7':return fold(r+gSev(c.q));case 'third':return fold(r+gThird(c.q));
    case 'next':return bRoot(nc.pc);
-   case 'app':{const t=bRoot(nc.pc);const ops=[t+1,t-1,t+gFifth(nc.q)-12,t+11].filter(p=>p>=28&&p<=52);return pick(ops)}
+   case 'app':{const t=bRoot(nc.pc);if(TIGHT.chromOK(sk))return pick([t+1,t-1,t+gFifth(nc.q)-12,t+11].filter(p=>p>=28&&p<=52));
+    // no chromatic notes in this style: the nearest scale note below or above the next root, or its fifth if the scale has it
+    const S=TIGHT.scale(c),inS=p=>TIGHT.has(S,p);let dn=t-1,up=t+1;while(!inS(dn))dn--;while(!inS(up))up++;
+    const ops=[dn,dn,up].concat(inS(t-5)?[t-5]:[]).map(fold);return pick(ops)}
    case 'walk':{const ops=[0,gThird(c.q),gFifth(c.q),gSev(c.q),12,2].map(i=>fold(r+i)).filter(p=>p!=prev);return wpick(ops,p=>1/(1+Math.abs(p-(prev||r))/3),1)[0]??r}
    default:return r}}
  function bass(ch,type,busy){const tpl=[],out=[];
@@ -1438,7 +1472,7 @@ function groove(o){
    const dead=role=='dead';let p=bassTone(dead?'root':role,c,nc,prev);
    let dd=type=='walk'?nh-abs:type=='neo'?Math.min(nh-abs,N):Math.min(dead?1:d,nh-abs);dd=Math.min(dd,T-abs);if(dd<1)return;
    out.push({t:abs/spb,d:dd/spb,p,v:hv(dead?48:v)});prev=p});
-  return out}
+  return TIGHT.fix(out,tOpt(ch),28,52)}
  // ---- a short vibes tune on the Lead track: one idea, then an answer to it
  function tune(ch){const out=[],pos=wpick(steps,s=>[.7,1,.6,.35][lvl(s)],Math.max(2,Math.round((ri(3,5)+feel-1)*sc))).sort((a,b)=>a-b);
   const mv=pos.map(()=>pick([-2,-1,-1,1,1,2,0])),start=ri(2,6),ans=pick([-2,-1,1,2]);
@@ -1449,7 +1483,7 @@ function groove(o){
     while(p>86)p-=12;while(p<65)p+=12;
     const nx=i<pos.length-1?pos[i+1]:N+pos[0],last=b%2==1&&i==pos.length-1,d=Math.max(1,Math.min(nx-s,last?N-s:ri(1,3),T-abs));
     out.push({t:abs/spb,d:d/spb,p,v:hv(last?84:90)})})}
-  return out}
+  return TIGHT.fix(out,tOpt(ch),65,86)}
  function section(v,prog,compT){const ch=harm(prog),d=drums(v);return{ch,hits:d.hits,rows:d.rows,piano:comp(ch,compT),bass:bass(ch,st.bass,v),lead:o.tune?tune(ch):[]}}
  const pA=pick(st.prog),A=section(0,pA,st.comp);let B=null;
  if(o.form=='aaba'){const others=st.prog.filter(p=>p!==pA);let pB=others.length?pick(others):pA;if(chance(.35))pB=pB.map(([d,q])=>[(d+5)%12,q]);
@@ -1460,11 +1494,12 @@ function groove(o){
   drumRows:rows,hits:A.hits,sec:[{id:'A',name:st.name,bars,notes:nt(A),hits:A.hits}],cur:0};
  if(B){s.sec.push({id:'B',name:'Bridge',bars,notes:nt(B),hits:B.hits});s.order=['A','A','B','A'];s.songPlay=true}
  const cn=ch=>ch.map(c=>NN[c.pc]+GQ[c.q][1]).filter((x,i,a)=>i==0||x!=a[i-1]).join(' · ');
- return{S:songify(s),style:sk,info:`${st.name} in ${num}/${den} at ${bpm} bpm`,chords:cn(A.ch)+(B?' | B: '+cn(B.ch):'')}}
+ const hb=c=>c.ch.map(x=>({t:x.s/spb,pc:x.pc,q:x.q}));
+ return{S:songify(s),style:sk,info:`${st.name} in ${num}/${den} at ${bpm} bpm`,chords:cn(A.ch)+(B?' | B: '+cn(B.ch):''),harm:B?[hb(A),hb(B)]:[hb(A)],len:T/spb,strong:t=>strongG(Math.round(t*spb)),chrom:TIGHT.chromOK(sk)}}
 window.cadenceGroove=groove; // for the smoke test
 // groove maker screen and buttons; the choices are kept on the device
 let GO;try{GO=JSON.parse(localStorage.getItem('cadence.groove'))}catch(e){}
-GO=Object.assign({style:'any',feel:1,bars:4,form:'loop',tune:true},GO&&typeof GO=='object'?GO:{});
+GO=Object.assign({mode:'band',style:'any',feel:1,bars:4,form:'loop',tune:true},GO&&typeof GO=='object'?GO:{});
 const saveGO=()=>{try{localStorage.setItem('cadence.groove',JSON.stringify(GO))}catch(e){}};
 const GSTYLES=[['any','Surprise me']].concat(Object.keys(GST).map(k=>[k,GST[k].name]));
 let gM=null,lastGroove=null; // gM: meter picked on the groove screen; lastGroove: the beat as last spawned, so another spawn needs no question
@@ -1485,8 +1520,13 @@ function grInit(){if(!gM)gM={num:S.num,den:S.den,group:S.group.slice()};
  for(const c of $('#gStyles').children)c.onclick=()=>{GO.style=c.dataset.s;saveGO();grInit()};
  const seg=(id,key,val)=>{for(const b of $(id).children){const on=String(GO[key])==b.dataset.v;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);b.onclick=()=>{GO[key]=val(b.dataset.v);saveGO();grInit()}}};
  seg('#gFeel','feel',Number);seg('#gBars','bars',Number);seg('#gForm','form',String);
- $('#gTune').classList.toggle('on',!!GO.tune);$('#gTune').setAttribute('aria-pressed',!!GO.tune);$('#gTune').onclick=()=>{GO.tune=!GO.tune;saveGO();grInit()}}
-$('#gGo').onclick=async()=>{unlock();if(await spawnGroove(gM.num,gM.den,gM.group)){tab='drums';go('studio')}};
+ $('#gTune').classList.toggle('on',!!GO.tune);$('#gTune').setAttribute('aria-pressed',!!GO.tune);$('#gTune').onclick=()=>{GO.tune=!GO.tune;saveGO();grInit()}
+ // Full band or Bass only: the bass-only line is the old bass lick maker, with its own choices
+ const bassOnly=GO.mode=='bass';seg('#gMode','mode',String);$('#gBand').hidden=bassOnly;$('#gLick').hidden=!bassOnly;
+ $('#gHint').textContent=bassOnly?'A bass line on the upright bass that locks to a simple drum beat, with a short note on why it works. Pick a key, a groove and a time signature, then spawn. It opens on the Bass track, ready to play and edit.'
+  :'Vibraphone chords, double bass and drums in any time signature. Pick a style, then spawn. Every spawn is different, so keep going until one grabs you.';
+ $('#gGo').textContent=bassOnly?'Spawn a bass line':'Spawn a groove';if(bassOnly)lkInit()}
+$('#gGo').onclick=async()=>{unlock();if(GO.mode=='bass'){if(await spawnLick(gM.num,gM.den,gM.group)){tab='bass';go('studio')}}else if(await spawnGroove(gM.num,gM.den,gM.group)){tab='drums';go('studio')}};
 let maker='groove';try{maker=localStorage.getItem('cadence.maker')=='lick'?'lick':'groove'}catch(e){}
 function chipLbl(){const b=$('#grooveBtn'),l=maker=='lick';b.textContent=l?'✦ Lick':'✦ Groove';b.setAttribute('aria-label',l?'Spawn a new bass lick in this time signature':'Spawn a new groove in this time signature')}
 function setMaker(m){maker=m;try{localStorage.setItem('cadence.maker',m)}catch(e){}chipLbl()}
@@ -1519,6 +1559,7 @@ function lick(o){
  const N=num*spb,T=bars*N,GS=[],GL=[];{let a=0;for(const g of group){GS.push(a*spb);GL.push(g*spb);a+=g}}
  const isG=s=>GS.includes(((s%N)+N)%N),isB=s=>((s%N)+N)%N%beat==0,isE=s=>((s%N)+N)%N%eighth==0;
  const lvl=s=>isG(s)?3:isB(s)?2:isE(s)?1:0;
+ const strong=s=>isG(s)||den==4&&!walk&&isB(s); // where the bass must play a chord tone
  const half=(()=>{let b=-1;for(const x of GS)if(x>0&&(b<0||Math.abs(x-N/2)<Math.abs(b-N/2)))b=x;return b>0?b:Math.max(beat,Math.round(num/2)*beat)})();
  let bpm=ri(st.bpm[0],st.bpm[1]);if(den==8)bpm=Math.round(bpm*(walk?1.4:1.7));bpm=Math.max(40,Math.min(300,bpm));
  const swing=walk?.5:Math.round(rf(st.sw[0],st.sw[1])*100)/100;
@@ -1591,7 +1632,12 @@ function lick(o){
  slots.forEach((x,i)=>{const nx=i<slots.length-1?slots[i+1].s:T+(slots[0]?slots[0].s:0);let d=x.role=='ghost'?1:x.d||Math.max(1,Math.round((nx-x.s)*cut));
   if(sk=='funk'&&x.role!='R')d=Math.min(d,2);if(x.role=='next')d=T;x.d=Math.max(1,Math.min(d,T-x.s,nx-x.s))});
  // ---- pitch half: turn the jobs into notes. lo..hi is the range; the roots sit in the bottom octave and a half
- const P=pitchLine(slots,{lo:28,hi:52,chordAt,nextChord,R,pick,chance});
+ const tkey=(key+{m7:10,d7:5,M7:0}[qk])%12,scaleOf=c=>TIGHT.scale(c,tkey,qk=='m7');
+ const P=pitchLine(slots,{lo:28,hi:52,chordAt,nextChord,R,pick,chance,scaleOf,style:sk});
+ // the scale rule: chord tones on the strong beats, scale notes elsewhere, chromatic notes only where the style allows
+ {const tO={chordAt,next:t=>{const x=ch.find(x=>x.s>t);return x?{t:x.s,c:x}:{t:T,c:ch[0]}},strong,beat,style:sk,key:tkey,minor:qk=='m7'};
+  const A=P.map(x=>({t:x.s,d:x.d,p:x.p}));TIGHT.fix(A,tO,28,52);
+  P.forEach((x,i)=>{if(A[i].p!=x.p){x.p=A[i].p;if(x.role=='app'||x.role=='ch')x.role='sc'}})}
  // ---- drums that lock to the line: kicks under the bass's roots and accents, a backbeat that follows the groups
  const hits=[],rows=new Set,H=(s,k,v)=>{if(s<0||s>=T)return;hits.push({t:s/spb,k,v:Math.max(1,Math.min(127,Math.round(v+rf(-4,4))))});rows.add(k)};
  const back=()=>{const sn=new Set,kk=new Set([0]);
@@ -1624,13 +1670,14 @@ function lick(o){
   drumRows:DR.length?DR:['chh','snare','kick'],hits,sec:[{id:'A',name:st.name+' lick',bars,notes:{piano,bass:bassN,lead:[]},hits}],cur:0};
  const prog_=ch.map(cname).filter((x,i,a)=>i==0||x!=a[i-1]).join(' · ');
  s.why=whyLick({sk,st,P,ch,cname,nm,key,qk,group,num,den,spb,N,GS,isG,lvl,locked,beat,eighth,drums:o.drums!==false});
- return{S:songify(s),style:sk,info:`${st.name} lick in ${num}/${den} over ${prog_} at ${bpm} bpm`,why:s.why,notes:P,chords:prog_}}
+ return{S:songify(s),style:sk,info:`${st.name} lick in ${num}/${den} over ${prog_} at ${bpm} bpm`,why:s.why,notes:P,chords:prog_,
+  harm:ch.map(x=>({t:x.s/spb,pc:x.pc,q:x.q})),len:T/spb,strong:t=>strong(Math.round(t*spb)),chrom:TIGHT.chromOK(sk),key,qk}}
 // the pitch half. slots: [{s,d,role,v}], c: {lo, hi, chordAt, nextChord, pick, chance}. Returns {s, d, p, v, role, how} with s and d still in steps.
 function pitchLine(slots,c){const out=[];let prev=null;
  const near=(pc,ref,lo,hi)=>{let best=null,bd=1e9;for(let p=lo;p<=hi;p++)if(((p-pc)%12+12)%12==0&&Math.abs(p-ref)<bd){bd=Math.abs(p-ref);best=p}return best};
  const rootOf=pc=>{let p=c.lo+((pc-c.lo)%12+12)%12;return p}; // the lowest root in range: E1 to E♭2 for a bass
  const tone=(ch,iv,ref)=>near((ch.pc+iv)%12,ref,c.lo,c.hi);
- const scl=ch=>LQ[ch.q].scale.map(i=>(ch.pc+i)%12);
+ const scl=c.scaleOf,chrom=TIGHT.chromOK(c.style);
  // anchors first (roots and chord tones), then the notes between them, which need to know where they are heading
  const res=slots.map(()=>null);
  slots.forEach((x,i)=>{const ch=c.chordAt(x.s),r=rootOf(ch.pc),ref=prev??r;
@@ -1641,7 +1688,7 @@ function pitchLine(slots,c){const out=[];let prev=null;
    case '5':{const up=r+7,dn=r-5;p=dn>=c.lo&&(Math.abs(dn-ref)<Math.abs(up-ref)||c.chance(.2))?dn:up;break}
    case '3':p=tone(ch,LQ[ch.q].ct[1],(ref+r+5)/2);break;
    case 'b7':p=tone(ch,LQ[ch.q].ct[3],(ref+r+9)/2);break;
-   case '6':p=tone(ch,9,(ref+r+9)/2);break;
+   case '6':p=scl(ch).includes((ch.pc+9)%12)?tone(ch,9,(ref+r+9)/2):tone(ch,7,ref);break; // the sixth only where the scale has it
    case 'next':p=rootOf(c.nextChord(x.s).pc);break;
    case 'ghost':p=r;break}
   if(p!=null){res[i]=p;prev=p}});
@@ -1650,20 +1697,22 @@ function pitchLine(slots,c){const out=[];let prev=null;
   let j=i+1;while(j<slots.length&&res[j]==null)j++;
   const tgt=j<slots.length?res[j]:res[0]!=null?res[0]:rootOf(c.nextChord(x.s).pc),from=i>0?res[i-1]:rootOf(ch.pc),S=scl(ch);
   let p;
-  if(x.role=='app'){const opts=[[tgt-1,1.6],[tgt+1,1],[tgt+7>c.hi?tgt-5:tgt+7,.8]].filter(([q])=>q>=c.lo&&q<=c.hi&&q!=from);
+  if(x.role=='app'){ // chromatic styles lean in from a half step; the rest come from the nearest scale note below or above, or the fifth
+   const inS=q=>S.includes(((q%12)+12)%12),dn=(()=>{let q=tgt-1;while(!inS(q))q--;return q})(),up=(()=>{let q=tgt+1;while(!inS(q))q++;return q})(),f=tgt+7>c.hi?tgt-5:tgt+7;
+   const opts=(chrom?[[tgt-1,1.6],[tgt+1,1],[f,.8]]:[[dn,1.6],[up,1]].concat(inS(f)?[[f,.8]]:[])).filter(([q])=>q>=c.lo&&q<=c.hi&&q!=from);
    const ws=opts.map(([q,w])=>w/(1+Math.abs(q-from)/4)),tot=ws.reduce((a,b)=>a+b,0);let r=c.R()*tot,k=0;while(k<opts.length-1&&r>ws[k]){r-=ws[k];k++}
-   p=opts.length?opts[k][0]:tgt-1;x.how=p==tgt-1?'below':p==tgt+1?'above':'fifth'}
-  else if(x.role=='ch'){ // a chromatic note: between two notes a whole step apart it passes, otherwise it leans in from a half step away
+   p=opts.length?opts[k][0]:chrom?tgt-1:dn;x.how=p==f?'fifth':p<tgt?'below':'above'}
+  else if(x.role=='ch'&&chrom){ // a chromatic note: between two notes a whole step apart it passes, otherwise it leans in from a half step away
    if(Math.abs(tgt-from)==2)p=(tgt+from)/2;else{p=tgt>from?tgt-1:tgt+1;if(p==from)p=tgt-1;x.role='app';x.how=p<tgt?'below':'above'}}
   else if(x.role=='walk'){ // a chord tone (or a scale tone) near the last note, never a repeat, staying close enough to reach the target
    const cts=LQ[ch.q].ct.map(iv=>(ch.pc+iv)%12),cand=[];
    for(let q=from-7;q<=from+7;q++){const pc=((q%12)+12)%12;if(q<c.lo||q>c.hi||q==from||q==tgt||!S.includes(pc))continue;
     cand.push([q,(cts.includes(pc)?2.5:1)/(1+Math.abs(q-from)/4)*(Math.abs(q-tgt)<=7?1:.25)*(Math.abs(q-tgt)==1?.3:1)])}
    const tot=cand.reduce((a,b)=>a+b[1],0);let r=c.R()*tot;p=from;for(const[q,w]of cand){r-=w;if(r<=0){p=q;break}}}
-  else{ // sc: one scale step from the last note towards the target; if that is the target, step the other way (a neighbour note)
+  else{ // sc (and ch in a style without chromatic notes): one scale step from the last note towards the target; if that is the target, step the other way (a neighbour note)
    const step=dir=>{let q=from+dir,k=0;while(!S.includes(((q%12)+12)%12)&&k<3){q+=dir;k++}return q};
-   const dir=tgt>=from?1:-1;let q=step(dir);if(q==tgt||q==from)q=step(-dir);p=q}
-  res[i]=Math.max(c.lo,Math.min(c.hi,p))}
+   const dir=tgt>=from?1:-1;let q=step(dir);if(q==tgt||q==from)q=step(-dir);p=q;x.role='sc'}
+  while(p<c.lo)p+=12;while(p>c.hi)p-=12;res[i]=p} // move by octaves, so the note stays in the scale
  slots.forEach((x,i)=>{out.push({s:x.s,d:x.d,p:res[i],v:x.role=='ghost'?Math.min(x.v,52):x.v,role:x.role,how:x.how})});
  return out}
 // a few plain sentences on why the lick works, from what the engine actually did
@@ -1680,7 +1729,9 @@ function whyLick(k){const{sk,P,ch,cname,nm,group,num,den,spb,N,GS,isG,lvl,locked
  else if(sk=='walk')out.push(`One note a beat: the root on the 1, chord tones and scale steps after it, always heading for the next chord.`);
  else{const r=P.find(x=>x.s==0);if(r)out.push(`It starts on the root, ${nm(r.p)}, on the 1${grp?` and plays on ${gs>1?'the start of the groups':'the downbeat'} of the ${group.join('+')}, where the kick hits with it, so you can feel the shape of the bar`:', with the kick'}.`)}
  const a=P.find(x=>x.role=='app'&&x.how),ai=P.indexOf(a),tgt=a?P[ai+1]||P[0]:null;
- if(a&&tgt)out.push(a.how=='fifth'?`${nm(a.p)} on ${where(a.s)} is the fifth of ${nm(tgt.p)}, so it pulls back home like V to I.`:`${nm(a.p)} on ${where(a.s)} is a half step ${a.how} ${nm(tgt.p)}, so it leans into the next note.`);
+ if(a&&tgt){const iv=tgt.p-a.p,st=Math.abs(iv),dir=iv>0?'below':'above',kind=st==1?'a half step':st==2?'a whole step':'';
+  if(st==7||st==5)out.push(`${nm(a.p)} on ${where(a.s)} is the fifth of ${nm(tgt.p)}, so it pulls back home like V to I.`);
+  else if(kind)out.push(`${nm(a.p)} on ${where(a.s)} is ${kind} ${dir} ${nm(tgt.p)}${st==2?', a scale note,':','} so it leads into the next note.`)}
  const c=P.find((x,i)=>x.role=='ch'&&i>0&&i<P.length-1);if(c){const i=P.indexOf(c);out.push(`${nm(P[i-1].p)} to ${nm(c.p)} to ${nm(P[i+1].p)}: the ${nm(c.p)} is a chromatic passing note between chord tones.`)}
  const g=P.filter(x=>x.role=='ghost').length;if(g)out.push(`${g} ghost note${g>1?'s':''} (short and quiet, muted) keep the ${sk=='walk'?'triplet swing':'16ths'} moving without adding pitch.`);
  const sy=P.filter(x=>lvl(x.s)<=(den==8?0:1)&&x.role!='ghost').length;if(sy>=2&&(sk=='funk'||sk=='soul'||sk=='rock'))out.push(`${sy} notes sit off the beat, which is the syncopation that makes it groove.`);
@@ -1691,28 +1742,20 @@ window.cadenceLick=lick; // for the smoke test
 let LO;try{LO=JSON.parse(localStorage.getItem('cadence.licks'))}catch(e){}
 LO=Object.assign({key:4,chord:'m7',changes:'two',style:'funk',bars:2,busy:1,drums:true,keys:false},LO&&typeof LO=='object'?LO:{});
 const saveLO=()=>{try{localStorage.setItem('cadence.licks',JSON.stringify(LO))}catch(e){}};
-let lM=null,lastLick=null;
+let lastLick=null;
 async function spawnLick(num,den,group){
  recStop();const g=lick({num,den,group,key:LO.key=='any'?null:LO.key,chord:LO.chord,changes:LO.changes,style:LO.style,bars:LO.bars,busy:LO.busy,drums:LO.drums,keys:LO.keys});
  if(lastLick&&JSON.stringify(S)===lastLick){snap();retime(()=>{S=g.S});curSong=null;saveCur();setBus();changed()}
  else if(!await replaceBeat(()=>{S=g.S}))return false;
  stash();lastLick=JSON.stringify(S);setMaker('lick');note(`${g.info}. Tap Lick for another.`);return true}
-function lkInit(){if(!lM)lM={num:S.num,den:S.den,group:S.group.slice()};
+function lkInit(){ // the Bass only choices on the groove maker screen (time signature is shared with Full band)
  $('#lKey').innerHTML=['<option value="any">Surprise me</option>'].concat(LKEYS.map(k=>`<option value="${k}">${['C','D♭','D','E♭','E','F','F♯','G','A♭','A','B♭','B'][k]}</option>`)).join('');$('#lKey').value=String(LO.key);
  $('#lKey').onchange=e=>{LO.key=e.target.value=='any'?'any':+e.target.value;saveLO()};
- const pre=PRE.slice();if(!pre.some(([n,d])=>n==lM.num&&d==lM.den))pre.push([lM.num,lM.den]);
- $('#lMeters').innerHTML=pre.map(([n,d])=>{const on=n==lM.num&&d==lM.den;return`<button class="chip${on?' on':''}" data-n="${n}" data-d="${d}" aria-pressed="${on}"><span class="meter">${n}/${d}</span></button>`}).join('');
- for(const c of $('#lMeters').children)c.onclick=()=>{const n=+c.dataset.n,d=+c.dataset.d;lM={num:n,den:d,group:n==S.num?S.group.slice():defGroup(n)};lkInit()};
- $('#lNum').innerHTML=Array.from({length:14},(_,i)=>i+2).map(n=>`<option${n==lM.num?' selected':''}>${n}</option>`).join('');$('#lDen').value=lM.den;$('#lGrp').value=lM.group.join('+');
- $('#lNum').onchange=e=>{const n=+e.target.value;lM={num:n,den:lM.den,group:defGroup(n)};lkInit()};
- $('#lDen').onchange=e=>{lM.den=+e.target.value;lkInit()};
- $('#lGrp').onchange=e=>{const g=e.target.value.split(/[^0-9]+/).map(Number).filter(Boolean);if(g.reduce((a,b)=>a+b,0)==lM.num){lM.group=g;$('#lMsg').textContent='Groups set to '+g.join('+')+'.'}else{e.target.value=lM.group.join('+');$('#lMsg').textContent='The groups need to add up to '+lM.num+'.'}};
  $('#lStyles').innerHTML=[['any','Surprise me']].concat(Object.keys(LST).map(k=>[k,LST[k].name])).map(([k,n])=>`<button class="chip${LO.style==k?' on':''}" data-s="${k}" aria-pressed="${LO.style==k}">${n}</button>`).join('');
  for(const c of $('#lStyles').children)c.onclick=()=>{LO.style=c.dataset.s;saveLO();lkInit()};
  const seg=(id,key,val)=>{for(const b of $(id).children){const on=String(LO[key])==b.dataset.v;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);b.onclick=()=>{LO[key]=val(b.dataset.v);saveLO();lkInit()}}};
  seg('#lChord','chord',String);seg('#lChg','changes',String);seg('#lBars','bars',Number);seg('#lBusy','busy',Number);
  for(const[id,k]of[['#lDrums','drums'],['#lKeys','keys']]){$(id).classList.toggle('on',!!LO[k]);$(id).setAttribute('aria-pressed',!!LO[k]);$(id).onclick=()=>{LO[k]=!LO[k];saveLO();lkInit()}}}
-$('#lGo').onclick=async()=>{unlock();if(await spawnLick(lM.num,lM.den,lM.group)){tab='bass';go('studio')}};
 chipLbl();
 // lessons.js (style lessons, soloing practice, ear training) plays through these same sounds
 window.cadenceCore={ctx,master,bus,playNote,playDrum,unlock,setBus,note,
