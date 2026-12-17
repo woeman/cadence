@@ -1,120 +1,130 @@
 # Cadence Beginner Lessons
 
-Plain-language scripts for new players. Each lesson has a title, one-line goal, short steps, and a tip. No copyrighted songs or melodies.
+Plain-language scripts for new players. Each lesson has a title, one-line goal, short steps that go one level deeper, a tip, and a Try this next challenge. Exact beats, scales, and intervals are named. No copyrighted songs or melodies.
 
 ## Style Lessons
 
 ### House Groove Basics
-**Goal:** Make a steady dance beat that keeps moving.
+**Goal:** Layer a four-on-the-floor kick with off-beat hats and a locked bass.
 **Steps:**
-1. In the drum sequencer, tap the kick pad on every beat: 1, 2, 3, 4.
-2. Add closed hi-hats on the off-beats.
-3. In the bass piano roll, tap a simple repeating note that hits with the kick.
-4. Loop the pattern and listen for the driving feel.
-5. Try a short clap or snare on beats 2 and 4.
-**Tip:** Keep the kick strong and even so the groove feels danceable.
+1. In the drum sequencer, place a kick on every quarter note (beats 1, 2, 3, 4).
+2. Add closed hi-hats on the off-beats (the "ands" of 1, 2, 3, 4).
+3. In the bass piano roll, place a root note that hits exactly with each kick.
+4. Loop and check that the bass never drifts from the kick pulse.
+5. Add a short open hi-hat on the "and" of beat 4 for lift.
+**Tip:** The four-on-the-floor kick is the heartbeat; everything else rides on it.
+**Try this next:** Swap the closed hats for a 16th-note pattern on the last half of each bar and listen for the extra push.
 
 ### Funky Pocket
-**Goal:** Build a tight, bouncing rhythm.
+**Goal:** Build a syncopated 16th-note funk pocket with space.
 **Steps:**
-1. Put the kick on beat 1 and the off-beat of 3 in the drum grid.
-2. Place snare hits on 2 and 4.
-3. In the bass roll, tap short notes on the off-beats.
-4. Add a short chord stab in the piano roll that sits in the gaps.
-5. Listen for the head-nodding groove.
-**Tip:** Leave space between hits. The empty spots make the funk bounce.
+1. Place the kick only on beat 1 and the "and" of beat 3.
+2. Put the snare on beats 2 and 4, then add a ghost snare on the "e" of beat 2.
+3. In the bass roll, play short 16th notes that skip the downbeats.
+4. Drop a two-note chord stab in the piano roll on the "and" of beat 1.
+5. Mute one bass note and hear how the empty space tightens the groove.
+**Tip:** Funk lives in the 16th-note grid; the rests are as important as the hits.
+**Try this next:** Move one bass note to the "a" of beat 3 and feel the new bounce.
 
 ### Simple Blues Shuffle
-**Goal:** Create a swinging blues feel.
+**Goal:** Program a long-short shuffle and a simple walking bass.
 **Steps:**
-1. In the drum sequencer, set a long-short shuffle pattern on the kick and snare.
-2. Play a chord on the downbeat in the piano roll, then a lighter hit after.
-3. Add a walking bass line that moves step by step in the bass roll.
-4. Loop it and listen for the laid-back swing.
-5. Try a short turnaround phrase at the end of the bar.
-**Tip:** The shuffle has a long-short feel. Avoid straight even hits.
+1. Set the drum sequencer to a triplet grid and place long-short hits on the kick (long on the beat, short on the next triplet).
+2. Add a matching long-short pattern on the snare.
+3. In the bass roll, walk the root, third, and fifth of a minor chord, one step per beat.
+4. In the piano roll, play the minor chord on the downbeat only.
+5. Loop four bars and listen for the lazy swing feel.
+**Tip:** A blues shuffle is built on triplets; straight even notes kill the swing.
+**Try this next:** Add a short turnaround by walking the bass down from the fifth on the last bar.
 
 ### Rock Power Groove
-**Goal:** Make a strong, driving rock rhythm.
+**Goal:** Lock a backbeat with open hats and ringing power chords.
 **Steps:**
-1. Kick on 1 and 3, snare on 2 and 4 in the drum grid.
-2. In the piano or lead roll, tap power-chord shapes that ring on the downbeats.
-3. Add open hi-hats that keep the energy high.
-4. Try a simple fill that leads back to the start.
-5. Loop and feel the forward push.
-**Tip:** Lock the rhythm tightly. Power chords sound bigger when the beat is solid.
+1. Place kick on beats 1 and 3, snare on 2 and 4.
+2. Run open hi-hats on every eighth note for drive.
+3. In the piano roll, stack root and fifth (power chord) on the downbeats and let them ring for a full beat.
+4. Add a simple two-beat drum fill on the last two beats of bar 4.
+5. Loop and check that the power chords never rush the snare.
+**Tip:** Power chords sound huge when they lock exactly to the backbeat.
+**Try this next:** Double the open hats to 16ths on the last beat of every bar for extra energy.
 
 ## Soloing Lessons
 
 ### Easy Notes over a Loop
-**Goal:** Play simple notes over a backing loop that sound good.
+**Goal:** Solo with the minor pentatonic scale over a groove-maker loop.
 **Steps:**
-1. Use the groove maker to start a simple backing loop.
-2. Open the lead piano roll and tap notes one at a time.
-3. Hold some notes longer, others short.
-4. Leave space between your phrases.
-5. Listen to how your notes fit with the loop.
-6. Try repeating a short idea.
-**Tip:** A few good notes beat many random ones.
+1. Start a simple four-bar loop with the groove maker.
+2. Open the lead piano roll and play only the five notes of the minor pentatonic (root, minor third, fourth, fifth, minor seventh).
+3. Hold the root for two beats, then move to the minor third for one beat.
+4. Leave a full beat of silence between phrases.
+5. Repeat one three-note idea and listen for the fit.
+**Tip:** The minor pentatonic has no clashing notes; stay inside it until it feels natural.
+**Try this next:** Add the major sixth once per phrase and notice the brighter color.
 
 ### Call and Response
-**Goal:** Answer the backing with your own short phrases.
+**Goal:** Answer the loop with short phrases that echo its rhythm.
 **Steps:**
-1. Start a loop and listen to its rhythm.
-2. In the lead roll, play a short idea in the gaps.
-3. Wait, then answer with a similar idea.
-4. Change one note or the length next time.
-5. Keep the conversation going for a few bars.
-**Tip:** Think of it like talking with the music, not over it.
+1. Start the loop and tap along to its kick pattern with your free hand.
+2. In the lead roll, play a two-note phrase in the empty space after the snare.
+3. Wait for the next snare, then play a similar two-note phrase one step higher.
+4. On the third answer, change only the last note of the phrase.
+5. Keep the call-and-response going for eight bars.
+**Tip:** The gap after the snare is your window; do not overlap the loop's hits.
+**Try this next:** Reverse the direction of one answer so it falls instead of rises.
 
 ### Building a Short Line
-**Goal:** Connect a few notes into a simple melody over the loop.
+**Goal:** Shape a four-note line that starts and ends on the root.
 **Steps:**
-1. Pick three notes that sound good together in the lead roll.
-2. Play them in order, then reverse the order.
-3. Add a small step or jump between them.
-4. Repeat the line a few times with tiny changes.
-5. End on a note that feels like it belongs.
-**Tip:** Start small and grow the idea slowly.
+1. Choose the root, the second, the third, and the fifth of the major scale in the lead roll.
+2. Play root – second – third – fifth, holding the fifth for two beats.
+3. Play the same four notes in reverse order, ending on the root.
+4. Insert a one-beat rest in the middle of the line.
+5. Repeat the whole line twice and stop cleanly on the root.
+**Tip:** Ending on the root makes the line feel finished.
+**Try this next:** Swap the third for the fourth and hear how the line softens.
 
 ## Ear-Training Lessons
 
 ### Match the Note
-**Goal:** Hear a note and play the same one.
+**Goal:** Match a single target pitch by ear on the keyboard.
 **Steps:**
-1. Listen to the target note the app plays.
-2. Tap keys on the piano roll until you find the matching pitch.
-3. Hold it and check if it blends with the target.
-4. Try again with a new note.
-5. Notice if the match was higher or lower at first.
-**Tip:** Hum the note first, then find it on the screen.
+1. Listen to the single note the app plays.
+2. Hum the pitch once before you touch the screen.
+3. Tap nearby keys until the sound locks with the target.
+4. Hold the matching key for two seconds and confirm it blends.
+5. Repeat with a new note and note whether your first guess was high or low.
+**Tip:** Humming first locks the pitch in your ear before you hunt on the keys.
+**Try this next:** Match the same note an octave higher without looking at the keyboard.
 
 ### Hear the Distance
-**Goal:** Spot how far apart two notes sound.
+**Goal:** Identify and play a major third.
 **Steps:**
-1. Listen to the first note, then the second.
-2. Decide if the second is higher, lower, or the same.
-3. Tap the second note you hear on the keyboard.
-4. Try bigger and smaller jumps.
-5. Name the feel: close, medium, or far.
-**Tip:** Close notes sound smooth. Far ones sound more open.
+1. Listen to the two notes the app plays.
+2. Decide if the second note is higher and how far it jumps.
+3. Tap the starting note, then count up four half-steps to land on the major third.
+4. Play the pair and check that it matches the open, bright sound you heard.
+5. Try the same major third from a different starting note.
+**Tip:** A major third sounds bright and stable; a minor third sounds darker.
+**Try this next:** Change the interval to a minor third (three half-steps) and compare the color.
 
 ### Same Note Higher or Lower
-**Goal:** Find the same pitch an octave higher or lower.
+**Goal:** Match the exact octave above or below a given pitch.
 **Steps:**
-1. Hear the starting note.
-2. Look for the matching higher note that sounds the same but brighter.
-3. Play both and listen for the lock-in feel.
-4. Switch and match the lower one.
-5. Practice jumping between them.
-**Tip:** Octaves sound like the same note, just taller or shorter.
+1. Hear the starting note clearly.
+2. Count up twelve half-steps (one full octave) and tap that key.
+3. Play the original and the octave together and listen for the perfect blend.
+4. Repeat the match one octave lower.
+5. Jump back and forth between the three notes (low, middle, high) by ear.
+**Tip:** An octave is the same note name; only the brightness changes.
+**Try this next:** Match a perfect fifth (seven half-steps) above the starting note.
 
 ### Play Back a Two-Note Jump
-**Goal:** Play back a short two-note interval you just heard.
+**Goal:** Echo a perfect fifth by ear.
 **Steps:**
-1. Listen carefully to the two notes the app plays.
-2. Tap the first note, then the second on the keyboard.
-3. Check if it matches what you heard.
-4. If it feels wrong, try the opposite direction.
-5. Repeat with new pairs.
-**Tip:** Sing the jump in your head before you tap.
+1. Listen to the two-note interval the app plays.
+2. Sing the jump silently once.
+3. Tap the first note, then count seven half-steps up for the perfect fifth.
+4. Play the pair and confirm it matches the open, stable sound.
+5. Repeat with a new starting note and the same perfect fifth.
+**Tip:** A perfect fifth feels strong and empty; if it sounds tight, you are on a smaller interval.
+**Try this next:** Echo a perfect fourth (five half-steps) instead and notice the different pull.
