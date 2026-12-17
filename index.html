@@ -693,7 +693,7 @@ function hum(F,a,r,t,o,rk,i,k,sb,v){const drum=!(r in LANES),tt=F.tight&&drum,cy
  let dv=(F.v||8)*(acc+(hh(i,k+31)*2-1)*.6);if(F.h&&r=='hat')dv+=(F.v||8)*.6*Math.sin(t*Math.PI);if(r=='kick'&&F.tight)dv=0;
  return[dt,Math.max(1,Math.min(127,Math.round(v+a*dv)))]}
 // the feel each maker's style gets
-const RMXFEEL={dnb:'dnb',ambientdnb:'dnb',jungle:'dnb',lofi:'dilla',trap:'trap',triphop:'neo',slapfunk:'funk',boogaloo:'funk',neosoul:'neo',bossa:'latin',reggaeton:'trap',afrobeat:'afro',dub:'reggae',deephouse:'house',gospelhouse:'house',synthwave:'trap',surf:'rock',odd54:'funk',odd78:'rock',odd98:'rock',jf74:'jazzfunk',funk118:'funk',buleria:'latin'};
+const RMXFEEL={dnb:'dnb',ambientdnb:'dnb',jungle:'dnb',lofi:'dilla',trap:'trap',triphop:'neo',slapfunk:'funk',boogaloo:'funk',neosoul:'neo',bossa:'latin',reggaeton:'trap',afrobeat:'afro',dub:'reggae',deephouse:'house',gospelhouse:'house',synthwave:'trap',surf:'rock',odd54:'funk',odd78:'rock',odd98:'rock',jf74:'jazzfunk',funk118:'funk',buleria:'latin',psych:'neo'};
 // a fresh beat from a maker keeps the Feel you set on the last one
 function keepFeel(s){if(S&&S.fs&&fin(S.feel))s.feel=S.feel}
 const drag=()=>Math.round((.006+Math.random()*.018)*1000)/1000;
