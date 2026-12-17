@@ -2,7 +2,7 @@
 
 A pocket music studio for the phone that runs in the browser: a drum step sequencer, piano rolls for piano, bass and a lead line, and sampled instruments in any time signature. It opens on a simple title page: one big button to start or carry on a beat, and short links to everything else.
 
-- Title page: Start a beat / Carry on, New beat in any time signature (4/4, 3/4, 5/4, 6/8, 7/8, 9/8 or your own), Jazz demo (an original cool-jazz groove in 5/4), Sampler, Meter practice, Saved songs, a How to use guide, and Reset everything with a confirm
+- Title page: one big Start a beat / Carry on button, then three groups. Your beats: New beat in any time signature (4/4, 3/4, 5/4, 6/8, 7/8, 9/8 or your own) and Saved songs. Make one for me: the Groove maker. Practise and explore: Meter practice, Sampler, Jazz demo (an original cool-jazz groove in 5/4) and How to use. Reset everything sits at the bottom with a confirm
 - Groove maker: spawns a funky groove on vibraphone, double bass and drums in any time signature, in seven styles (funk, jazz-funk, Latin, swing, soul, Afro 6/8 and neo-soul). Pick the feel, 2 or 4 bars, a loop or an A A B A form, and whether the vibes play a tune on top. The ✦ Groove chip in the studio spawns another in the current meter, and the result lands in the normal tracks so you can edit it
 - Meter practice: a counting click that lights each beat, with presets such as 5/4 3+2, 7/8 2+2+3 and 11/8, or your own grouping
 - Time signatures from 2 to 15 beats, quarter or eighth beat, with groupings such as 3+2 or 2+2+3

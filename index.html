@@ -183,6 +183,9 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none}
 .go b{font:400 40px/1 "Rubik Distressed","Archivo Narrow",sans-serif}.go span{font-weight:700;font-size:16px;opacity:.85}
 .go:active{transform:scale(.98)}
 .more{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.more.one{grid-template-columns:1fr}
+.hgrp{margin:20px 2px 0;font:700 13px/1 "Archivo Narrow",sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--emb);display:flex;align-items:center;gap:10px}
+.hgrp::after{content:"";flex:1;border-top:1.5px dashed rgba(245,219,174,.25)}
 .row2{display:flex;align-items:center;gap:10px;min-height:58px;padding:0 12px;border-radius:8px;border:1.5px solid rgba(245,219,174,.25);background:var(--char) url("art/textures/worn-paper-dark.webp") 0 0/512px 512px;color:var(--bone);font-weight:700;font-size:17px;text-align:left;line-height:1.15}
 .row2 img{width:28px;height:28px;flex:none}
 .row2 .gl{width:28px;height:28px;flex:none;display:grid;place-items:center;border:2px solid var(--bone);border-radius:50%;font:700 18px/1 "Archivo Narrow",sans-serif;font-style:normal;color:var(--fl)}
@@ -223,13 +226,20 @@ details.fine{margin:6px 0}details.fine summary{min-height:44px;display:flex;alig
 
 <section id="home" class="home" aria-label="Cadence home">
  <button class="go" id="mainGo" data-go="studio"><b id="mainTxt">Start a beat</b><span id="contTxt">Tap squares, then tap play</span></button>
+ <h2 class="hgrp">Your beats</h2>
  <div class="more">
-  <button class="row2 wide" data-go="groove"><i class="gl" aria-hidden="true">✦</i><span>Groove maker<small>Spawn a funky groove on vibes, double bass and drums in any time signature</small></span></button>
   <button class="row2" data-go="newbeat"><i class="gl" aria-hidden="true">+</i>New beat</button>
-  <button class="row2" data-go="demo"><i class="gl" aria-hidden="true">♪</i>Jazz demo</button>
-  <button class="row2" data-go="sampler"><img src="art/icons/sounds.webp" alt="" width="28" height="28">Sampler</button>
-  <button class="row2" data-go="practice"><img src="art/batch-4/icon-practice.png" alt="" width="28" height="28">Meter practice</button>
   <button class="row2" data-go="songs"><img src="art/batch-4/icon-history.png" alt="" width="28" height="28">Saved songs</button>
+ </div>
+ <h2 class="hgrp">Make one for me</h2>
+ <div class="more one" id="makers">
+  <button class="row2" data-go="groove"><i class="gl" aria-hidden="true">✦</i><span>Groove maker<small>Vibes, double bass and drums</small></span></button>
+ </div>
+ <h2 class="hgrp">Practise and explore</h2>
+ <div class="more">
+  <button class="row2" data-go="practice"><img src="art/batch-4/icon-practice.png" alt="" width="28" height="28">Meter practice</button>
+  <button class="row2" data-go="sampler"><img src="art/icons/sounds.webp" alt="" width="28" height="28">Sampler</button>
+  <button class="row2" data-go="demo"><i class="gl" aria-hidden="true">♪</i>Jazz demo</button>
   <button class="row2" data-go="guide"><i class="gl" aria-hidden="true">?</i>How to use</button>
  </div>
  <div class="msg" id="homeMsg" role="status"></div>
@@ -281,7 +291,7 @@ details.fine{margin:6px 0}details.fine summary{min-height:44px;display:flex;alig
  <p class="hint">Tap a heading to open it. Everything you make saves on this phone as you go.</p>
  <details open><summary>1. Start here</summary>
  <p>The big button opens the <b>Studio</b>, where you make your beat. It says <b>Start a beat</b> when the Studio is empty and <b>Carry on</b> once you've made something.</p>
- <p><b>New beat</b> starts fresh in any time signature. <b>Jazz demo</b> loads a finished 5/4 groove to play with. <b>Sampler</b> turns your own sounds into instruments. <b>Meter practice</b> is a counting click for odd meters. <b>Saved songs</b> keeps the beats you've kept.</p></details>
+ <p>Under it the title page has three groups. <b>Your beats</b>: <b>New beat</b> starts fresh in any time signature, and <b>Saved songs</b> keeps the beats you've kept. <b>Make one for me</b>: the makers write a part for you in any time signature, and it lands in the Studio ready to edit. <b>Practise and explore</b>: <b>Meter practice</b> is a counting click for odd meters, <b>Sampler</b> turns your own sounds into instruments, and <b>Jazz demo</b> loads a finished 5/4 groove to play with.</p></details>
  <details><summary>2. Play and stop</summary>
  <p>In the Studio, the round match button plays and stops. <b>−</b> and <b>+</b> change the tempo. The time signature button, like <b>4/4</b>, opens Setup. <b>Click</b> turns the counting click on and off. <b>Undo</b> takes back your last change. <b>Home</b> brings you back to the title page.</p></details>
  <details><summary>3. Drums</summary>
