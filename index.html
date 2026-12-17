@@ -520,7 +520,7 @@ function startVoice(id,p,when,v,dest){const vg=Math.pow(v/100,1.4);
 const WANT={}; // a sound played before it was picked starts loading, so the next notes have it
 function userVoice(u,p,when,vg,dest){const v=V(when),s=v.add(ctx.createBufferSource()),g=ctx.createGain();s.buffer=u.buf;s.playbackRate.value=Math.pow(2,(p-u.root)/12);
  g.gain.setValueAtTime(vg*.9,when);s.connect(g);outTo(g,dest,.2);s.start(when,OFF.get(u.buf)||0);
- return t=>{t=Math.max(t,when);g.gain.cancelScheduledValues(t);g.gain.setTargetAtTime(0,t,.08/3);v.end(t+.3)}}
+ return t=>{t=Math.max(t??ctx.currentTime,when);g.gain.cancelScheduledValues(t);g.gain.setTargetAtTime(0,t,.08/3);v.end(t+.3)}}
 function sampVoice(I,p,when,vg,dest){const fx=I.fx||{},R=notes(I.s),C=SETS[I.s][1],v=V(when),rel=I.r||.2;
  const pick=q=>{let r=R[0];for(const x of R)if(Math.abs(x-q)<Math.abs(r-q))r=x;return r};
  const inp=ctx.createGain(),g=ctx.createGain();let at=inp;
@@ -537,7 +537,7 @@ function sampVoice(I,p,when,vg,dest){const fx=I.fx||{},R=notes(I.s),C=SETS[I.s][
   s.start(when,OFF.get(buf)||0);longest=Math.max(longest,buf.duration/rate)}
  if(!longest)return null;
  outTo(out,dest,I.v);v.end(when+longest+.1);
- return t=>{t=Math.max(t,when+(fx.at||0)+.003);g.gain.cancelScheduledValues(t);g.gain.setTargetAtTime(0,t,rel/3);v.end(t+rel*3+.05)}}
+ return t=>{t=Math.max(t??ctx.currentTime,when+(fx.at||0)+.003);g.gain.cancelScheduledValues(t);g.gain.setTargetAtTime(0,t,rel/3);v.end(t+rel*3+.05)}}
 function synVoice(I,p,when,vg,dest){const Y=I.y,f=440*Math.pow(2,(p-69)/12),E=Y.e||[.005,.1,.8,.1],v=V(when);
  const inp=ctx.createGain(),amp=ctx.createGain(),post=ctx.createGain();let at=inp;
  // filter or vowel formants
@@ -568,7 +568,7 @@ function synVoice(I,p,when,vg,dest){const Y=I.y,f=440*Math.pow(2,(p-69)/12),E=Y.
  if(Y.n){const[lv,q]=Y.n,s=v.add(ctx.createBufferSource()),b=ctx.createBiquadFilter(),g=ctx.createGain();s.buffer=noise();s.loop=true;b.type='bandpass';b.frequency.value=f;b.Q.value=q;g.gain.value=lv*Math.sqrt(q)*.5;s.connect(b);b.connect(g);g.connect(inp);s.start(when,Math.random()*1.5)}
  if(Y.click){const s=v.add(ctx.createBufferSource()),h=ctx.createBiquadFilter(),g=ctx.createGain();s.buffer=noise();h.type='highpass';h.frequency.value=1500;g.gain.setValueAtTime(Y.click*vg,when);g.gain.setTargetAtTime(0,when,.004);s.connect(h);h.connect(g);g.connect(post);s.start(when,Math.random());s.stop(when+.05)}
  const rel=E[3];
- return t=>{t=Math.max(t,when+E[0]+.003);amp.gain.cancelScheduledValues(t);amp.gain.setTargetAtTime(0,t,rel/3);v.end(t+rel*4+.05)}}
+ return t=>{t=Math.max(t??ctx.currentTime,when+E[0]+.003);amp.gain.cancelScheduledValues(t);amp.gain.setTargetAtTime(0,t,rel/3);v.end(t+rel*4+.05)}}
 function playNote(inst,p,when,dur,v,dest){const st=startVoice(inst,p,when,v,dest);if(st)st(when+dur)}
 function playDrum(k,when,v){const vg=Math.pow(v/100,1.2);
  if(k=='k808'){kick808(when,vg);return}
