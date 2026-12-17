@@ -671,8 +671,6 @@ try {
       const want = g.melody.length, got = S.sec.reduce((a, x) => a + x.notes[g.s.mel.on == 'bass' ? 'bass' : 'lead'].length, 0); if (got < want) out.push(t.id + '/' + sid + ' lost tune notes'); }
     return [...new Set(out)]; });
   check(rt.length === 0, 'all 54 remixes build on real sounds, keep every tune note, and keep the bass in the scale' + (rt.length ? ': ' + rt.join('; ') : ''));
-  await page.click('#homeBtn');
-  await page.waitForSelector('#home', { state: 'visible' });
 
   // Title page modes: new beat in 7/8, meter practice, the guide, and Reset everything
   await page.click('#homeBtn');
