@@ -56,7 +56,7 @@ const TUNES = [
     mel: 'D4:2 D4:1 | A4:1 G4 A4 | E4:1.5 F4:.5 E4:1 | D4:3 | A4:2 C5:1 | D5:2 C5:1 | A4:1 B4 G4 | A4:2 A4:1 | D5:2 D4:1 | F4:2 G4:1 | A4:1 G4 F4 | D4:2 D4:1 | A4:2 A4:1 | G4:2 F4:1 | E4:1 D4 C4 | D4:3',
     ch: 'Dm | Dm | C | Dm | F | Dm | G | Am | Bb | Dm | Dm | Bb | Dm | G7 | C | Dm' },
   { id: 'sailor', name: 'Drunken Sailor', by: 'Traditional sea shanty', src: 'the traditional shanty tune',
-    key: 2, minor: true, num: 4, den: 4, bpm: 120, mood: ['upbeat'], styles: ['odd78', 'surf', 'afrobeat'],
+    key: 2, minor: true, num: 4, den: 4, bpm: 120, mood: ['upbeat'], styles: ['surf', 'afrobeat', 'boogaloo'],
     mel: j(DS_V, DS_C), ch: 'Dm | Dm | C | C | Dm | Dm | C | Dm | Dm | Dm | C | C | Dm | Dm | C | Dm' },
   { id: 'entertainer', name: 'The Entertainer', by: 'Scott Joplin, 1902', src: 'from Joplin\'s piano rag',
     key: 0, minor: false, num: 4, den: 4, bpm: 84, mood: ['upbeat'], styles: ['boogaloo', 'deephouse', 'neosoul'],
@@ -278,7 +278,7 @@ const STYLES = [
     harm: { snd: ['gtrtrem', 'hofner'], mode: 'comp', pats: [['X-..x-..X-..x-..', 'X-..x-..X-..x-..'], ['x.x.x.x.x.x.x.x.', 'x.x.x.x.x.x.x.x.']], color: 'triad', vol: .5 },
     mel: { snd: ['gretsch', 'gtrdrive'], lo: 52, hi: 81, vol: .85 }, crash: 'crash', rev: .45,
     why: 'Surf rock at {bpm} bpm: a driving beat, a bass chugging eighths, a tremolo guitar on the chords, and the tune on a twangy hollowbody with plenty of reverb.' },
-  { id: 'odd78', name: 'Folk rock in 7/8', short: '7/8', genre: 'rock', bpm: [228, 240], num: 7, den: 8, group: [2, 2, 3], spb: 2, swing: .5, kit: KIT.room,
+  { id: 'odd78', name: 'Folk rock in 7/8', short: '7/8', genre: 'rock', bpm: [264, 280], num: 7, den: 8, group: [2, 2, 3], spb: 2, swing: .5, kit: KIT.room,
     drums: [{ kick: 'X.....X..x....', snare: '....X.......X.', hat: 'x.x.x.x.x.x.x.' },
       { kick: 'X.....X.......', snare: '....X.......X.', hat: 'x.o.x.o.x.o.o.', ghost: '..........g...' }],
     fill: { kick: 'X.....X.......', snare: '....X...X.XgXX' },
@@ -286,13 +286,32 @@ const STYLES = [
     harm: { snd: ['gtrdrive', 'gtrchorus', 'hofner'], mode: 'comp', pats: [['X---X---X-x-x-', 'X---X---X-----']], color: 'triad', vol: .5 },
     mel: { snd: ['violin', 'harmonica', 'flute'], lo: 60, hi: 86, vol: .8 }, crash: 'crash', rev: .25,
     why: 'Folk rock in 7/8, counted 2+2+3: each bar is one eighth shorter than normal, so the tune trips forward. The kick and snare mark the three groups, the bass lands on each group, and a driven guitar strums the chords. The tune is on fiddle.' },
+  { id: 'odd54', name: 'Breakbeat in 5/4', short: '5/4', genre: 'rock', bpm: [132, 140], num: 5, den: 4, group: [3, 2], spb: 4, swing: .54, kit: KIT.studio,
+    drums: [{ kick: 'X.....X.....X.......', snare: '........X.......X...', ghost: '...g.......g.....g..', hat: 'x.o.x.o.x.o.X.o.x.o.' },
+      { kick: 'X.X...X.....X.x.....', snare: '........X.......X..g', ghost: '.....g.....g........', hat: 'x.xox.x.x.xoX.x.x.xo', open: '..............x.....' },
+      { kick: 'X.....X..X..X.....X.', snare: '........X.......X...', ghost: '..g....g.......g....', ride: 'x.x.x.x.x.x.X.x.x.x.' }],
+    fill: { kick: 'X.....X.....X.......', snare: '........X...XgXgXXXX' },
+    bass: { snd: ['ebass', 'bass'], pats: [['R-----R---5-R---O-a-', 'R-----R---5-R-----a-'], ['R--R--5-----R--O--5-', 'R--R--5-----R-----a-']], vol: .9 },
+    harm: { snd: ['rhodes', 'rhodessoft', 'vibes'], mode: 'comp', pats: [['X-----x-----X---x---', 'X-----x-----X-------'], ['..x...x...x...x...x.', '..x...x...x...x.....']], color: '9th', vol: .5 },
+    mel: { snd: ['sawlead', 'brightlead', 'tenor', 'sax'], lo: 60, hi: 86, vol: .8 }, crash: 'crash', rev: .25,
+    why: 'Breakbeat in 5/4 at {bpm} bpm, counted 3+2: a tight break that kicks on 1 and 4 and cracks the snare on 3 and 5, a bass that jumps to each half of the bar and Rhodes stabs on top. The tune is cut to fit five beats, and its long notes are chopped into rhythm so it rides the odd bar.' },
+  { id: 'odd98', name: 'Balkan brass in 9/8', short: '9/8', genre: 'rock', bpm: [270, 290], num: 9, den: 8, group: [2, 2, 2, 3], spb: 2, swing: .5, kit: perc('room', { tamb: ['tamb', 'shaker'] }),
+    drums: [{ kick: 'X.......X.........', snare: '....X.......X.....', hat: 'x.x.x.x.x.x.X.x.x.', tamb: 'x.o.x.o.x.o.x.o.o.' },
+      { kick: 'X.......X...x.....', snare: '....X.......X...g.', hat: 'x.x.x.x.x.x.X.xox.', open: '................x.' }],
+    fill: { kick: 'X.......X.........', snare: '....X...X.X.XgXgXX' },
+    bass: { snd: ['tuba', 'ebass', 'bass'], pats: [['R---5---R---5-----', 'R---5---O---5---a-'], ['R-R-5---R-R-5---a-', 'R---5-5-R---O-5-a-']], vol: .9 },
+    harm: { snd: ['jazzgtr', 'gtrchorus', 'piano'], mode: 'comp', pats: [['X---x---X---x---x-', 'X---x---X---x-----']], color: 'triad', vol: .5 },
+    mel: { snd: ['clarinet', 'trumpet', 'violin', 'sax'], lo: 60, hi: 86, vol: .85 }, crash: 'crash', rev: .25,
+    why: 'Balkan brass in 9/8 at {bpm} bpm, counted 2+2+2+3: three quick steps and one long one in every bar, so the groove limps and then lunges. Kick and snare mark the groups, a tambourine rattles the eighths, a tuba walks root and fifth and the tune is on clarinet.' },
 ];
+const ODD = ['odd54', 'odd78', 'odd98'];
 const SBY = Object.fromEntries(STYLES.map(s => [s.id, s]));
 const TBY = Object.fromEntries(TUNES.map(t => [t.id, t]));
 const GENRES = [['dnb', 'Drum and bass'], ['hiphop', 'Hip hop'], ['funk', 'Funk and soul'], ['latin', 'Latin and world'], ['house', 'House and synth'], ['rock', 'Rock and odd time']];
 const MOODS = [['chill', 'Chill'], ['dreamy', 'Dreamy'], ['dark', 'Dark'], ['upbeat', 'Upbeat']];
 
 // ---------- small tools
+function hashS(str) { let h = 2166136261; for (const c of str) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return (h >>> 0) || 1; }
 function rng(seed) { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 const VEL = { X: 1, x: .8, o: .55, g: .3 };
 const PC = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
@@ -348,11 +367,21 @@ function chordInfo(c, ks, T, tonic, minor) {
 }
 
 // ---------- fitting a tune into a style's bar
-// mt: how many of the style's quarter notes one of the tune's quarter notes becomes (1, 2 or 4), so a slow tune
-// rides at half speed over fast drums. Then g tune bars fill h style bars; if they do not quite fit, the longest
-// note in each bar is held a little longer (or cut a little shorter), so every downbeat of the tune lands on a downbeat.
+// mt: how many of the style's quarter notes one of the tune's quarter notes becomes (1/2, 1, 2 or 4). Old tunes are
+// written slow, so the tune is pushed to a brisk pace (about 1.8 times its own tempo, between 135 and 175 quarters a
+// minute, never past 200) and only takes a speed whose notes all land on the style's grid, so nothing smears off the beat.
+// Then g tune bars fill h style bars; if they do not quite fit, the longest note in each bar is held a little longer
+// (or cut a little shorter), so every downbeat of the tune lands on a downbeat.
+function pace(t, s, bpm) {
+  const q = bpm * 4 / s.den, target = t.pace || Math.max(135, Math.min(175, t.bpm * 1.8)), dq = s.den / 4;
+  const ds = [...parseMel(t.mel, 0).flat(), ...(t.pick ? parseMel(t.pick, 0)[0] : [])].map(e => e.d);
+  const snaps = mt => ds.filter(d => { const x = d * mt * dq * s.spb; return Math.abs(x - Math.round(x)) < 1e-3; }).length >= ds.length * .95;
+  let best = null;
+  for (const mt of [4, 2, 1, .5]) { if (!snaps(mt) || (mt < 1 && q / mt > 200)) continue; const c = Math.abs(Math.log2(q / mt / target)); if (!best || c < best.c - 1e-9) best = { mt, c }; }
+  return best ? best.mt : 1;
+}
 function fit(t, s, bpm) {
-  const q = bpm * 4 / s.den, mt = Math.max(1, Math.min(4, Math.pow(2, Math.round(Math.log2(q / t.bpm) - .1)))), Lb = barLen(t) * mt, Ls = s.num * 4 / s.den;
+  const mt = pace(t, s, bpm), Lb = barLen(t) * mt, Ls = s.num * 4 / s.den;
   let best = null;
   for (let g = 1; g <= 4; g++) for (let h = 1; h <= 4 * g; h++) { const T = h * Ls, cost = Math.abs(T - g * Lb) / (g * Lb) + (T < g * Lb ? .1 : 0) + (g - 1) * .5; if (!best || cost < best.cost) best = { g, h, cost }; }
   return { mt, g: best.g, h: best.h, Ls, Lb };
@@ -361,6 +390,10 @@ function fit(t, s, bpm) {
 function bend(ev, segs, len, delta) {
   if (Math.abs(delta) < 1e-9) return { ev: ev.map(e => Object.assign({}, e)), map: x => x };
   let k = -1, best = -1; ev.forEach((e, i) => { if ((e.p != null || e.tie) && e.d >= best - 1e-9 && e.d + delta > 1e-6) { best = e.d; k = i; } });
+  if (k < 0 && delta < 0) { // no note is long enough to give that much: leave out one short note that just repeats or passes
+    let i = -1; for (let j = ev.length - 2; j >= 1; j--) if (Math.abs(ev[j].d + delta) < 1e-6) { if (i < 0) i = j; if (ev[j].p == null || ev[j].p == ev[j - 1].p || ev[j].p == ev[j + 1].p) { i = j; break; } }
+    if (i > 0) { let st = 0; for (let j = 0; j < i; j++) st += ev[j].d; const en = st + ev[i].d;
+      return { ev: ev.filter((e, j) => j != i).map(e => Object.assign({}, e)), map: x => x <= st ? x : x >= en ? x + delta : st }; } }
   if (k < 0) { const f = (len + delta) / len; return { ev: ev.map(e => Object.assign({}, e, { d: e.d * f })), map: x => x * f }; }
   let st = 0; for (let i = 0; i < k; i++) st += ev[i].d; const en = st + ev[k].d, f = (ev[k].d + delta) / ev[k].d;
   return { ev: ev.map((e, i) => Object.assign({}, e, i == k ? { d: e.d + delta } : {})), map: x => x <= st ? x : x >= en ? x + delta : st + (x - st) * f };
@@ -400,7 +433,7 @@ function build(tid, sid, opt) {
   { let y = introQ - pq; for (const e of pick_) { if (e.p != null) notes.push({ t: y - introQ, d: e.d * F.mt, p: e.p }); y += e.d * F.mt; } }
   // everything from here on is in style beats, from the start of the intro
   const B = q => r4((q + introQ) * dq);
-  const melN = notes.map(n => ({ t: B(n.t), d: r4(n.d * dq), p: n.p })).sort((a, b) => a.t - b.t);
+  let melN = notes.map(n => ({ t: B(n.t), d: r4(n.d * dq), p: n.p })).sort((a, b) => a.t - b.t);
   const bars = introBars + Math.round(totalQ / F.Ls), N = bars * spBar, stepOf = b => Math.max(0, Math.min(N - 1, Math.round(b * s.spb)));
   // chord for every step (the intro takes the tune's first chords)
   const info = new Map(), ci = c => { const k = c.root + c.q; if (!info.has(k)) info.set(k, chordInfo(c, ks, T, tonic, t.minor)); return info.get(k); };
@@ -408,6 +441,46 @@ function build(tid, sid, opt) {
   for (const c of chs) { const a = stepOf(B(c.t)), z = Math.min(N, Math.round(B(c.e) * s.spb)); for (let i = a; i < z; i++) chAt[i] = ci(c.c); }
   { const first = chs[0] ? ci(chs[0].c) : null; const iz = introBars * spBar; for (let i = 0; i < iz; i++) chAt[i] = chAt[iz + (i % Math.max(1, Math.min(iz, 2 * spBar)))] || first; }
   for (let i = 0; i < N; i++) if (!chAt[i]) chAt[i] = chAt[i - 1] || ci(chs[0].c);
+  // the tune, made to snap. Every note sits on the grid; a note held two beats or more becomes rhythm (a 3+3+2
+  // restrike, or a quick run up or down into the next note); short notes are played short; the beats of the
+  // style's groups are accented; and in the grooving styles some downbeats are pushed an eighth early. All of it
+  // hangs on the tune and the style alone, so Spin again keeps the same tune.
+  { const P = rng(hashS(t.id + '/' + s.id)), Q = dq, g = dt, sn = x => r4(Math.round(x / g) * g), q = bpm * 4 / s.den;
+    const W = spBar * dt, gstarts = []; { let x = 0; for (const k of s.group) { gstarts.push(x); x += k; } }
+    const onGroup = x => gstarts.some(y => Math.abs(((x % W) + W) % W - y) < 1e-6), onBeat = x => Math.abs(x / Q - Math.round(x / Q)) < 1e-6;
+    // a run steps through the key's scale, with the chord's own notes in place of any key note a half step off them
+    const scAt = x => { const ch = chAt[Math.max(0, Math.min(N - 1, Math.round(x / g)))], out_ = ch.base.filter(b => !ks.includes(b));
+      return ks.filter(pc => !out_.some(b => { const d = Math.abs(b - pc); return d == 1 || d == 11; })).concat(out_); };
+    const stepTo = (p, dir, sc) => { let x = p + dir; for (let k = 0; k < 4 && !sc.includes(pcOf(x)); k++) x += dir; return x; };
+    const a = []; for (const n of melN) { const st = sn(n.t), en = Math.max(st + g, sn(n.t + n.d)); if (a.length && Math.abs(a[a.length - 1].t - st) < 1e-6) continue; a.push({ t: st, e: en, p: n.p }); }
+    for (let i = 0; i < a.length - 1; i++) a[i].e = Math.max(a[i].t + g, Math.min(a[i].e, a[i + 1].t));
+    const vel = x => onGroup(x) ? .95 : onBeat(x) ? .84 : .76;
+    const gate = len => len <= Q / 2 + 1e-6 ? .55 : len <= Q + 1e-6 ? .72 : .88;
+    const add = (x, len, p, v, k) => out.push({ t: r4(x), d: r4(Math.max(g * .5, len * (k == 'run' ? .85 : gate(len)))), p, v, k });
+    const rs = q >= 140 ? Q / 2 : Q / 4, out = [];
+    for (let i = 0; i < a.length; i++) {
+      const n = a[i], nx = a[i + 1], held = n.e - n.t;
+      if (!nx || held < 2 * Q - 1e-6 || P() < .15) { add(n.t, held, n.p, vel(n.t), 'tune'); continue; }
+      const kRun = held >= 3 * Q ? 4 : 3, runAt = sn(nx.t - kRun * rs);
+      if (nx.p != n.p && runAt - n.t >= Q - 1e-6 && P() < .5) {
+        add(n.t, runAt - n.t, n.p, vel(n.t), 'tune');
+        const dir = nx.p > n.p ? -1 : 1, ps = []; let x = nx.p;
+        for (let j = 0; j < kRun; j++) { x = stepTo(x, dir, scAt(nx.t - (j + 1) * rs)); ps.unshift(x); }
+        ps.forEach((p, j) => add(runAt + j * rs, rs, p, .62 + .06 * j, 'run'));
+      } else { // restrike the held note: on the bar's own groups in an odd meter, else 3+3+2
+        const odd = new Set(s.group).size > 1, bs = Math.floor(n.t / W) * W;
+        const hs = odd ? [0, ...[0, 1, 2].flatMap(k => gstarts.map(y => r4(bs + k * W + y - n.t))).filter(x => x > 1e-6)].filter((x, j, A) => A.indexOf(x) == j).sort((a, b) => a - b)
+          : [...new Set([0, sn(held * 3 / 8), sn(held * 6 / 8)])];
+        hs.splice(0, hs.length, ...hs.filter(x => x < held - 1e-6));
+        hs.forEach((x, j) => add(n.t + x, (hs[j + 1] ?? held) - x, n.p, j ? .8 : vel(n.t), j ? 'chop' : 'tune'));
+      }
+    }
+    // pushes: a tune note on a bar's downbeat comes in an eighth early, if the note before has room to give
+    const pushP = { dnb: .2, hiphop: .3, funk: .4, latin: .45, house: .35, rock: .15 }[s.genre] || 0, push = Q / 2;
+    for (let i = 1; i < out.length; i++) { const n = out[i], pv = out[i - 1];
+      if (n.k != 'tune' || Math.abs(n.t / W - Math.round(n.t / W)) > 1e-6 || n.t - push - pv.t < Q - 1e-6 || P() >= pushP) continue;
+      n.t = r4(n.t - push); n.d = r4(n.d + push); n.v = .97; pv.d = r4(Math.min(pv.d, n.t - pv.t)); }
+    melN = out; }
   // colour notes rub against the tune: drop a 7th or 9th that sits a half step from a tune note in the same chord
   const segs = []; for (let i = 0; i < N; i++) if (i == 0 || chAt[i] !== chAt[i - 1]) segs.push({ i, ch: chAt[i] }); else segs[segs.length - 1].z = i;
   for (const sg of segs) { sg.z = (sg.z ?? sg.i) + 1; const a = sg.i * dt, z = sg.z * dt, pcs = melN.filter(n => n.t < z && n.t + n.d > a).map(n => pcOf(n.p));
@@ -433,7 +506,7 @@ function build(tid, sid, opt) {
 
   // the tune, moved by octaves into the sound's best range
   { let best = 0, bc = 1e9; for (let k = -4; k <= 4; k++) { const sh = 12 * k; let c = 0; for (const n of melN) { const p = n.p + sh; if (p < s.mel.lo) c += s.mel.lo - p; if (p > s.mel.hi) c += p - s.mel.hi; } c += Math.abs(k) * .01; if (c < bc) { bc = c; best = sh; } }
-    for (const n of melN) { lanes[melLane].notes.push({ t: n.t, d: r4(Math.max(.05, n.d * (s.mel.on == 'bass' ? .7 : .95))), p: n.p + best, v: jit(isStrong(stepOf(n.t)) ? .88 : .78, .05) }); } }
+    for (const n of melN) { lanes[melLane].notes.push({ t: n.t, d: r4(Math.max(.05, n.d * (s.mel.on == 'bass' ? .8 : 1))), p: n.p + best, v: jit(n.v, .04) }); } }
 
   // drums
   const hits = [], rows = [], kmap = {};
@@ -572,14 +645,16 @@ css.textContent = `#remix .fams{margin-bottom:4px}
 .rmx-tune small{display:block;color:var(--ash);font-size:13px;margin:2px 0 8px;overflow-wrap:anywhere}
 .rmx-sty{display:flex;flex-wrap:wrap;gap:6px}.rmx-sty .chip{min-height:40px;padding:0 12px}
 .rmx-sty .chip.last{border-color:var(--emb)}
+.rmx-odd{margin-top:6px;align-items:center}.rmx-oddl{font-size:13px;color:var(--ash);font-weight:700;margin-right:2px}
 .rmx-lbl{font-size:13px;color:var(--ash);margin:8px 2px 4px;font-weight:700}
 .rmx-note{font-size:14px;color:var(--ash);margin:10px 2px 0;line-height:1.4}
 .rmx-none{color:var(--ash);margin:12px 2px}`;
 document.head.append(css);
 
+const chipS = (t, x) => `<button class="chip${PF.last && PF.last.tune == t.id && PF.last.style == x ? ' last' : ''}" data-t="${t.id}" data-s="${x}" aria-label="Make ${esc(t.name)} as ${esc(SBY[x].name)}">${esc(SBY[x].short)}</button>`;
 const chips = (list, cur, attr) => list.map(([v, l]) => `<button class="chip${v == cur ? ' on' : ''}" data-${attr}="${v}" aria-pressed="${v == cur}">${esc(l)}</button>`).join('');
 function shown() {
-  return TUNES.filter(t => (PF.mood == 'all' || t.mood.includes(PF.mood)) && (PF.genre == 'all' || t.styles.some(x => SBY[x].genre == PF.genre)));
+  return TUNES.filter(t => (PF.mood == 'all' || t.mood.includes(PF.mood)) && (PF.genre == 'all' || t.styles.concat(ODD).some(x => SBY[x].genre == PF.genre)));
 }
 function render() {
   const el = $('#remix'); if (!el) return;
@@ -591,7 +666,8 @@ function render() {
   <div class="fams" role="group" aria-labelledby="rmxPartL">${chips(PARTS, PF.part, 'part')}</div>
   <div class="msg" id="rmxMsg" role="status"></div>
   <div class="rmx-list">${list.length ? list.map(t => `<div class="rmx-tune${PF.last && PF.last.tune == t.id ? ' on' : ''}"><h3>${esc(t.name)}</h3><small>${esc(t.by)} · public domain</small>
-    <div class="rmx-sty">${(PF.genre == 'all' ? t.styles : [...t.styles.filter(x => SBY[x].genre == PF.genre), ...t.styles.filter(x => SBY[x].genre != PF.genre)]).map(x => `<button class="chip${PF.last && PF.last.tune == t.id && PF.last.style == x ? ' last' : ''}" data-t="${t.id}" data-s="${x}" aria-label="Make ${esc(t.name)} as ${esc(SBY[x].name)}">${esc(SBY[x].short)}</button>`).join('')}</div></div>`).join('')
+    <div class="rmx-sty">${(PF.genre == 'all' ? t.styles : [...t.styles.filter(x => SBY[x].genre == PF.genre), ...t.styles.filter(x => SBY[x].genre != PF.genre)]).map(x => chipS(t, x)).join('')}</div>
+    <div class="rmx-sty rmx-odd" role="group" aria-label="${esc(t.name)} in odd time"><span class="rmx-oddl">Odd time</span>${ODD.map(x => chipS(t, x)).join('')}</div></div>`).join('')
     : '<p class="rmx-none">No tunes match both. Try All moods.</p>'}</div>
   <div class="tools"><button class="btn" data-go="home">Back</button></div>
   <p class="rmx-note">Every tune here is public domain, played from the composer's own score or the traditional tune, never from a modern recording or arrangement. The drums, bass, chords and fills are made fresh each time.</p>`;
@@ -628,5 +704,5 @@ async function spin() {
   return ok;
 }
 function show(v) { if (v == 'remix') render(); }
-window.cadenceRemix = { show, TUNES, STYLES, build, spin, make, parseMel, barLen, fit };
+window.cadenceRemix = { show, TUNES, STYLES, ODD, build, spin, make, parseMel, barLen, fit };
 })();
