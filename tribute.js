@@ -90,7 +90,7 @@ const R = [
       { snd: ['harmon', 'flute'], lo: 62, hi: 82, bars: ['o-----o-o-------', '................', '................'] }],
     snd: { piano: ['rhodesdark', 'rhodes', 'felt'], bass: ['ebassdark', 'ebass', 'bass'] }, vol: { piano: .72, bass: .9, lead: .5 },
     texture: { id: ['tx_vinyl', 'tx_tape'], every: 4, v: .5 },
-    why: 'Lo-fi hip hop in the style of J Dilla: the drums swing lazy at {bpm} bpm and the snare lands late, behind the beat, while the hats drift and rise and fall in loudness, so nothing sounds like a machine. Under that, warm {chords} chords and a round bass that sits back with the snare. For more of his drunk feel, slide Feel toward Loose in Setup.' },
+    why: 'Lo-fi hip hop in the style of J Dilla: the drums swing lazy at {bpm} bpm and the snare lands late, behind the beat, while the hats drift and rise and fall in loudness, so nothing sounds like a machine. Under that, warm {chords} chords and a round bass that sits back with the snare. For more of his drunk feel, slide Human toward Loose in Setup.' },
 
   { id: 'heard', name: 'Larry Heard', style: 'Deep house', blurb: 'Four on the floor, jazzy chord stabs, a soulful bass and warm pads',
     bpm: [118, 122], num: 4, den: 4, group: [2, 2], spb: 4, swing: .52, bars: 4, keys: [0, 5, 9, 2, 7],
