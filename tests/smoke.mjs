@@ -845,6 +845,41 @@ try {
     await c.close();
   }
 
+  // Mic sampling 2.0: find a sound's pitch, chop it across the keys, and turn a hummed tune into notes
+  {
+    const sr = 44100, tones = [[0, .6, 220], [.65, 1.25, 329.63], [1.3, 1.9, 261.63]], n = Math.floor(sr * 2.1);
+    const wav = Buffer.alloc(44 + n * 2);
+    wav.write('RIFF', 0); wav.writeUInt32LE(36 + n * 2, 4); wav.write('WAVEfmt ', 8); wav.writeUInt32LE(16, 16); wav.writeUInt16LE(1, 20); wav.writeUInt16LE(1, 22);
+    wav.writeUInt32LE(sr, 24); wav.writeUInt32LE(sr * 2, 28); wav.writeUInt16LE(2, 32); wav.writeUInt16LE(16, 34); wav.write('data', 36); wav.writeUInt32LE(n * 2, 40);
+    for (let i = 0; i < n; i++) { const s = i / sr, tn = tones.find(([a, b]) => s >= a && s < b); let v = 0;
+      if (tn) { const env = Math.min(1, (s - tn[0]) / .01, (tn[1] - s) / .01); v = .5 * env * (Math.sin(2 * Math.PI * tn[2] * s) + .3 * Math.sin(4 * Math.PI * tn[2] * s)); }
+      wav.writeInt16LE(Math.round(v * 32000), 44 + i * 2); }
+    const m = await ctx.newPage();
+    m.on('pageerror', e => errors.push('page error (mic 2.0): ' + e.message));
+    await m.goto(url); await m.evaluate(() => localStorage.clear()); await m.reload();
+    await m.click('[data-go="demo"]'); await m.waitForSelector('#studio', { state: 'visible' });
+    await m.click('#tabs button[data-t="sampler"]');
+    await m.setInputFiles('#file', { name: 'hum.wav', mimeType: 'audio/wav', buffer: wav });
+    await m.waitForFunction(() => /hum\.wav/.test(document.querySelector('#recState').textContent));
+    await m.click('#hum');
+    await m.waitForTimeout(300);
+    const hum = await m.evaluate(() => cadenceCore.song().lanes.lead.notes.map(n => [n.t, n.p]));
+    check(hum.map(x => x[1]).join() === '69,76,72' && hum[0][0] === 0 && hum[1][0] > hum[0][0] && hum[2][0] > hum[1][0], 'a hummed A, E, C becomes three notes in order on the Lead lane: ' + JSON.stringify(hum));
+    // the first note alone: Find its pitch hears an A
+    await m.evaluate(() => { const r = document.querySelector('#tb'); r.value = 250; r.dispatchEvent(new Event('input')); });
+    await m.click('#findP');
+    check((await m.textContent('#pmsg')).startsWith('Sounds like A3') && (await m.inputValue('#root')) === '57', 'Find its pitch hears the A and sets the root to A3: ' + await m.textContent('#pmsg'));
+    await m.evaluate(() => { const r = document.querySelector('#tb'); r.value = 1000; r.dispatchEvent(new Event('input')); });
+    await m.click('#chopN [data-n="4"]');
+    await m.selectOption('#lane', 'piano');
+    await m.click('#chopKeys');
+    await m.waitForTimeout(300);
+    const kit = await m.evaluate(() => { const S = cadenceCore.song(); return { inst: S.lanes.piano.inst, msg: document.querySelector('#msg').textContent, list: document.querySelector('#ulist').textContent }; });
+    check(/^u\d+$/.test(kit.inst) && kit.msg.startsWith('4 slices now play the Piano lane') && kit.list.includes('4 slices on the keys'), 'Chop across the keys makes a 4-slice kit that plays the Piano lane');
+    await m.click('#play'); await m.waitForTimeout(600); await m.click('#play');
+    await m.close();
+  }
+
   // Desktop: Clear track still sits beside the track title
   const desk = await browser.newContext({ viewport: { width: 1280, height: 800 } });
   const dp = await desk.newPage();
