@@ -103,6 +103,7 @@ input[type=range]{accent-color:var(--emb);width:130px;height:32px}
 .msg{font-size:15px;font-weight:600;color:var(--fl);min-height:1.3em;margin:6px 0}
 textarea{width:100%;min-height:90px;border:1.5px solid rgba(245,219,174,.35);border-radius:6px;background:#022f2d;color:var(--bone);font:13px/1.4 ui-monospace,monospace;padding:8px}
 .fx,.chords{margin-top:14px}.fxin{padding:0 12px 10px}.fxin .hint{margin-top:0;padding:0}
+.hum{margin-top:18px;padding-top:14px;border-top:1.5px dashed rgba(245,219,174,.25)}
 .groove{margin-top:18px;padding-top:14px;border-top:1.5px dashed rgba(245,219,174,.25)}
 .k808{margin-top:18px;padding-top:14px;border-top:1.5px dashed rgba(245,219,174,.25)}
 .dials{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:6px 16px;margin-bottom:10px}
@@ -571,8 +572,11 @@ function startVoice(id,p,when,v,dest){const vg=Math.pow(v/100,1.4);
  const I=INST[id]||INST.piano;if(I.s&&!WANT[I.s]){WANT[I.s]=1;ensure(instFiles(INST[id]?id:'piano'))}
  return I.y?synVoice(I,p,when,vg,dest):sampVoice(I,p,when,vg,dest)}
 const WANT={}; // a sound played before it was picked starts loading, so the next notes have it
-function userVoice(u,p,when,vg,dest){const v=V(when),s=v.add(ctx.createBufferSource()),g=ctx.createGain();s.buffer=u.buf;s.playbackRate.value=Math.pow(2,(p-u.root)/12);
- g.gain.setValueAtTime(vg*.9,when);s.connect(g);outTo(g,dest,.2);s.start(when,OFF.get(u.buf)||0);
+function userVoice(u,p,when,vg,dest){const v=V(when),s=v.add(ctx.createBufferSource()),g=ctx.createGain();s.buffer=u.buf;
+ g.gain.setValueAtTime(vg*.9,when);s.connect(g);outTo(g,dest,.2);
+ // a chop kit: each key plays the next slice at its own pitch, C = slice 1, C sharp = slice 2 ...
+ if(u.cuts&&u.cuts.length){const n=u.cuts.length,[a,b]=u.cuts[((p-u.root)%n+n)%n];s.start(when,a);g.gain.setTargetAtTime(0,when+Math.max(.005,b-a-.012),.004);s.stop(when+b-a+.05)}
+ else{s.playbackRate.value=Math.pow(2,(p-u.root)/12);s.start(when,OFF.get(u.buf)||0)}
  return t=>{t=Math.max(t??ctx.currentTime,when);g.gain.cancelScheduledValues(t);g.gain.setTargetAtTime(0,t,.08/3);v.end(t+.3)}}
 function sampVoice(I,p,when,vg,dest){const fx=I.fx||{},R=notes(I.s),C=SETS[I.s][1],v=V(when),rel=I.r||.2;
  const pick=q=>{let r=R[0];for(const x of R)if(Math.abs(x-q)<Math.abs(r-q))r=x;return r};
@@ -1139,7 +1143,11 @@ function samplerView(P){
  <div class="trim"><span>Start</span><input type="range" id="ta" min="0" max="1000" value="0" aria-label="Trim start"><span>End</span><input type="range" id="tb" min="0" max="1000" value="1000" aria-label="Trim end"></div>
  <div class="row"><button class="btn" id="zin">Zoom to selection</button><button class="btn" id="zout">Zoom out</button><small id="len"></small></div>
  <div class="row"><button class="btn mus" id="prev">Preview</button><label>Name <input class="field" id="sname" value="Sample ${uid+1}" style="width:130px"></label><label>Pitch it was played at <select id="root">${Array.from({length:37},(_,i)=>48+i).map(p=>`<option value="${p}"${p==60?' selected':''}>${nname(p)}</option>`).join('')}</select></label></div>
- <div class="tools"><button class="btn red" id="asDrum">Add as drum pad</button><button class="btn red" id="chop">Chop into hits</button><button class="btn red" id="asKeys">Play on keys</button><label>on <select id="lane">${Object.keys(LANES).map(k=>`<option value="${k}"${k=='lead'?' selected':''}>${LANES[k].name}</option>`).join('')}</select></label><button class="btn mus" id="goDr" hidden>Open Drums</button></div>
+ <div class="row"><button class="btn" id="findP">Find its pitch</button><small id="pmsg" role="status"></small></div>
+ <div class="row"><label>Chop into <span class="seg" id="chopN">${CHOPS.map(([v,n])=>`<button data-n="${v}" class="${v===chopN?'on':''}" aria-pressed="${v===chopN}">${n}</button>`).join('')}</span></label></div>
+ <div class="tools"><button class="btn red" id="asDrum">Add as drum pad</button><button class="btn red" id="chop">Chop into drum pads</button><button class="btn red" id="chopKeys">Chop across the keys</button><button class="btn red" id="asKeys">Play on keys</button><label>on <select id="lane">${Object.keys(LANES).map(k=>`<option value="${k}"${k=='lead'?' selected':''}>${LANES[k].name}</option>`).join('')}</select></label><button class="btn mus" id="goDr" hidden>Open Drums</button></div>
+ <div class="hum"><h2>Hum to melody</h2><p class="hint">Record yourself humming or singing a tune, trim it to where you start, then turn it into notes on the grid at ${S.bpm} bpm.${keyOf()?' Notes keep to '+NN[S.key.r]+' '+SCALES[S.key.sc][0]+'.':''}</p>
+ <div class="tools"><button class="btn red" id="hum">Turn it into notes</button><label>on <select id="humLane">${Object.keys(LANES).map(k=>`<option value="${k}"${k=='lead'?' selected':''}>${LANES[k].name}</option>`).join('')}</select></label></div></div>
  <ul class="list" id="ulist"></ul><p class="hint" style="margin-top:12px">Your sounds and patterns are saved on this device.</p>`;
  const btn=$('#recBtn');
  btn.onclick=async()=>{unlock();
@@ -1164,6 +1172,17 @@ function samplerView(P){
  $('#prev').onclick=()=>{unlock();const b=cut();if(b)voice(b,ctx.currentTime+.01,1,.9,null,master,0,0);else need()};
  const done=t=>{$('#msg').textContent=t;$('#goDr').hidden=false;list()};
  $('#asDrum').onclick=()=>{const b=cut();if(!b)return need();const id=addUser(b,$('#sname').value);snap();S.drumRows.push(id);changed();done(USER[id].name+' is now a row on the Drums tab. Tap its squares to place it in time.')};
+ for(const b of $('#chopN').children)b.onclick=()=>{chopN=b.dataset.n=='auto'?'auto':+b.dataset.n;for(const x of $('#chopN').children){x.classList.toggle('on',x==b);x.setAttribute('aria-pressed',x==b)};wave()};
+ $('#findP').onclick=()=>{if(!raw)return need();const m=pitchOf(Math.floor(trimA*raw.length),Math.floor(trimB*raw.length));
+  if(m==null){$('#pmsg').textContent='No steady pitch found. Try a sung or played note.';return}const r=Math.max(48,Math.min(84,Math.round(m)));$('#root').value=r;
+  $('#pmsg').textContent='Sounds like '+nname(Math.round(m))+(Math.abs(m-Math.round(m))>.2?' (a little '+(m>Math.round(m)?'sharp':'flat')+')':'')+'. Its keys now play in tune.'};
+ $('#chopKeys').onclick=()=>{if(!raw)return need();const sl=slices(),A=Math.floor(trimA*raw.length),b=cut(),sr=raw.sampleRate,ln=$('#lane').value;snap();
+  const id=addUser(b,($('#sname').value||'Chops').slice(0,18));USER[id].root=60;USER[id].cuts=sl.map(([a,z])=>[Math.max(0,(a-A)/sr),Math.min(b.duration,(z-A)/sr)]);saveSamp(id);
+  S.lanes[ln].inst=id;changed();$('#msg').textContent=sl.length+' slices now play the '+LANES[ln].name+' lane: slice 1 on C4, slice 2 on C♯4 and so on up the keys.';list()};
+ $('#hum').onclick=()=>{if(!raw)return need();const ln=$('#humLane').value,ns=humNotes(ln);
+  if(!ns.length){$('#msg').textContent='No tune found in that sound. Hum a little louder, one clear note at a time.';return}
+  snap();const L=S.lanes[ln];for(const n of ns)if(!L.notes.some(x=>x.p==n.p&&Math.abs(x.t-n.t)<1e-6))L.notes.push(n);changed();
+  $('#msg').textContent=ns.length+' notes added to the '+LANES[ln].name+' lane: '+ns.slice(0,8).map(n=>nname(n.p)).join(' ')+(ns.length>8?' …':'')+'. Undo takes them back.';$('#goDr').hidden=true};
  $('#chop').onclick=()=>{if(!raw)return need();const sl=slices();snap();const base=($('#sname').value||'Hit').slice(0,18);
   sl.forEach(([a,b],i)=>{const id=addUser(cutRange(a,b),base+' '+(i+1));S.drumRows.push(id)});changed();
   done('Chopped into '+sl.length+' pads, each a row on the Drums tab.')};
@@ -1176,7 +1195,7 @@ const eps=()=>raw?Math.max(64/raw.length,.002*(vB-vA)):.01;
 function setSl(){if(!$('#ta'))return;const f=t=>Math.round(Math.max(0,Math.min(1,(t-vA)/(vB-vA)))*1000);$('#ta').value=f(trimA);$('#tb').value=f(trimB)}
 function addUser(b,name){uid++;const id='u'+uid;USER[id]={name:(name||'Sample '+uid).slice(0,24),buf:b,root:+($('#root')?$('#root').value:60)};OFF.set(b,0);if($('#sname'))$('#sname').value='Sample '+(uid+1);saveSamp(id);return id}
 function list(){const U=Object.keys(USER);if(!U.length){$('#ulist').innerHTML='<li class="uempty"><img src="art/empty/no-grooves-yet.webp" alt="" onerror="this.remove()">No sounds of your own yet. Record or upload one above to start.</li>';return}
- $('#ulist').innerHTML=Object.keys(USER).map(k=>`<li><span>${esc(USER[k].name)} · ${nname(USER[k].root)}</span><span><button class="btn" data-k="${k}">Hear</button> <button class="btn" data-del="${k}" aria-label="Remove ${esc(USER[k].name)}">Remove</button></span></li>`).join('');
+ $('#ulist').innerHTML=Object.keys(USER).map(k=>`<li><span>${esc(USER[k].name)} · ${USER[k].cuts?USER[k].cuts.length+' slices on the keys':nname(USER[k].root)}</span><span><button class="btn" data-k="${k}">Hear</button> <button class="btn" data-del="${k}" aria-label="Remove ${esc(USER[k].name)}">Remove</button></span></li>`).join('');
  for(const b of $('#ulist').querySelectorAll('[data-k]'))b.onclick=()=>{unlock();voice(USER[b.dataset.k].buf,ctx.currentTime+.01,1,.9,null,master,0,0)};
  for(const b of $('#ulist').querySelectorAll('[data-del]'))b.onclick=()=>{const id=b.dataset.del,DI={piano:'piano',bass:'bass',lead:'sax'};snap();
   S.drumRows=S.drumRows.filter(k=>k!=id);if(!S.drumRows.length)S.drumRows=['kick'];S.hits=S.hits.filter(h=>h.k!=id);for(const k in S.lanes)if(S.lanes[k].inst==id)S.lanes[k].inst=DI[k];
@@ -1188,8 +1207,39 @@ function cutRange(a,b){const n=Math.max(64,b-a),o=ctx.createBuffer(raw.numberOfC
  for(let c=0;c<raw.numberOfChannels;c++){const s=raw.getChannelData(c).subarray(a,a+n);for(const v of s)pk=Math.max(pk,Math.abs(v))}
  const g=pk>0?.9/pk:1,fi=Math.min(n,Math.floor(raw.sampleRate*.002)),fo=Math.min(n,Math.floor(raw.sampleRate*.015));
  for(let c=0;c<raw.numberOfChannels;c++){const s=raw.getChannelData(c),d=o.getChannelData(c);for(let i=0;i<n;i++){let v=(s[a+i]||0)*g;if(i<fi)v*=i/fi;if(i>n-fo)v*=(n-i)/fo;d[i]=v}}return o}
-// find the hits inside the selection; fall back to four even slices
-function slices(){const d=raw.getChannelData(0),sr=raw.sampleRate,A=Math.floor(trimA*d.length),B=Math.floor(trimB*d.length),hop=256,win=512,E=[];
+// pitch: a YIN-style search on a copy cut down to about 11 kHz; returns a MIDI number with cents, or null when there is no steady pitch
+const CHOPS=[['auto','Hits'],[4,'4'],[8,'8'],[16,'16']];let chopN='auto';
+function down(a,b){const d=raw.getChannelData(0),f=Math.max(1,Math.round(raw.sampleRate/11025)),n=Math.floor((b-a)/f),o=new Float32Array(n);
+ for(let i=0;i<n;i++){let s=0;for(let j=0;j<f;j++)s+=d[a+i*f+j]||0;o[i]=s/f}return[o,raw.sampleRate/f]}
+function yin(x,at,W,sr){const lo=Math.floor(sr/1000),hi=Math.min(Math.floor(sr/65),x.length-at-W-1);if(hi<=lo+2)return null;const df=new Float32Array(hi+1);let run=0,best=-1;
+ for(let t=1;t<=hi;t++){let s=0;for(let j=0;j<W;j++){const e=x[at+j]-x[at+j+t];s+=e*e}run+=s;df[t]=s*t/(run||1)}
+ for(let t=lo;t<hi;t++)if(df[t]<.15){while(t+1<hi&&df[t+1]<df[t])t++;best=t;break}
+ if(best<0)return null;const a=df[best-1],b=df[best],c=df[best+1],sh=(a-c)/(2*(a-2*b+c))||0,tau=best+(Math.abs(sh)<1?sh:0);return 69+12*Math.log2(sr/tau/440)}
+function pitchOf(a,b){const[x,sr]=down(a,b),W=Math.floor(sr*.03),hop=Math.floor(sr*.015),ps=[];let pk=0;for(const v of x)pk=Math.max(pk,Math.abs(v));
+ for(let i=0;i+W*2+sr/65<x.length;i+=hop){let e=0;for(let j=0;j<W;j++)e=Math.max(e,Math.abs(x[i+j]));if(e<pk*.2)continue;const m=yin(x,i,W,sr);if(m!=null)ps.push(m)}
+ if(ps.length<3)return null;ps.sort((p,q)=>p-q);return ps[ps.length>>1]}
+// hum to melody: follow the pitch every 10 ms, keep runs on one note that last 60 ms or more, and lay them on the grid from the trim start
+function humNotes(ln){const A=Math.floor(trimA*raw.length),B=Math.floor(trimB*raw.length),[x,sr]=down(A,B),W=Math.floor(sr*.025),hop=Math.floor(sr*.01),fr=[];let pk=0;
+ for(const v of x)pk=Math.max(pk,Math.abs(v));
+ for(let i=0;i+W*2+sr/65<x.length;i+=hop){let e=0;for(let j=0;j<W;j++)e=Math.max(e,Math.abs(x[i+j]));fr.push(e<pk*.12?null:yin(x,i,W,sr))}
+ // smooth: a frame takes the middle value of its neighbours, so one wobble does not split a note
+ const sm=fr.map((m,i)=>{if(m==null)return null;const w=fr.slice(Math.max(0,i-2),i+3).filter(v=>v!=null).sort((a,b)=>a-b);return Math.round(w[w.length>>1])});
+ const runs=[];let cur=null;
+ sm.forEach((m,i)=>{if(cur&&m===cur.p)cur.e=i;else{if(cur)runs.push(cur);cur=m==null?null:{p:m,s:i,e:i}}});if(cur)runs.push(cur);
+ const fs=hop/sr,good=runs.filter(r=>(r.e-r.s+1)*fs>=.06);if(!good.length)return[];
+ // move the whole tune by octaves to sit in the middle of the lane
+ const D=LANES[ln],mid=(D.lo+D.hi)/2,med=good.map(r=>r.p).sort((a,b)=>a-b)[good.length>>1],sh=12*Math.round((mid-med)/12);
+ const sb=spBeat(),q=x=>Math.round(x*S.spb)/S.spb,out=[];
+ for(const r of good){let p=Math.max(D.lo,Math.min(D.hi,r.p+sh));if(keyOf())p=toScale(p);const t=q(r.s*fs/sb),d=Math.max(1/S.spb,q((r.e-r.s+1)*fs/sb));
+  if(t>=total())break;const last=out[out.length-1];
+  if(last&&Math.abs(last.t-t)<1e-6){if(d>last.d){last.p=p;last.d=d}continue}
+  if(last&&last.p==p&&last.t+last.d>=t-1e-6){last.d=Math.max(last.d,t+d-last.t);continue}
+  if(last&&last.t+last.d>t)last.d=Math.max(1/S.spb,t-last.t);
+  out.push({t,d:Math.min(d,total()-t),p,v:85})}
+ return out}
+// find the hits inside the selection (or cut it into even slices); fall back to four even slices
+function slices(){if(chopN!='auto'){const A=Math.floor(trimA*raw.length),B=Math.floor(trimB*raw.length);return Array.from({length:chopN},(_,i)=>[A+Math.floor((B-A)*i/chopN),A+Math.floor((B-A)*(i+1)/chopN)])}
+ const d=raw.getChannelData(0),sr=raw.sampleRate,A=Math.floor(trimA*d.length),B=Math.floor(trimB*d.length),hop=256,win=512,E=[];
  for(let i=A;i+win<B;i+=hop){let e=0;for(let j=i;j<i+win;j++)e+=d[j]*d[j];E.push(e/win)}
  let pk=1e-12;for(const e of E)if(e>pk)pk=e;const gap=Math.floor(.09*sr/hop),on=[];let last=-1e9;
  for(let i=1;i<E.length;i++){let m=0;const k0=Math.max(0,i-8);for(let k=k0;k<i;k++)m+=E[k];m/=Math.max(1,i-k0);
@@ -1204,13 +1254,15 @@ function wave(){const c=$('#wave');if(!c)return;const W=c.clientWidth,H=c.client
  const d=raw.getChannelData(0),a0=Math.floor(vA*d.length),a1=Math.floor(vB*d.length),step=Math.max(1,(a1-a0)/W),px=t=>(t-vA)/(vB-vA)*W;x.fillStyle='#f2c868';
  for(let i=0;i<W;i++){let mn=1,mx=-1;const j0=Math.floor(a0+i*step),j1=Math.min(a1,Math.floor(a0+(i+1)*step)+1);for(let j=j0;j<j1;j++){const v=d[j];if(v<mn)mn=v;if(v>mx)mx=v}if(mx<mn)continue;x.fillRect(i,H/2-mx*H/2*.95,1,Math.max(1,(mx-mn)*H/2*.95))}
  const pa=px(trimA),pb=px(trimB);x.fillStyle='rgba(1,31,29,.62)';x.fillRect(0,0,Math.max(0,pa),H);x.fillRect(pb,0,Math.max(0,W-pb),H);
- x.fillStyle='#e3a83b';x.fillRect(pa-1,0,3,H);x.fillRect(pb-2,0,3,H)}
+ x.fillStyle='#e3a83b';x.fillRect(pa-1,0,3,H);x.fillRect(pb-2,0,3,H);
+ // where the chops fall
+ if(trimB-trimA>.001){x.fillStyle='rgba(224,100,74,.9)';for(const[a] of slices().slice(1)){const X=px(a/raw.length);if(X>pa+2&&X<pb-2)x.fillRect(X-.5,0,1.5,H)}}}
 // keep uploaded sounds on this device
 const dbp=new Promise(res=>{try{const q=indexedDB.open('cadence',1);q.onupgradeneeded=()=>q.result.createObjectStore('samples',{keyPath:'id'});q.onsuccess=()=>res(q.result);q.onerror=()=>res(null)}catch(e){res(null)}});
-async function saveSamp(id){const db=await dbp,u=USER[id];if(!db||!u)return;const b=u.buf,ch=[];for(let c=0;c<b.numberOfChannels;c++)ch.push(b.getChannelData(c).slice());try{db.transaction('samples','readwrite').objectStore('samples').put({id,name:u.name,root:u.root,sr:b.sampleRate,ch})}catch(e){}}
+async function saveSamp(id){const db=await dbp,u=USER[id];if(!db||!u)return;const b=u.buf,ch=[];for(let c=0;c<b.numberOfChannels;c++)ch.push(b.getChannelData(c).slice());try{db.transaction('samples','readwrite').objectStore('samples').put({id,name:u.name,root:u.root,sr:b.sampleRate,ch,cuts:u.cuts||null})}catch(e){}}
 async function delSamp(id){const db=await dbp;if(!db)return;try{db.transaction('samples','readwrite').objectStore('samples').delete(id)}catch(e){}}
 async function loadSamps(){const db=await dbp;if(!db)return;const all=await new Promise(res=>{try{const q=db.transaction('samples').objectStore('samples').getAll();q.onsuccess=()=>res(q.result||[]);q.onerror=()=>res([])}catch(e){res([])}});
- for(const r of all){if(!r.ch||!r.ch.length)continue;const b=ctx.createBuffer(r.ch.length,r.ch[0].length,r.sr);r.ch.forEach((d,c)=>b.getChannelData(c).set(d));USER[r.id]={name:r.name,buf:b,root:r.root};OFF.set(b,0);uid=Math.max(uid,+String(r.id).slice(1)||0)}
+ for(const r of all){if(!r.ch||!r.ch.length)continue;const b=ctx.createBuffer(r.ch.length,r.ch[0].length,r.sr);r.ch.forEach((d,c)=>b.getChannelData(c).set(d));USER[r.id]={name:r.name,buf:b,root:r.root};if(Array.isArray(r.cuts)&&r.cuts.length)USER[r.id].cuts=r.cuts;OFF.set(b,0);uid=Math.max(uid,+String(r.id).slice(1)||0)}
  if(all.length&&tab!='sampler')view()}
 
 // ---------- setup
