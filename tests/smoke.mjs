@@ -342,6 +342,10 @@ try {
   await page.click('#homeBtn');
   await page.click('#home [data-go="groove"]');
   await page.click('#gPart [data-p="none"]');
+  await page.click('#gGo');
+  if (await page.isVisible('#modal')) await page.click('#mOk');
+  await page.waitForSelector('#studio', { state: 'visible' });
+  check(!(await page.isVisible('#partBtn')), 'back on Just the band, the Mute my part chip goes away');
 
   // Bass (the old bass lick maker, now the groove maker's Bass part): spawn a funk line in 7/8, land on the Bass track
   // with a closed "Why it works" dropdown, and respawn from the chip
