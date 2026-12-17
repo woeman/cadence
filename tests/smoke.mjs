@@ -48,7 +48,7 @@ try {
   check((await page.textContent('#mainTxt')) === 'Start a beat', 'a fresh start offers "Start a beat"');
   const home = await page.evaluate(() => ({
     groups: [...document.querySelectorAll('#home .hgrp')].map(h => h.textContent),
-    fit: [...document.querySelectorAll('#home button')].every(b => { const r = b.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth && r.height >= 44; }),
+    fit: [...document.querySelectorAll('#home button')].filter(b => !b.hidden).every(b => { const r = b.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth && r.height >= 44; }),
     wide: document.documentElement.scrollWidth <= innerWidth,
   }));
   check(home.groups.join('|') === 'Your beats|Make one for me|Practise and explore', 'the title page groups its buttons: Your beats, Make one for me, Practise and explore');
