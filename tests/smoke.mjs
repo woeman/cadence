@@ -279,6 +279,50 @@ try {
   });
   check(sweep.bad.length === 0, `${sweep.n} spawned grooves across 2/4 to 13/8 and every style sit on the grid` + (sweep.bad.length ? ': ' + sweep.bad.join('; ') : ''));
 
+  // Bass lick maker: from the title page, spawn a funk lick in 7/8, land on the Bass track with the why note, and respawn from the chip
+  await page.click('#homeBtn');
+  await page.click('#home [data-go="licks"]');
+  await page.waitForSelector('#licks', { state: 'visible' });
+  const lfit = await page.evaluate(() => [...document.querySelectorAll('#licks button, #licks select')].filter(b => b.offsetParent).every(b => { const r = b.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth + 1; }) && document.documentElement.scrollWidth <= innerWidth);
+  check(lfit, 'every control on the bass lick screen fits a 390 px phone');
+  await page.click('#lMeters [data-n="7"][data-d="8"]');
+  await page.click('#lStyles [data-s="funk"]');
+  await page.selectOption('#lKey', '4');
+  await page.click('#lGo');
+  if (await page.isVisible('#modal')) await page.click('#mOk');
+  await page.waitForSelector('#studio', { state: 'visible' });
+  let ls = await page.evaluate(() => JSON.parse(localStorage.getItem('cadence.v1') || '{}'));
+  check((await page.textContent('#meterTxt')) === '7/8' && ls.lanes.bass.inst === 'bass' && ls.lanes.bass.notes.length > 3 && ls.hits.some(h => h.k === 'kick'), 'the lick maker spawns a 7/8 bass line with drums');
+  check(await page.isVisible('#why') && /root/.test(await page.textContent('#why')) && await page.evaluate(() => document.querySelector('#tabs [aria-selected="true"], #tabs .on')?.dataset.t) === 'bass', 'it opens on the Bass track with a "Why it works" note');
+  check((await page.textContent('#grooveBtn')).includes('Lick'), 'the studio chip turns into ✦ Lick');
+  const firstBass = JSON.stringify(ls.lanes.bass.notes);
+  await page.click('#grooveBtn');
+  check(!(await page.isVisible('#modal')), 'the Lick chip swaps an untouched lick without asking');
+  await page.waitForTimeout(400);
+  ls = await page.evaluate(() => JSON.parse(localStorage.getItem('cadence.v1') || '{}'));
+  check(JSON.stringify(ls.lanes.bass.notes) !== firstBass && ls.num === 7 && ls.den === 8, 'the Lick chip spawns a different lick in the same meter');
+  await page.click('#whyX');
+  check(!(await page.isVisible('#why')), 'Hide takes the why note away');
+  const lsweep = await page.evaluate(() => {
+    const bad = []; let n = 0;
+    for (const den of [4, 8]) for (let num = 2; num <= 15; num++) for (const style of ['any', 'funk', 'rock', 'soul', 'reggae', 'latin', 'walk']) for (const busy of [0, 1, 2]) {
+      const changes = ['vamp', 'two', 'four'][n % 3], bars = [1, 2, 4][n % 3], chord = ['m7', 'd7', 'M7', 'any'][n % 4];
+      const g = window.cadenceLick({ num, den, style, busy, bars, changes, chord, key: n % 12, drums: true, keys: n % 2 == 0, seed: n + 7 }); n++;
+      const s = g.S, len = num * s.bars, b = s.lanes.bass.notes, at = `${num}/${den} ${g.style} busy ${busy}`;
+      const onGrid = x => Math.abs(x * s.spb - Math.round(x * s.spb)) < 1e-6;
+      if (s.num !== num || s.den !== den || s.group.reduce((a, c) => a + c, 0) !== num) bad.push(at + ': meter');
+      if (b.length < 2 * s.bars) bad.push(at + ': too few notes');
+      if (b.some(x => !onGrid(x.t) || x.t < 0 || x.d <= 0 || x.t + x.d > len + 1e-6)) bad.push(at + ': note off grid');
+      if (b.some((x, i) => i && x.t < b[i - 1].t + b[i - 1].d - 1e-6)) bad.push(at + ': notes overlap');
+      if (b.some(x => x.p < 28 || x.p > 55)) bad.push(at + ': out of bass range');
+      if (s.hits.some(h => !onGrid(h.t) || h.t < 0 || h.t >= len)) bad.push(at + ': hit off grid');
+      if (g.style !== 'walk' && g.style !== 'reggae' && s.hits.filter(h => h.k === 'kick').some(h => h.t % num !== 0 && !b.some(x => Math.abs(x.t - h.t) < 1e-6))) bad.push(at + ': a kick with no bass note');
+      if (!g.why || g.why.length < 40 || /undefined|NaN|null/.test(g.why + g.info)) bad.push(at + ': why note');
+    }
+    return { n, bad: [...new Set(bad)].slice(0, 12) };
+  });
+  check(lsweep.bad.length === 0, `${lsweep.n} spawned licks across 2/4 to 15/8 and every groove sit on the grid, stay in bass range and lock the kick to the bass` + (lsweep.bad.length ? ': ' + lsweep.bad.join('; ') : ''));
+
   // Title page modes: new beat in 7/8, meter practice, the guide, and Reset everything
   await page.click('#homeBtn');
   await page.waitForSelector('#home', { state: 'visible' });
