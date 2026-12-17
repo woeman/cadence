@@ -44,6 +44,13 @@ try {
   // Title page first: one big button, and the studio stays out of the way until asked for
   check(await page.isVisible('#home') && !(await page.isVisible('#studio')), 'Cadence opens on the title page');
   check((await page.textContent('#mainTxt')) === 'Start a beat', 'a fresh start offers "Start a beat"');
+  const home = await page.evaluate(() => ({
+    groups: [...document.querySelectorAll('#home .hgrp')].map(h => h.textContent),
+    fit: [...document.querySelectorAll('#home button')].every(b => { const r = b.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth && r.height >= 44; }),
+    wide: document.documentElement.scrollWidth <= innerWidth,
+  }));
+  check(home.groups.join('|') === 'Your beats|Make one for me|Practise and explore', 'the title page groups its buttons: Your beats, Make one for me, Practise and explore');
+  check(home.fit && home.wide, 'every title page button fits the phone screen and is big enough to tap');
   await page.click('[data-go="demo"]');
   await page.waitForSelector('#studio', { state: 'visible' });
   check((await page.textContent('#meterTxt')) === '5/4' && !(await page.isVisible('#modal')), 'Jazz demo opens the 5/4 groove with no question on an empty beat');
