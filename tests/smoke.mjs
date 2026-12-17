@@ -758,6 +758,39 @@ try {
   const after = await page.evaluate(() => ({ songs: localStorage.getItem('cadence.songs'), main: document.querySelector('#mainTxt').textContent, msg: document.querySelector('#homeMsg').textContent }));
   check(after.songs === null && after.main === 'Start a beat' && after.msg === 'Everything is cleared.', 'Reset everything clears the beat and saved songs');
 
+  // Groove tools: a hit that plays only some of the time, and a polyrhythm row
+  {
+    const g = await ctx.newPage();
+    g.on('pageerror', e => errors.push('page error (groove): ' + e.message));
+    await g.goto(url); await g.evaluate(() => localStorage.clear()); await g.reload();
+    await g.click('[data-go="demo"]'); await g.waitForSelector('#studio', { state: 'visible' });
+    await g.click('#tabs button[data-t="drums"]');
+    check(await g.isVisible('#gbox #gsw') && await g.isVisible('#gbox #gfeel'), 'the Drums tab has a Groove box with Swing and Human');
+    await g.click('#chance button[data-c="0.5"]');
+    const kickRow = await g.evaluate(() => cadenceCore.song().drumRows.indexOf('kick'));
+    await g.locator('#g canvas').tap({ position: { x: 34 + 17, y: kickRow * 40 + 20 } });
+    await g.selectOption('#polyRow', 'snare');
+    await g.selectOption('#polyN', '3');
+    await g.waitForTimeout(400);
+    const gr = await g.evaluate(() => {
+      const S = cadenceCore.song(), ev = cadenceCore.events();
+      const i = ev.findIndex(e => e.f == 'd' && e.h.k == 'kick' && e.t == 0.5);
+      let on = 0; for (let k = 0; k < 40; k++) if (!cadenceCore.skip(ev[i], i, k)) on++;
+      const poly = ev.filter(e => e.nw && e.h.k == 'snare').map(e => +e.t.toFixed(3));
+      return { hit: S.hits.find(h => h.k == 'kick' && h.t == 0.5), on, poly, chip: document.querySelector('#polys').textContent };
+    });
+    check(gr.hit && gr.hit.c === 0.5, 'a kick placed at 50% chance keeps its chance');
+    check(gr.on > 8 && gr.on < 32, `a 50% hit plays on some passes and not others (${gr.on} of 40)`);
+    check(gr.poly.slice(0, 3).join() === '0,1.667,3.333' && gr.poly.length === 12, 'a 3-against-5 snare spreads 3 hits evenly over each of the 4 bars: ' + gr.poly.slice(0, 4).join());
+    check(gr.chip.includes('3 against 5'), 'the polyrhythm shows as a chip that can be removed');
+    await g.click('#play'); await g.waitForTimeout(700); await g.click('#play');
+    await g.click('#tabs button[data-t="setup"]');
+    await g.click('#copy'); await g.click('#load2'); await g.waitForTimeout(300);
+    const back = await g.evaluate(() => { const S = cadenceCore.song(); return { c: (S.hits.find(h => h.k == 'kick' && h.t == 0.5) || {}).c, poly: S.poly }; });
+    check(back.c === 0.5 && back.poly && back.poly.snare === 3, 'chance and polyrhythm survive copy and paste');
+    await g.close();
+  }
+
   // Desktop: Clear track still sits beside the track title
   const desk = await browser.newContext({ viewport: { width: 1280, height: 800 } });
   const dp = await desk.newPage();
