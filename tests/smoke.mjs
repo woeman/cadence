@@ -281,16 +281,85 @@ try {
   });
   check(sweep.bad.length === 0, `${sweep.n} spawned grooves across 2/4 to 13/8 and every style sit on the grid` + (sweep.bad.length ? ': ' + sweep.bad.join('; ') : ''));
 
-  // Bass only (the old bass lick maker, now a switch on the groove maker): spawn a funk line in 7/8, land on the Bass track
+  check(!(await page.isVisible('#partBtn')), 'Just the band shows no Mute my part chip');
+
+  // Practice-first: pick a part, it comes out front with a band that fits the style, and one tap mutes it
+  await page.click('#homeBtn');
+  await page.click('#home [data-go="groove"]');
+  check((await page.$$('#gPart [data-p]')).length === 6 && await page.isVisible('#gPart [data-p="none"][aria-pressed="true"]'), 'the groove maker asks what you are practising first, with Just the band picked');
+  await page.click('#gPart [data-p="keys"]');
+  const kfit = await page.evaluate(() => [...document.querySelectorAll('#groove button, #groove select')].filter(b => b.offsetParent).every(b => { const r = b.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth + 1; }) && document.documentElement.scrollWidth <= innerWidth);
+  check(kfit && /keys out front/.test(await page.textContent('#gHint')), 'the part choices fit a 390 px phone and the hint names your part');
+  await page.click('#gMeters [data-n="5"][data-d="4"]');
+  await page.click('#gStyles [data-s="swing"]');
+  await page.click('#gGo');
+  if (await page.isVisible('#modal')) await page.click('#mOk');
+  await page.waitForSelector('#studio', { state: 'visible' });
+  await page.waitForTimeout(400);
+  let ps = await page.evaluate(() => JSON.parse(localStorage.getItem('cadence.v1') || '{}'));
+  check(ps.part === 'keys' && ps.num === 5 && ps.lanes.piano.inst === 'grand' && ps.lanes.bass.inst === 'dbpizz' && ps.drumRows.includes('ride') && ps.lanes.piano.vol > ps.lanes.bass.vol && ps.lanes.piano.vol > (ps.drumVol ?? 1) && ps.lanes.piano.notes.length > 0,
+    'Keys over swing in 5/4: grand piano out front, double bass and the jazz kit behind');
+  check(await page.evaluate(() => document.querySelector('#tabs [aria-selected="true"]')?.dataset.t) === 'piano' && (await page.textContent('#partBtn')) === 'Mute my keys', 'it opens on the Piano track with a Mute my keys chip');
+  await page.click('#partBtn');
+  await page.waitForTimeout(400);
+  ps = await page.evaluate(() => JSON.parse(localStorage.getItem('cadence.v1') || '{}'));
+  check(ps.lanes.piano.mute && !ps.lanes.bass.mute && (await page.getAttribute('#partBtn', 'aria-pressed')) === 'true' && (await page.getAttribute('#mute', 'aria-pressed')) === 'true', 'one tap on Mute my keys mutes your part and nothing else');
+  await page.click('#partBtn');
+  await page.waitForTimeout(400);
+  ps = await page.evaluate(() => JSON.parse(localStorage.getItem('cadence.v1') || '{}'));
+  check(!ps.lanes.piano.mute && (await page.getAttribute('#partBtn', 'aria-pressed')) === 'false', 'a second tap brings your part back');
+  await page.click('#grooveBtn');
+  if (await page.isVisible('#modal')) await page.click('#mOk');
+  await page.waitForTimeout(400);
+  ps = await page.evaluate(() => JSON.parse(localStorage.getItem('cadence.v1') || '{}'));
+  check(ps.part === 'keys' && ps.lanes.piano.inst === 'grand' && ps.num === 5, 'the Groove chip respawns with your part still out front');
+  for (const [part, style, tabWant, ok, what] of [
+    ['drums', 'funk', 'drums', s => s.drumVol === 1 && s.drumRows.every(k => /^st_/.test(k)) && s.lanes.bass.inst === 'ebassst' && s.lanes.piano.inst === 'clav', 'Drums over funk: studio kit out front, electric bass and clav behind'],
+    ['gtr', 'soul', 'piano', s => s.lanes.piano.inst === 'hofner' && s.lanes.piano.vol === 1 && s.lanes.bass.inst === 'ebass' && s.drumRows.every(k => /^rm_/.test(k)), 'Guitar over soul: hollowbody guitar out front, electric bass and room kit behind'],
+    ['lead', 'latin', 'lead', s => s.lanes.lead.inst === 'flute' && s.lanes.lead.vol === 1 && s.lanes.lead.notes.length > 0, 'Melody over Latin: a flute tune out front'],
+  ]) {
+    await page.click('#homeBtn');
+    await page.click('#home [data-go="groove"]');
+    await page.click(`#gPart [data-p="${part}"]`);
+    await page.click('#gMeters [data-n="4"][data-d="4"]');
+    await page.click(`#gStyles [data-s="${style}"]`);
+    await page.click('#gGo');
+    if (await page.isVisible('#modal')) await page.click('#mOk');
+    await page.waitForSelector('#studio', { state: 'visible' });
+    await page.waitForTimeout(400);
+    ps = await page.evaluate(() => JSON.parse(localStorage.getItem('cadence.v1') || '{}'));
+    check(ps.part === part && ok(ps) && await page.evaluate(() => document.querySelector('#tabs [aria-selected="true"]')?.dataset.t) === tabWant, what);
+  }
+  await page.click('#homeBtn');
+  await page.click('#home [data-go="groove"]');
+  await page.click('#gPart [data-p="drums"]');
+  await page.click('#gGo');
+  if (await page.isVisible('#modal')) await page.click('#mOk');
+  await page.waitForSelector('#studio', { state: 'visible' });
+  await page.click('#partBtn');
+  await page.waitForTimeout(400);
+  ps = await page.evaluate(() => JSON.parse(localStorage.getItem('cadence.v1') || '{}'));
+  check(ps.drumMute === true && (await page.getAttribute('#dmute', 'aria-pressed')) === 'true' && (await page.textContent('#partBtn')) === 'Mute my drums', 'Mute my drums silences the drums and the Drums track shows it');
+  await page.click('#dmute');
+  await page.waitForTimeout(400);
+  ps = await page.evaluate(() => JSON.parse(localStorage.getItem('cadence.v1') || '{}'));
+  check(!ps.drumMute && (await page.getAttribute('#partBtn', 'aria-pressed')) === 'false', 'the Drums track Mute and the chip stay in step');
+  const pfit = await page.evaluate(() => [...document.querySelectorAll('#studio .strike > *')].filter(b => b.offsetParent).every(b => { const r = b.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth + 1; }) && document.documentElement.scrollWidth <= innerWidth);
+  check(pfit, 'the studio bar with Mute my drums fits a 390 px phone');
+  await page.click('#homeBtn');
+  await page.click('#home [data-go="groove"]');
+  await page.click('#gPart [data-p="none"]');
+
+  // Bass (the old bass lick maker, now the groove maker's Bass part): spawn a funk line in 7/8, land on the Bass track
   // with a closed "Why it works" dropdown, and respawn from the chip
   await page.click('#homeBtn');
   check(!(await page.$('#home [data-go="licks"]')) && (await page.$$('#makers [data-go]')).length >= 1, 'the title page has no separate bass lick button');
   await page.click('#home [data-go="groove"]');
-  await page.click('#gMode [data-v="bass"]');
+  await page.click('#gPart [data-p="bass"]');
   await page.waitForSelector('#gLick', { state: 'visible' });
-  check(!(await page.isVisible('#gBand')) && (await page.textContent('#gGo')).includes('bass'), 'Bass only swaps the groove choices for the bass line choices');
+  check(!(await page.isVisible('#gBand')) && (await page.textContent('#gGo')).includes('bass'), 'Bass swaps the groove choices for the bass line choices');
   const lfit = await page.evaluate(() => [...document.querySelectorAll('#groove button, #groove select')].filter(b => b.offsetParent).every(b => { const r = b.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth + 1; }) && document.documentElement.scrollWidth <= innerWidth);
-  check(lfit, 'every control on the Bass only screen fits a 390 px phone');
+  check(lfit, 'every control on the Bass screen fits a 390 px phone');
   await page.click('#gMeters [data-n="7"][data-d="8"]');
   await page.click('#lStyles [data-s="funk"]');
   await page.selectOption('#lKey', '4');
@@ -298,7 +367,13 @@ try {
   if (await page.isVisible('#modal')) await page.click('#mOk');
   await page.waitForSelector('#studio', { state: 'visible' });
   let ls = await page.evaluate(() => JSON.parse(localStorage.getItem('cadence.v1') || '{}'));
-  check((await page.textContent('#meterTxt')) === '7/8' && ls.lanes.bass.inst === 'bass' && ls.lanes.bass.notes.length > 3 && ls.hits.some(h => h.k === 'kick'), 'Bass only spawns a 7/8 bass line with drums');
+  check((await page.textContent('#meterTxt')) === '7/8' && ls.lanes.bass.inst === 'ebassst' && ls.lanes.bass.vol === 1 && ls.lanes.bass.notes.length > 3 && ls.hits.some(h => h.k === 'st_kick') && ls.lanes.piano.inst === 'rhodes' && ls.lanes.piano.notes.length > 0 && ls.part === 'bass', 'Bass spawns a 7/8 funk line on electric bass, out front of a studio kit and Rhodes chords');
+  await page.click('#partBtn');
+  await page.waitForTimeout(400);
+  ls = await page.evaluate(() => JSON.parse(localStorage.getItem('cadence.v1') || '{}'));
+  check((await page.textContent('#partBtn')) === 'Mute my bass' && ls.lanes.bass.mute && !ls.lanes.piano.mute && ls.hits.length > 0, 'Mute my bass silences the bass and keeps the band');
+  await page.click('#partBtn');
+  await page.waitForTimeout(300);
   check(await page.isVisible('#why summary') && !(await page.$eval('#why', d => d.open)) && !(await page.isVisible('#why p')) && await page.evaluate(() => document.querySelector('#tabs [aria-selected="true"], #tabs .on')?.dataset.t) === 'bass', 'it opens on the Bass track with "Why it works" as a closed dropdown');
   await page.click('#why summary');
   check(await page.isVisible('#why p') && /root/.test(await page.textContent('#why p')), 'tapping Why it works opens the note');
