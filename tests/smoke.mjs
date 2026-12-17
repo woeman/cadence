@@ -408,6 +408,14 @@ try {
   await page.click('#inst');
   const sh = await page.evaluate(() => { const s = document.querySelector('#sheet .sheetin').getBoundingClientRect(); return { fams: document.querySelectorAll('#sheet [data-fam]').length, fits: s.left >= 0 && s.right <= innerWidth && s.bottom <= innerHeight + 1, items: document.querySelectorAll('#sheet [data-snd]').length }; });
   check(sh.fams >= 12 && sh.items > 3 && sh.fits, `the sound sheet fits the phone and shows ${sh.fams} families`);
+  await page.setViewportSize({ width: 360, height: 780 });
+  await page.waitForTimeout(150);
+  const famFit = await page.evaluate(() => { const c = [...document.querySelectorAll('#sheet [data-fam]')], bad = [];
+    c.forEach((b, k) => { if (b.scrollWidth > b.clientWidth + 1 || b.getBoundingClientRect().height > 56) bad.push(b.textContent + ' is cut off');
+      const n = c[k + 1]; if (n && b.getBoundingClientRect().right > n.getBoundingClientRect().left + 0.5) bad.push(b.textContent + ' overlaps ' + n.textContent); });
+    return bad; });
+  check(famFit.length === 0, 'every family button on the sound sheet shows its whole name at 360 px, with no overlap' + (famFit.length ? ': ' + famFit.join('; ') : ''));
+  await page.setViewportSize({ width: 390, height: 844 });
   await page.click('#sheet [data-fam="ep"]');
   await page.click('#sheet [data-snd="rhodestrem"]');
   await page.click('#shDone');
