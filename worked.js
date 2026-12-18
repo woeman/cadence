@@ -375,23 +375,25 @@ function ode(){
   const map=e=>e<6?e:6+(e-6)*1.5; // eighths of a 4/4 bar to the 2+2+2+3 bar
   const chAt=(tb,e)=>{let c='D';for(const [n,q] of CH[tb%16])if(e>=map(q*2))c=n;return c;};
   // the clarinet: legato and on the beat, full length, steady and strong, with a mordent now and then on a long note
-  const tune=(S,b,tb,oct=12,lvl=1,lane='lead',orn=true)=>{for(const [n0,t,d] of T[tb]){if(n0==null)continue;const n=hj(n0)+oct,e=map(t*2),e2=map((t+d)*2),len=e2-e;
-      const v=J(([0,2,4,6].includes(e)?104:96)*lvl,3);
-      if(orn&&len>=3&&R()<.5){const up=sc[sc.indexOf(n)+1]||n+1;S.notes[lane].push({t:r4(b*9+e),d:.2,p:n,v},{t:r4(b*9+e+.25),d:.2,p:up,v:v-8},{t:r4(b*9+e+.5),d:r4(len-.52),p:n,v});}
-      else S.notes[lane].push({t:r4(b*9+e),d:r4(len-.04),p:n,v});}};
+  // Notes are slurred (lg): each one skips its sample's attack and overlaps the last, so the line sings
+  let prevP=null;
+  const tune=(S,b,tb,oct=12,lvl=1,lane='lead',orn=true)=>{if(tb%4==0)prevP=null;for(const [n0,t,d] of T[tb]){if(n0==null)continue;const n=hj(n0)+oct,e=map(t*2),e2=map((t+d)*2),len=e2-e;
+      const v=J(([0,2,4,6].includes(e)?102:96)*lvl,2), slur=lane=='lead'&&prevP!=null&&prevP!=n, L=x=>slur?Object.assign(x,{lg:1}):x;prevP=n;
+      if(orn&&len>=3&&R()<.35){const up=sc[sc.indexOf(n)+1]||n+1;S.notes[lane].push(L({t:r4(b*9+e),d:.3,p:n,v}),{t:r4(b*9+e+.25),d:.3,p:up,v:v-6,lg:1},{t:r4(b*9+e+.5),d:r4(len-.3),p:n,v,lg:1});}
+      else S.notes[lane].push(L({t:r4(b*9+e),d:r4(len+(lane=='lead'?.2:-.05)),p:n,v}));}};
   // oom-pah: bass on each group, accordion chord on the off-beats
   const oompah=(S,b,tb,lvl=1,acc=true)=>{for(const [e,pah] of [[0,1],[2,3],[4,5],[6,7.5]]){const c=chAt(tb,e),r=RT[c];
       S.notes.bass.push({t:r4(b*9+e),d:.8,p:e==4?r+7-12:r,v:J((e==0?100:88)*lvl)});
       if(acc)V[c].forEach((n,j)=>S.notes.piano.push({t:r4(b*9+pah),d:.6,p:n,v:J(74*lvl),o:j*.005}));}};
   // the solo: it starts in eighths and takes off into sixteenths, runs, arpeggios and sequences in Hijaz,
   // leaning on the Eb-F# step, and ends each eight bars on a trill
-  const solo=(S,b)=>{const at=(t,p,d,v)=>S.notes.lead.push({t:r4(b*9+t),d,p,v:J(v,4)});const ix=p=>{let i=sc.indexOf(p);while(i<0){p--;i=sc.indexOf(p);}return i;};
-    const acc=t=>[0,2,4,6].includes(t)?104:t%1?82:92;
+  const solo=(S,b)=>{const at=(t,p,d,v)=>S.notes.lead.push(Object.assign({t:r4(b*9+t),d:d+.1,p,v:J(v,3)},t>0?{lg:1}:{}));const ix=p=>{let i=sc.indexOf(p);while(i<0){p--;i=sc.indexOf(p);}return i;};
+    const acc=t=>[0,2,4,6].includes(t)?124:t%1?112:118;
     if(b==0){[[0,74],[1,75],[2,78],[3,79],[4,81],[5,82],[6,84],[7,86],[7.5,87],[8,86],[8.5,84]].forEach(([t,p])=>at(t,p,t%1?.22:.45,acc(t)));return;}
     let i=ix([74,78,81,86,79,84,90,74][b%8]),dir=b%2?-1:1,t=0;const top=ix(91),bot=ix(62);
     const shape=['run','arp','seq','run','turn','arp','seq','trill'][b%8];
     while(t<9-1e-6){let p=sc[i];
-      if(shape=='trill'&&t>=4.5){p=(Math.round(t*4)%2)?sc[ix(86)+1]:86;at(t,p,.12,90);t+=.25;continue;}
+      if(shape=='trill'&&t>=4.5){p=(Math.round(t*4)%2)?sc[ix(86)+1]:86;at(t,p,.15,116);t+=.25;continue;}
       at(t,p,.2,acc(t));
       if(shape=='run')i+=dir;
       else if(shape=='arp')i+=dir*2;
@@ -403,7 +405,7 @@ function ode(){
   const secs=[];
   {const S=sec('Darbuka',2);drums(S,0,GR.perc,.9);drums(S,1,GR.a);oompah(S,1,0,.9);secs.push(S);}
   {const S=sec('The tune',16);for(let b=0;b<16;b++){drums(S,b,b==15?GR.fill:b%8==7?GR.b:GR.a);oompah(S,b,b);tune(S,b,b);}hit(S,0,'crash',90);hit(S,8*9,'crash',85);secs.push(S);}
-  {const S=sec('Clarinet runs',8);for(let b=0;b<8;b++){drums(S,b,b==7?GR.fill:GR.b,1.05);oompah(S,b,b%2?1:0,1.02);solo(S,b);}hit(S,0,'crash',90);secs.push(S);}
+  {const S=sec('Clarinet runs',8);for(let b=0;b<8;b++){drums(S,b,b==7?GR.fill:GR.b,.85);oompah(S,b,b%2?1:0,.85);solo(S,b);}hit(S,0,'crash',90);secs.push(S);}
   {const S=sec('All together',8);for(let b=0;b<8;b++){drums(S,b,b==7?GR.fill:GR.b,1.08);oompah(S,b,b+8,1.05,false);tune(S,b,b+8,12,1.05);tune(S,b,b+8,0,.85,'piano',false);}hit(S,0,'crash',100);secs.push(S);}
   {const S=sec('Hey!',1);hit(S,0,'kick',100);hit(S,0,'crash',110);hit(S,0,'darb',100);hit(S,2,'snare',90);hit(S,2,'kick',90);
     S.notes.lead.push({t:0,d:.2,p:74,v:96},{t:.25,d:.2,p:75,v:88},{t:.5,d:1.2,p:74,v:100},{t:2,d:4,p:86,v:100});

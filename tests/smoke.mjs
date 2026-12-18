@@ -724,6 +724,9 @@ try {
   { const wk = await saved(); check(wk.num === 7 && wk.den === 8 && wk.sec.length === 7 && wk.songPlay && wk.lanes.bass.inst === 'ebass' && wk.sec[1].notes.bass.length > 40 && wk.sec[0].notes.bass.length === 0, 'a worked version opens as a whole 7/8 song, drums alone first and the riff on bass'); }
   { const wl = await page.evaluate(() => window.cadenceWorked.LIST.map(w => { const S = window.cadenceWorked.make(w.id).S; return w.id + ' ' + S.num + '/' + S.den + ' ' + S.sec.length; }).join());
     check(wl === 'mk78 7/8 7,sf54 5/4 7,fe158 15/8 5,dm118 11/8 7,tf138 13/8 5,gs74 7/4 6,oj98 9/8 5', `seven worked versions, each in its own odd meter (${wl})`); }
+  { const lg = await page.evaluate(async () => { const S = window.cadenceWorked.make('oj98').S; await window.cadenceCore.openBeat(S, 'lead'); await new Promise(r => setTimeout(r, 600));
+      const k = JSON.parse(localStorage.getItem('cadence.v1') || '{}'); return k.sec ? k.sec[1].notes.lead.filter(n => n.lg === 1).length : -1; });
+    check(lg > 40, `slurred clarinet notes keep their slur when the song is saved (${lg})`); }
   await page.click('#homeBtn'); await page.waitForSelector('#home', { state: 'visible' });
   await page.click('#home [data-go="remix"]');
   for (const w of [360, 390]) { await page.setViewportSize({ width: w, height: 800 });
