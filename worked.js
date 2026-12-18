@@ -416,6 +416,136 @@ function ode(){
     label:'Ode to Joy, 9/8 Balkan, public domain',worked:'oj98'});
 }
 
+// ---------- Flight of the Bumblebee, drum and bass in 11/8 (3+3+3+2) at 320 eighths a minute (DnB's 160).
+// Each 4/4 bar of the violin's buzzing line fills eight eighths, then it trills for the last three.
+function bumblebee(){
+  const {R,J,r4}=kit(79);
+  const K={kick:'lf_kick',snare:'st_snare',ghost:'lf_snare',hat:'lf_chh',open:'lf_ohh',ride:'rm_ride',crash:'rm_crash',tom:'rm_tomlo',tomh:'rm_tomhi'};
+  const hit=(S,t,k,v,o)=>{const h={t:r4(t),k:K[k],v:J(v,5)};if(o)h.o=o;S.hits.push(h);};
+  const GR={
+    ride:{ride:'x.x.x.x.x.x.x.x.x.x.x.',kick:'X.....................'},
+    a:{kick:'X.........X.......X...',snare:'......X.......X.......',ghost:'...g.....g..g....g..g.',hat:'xoxoxoxoxoxoxoxoxoxoxo'},
+    b:{kick:'X.........X..x....X.x.',snare:'......X.......X......g',ghost:'..g..g...g..g..g.g....',hat:'xoxoxoxoxoxoxoxoxoxoxo',open:'..........x...........'},
+    half:{kick:'X.....................',snare:'............X.........',hat:'x...x...x...x...x...x.'},
+    fill:{kick:'X.........X...........',snare:'......X.....XgXgXXXXXX',tomh:'..............x.x.....',tom:'..................x.x.'},
+  };
+  const drums=(S,bar,pat,lvl=1)=>{const b0=bar*11;for(const role in pat){const s=pat[role];for(let i=0;i<22;i++){const c=s[i];if(c=='.')continue;
+    let v=c=='X'?112:c=='x'?94:c=='o'?52:34;
+    if(role=='kick')v*=.6; if(role=='hat')v=(i%2==0?(i%6==0?80:70):44)+(R()*8-4); if(role=='ride')v=i%6==0?80:64; if(role=='ghost'){if(R()<.3)continue;v=30+R()*14;}
+    hit(S,b0+i*.5,role,v*lvl,role=='snare'?.02:0);}}};
+  const BB_T='A4:.25 A#4 A4 G#4 A4 A#4 A4 G#4';
+  const T=bars(['E6:.25 D#6 D6 C#6 D6 C#6 C6 B5 C6 B5 A#5 A5 G#5 G5 F#5 F5','E5:.25 D#5 D5 C#5 D5 C#5 C5 B4 C5 B4 A#4 A4 G#4 G4 F#4 F4',
+    'E4:.25 F4 E4 D#4 E4 F4 E4 D#4 E4 F4 E4 D#4 E4 F4 E4 D#4',BB_T+' A4 A#4 A4 G#4 G4 C5 B4 A#4',BB_T+' A4 A#4 B4 C5 C#5 D5 D#5 E5',
+    'D5:.25 D#5 D5 C#5 D5 D#5 D5 C#5 D5 D#5 D5 C#5 C5 F5 E5 D#5','D5:.25 D#5 D5 C#5 C5 F5 E5 D#5 D5 C#5 C5 B4 A#4 A4 G#4 G4','A4:1 r:1 A3:1 r:1'].join(' | '));
+  const CH=['E7','E7','E7','Am','Am E7','Dm','Dm E7','Am'];
+  const V={E7:[56,59,62,64],Am:[57,60,64,67],Dm:[57,60,62,65]}, RT={E7:28,Am:33,Dm:26};
+  const tune=(S,b,tb,oct=0,lvl=1)=>{let first=true,last=null;for(const [n,t,d] of T[tb]){if(n==null)continue;const p=n+oct;
+      S.notes.lead.push(Object.assign({t:r4(b*11+t*2),d:r4(d*2+.08),p,v:J(((t*4)%4==0?104:92)*lvl,3)},first?{}:{lg:1}));first=false;last=p;}
+    // the buzz: a trill on the last note through the last three eighths
+    if(tb<7)for(let i=0;i<6;i++)S.notes.lead.push({t:r4(b*11+8+i*.5),d:.58,p:i%2?last+1:last,v:J((i==0?96:86)*lvl,3),lg:1});};
+  const pad=(S,b,tb,lvl=1)=>{const cs=CH[tb].split(' ');cs.forEach((c,k)=>V[c].forEach((n,j)=>S.notes.piano.push({t:r4(b*11+k*4+j*.05),d:cs.length>1&&!k?3.8:(11-k*4)-.2,p:n,v:J(52*lvl),o:j*.01})));};
+  const sub=(S,b,tb,lvl=1,busy=false)=>{const cs=CH[tb].split(' ');cs.forEach((c,k)=>{const r=RT[c]+12;
+      S.notes.bass.push({t:r4(b*11+k*4),d:cs.length>1?3.6:4.6,p:r,v:J(100*lvl)});
+      if(cs.length==1){S.notes.bass.push({t:r4(b*11+5),d:2.6,p:r,v:J(92*lvl)});S.notes.bass.push({t:r4(b*11+9),d:1.8,p:busy?r+12:r,v:J(90*lvl)});}});};
+  const secs=[];
+  {const S=sec('Hive',4);for(let b=0;b<4;b++){drums(S,b,b==3?GR.fill:b>=2?GR.ride:{},.9);pad(S,b,b%2?3:0,.9);if(b>=2)sub(S,b,b%2?3:0,.8);}
+    S.notes.lead.push({t:2*11,d:10,p:76,v:70},{t:3*11,d:8,p:75,v:76,lg:1});secs.push(S);}
+  {const S=sec('Drop',8);for(let b=0;b<8;b++){drums(S,b,b==7?GR.fill:GR.a);sub(S,b,b);pad(S,b,b,.8);tune(S,b,b);}hit(S,0,'crash',110);secs.push(S);}
+  {const S=sec('Swarm',8);for(let b=0;b<8;b++){drums(S,b,b==7?GR.fill:GR.b,1.05);sub(S,b,b,1.05,true);pad(S,b,b,.8);tune(S,b,b,0,1.05);}hit(S,0,'crash',110);hit(S,4*11,'crash',95);secs.push(S);}
+  {const S=sec('Halftime',4);for(let b=0;b<4;b++){drums(S,b,b==3?GR.fill:GR.half,.95);pad(S,b,[0,3,5,6][b]);sub(S,b,[0,3,5,6][b],.9);
+      [[76,75],[74,73],[74,75],[76,64]][b].forEach((p,k)=>S.notes.lead.push(Object.assign({t:r4(b*11+k*5.5),d:5.4,p,v:J(86)},k||b?{lg:1}:{})));}secs.push(S);}
+  {const S=sec('Drop again',8);for(let b=0;b<8;b++){drums(S,b,b==7?GR.fill:GR.b,1.08);sub(S,b,b,1.05,true);pad(S,b,b,.85);tune(S,b,b,0,1.08);}hit(S,0,'crash',112);secs.push(S);}
+  {const S=sec('End',1);hit(S,0,'kick',100);hit(S,0,'crash',112);hit(S,0,'snare',100);S.notes.bass.push({t:0,d:6,p:33,v:104});V.Am.forEach(n=>S.notes.piano.push({t:0,d:8,p:n,v:64}));
+    for(let i=0;i<8;i++)S.notes.lead.push(Object.assign({t:i*.5,d:.58,p:81-i,v:J(96)},i?{lg:1}:{}));S.notes.lead.push({t:4,d:4,p:69,v:96,lg:1});secs.push(S);}
+  return finish(secs,{bpm:320,num:11,den:8,group:[3,3,3,2],spb:2,swing:.5,rev:.22,drumVol:.6,feel:.3,fs:'straight',
+    lanes:{piano:{inst:'rhodesdark',vol:.55},bass:{inst:'sub',vol:.35},lead:{inst:'violin',vol:.85}},
+    fx:{drums:{cmp:.75,rev:.12},bass:{cmp:.3},piano:{rev:.5,flt:-.3,dly:.2,dt:1.5,fb:.3},lead:{rev:.3,dly:.12,dt:.75,fb:.15,cmp:.4}},
+    label:'Flight of the Bumblebee, 11/8 drum and bass, public domain',worked:'bb118'});
+}
+
+// ---------- Habanera from Carmen, 7/8 tango-funk (3+2+2) in D minor, 230 eighths a minute. Each 4/4 bar of the
+// aria takes the bar, its last beat squeezed to an eighth; the bass keeps the habanera rhythm under it all.
+function habanera(){
+  const {R,J,r4}=kit(83), TR=-7;
+  const K={kick:'st_kick',snare:'st_snare',ghost:'st_snare',hat:'st_chh',open:'st_ohh',rim:'st_xstick',crash:'st_crash',tom:'st_tomlo'};
+  const hit=(S,t,k,v,o)=>{const h={t:r4(t),k:K[k],v:J(v,5)};if(o)h.o=o;S.hits.push(h);};
+  const GR={
+    a:{kick:'X..x..x.......',snare:'......X.......',ghost:'..g......g..g.',hat:'xoxoxoxoxoxoxo',rim:'..........x...'},
+    b:{kick:'X..x..x...x...',snare:'......X.....X.',ghost:'..g..g...g....',hat:'xoxoxoxoxoxoxo',open:'.........x....'},
+    marc:{rim:'x.....x...x...',kick:'X.............'},
+    fill:{kick:'X..x..........',snare:'......X.XgXgXX',tom:'........x.x...'},
+  };
+  const drums=(S,bar,pat,lvl=1)=>{const b0=bar*7;for(const role in pat){const s=pat[role];for(let i=0;i<14;i++){const c=s[i];if(c=='.')continue;
+    let v=c=='X'?110:c=='x'?92:c=='o'?52:32;
+    if(role=='kick')v*=.6; if(role=='hat')v=(i%2==0?([0,6,10].includes(i)?82:70):44)+(R()*8-4); if(role=='ghost'){if(R()<.25)continue;v=28+R()*12;}
+    hit(S,b0+i*.5,role,v*lvl,role=='snare'?.03:0);}}};
+  const T=bars('r:2 A5:1 G#5 | G5:.6667 G5:.6667 G5:.6666 F#5:1 F5 | E5:1 E5:.5 E5 D#5:1 D5 | C5:.3333 D5:.3333 C5:.3334 B4:.5 C5 D5:1 C5 | B4:2 A5:1 G#5 | G5:.6667 G5:.6667 G5:.6666 F#5:1 F5 | E5:1 E5:.5 E5 D#5:1 D5 | C5:.3333 D5:.3333 C5:.3334 B4:.5 C5 D5:1 C5 | B4:2 C5:.5 B4 G#4:1 | A4:4');
+  const CH=['Am','Am','E7','Am','E7','Am','E7','Am','E7','Am'];
+  const V={Am:[60,64,67,69],E7:[59,62,64,68]}, RT={Am:45,E7:40};
+  const map=e=>e<6?e:6+(e-6)/2;
+  const tune=(S,b,tb,oct=0,lvl=1)=>{let prev=null;for(const [n,t,d] of T[tb]){if(n==null){prev=null;continue;}const e=map(t*2),e2=map(Math.min(8,(t+d)*2)),p=n+TR+oct;
+      S.notes.lead.push(Object.assign({t:r4(b*7+e),d:r4((e2-e)+.06),p,v:J((t%1==0?100:90)*lvl,3)},prev!=null&&prev!=p?{lg:1}:{}));prev=p;}};
+  // the habanera in the bass: dotted eighth, sixteenth, two eighths, folded into 3+2+2
+  const bass=(S,b,tb,lvl=1)=>{const r=RT[CH[tb%10]]+TR+12;for(const [e,o,d] of [[0,0,1.3],[1.5,0,.4],[3,7,.8],[5,12,.8],[6,7,.4]])S.notes.bass.push({t:r4(b*7+e),d,p:r+o-12,v:J((e==0?100:88)*lvl)});};
+  // the accordion, marcato: short chords on each group, with a push into the next bar
+  const acc=(S,b,tb,lvl=1,push=true)=>{const c=CH[tb%10];for(const [e,d,v] of [[0,.4,84],[3,.35,74],[5,.35,74]].concat(push?[[6.5,.3,66]]:[]))V[c].forEach((n,j)=>S.notes.piano.push({t:r4(b*7+e),d,p:n+TR,v:J(v*lvl),o:j*.006}));};
+  const secs=[];
+  {const S=sec('Bandoneon',2);for(let b=0;b<2;b++){drums(S,b,b?GR.marc:{},.9);acc(S,b,0,.95,b==1);if(b)bass(S,b,0,.9);}secs.push(S);}
+  {const S=sec('The aria',10);for(let b=0;b<10;b++){drums(S,b,b==9?GR.fill:GR.a);bass(S,b,b);acc(S,b,b);tune(S,b,b);}hit(S,0,'crash',90);secs.push(S);}
+  {const S=sec('Again, funkier',10);for(let b=0;b<10;b++){drums(S,b,b==9?GR.fill:GR.b,1.05);bass(S,b,b,1.05);acc(S,b,b,1.05);tune(S,b,b,b>=4?12:0,1.05);}hit(S,0,'crash',100);secs.push(S);}
+  {const S=sec('Tango break',4);for(let b=0;b<4;b++){drums(S,b,b==3?GR.fill:GR.b,.95);bass(S,b,b%2?2:0);acc(S,b,b%2?2:0,1.05,false);
+      S.notes.lead.push(Object.assign({t:r4(b*7),d:3,p:[74,73,72,73][b],v:J(90)},b?{lg:1}:{}),{t:r4(b*7+3),d:3.9,p:[73,72,71,69][b],v:J(84),lg:1});}secs.push(S);}
+  {const S=sec('Last verse',6);for(let b=0;b<6;b++){drums(S,b,b==5?GR.fill:GR.b,1.08);bass(S,b,b+4,1.05);acc(S,b,b+4,1.05);tune(S,b,b+4,0,1.08);}hit(S,0,'crash',100);secs.push(S);}
+  {const S=sec('End',1);hit(S,0,'kick',100);hit(S,0,'crash',100);hit(S,3,'snare',100);hit(S,3,'kick',90);V.Am.forEach(n=>S.notes.piano.push({t:3,d:3,p:n+TR,v:96}));
+    S.notes.bass.push({t:0,d:.4,p:33+TR+12,v:100},{t:3,d:3,p:33+TR,v:104});S.notes.lead.push({t:0,d:.5,p:69+TR+12,v:96},{t:3,d:3,p:57+TR+12,v:100});secs.push(S);}
+  return finish(secs,{bpm:230,num:7,den:8,group:[3,2,2],spb:2,swing:.5,rev:.22,drumVol:.65,feel:.35,fs:'straight',
+    lanes:{piano:{inst:'gmaccord',vol:.8},bass:{inst:'ebass',vol:.16},lead:{inst:'gmviolin',vol:.85}},
+    fx:{drums:{cmp:.6,rev:.1},bass:{cmp:.5,flt:-.2},piano:{rev:.18},lead:{rev:.3,dly:.1,dt:.75,fb:.12,cmp:.35}},
+    label:'Habanera from Carmen, 7/8 tango-funk, public domain',worked:'hb78'});
+}
+
+// ---------- Moonlight Sonata (first movement), 5/4 trip-hop in C# minor at 90. Beethoven's triplet arpeggios run on a
+// tape piano through all five beats; the tune takes four beats of each bar on a slurred cello, and the fifth is a breath.
+function moonlight(){
+  const {R,J,r4}=kit(89);
+  const K={kick:'rm_kick',snare:'rm_snare',ghost:'rm_snare',hat:'rm_chh',open:'rm_ohh',rim:'rm_xstick',ride:'rm_ride',crash:'rm_crash'};
+  const hit=(S,t,k,v,o)=>{const h={t:r4(t),k:K[k],v:J(v,5)};if(o)h.o=o;S.hits.push(h);};
+  // 15 triplet steps a bar (spb 3)
+  const GR={
+    a:{kick:'X....x..x.....x',snare:'...X.....X.....',ghost:'.......g.....g.',hat:'x.xx.xx.xx.xx.x'},
+    b:{kick:'X....x..x...xx.',snare:'...X.....X....g',ghost:'..g....g....g..',hat:'x.xx.xx.xx.xx.x',open:'............x..'},
+    thin:{hat:'x..x..x..x..x..',rim:'.........x.....'},
+    fill:{kick:'X....x.........',snare:'...X.....XgXgXX',hat:'x.xx.xx.x......'},
+  };
+  const drums=(S,bar,pat,lvl=1)=>{const b0=bar*5;for(const role in pat){const s=pat[role];for(let i=0;i<15;i++){const c=s[i];if(c=='.')continue;
+    let v=c=='X'?108:c=='x'?88:c=='o'?52:30;
+    if(role=='kick')v*=.6; if(role=='hat')v=(i%3==0?74:52)+(R()*8-4); if(role=='ghost'){if(R()<.25)continue;v=26+R()*12;}
+    // lazy: snare and hats lie back
+    hit(S,b0+i/3,role,v*lvl,role=='snare'?.06:role=='hat'?.03:0);}}};
+  const T=bars('r:3 G#4:.75 G#4:.25 | G#4:3 G#4:.75 G#4:.25 | G#4:2 A4:2 | G#4:2 F#4:1 B4:1 | E4:1 r:3 | r:3 G4:.75 G4:.25 | G4:3 G4:.75 G4:.25 | G4:3 F#4:1 | F#4:2 G4:1 E4:1 | F#4:2 F#4:2 | B3:1 r:2 B4:1 | C5:3 A#4:1 | B4:3 B4:1 | C5:3 A#4:1 | B4:2 B4:2');
+  const CH=['C#m','G#7','C#m:2 F#m:2','B7','E','Em','G','C:1 Em:1 F#7:2','B7:2 Em:2','B7','B7','B7','B7','B7','B7'].map(x=>{let q=0;return x.split(' ').map(c=>{const [n,d]=c.split(':');const o=[n,q];q+=d?+d:4;return o;});});
+  const PC={'C#m':[1,4,8],'G#7':[8,0,3,6],'F#m':[6,9,1],B7:[11,3,6,9],E:[4,8,11],Em:[4,7,11],G:[7,11,2],C:[0,4,7],'F#7':[6,10,1,4]}, RT={'C#m':37,'G#7':32,'F#m':30,B7:35,E:40,Em:40,G:31,C:36,'F#7':30};
+  const chAt=(tb,q)=>{let c=CH[tb][0][0];for(const [n,s] of CH[tb])if(q>=s)c=n;return c;};
+  const arp3=c=>{const out=[];for(let p=55;out.length<3&&p<70;p++)if(PC[c].includes(p%12))out.push(p);return out;};
+  // the arpeggios: three notes rising in triplets, the chord of the bar, carried on through the fifth beat
+  const arps=(S,b,tb,lvl=1)=>{for(let i=0;i<15;i++){const q=i/3,c=chAt(tb,Math.min(q,3.99)),a=arp3(c);S.notes.piano.push({t:r4(b*5+q),d:.5,p:a[i%3],v:J((i%3==0?70:58)*lvl,4)});}};
+  const tune=(S,b,tb,oct=0,lvl=1)=>{let prev=null;const bb=T[tb];bb.forEach(([n,t,d],i)=>{if(n==null){prev=null;return;}const last=i==bb.length-1,p=n+oct;
+      S.notes.lead.push(Object.assign({t:r4(b*5+t),d:r4(d+(last?.9:.05)),p,v:J((d>=1?96:84)*lvl,3)},prev!=null&&prev!=p?{lg:1}:{}));prev=p;});};
+  const bass=(S,b,tb,lvl=1)=>{for(const [c,q] of CH[tb]){const r=RT[c];S.notes.bass.push({t:r4(b*5+q),d:q==0&&CH[tb].length==1?4.4:1.8,p:r,v:J(96*lvl)});}
+    if(CH[tb].length==1)S.notes.bass.push({t:r4(b*5+4+2/3),d:.3,p:RT[CH[tb][0][0]]+12,v:J(70*lvl)});};
+  const secs=[];
+  {const S=sec('Tape',2);for(let b=0;b<2;b++){arps(S,b,b,.9);drums(S,b,b?GR.thin:{},.9);}secs.push(S);}
+  {const S=sec('Moonlight',15);for(let b=0;b<15;b++){arps(S,b,b);bass(S,b,b);drums(S,b,b==14?GR.fill:GR.a);tune(S,b,b);}hit(S,0,'crash',70);secs.push(S);}
+  {const S=sec('Under water',4);for(let b=0;b<4;b++){arps(S,b,[0,1,4,5][b],.85);bass(S,b,[0,1,4,5][b],.9);drums(S,b,b==3?GR.fill:GR.thin,.9);}secs.push(S);}
+  {const S=sec('Moonlight again',9);for(let b=0;b<9;b++){arps(S,b,b+6,1.05);bass(S,b,b+6,1.05);drums(S,b,b==8?GR.fill:GR.b,1.05);tune(S,b,b+6,0,1.05);}hit(S,0,'crash',80);secs.push(S);}
+  {const S=sec('End',2);arps(S,0,0,.8);S.notes.bass.push({t:0,d:9,p:37,v:90});S.notes.lead.push({t:0,d:8,p:68,v:84});[49,56,61,64,68].forEach((p,j)=>S.notes.piano.push({t:5+j*.15,d:4.5,p,v:60}));secs.push(S);}
+  return finish(secs,{bpm:90,num:5,den:4,group:[3,2],spb:3,swing:.5,rev:.3,drumVol:.7,feel:.5,fs:'straight',
+    lanes:{piano:{inst:'tapepiano',vol:.55},bass:{inst:'ebassdark',vol:.2},lead:{inst:'cello',vol:.85}},
+    fx:{drums:{cmp:.85,flt:-.35,rev:.15},bass:{cmp:.4,flt:-.3},piano:{rev:.35,flt:-.2,dly:.15,dt:1.5,fb:.25},lead:{rev:.4,dly:.18,dt:.75,fb:.25,cmp:.3}},
+    label:'Moonlight Sonata, 5/4 trip-hop, public domain',worked:'ms54'});
+}
+
+
 const LIST = [{ id: 'mk78', tune: 'In the Hall of the Mountain King', by: 'Edvard Grieg, 1875', style: '7/8 funk', make: mountainKing,
   why: 'Arranged by hand: the drums start alone, the Rhodes creeps in, the bass takes Grieg\'s riff with octave pops and dead notes, a muted guitar doubles it two octaves up, then it climbs into F# on the ride, breaks down to bass and rim, and comes back full. 7/8 counted 2+2+3 at 240 eighths a minute.' },
   { id: 'sf54', tune: 'Scarborough Fair', by: 'Traditional English ballad', style: '5/4 Afrobeat', make: scarborough,
@@ -429,6 +559,12 @@ const LIST = [{ id: 'mk78', tune: 'In the Hall of the Mountain King', by: 'Edvar
   { id: 'gs74', tune: 'Greensleeves', by: 'Traditional English tune, 1500s', style: '7/4 modal jazz', make: greensleeves,
   why: 'Arranged by hand: an archtop guitar plays the tune in octaves over ride cymbal, walking double bass and Rhodes comping, then the Rhodes takes a solo over a Dorian vamp. Two bars of the tune fill each 7/4 bar, counted 3+4, the second held a beat longer. 152 a minute, swung.' },
   { id: 'oj98', tune: 'Ode to Joy', by: 'Ludwig van Beethoven, 1824', style: '9/8 Balkan', make: ode,
-  why: 'Arranged by hand in D Hijaz, so every E of the tune becomes E flat: the clarinet sings the tune legato over darbuka, frame drum and tambourine, an accordion oom-pah and double bass, then takes off into a sixteenth-note solo of runs, arpeggios and a trill, and a hey! to finish. 9/8 counted 2+2+2+3 at 340 eighths a minute.' }];
+  why: 'Arranged by hand in D Hijaz, so every E of the tune becomes E flat: the clarinet sings the tune legato over darbuka, frame drum and tambourine, an accordion oom-pah and double bass, then takes off into a sixteenth-note solo of runs, arpeggios and a trill, and a hey! to finish. 9/8 counted 2+2+2+3 at 340 eighths a minute.' },
+  { id: 'bb118', tune: 'Flight of the Bumblebee', by: 'Nikolai Rimsky-Korsakov, 1900', style: '11/8 drum and bass', make: bumblebee,
+  why: 'Arranged by hand: the buzzing line on a slurred violin, each bar followed by a three-eighth trill so the bee hovers, over a lo-fi break, a sub bass and dark Rhodes pads, with a halftime breakdown before the last drop. 11/8 counted 3+3+3+2 at 320 eighths a minute, drum and bass speed.' },
+  { id: 'hb78', tune: 'Habanera from Carmen', by: 'Georges Bizet, 1875', style: '7/8 tango-funk', make: habanera,
+  why: 'Arranged by hand in D minor: a slurred tango violin sings the aria over marcato accordion stabs, the bass keeps the habanera rhythm, and a tight funk kit drives it. The violin jumps an octave the second time, and a tango break slides in before the last verse. 7/8 counted 3+2+2 at 230 eighths a minute.' },
+  { id: 'ms54', tune: 'Moonlight Sonata', by: 'Ludwig van Beethoven, 1801', style: '5/4 trip-hop', make: moonlight,
+  why: 'Arranged by hand in C# minor: Beethoven\'s triplet arpeggios on a worn tape piano through all five beats, the tune on a slurred cello with echo and a fifth beat to breathe, a lazy, muffled break behind the beat, and an under-water middle. 5/4 at 90.' }];
 window.cadenceWorked = { LIST, make: id => { const w = LIST.find(x => x.id == id); if (!w) return null; const S = w.make(); S.why = w.why; return { w, S }; } };
 })();
