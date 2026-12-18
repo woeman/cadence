@@ -732,6 +732,20 @@ try {
   { const vl = await page.evaluate(async () => { const fail = await window.cadenceCore.load(['salgrand', 'salwarm'], []);
       const ok = await Promise.all(['salpp', 'salmp', 'salmf', 'salff'].map(s => fetch('s/' + s + '/60.mp3').then(r => r.ok)));
       return [fail, ...ok, window.cadenceCore.instName('salgrand')]; });
+    { const wv = await page.evaluate(() => window.cadenceWorked.LIST.map(w => { const S = window.cadenceWorked.make(w.id).S, bad = [];
+        if (S.sec.length > 8) bad.push('more than 8 sections');
+        for (const x of S.sec) { const end = x.bars * S.num; if (x.bars > 16) bad.push(x.name + ' has ' + x.bars + ' bars');
+          for (const k in x.notes) for (const n of x.notes[k]) if (!(n.t >= 0 && n.t < end)) bad.push(x.name + ' ' + k + ' note at ' + n.t);
+          for (const h of x.hits) if (!(h.t >= 0 && h.t < end)) bad.push(x.name + ' hit at ' + h.t); }
+        return bad.length ? w.id + ': ' + bad.slice(0, 3).join(', ') : ''; }).filter(Boolean));
+      check(wv.length === 0, `every worked version fits its sections: at most 8 of up to 16 bars, every note inside its section (${wv.join('; ')})`); }
+    { const sp = await page.evaluate(async () => { const sec = (id, bars, notes) => ({ id, name: 'S' + id, bars, notes: { piano: notes, bass: [], lead: [] }, hits: [] });
+        const S = Object.assign(window.cadenceWorked.make('mk78').S, { bars: 2, hits: [], cur: 0, order: ['A', 'B', 'A'],
+          sec: [sec('A', 2, [{ t: 0, d: 1, p: 60, v: 90 }]), sec('B', 20, [{ t: 0, d: 1, p: 62, v: 90 }, { t: 119, d: 1, p: 64, v: 90 }, { t: 141, d: 1, p: 65, v: 90 }])] });
+        for (const k in S.lanes) S.lanes[k].notes = S.sec[0].notes[k];
+        await window.cadenceCore.openBeat(S, 'piano'); await new Promise(r => setTimeout(r, 300)); const s = window.cadenceCore.song();
+        return JSON.stringify({ bars: s.sec.map(x => x.id + x.bars), order: s.order, c: s.sec[2] && s.sec[2].notes.piano.map(n => n.t + ':' + n.p) }); });
+      check(sp === JSON.stringify({ bars: ['A2', 'B16', 'C4'], order: ['A', 'B', 'C', 'A'], c: ['7:64'] }), `a section longer than 16 bars is split into the next free section, not crammed, and a note past the end is dropped (${sp})`); }
     check(vl[0] === 0 && vl.slice(1, 5).every(Boolean) && vl[5] === 'Salamander grand', `the Salamander grand loads all four touch layers (${vl})`); }
   { const dp = await page.evaluate(async () => { const C = window.cadenceCore, kit = ['st_kick', 'st_snare', 'st_chh', 'rm_snare', 'lf_snare'];
       const fail = await C.load(['rhodes', 'rhodessoft', 'rhodesbark', 'dbpizz', 'ebass', 'ebassst', 'gtrmute', 'strings', 'harp', 'vibsoft'], kit);
@@ -971,13 +985,17 @@ try {
       await x.click('#bnc');
       await x.waitForFunction(f => { const b = cadenceCore.lastExport(); return b && b.fn.endsWith('.' + f); }, fmt, { timeout: 30000 });
       return x.evaluate(async () => { const b = cadenceCore.lastExport(), u = new Uint8Array(await b.blob.arrayBuffer());
-        let e = 0; if (b.fn.endsWith('.wav')) { const v = new DataView(u.buffer); for (let i = 44; i < u.length; i += 4) e = Math.max(e, Math.abs(v.getInt16(i, true))); }
-        return { type: b.blob.type, size: u.length, secs: b.secs, sr: cadenceCore.ctx.sampleRate, head: String.fromCharCode(...u.slice(0, 4)), b0: u[0], b1: u[1], peak: e, msg: document.querySelector('#bmsg').textContent }; });
+        let e = 0, holes = 0; if (b.fn.endsWith('.wav')) { const v = new DataView(u.buffer); for (let i = 44; i < u.length; i += 4) e = Math.max(e, Math.abs(v.getInt16(i, true)));
+          // a hole: the sound drops from loud to exact silence for 32 samples or more and comes straight back
+          const L = i => v.getInt16(44 + i * 4, true), n = (u.length - 44) / 4;
+          for (let i = 1; i < n; i++) if (L(i) === 0 && Math.abs(L(i - 1)) > 300) { let j = i; while (j < n && L(j) === 0) j++; if (j - i >= 32 && j < n && Math.abs(L(j)) > 300) holes++; i = j; } }
+        return { holes, type: b.blob.type, size: u.length, secs: b.secs, sr: cadenceCore.ctx.sampleRate, head: String.fromCharCode(...u.slice(0, 4)), b0: u[0], b1: u[1], peak: e, msg: document.querySelector('#bmsg').textContent }; });
     };
     const w = await exp('wav');
     check(w.type === 'audio/wav' && w.head === 'RIFF' && w.size === 44 + Math.round(w.secs * w.sr) * 4 && w.secs > 3 && w.secs < 3.6, `WAV export is a stereo 16-bit file of the 5/4 bar plus a 1.5 s tail (${w.secs && w.secs.toFixed(2)} s)`);
     check(w.peak > 1000 && w.peak < 32200, 'the WAV has the music in it, turned down to fit rather than clipped (peak ' + w.peak + ')');
     check(w.msg.startsWith('Done'), 'the export says when it is done');
+    check(w.holes === 0, `the WAV has no clicks from dropped blocks of sound (${w.holes})`);
     const m3 = await exp('mp3');
     check(m3.type === 'audio/mpeg' && ((m3.b0 === 0xff && (m3.b1 & 0xe0) === 0xe0) || m3.head.startsWith('ID3')) && m3.size > 20000 && m3.size < w.size / 4, `MP3 export is a real MP3, much smaller than the WAV (${m3.size} bytes)`);
     await x.close();
