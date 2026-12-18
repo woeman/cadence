@@ -661,6 +661,7 @@ function render() {
   const el = $('#remix'); if (!el) return;
   const list = shown();
   el.innerHTML = `<h2>Remix maker</h2><p class="hint">Old tunes in new styles. Tap a style under a tune and it opens in the Studio. Spin again there gives a fresh take on the same style.</p>
+  ${workedHtml()}
   <div class="fams" role="group" aria-label="Mood">${chips([['all', 'All moods'], ...MOODS], PF.mood, 'mood')}</div>
   <div class="fams" role="group" aria-label="Style family">${chips([['all', 'All styles'], ...GENRES], PF.genre, 'genre')}</div>
   <p class="rmx-lbl" id="rmxPartL">What are you practising?</p>
@@ -676,6 +677,7 @@ function render() {
   for (const b of el.querySelectorAll('[data-genre]')) b.onclick = () => { PF.genre = b.dataset.genre; save(); render(); };
   for (const b of el.querySelectorAll('[data-part]')) b.onclick = () => { PF.part = b.dataset.part; save(); render(); };
   for (const b of el.querySelectorAll('[data-t]')) b.onclick = () => make(b.dataset.t, b.dataset.s, b);
+  for (const b of el.querySelectorAll('[data-w]')) b.onclick = () => openWorked(b.dataset.w, b);
   for (const row of el.querySelectorAll('.fams')) { const on = row.querySelector('.on'); if (on && on.scrollIntoView) try { on.scrollIntoView({ inline: 'center', block: 'nearest' }); } catch (e) { } }
 }
 const newSeed = () => (Math.floor(Math.random() * 4294967295) >>> 0) || 1;
@@ -685,6 +687,22 @@ async function open(g, tab, keep) {
   }
   try { await C.load(Object.values(g.S.lanes).map(l => l.inst), g.S.drumRows); } catch (e) { }
   return C.openBeat(g.S, tab);
+}
+// worked versions: whole remixes arranged by hand (worked.js), shown above the generated ones
+const WK = () => (window.cadenceWorked && window.cadenceWorked.LIST) || [];
+function workedHtml() {
+  if (!WK().length) return '';
+  return `<p class="rmx-lbl" id="rmxWorkL">Worked versions, arranged by hand</p>
+  <div class="rmx-list rmx-work" role="group" aria-labelledby="rmxWorkL">${WK().map(w => `<div class="rmx-tune"><h3>${esc(w.tune)}</h3><small>${esc(w.by)} · public domain · ${esc(w.style)}</small>
+    <div class="rmx-sty"><button class="chip" data-w="${w.id}" aria-label="Play ${esc(w.tune)} as ${esc(w.style)}">Play ${esc(w.style)}</button></div></div>`).join('')}</div>`;
+}
+async function openWorked(id, b) {
+  C.unlock(); const r = window.cadenceWorked && window.cadenceWorked.make(id); if (!r) return false;
+  const msg = $('#rmxMsg'); if (b) b.disabled = true; if (msg) msg.textContent = 'Loading sounds…';
+  const ok = await open({ S: r.S }, 'drums');
+  if (b) b.disabled = false; if (msg) msg.textContent = '';
+  if (ok) C.note(`${r.w.tune}, ${r.w.style}, arranged by hand. Press play.`);
+  return ok;
 }
 async function make(tid, sid, b) {
   C.unlock(); const g = build(tid, sid, { seed: newSeed(), part: PF.part }); if (!g) return;
