@@ -55,7 +55,7 @@ const R = [
       { kick: 'X......X..X.....', snare: '....X.......X..g', ghost: '..g......g......', hat: 'xoxoxoxoxoxoxoxo' }],
     bass: [['R---------R-----', '----------5---a-'], ['R-------------R-', '------5---R---a-'], ['R---------R-----', 'O-----5---R-----']],
     comp: [['X---------------', '----------------'], ['X---------------', '--------x---x---'], ['X-----------x---', '--------X-------']],
-    lead: [{ snd: ['flute', 'sinelead'], lo: 65, hi: 86, bars: ['o-------....o-o-', 'o---------------', '........o---o---', 'o-----o-o-------', '................'] },
+    lead: [{ snd: ['flute', 'squarelead2'], lo: 65, hi: 86, bars: ['o-------....o-o-', 'o---------------', '........o---o---', 'o-----o-o-------', '................'] },
       { snd: ['breathpad', 'warmpad', 'glasspad', 'shimmer'], lo: 60, hi: 76, pad: true, bars: ['o---------------', 'o-------o-------'] }],
     snd: { piano: ['rhodessoft', 'rhodes', 'piano'], bass: ['sub', 'bass808', 'bass'] }, vol: { piano: .7, bass: 1, lead: .55 },
     texture: { id: ['tx_rain', 'tx_vinyl', 'tx_air'], every: 4, v: .45 },
@@ -155,7 +155,7 @@ const R = [
       { kick: 'X...X...X...X...', clap: '....X.......X...', open: '..x...x...x...x.' }],
     bass: [['R.O.R.O.R.O.R.O.', 'R.O.R.O.5.O.R.O.'], ['R.ORx.O.R.OR..O.', 'R.ORx.O.5.O5..O.']],
     comp: [['..X-..X-..X-..X-', '..X-..X-..X-..X-'], ['X..X..X...X..X..', 'X..X..X...X.....']],
-    lead: [{ snd: ['sawlead', 'brightlead', 'synbrass'], lo: 64, hi: 84, bars: ['o.o.o...o.o.o-..', '................', 'o-o-o-o-........', '................'] }],
+    lead: [{ snd: ['sawlead', 'brightlead'], lo: 64, hi: 84, bars: ['o.o.o...o.o.o-..', '................', 'o-o-o-o-........', '................'] }],
     snd: { piano: ['chordstab', 'polysynth', 'rhodesdirt'], bass: ['moogbass', 'fmbass'] }, vol: { piano: .6, bass: .9, lead: .55 },
     why: 'French house in the style of Daft Punk: a 909 kick on every beat at {bpm} bpm, claps on 2 and 4, a bass bouncing between octaves, and chords on {chords} looping like a filtered disco record. It stays in the five-note scale so the riff never clashes.' },
 

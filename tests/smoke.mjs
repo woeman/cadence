@@ -8,7 +8,7 @@ import { extname, join, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
-const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.mp3': 'audio/mpeg', '.png': 'image/png', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.webmanifest': 'application/manifest+json', '.txt': 'text/plain' };
+const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.mp3': 'audio/mpeg', '.png': 'image/png', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.webmanifest': 'application/manifest+json', '.txt': 'text/plain', '.md': 'text/markdown' };
 const server = http.createServer(async (req, res) => {
   let path = normalize(decodeURIComponent(new URL(req.url, 'http://x').pathname));
   if (path.endsWith('/')) path += 'index.html';
@@ -612,7 +612,7 @@ try {
   await page.keyboard.press('Escape');
   check(!(await page.$('#sheet')) && (await page.textContent('#inst')).includes('Sitar'), 'picking Sitar from a search uses it and names it on the Sound button');
   const lib = await page.evaluate(() => ({ n: window.cadenceSounds.ids().length, d: window.cadenceSounds.drums().length, sax: window.cadenceSounds.name('sax'), kits: window.cadenceSounds.kits.map(k => k.id).join() }));
-  check(lib.n >= 280 && lib.d >= 280 && lib.sax === 'Alto sax' && /house/.test(lib.kits) && /808/.test(lib.kits) && /brush/.test(lib.kits) && /world/.test(lib.kits), `the library has ${lib.n} instruments, ${lib.d} drum and texture sounds, and house, 808, brush and world kits`);
+  check(lib.n >= 240 && lib.d >= 260 && lib.sax === 'Alto sax' && /house/.test(lib.kits) && /808/.test(lib.kits) && /brush/.test(lib.kits) && /world/.test(lib.kits), `the library has ${lib.n} instruments, ${lib.d} drum and texture sounds, and house, 808, brush and world kits`);
   // every kit's sounds exist, and every family in the picker has sounds
   const libOk = await page.evaluate(() => { const L = window.cadenceSounds.lib, bad = [];
     for (const K of L.KITS) { for (const r in K.map) if (!L.DR[K.map[r]]) bad.push(K.id + ' ' + r); for (const id of K.rows) if (!L.DR[id]) bad.push(K.id + ' row ' + id); }
@@ -705,7 +705,7 @@ try {
   // Remix maker: 18 public-domain tunes in 3 styles each, filters, practice part, Spin again
   await page.click('#homeBtn');
   await page.waitForSelector('#home', { state: 'visible' });
-  check((await page.$$eval('#makers [data-go]', b => b.map(x => x.dataset.go).join())) === 'groove,tribute,remix', 'Make one for me has one Remix maker button beside the other makers');
+  check((await page.$$eval('#makers [data-go]', b => b.map(x => x.dataset.go).join())) === 'groove,tribute,remix,aisong', 'Make one for me has one Remix maker button beside the other makers, then Song from an AI');
   await page.click('#home [data-go="remix"]');
   const rl = await page.evaluate(() => { const R = window.cadenceRemix, bad = [];
     for (const t of R.TUNES) { if (t.styles.length < 3) bad.push(t.id + ' has under 3 styles');
@@ -994,6 +994,65 @@ try {
     await a.click('#tabs button[data-t="setup"]'); await a.click('#copy'); await a.click('#load2'); await a.waitForTimeout(300);
     check(await a.evaluate(() => { const S = cadenceCore.song(); return S.omute.join() === 'd,,b,' && S.auto.length === 1; }), 'the arrangement and automation survive copy and paste');
     await a.close();
+  }
+
+  // Song from an AI: the one-page guide matches the sound library, a pasted reply is checked and plays, and it saves as MP3 and video
+  {
+    const { lists, current } = await import('../tools/song-format.mjs');
+    const guide = await readFile(join(root, 'SONG_FORMAT.md'), 'utf8');
+    check(current(guide) === lists(), 'the sound lists in SONG_FORMAT.md match sounds.js (run node tools/song-format.mjs after changing sounds)');
+    const blocks = [...guide.matchAll(/```json\n([\s\S]*?)```/g)].map(m => m[1]);
+    const tiny = blocks[0], worked = blocks[1];
+    const s = await ctx.newPage();
+    s.on('pageerror', e => errors.push('page error (ai song): ' + e.message));
+    await s.goto(url); await s.evaluate(() => localStorage.clear()); await s.reload();
+    await s.evaluate(() => { window.__clip = ''; const w = async t => { window.__clip = t; };
+      Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: w, write: async items => { const b = await items[0].getType('text/plain'); window.__clip = await (await b).text(); } } }); });
+    const wk = await s.evaluate(t => { const L = window.cadenceSounds.lib, r = window.cadenceSongFile.read(t, L, {}); return { e: r.errors, n: r.notes, title: r.title }; }, worked);
+    check(wk.e.length === 0 && wk.n.length === 0 && wk.title === 'Late Bus Home', 'the worked example in the guide checks out with nothing to fix' + (wk.e.length + wk.n.length ? ': ' + [...wk.e, ...wk.n].join('; ') : ''));
+    const gone = await s.evaluate(() => { const L = window.cadenceSounds.lib, bad = [];
+      for (const id in L.GONE.inst) { if (L.I[id]) bad.push('still has ' + id); if (!L.I[L.GONE.inst[id]]) bad.push(id + ' maps to missing ' + L.GONE.inst[id]); }
+      for (const id in L.GONE.drum) { if (L.DR[id]) bad.push('still has ' + id); if (!L.DR[L.GONE.drum[id]]) bad.push(id + ' maps to missing ' + L.GONE.drum[id]); }
+      return { bad, n: Object.keys(L.GONE.inst).length, d: Object.keys(L.GONE.drum).length }; });
+    check(gone.bad.length === 0 && gone.n >= 40 && gone.d >= 20, `the ${gone.n} removed instruments and ${gone.d} removed drum sounds are gone and each has a stand-in` + (gone.bad.length ? ': ' + gone.bad.slice(0, 6).join('; ') : ''));
+    await s.click('[data-go="aisong"]'); await s.waitForSelector('#aisong', { state: 'visible' });
+    check(await s.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'the Song from an AI screen fits the phone screen');
+    await s.click('#aiCopy'); await s.waitForFunction(() => window.__clip.length > 1000, null, { timeout: 10000 }).catch(() => {});
+    const clip = await s.evaluate(() => window.__clip);
+    check(clip.includes('Cadence song format') && clip.includes('[YOUR IDEA]') && clip.includes('`rhodes`'), `Copy instructions puts the whole guide on the clipboard (${clip.length} characters): ` + await s.textContent('#aiCopyMsg'));
+    await s.fill('#aiText', 'Sure! Here is your song:\n```json\n{"bpm": 90, "num": 4, "lanes": {"bass": {"inst": "ebass", "notes": [{"t": 0, "d": 1, "p": 36, "v": 90}\n');
+    await s.click('#aiCheck');
+    const bad = await s.evaluate(() => ({ out: document.querySelector('#aiOut').textContent, act: document.querySelector('#aiAct').hidden }));
+    check(bad.act && bad.out.includes("won't play yet") && /cut off/.test(bad.out), 'a reply that was cut off says so in plain words and offers nothing to play: ' + bad.out.slice(0, 160));
+    await s.fill('#aiText', 'Here you go, a tiny one:\n```json\n' + tiny + '```\nEnjoy!');
+    await s.click('#aiCheck');
+    const ok = await s.evaluate(() => ({ out: document.querySelector('#aiOut').textContent, act: document.querySelector('#aiAct').hidden }));
+    check(!ok.act && ok.out.includes('It plays'), 'the tiny example from the guide, wrapped in chat, checks out and can be played: ' + ok.out.slice(0, 160));
+    await s.click('#aiMp3');
+    await s.waitForFunction(() => { const b = cadenceCore.lastExport(); return b && b.fn.endsWith('.mp3'); }, null, { timeout: 30000 });
+    const m3 = await s.evaluate(async () => { const b = cadenceCore.lastExport(), u = new Uint8Array(await b.blob.arrayBuffer()); return { type: b.blob.type, size: u.length, b0: u[0], b1: u[1], head: String.fromCharCode(...u.slice(0, 3)), msg: document.querySelector('#aiBmsg').textContent, link: document.querySelector('#aiBlink').textContent }; });
+    check(m3.type === 'audio/mpeg' && ((m3.b0 === 0xff && (m3.b1 & 0xe0) === 0xe0) || m3.head === 'ID3') && m3.size > 10000 && m3.msg.startsWith('Done') && m3.link.includes('Download'), `Save as MP3 on that screen makes an MP3 and a download link (${m3.size} bytes)`);
+    await s.click('#aiVid');
+    await s.waitForFunction(() => { const b = cadenceCore.lastExport(); return b && /\.(webm|mp4)$/.test(b.fn); }, null, { timeout: 40000 }).catch(() => {});
+    const vd = await s.evaluate(async () => { const b = cadenceCore.lastExport(); return { fn: b && b.fn, type: b && b.blob.type, size: b ? b.blob.size : 0, msg: document.querySelector('#aiBmsg').textContent }; });
+    check(/\.(webm|mp4)$/.test(vd.fn || '') && /^video\//.test(vd.type) && vd.size > 20000 && vd.msg.startsWith('Done'), `Save as video records the song with its notes on screen (${vd.fn}, ${vd.type}, ${vd.size} bytes): ${vd.msg}`);
+    if (vd.size) {
+      const tracks = await s.evaluate(async () => { const b = cadenceCore.lastExport(), v = document.createElement('video'); v.muted = true; v.src = URL.createObjectURL(b.blob);
+        await new Promise(r => { v.onloadedmetadata = r; v.onerror = r; setTimeout(r, 5000); }); return { w: v.videoWidth, h: v.videoHeight }; });
+      check(tracks.w === 1280 && tracks.h === 720, `the video is 1280 by 720 (${tracks.w} by ${tracks.h})`);
+    }
+    await s.click('#aiPlay'); await s.waitForSelector('#studio', { state: 'visible' });
+    const st = await s.evaluate(() => { const S = cadenceCore.song(); return { label: S.label, inst: [S.lanes.piano.inst, S.lanes.bass.inst, S.lanes.lead.inst].join(), saved: JSON.parse(localStorage.getItem('cadence.songs') || '[]').map(x => x.name) }; });
+    check(st.label === 'Tiny example' && st.inst === 'rhodes,ebass,sax' && st.saved.includes('Tiny example'), 'Play it opens the song in the Studio on its sounds and keeps it in Saved songs: ' + JSON.stringify(st));
+    // an old save that used removed sounds opens on their stand-ins
+    await s.click('#tabs button[data-t="setup"]');
+    const old = { v: 1, bpm: 100, num: 4, den: 4, group: [2, 2], spb: 4, swing: .5, bars: 1, drumRows: ['ch_kick', 'zap'], hits: [{ t: 0, k: 'ch_kick', v: 100 }, { t: 1, k: 'zap', v: 90 }], poly: { fx_laser: 3 },
+      lanes: { piano: { inst: 'toypiano', vol: 1, notes: [{ t: 0, d: 1, p: 60, v: 80 }] }, bass: { inst: 'chipbass', vol: 1, notes: [{ t: 0, d: 1, p: 36, v: 90 }] }, lead: { inst: 'orchhit', vol: 1, notes: [{ t: 2, d: 1, p: 72, v: 90 }] } } };
+    await s.fill('#pat', JSON.stringify(old)); await s.click('#load2'); await s.waitForTimeout(300);
+    const mo = await s.evaluate(() => { const S = cadenceCore.song(); const hk = (S.sec || [{ hits: S.hits }]).flatMap(x => x.hits).map(h => h.k); return [S.lanes.piano.inst, S.lanes.bass.inst, S.lanes.lead.inst, [...new Set(hk)].sort().join('+'), Object.keys(S.poly || {}).join('+'), S.drumRows.some(r => r === 'ch_kick' || r === 'zap')].join(); });
+    check(mo === 'celesta2,pluckbass,brasssec,909_rim+el_kick,fx_down,false', 'an old save on toy piano, chip bass, orchestra hit and the 8-bit kit opens on the nearest good sounds: ' + mo);
+    check(await s.evaluate(() => [...document.querySelectorAll('#bFmt [data-f]')].map(b => b.dataset.f).includes('video')), 'Setup offers Video beside WAV and MP3');
+    await s.close();
   }
 
   // Desktop: Clear track still sits beside the track title
