@@ -209,6 +209,9 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none}
 .row2 .gl{width:28px;height:28px;flex:none;display:grid;place-items:center;border:2px solid var(--bone);border-radius:50%;font:700 18px/1 "Archivo Narrow",sans-serif;font-style:normal;color:var(--fl)}
 .row2:active{border-color:var(--emb)}
 #aiShelf .hint{margin:0}.aivers{display:flex;flex-wrap:wrap;gap:6px;margin:-2px 0 4px 46px}.aivers .chip{min-height:36px}.aivers .chip.bad{opacity:.6}#aiShelf .row2.bad{border-style:dashed;opacity:.85}#aiShelf .row2.bad small{color:#e8a08c}
+.pbrow{margin:10px 0}.pbl{display:block;font-weight:700;font-size:14px;letter-spacing:.06em;text-transform:uppercase;color:var(--emb);margin-bottom:4px}.pbl small{text-transform:none;letter-spacing:0;color:var(--ash);font-weight:500}
+.pbch{display:flex;flex-wrap:wrap;gap:6px}.pbch .chip{min-height:40px}.pbrow select{width:100%;min-height:44px}
+.pbout{white-space:pre-wrap;word-break:break-word;max-height:260px;overflow:auto;border:1.5px dashed rgba(245,219,174,.35);border-radius:6px;padding:8px;background:#022f2d;color:var(--bone);font:12px/1.45 ui-monospace,monospace;margin:4px 0}
 .row2.wide{grid-column:1/-1}.row2 small{display:block;font-weight:500;font-size:14px;color:var(--ash);margin-top:2px}
 .linkbtn{display:block;margin:18px auto 0;background:none;border:0;color:var(--ash);text-decoration:underline;font-size:15px;min-height:44px}
 .btn.danger{background:transparent;border-color:#e0644a;color:#ff9b86}
@@ -351,15 +354,25 @@ details.fine{margin:6px 0}details.fine summary{min-height:44px;display:flex;alig
 <section id="remix" class="label panel" hidden></section>
 <section id="aisongs" class="label panel" hidden>
  <h2>AI songs</h2><p class="hint">Songs that Grok and other AIs wrote, newest first. Tap one to play it. To change it, open Setup in the studio and tap Save my version under AI songs.</p>
+ <div class="more one" style="margin-bottom:8px"><button class="row2" data-go="aiprompt"><i class="gl" aria-hidden="true">✎</i><span>Ask an AI for a song<small>Pick a style, meter and mood, and copy a ready prompt</small></span></button></div>
  <div class="more one" id="aiShelf"><p class="hint">Looking for songs…</p></div>
  <div class="msg" id="aiShelfMsg" role="status"></div>
  <div class="tools"><button class="btn" data-go="aisong">Song from an AI</button><button class="btn" data-go="home">Back</button></div>
+</section>
+<section id="aiprompt" class="label panel" hidden>
+ <h2>Ask an AI for a song</h2><p class="hint">Tap what you want, and Cadence writes the prompt for the AI you pick. Pick a song from your AI songs to have the AI change it instead.</p>
+ <div id="pbBody"></div>
+ <h3 class="step">Your prompt</h3>
+ <pre class="pbout" id="pbOut" aria-label="The prompt"></pre>
+ <p class="hint" id="pbNote"></p>
+ <div class="tools"><button class="btn red" id="pbCopy">Copy prompt</button><button class="btn mus" id="pbDice">🎲 Surprise me</button><button class="btn" id="pbBack" data-go="aisong">Paste the reply</button><button class="btn" data-go="aisongs">AI songs</button></div>
+ <div class="msg" id="pbMsg" role="status"></div>
 </section>
 <section id="aisong" class="label panel" hidden>
  <h2>Song from an AI</h2><p class="hint">Any chatbot can write a song for Cadence, free ones included: ChatGPT, Gemini, Grok, Claude and the rest.</p>
  <h3 class="step">1. Give the AI the instructions</h3>
  <p class="hint">Copy them, paste them into the chatbot, and write your idea for a song where it says [YOUR IDEA].</p>
- <div class="tools"><button class="btn mus" id="aiCopy">Copy instructions for the AI</button><a class="btn" href="https://github.com/woeman/cadence/blob/main/SONG_FORMAT.md" target="_blank" rel="noopener">Read the guide</a></div>
+ <div class="tools"><button class="btn mus" id="aiCopy">Copy instructions for the AI</button><button class="btn mus" data-go="aiprompt">Build a prompt</button><a class="btn" href="https://github.com/woeman/cadence/blob/main/SONG_FORMAT.md" target="_blank" rel="noopener">Read the guide</a></div>
  <div class="msg" id="aiCopyMsg" role="status"></div>
  <h3 class="step">2. Bring the song back</h3>
  <p class="hint">Copy the chatbot's whole reply and paste it here, or choose the file it gave you.</p>
@@ -1903,13 +1916,13 @@ function blank(num,den,bpm){return songify({v:1,bpm,num,den,group:defGroup(num),
  drumRows:['chh','ohh','snare','kick','k808'],hits:[]})}
 function isEmpty(){const has=x=>x&&(x.hits&&x.hits.length||Object.values(x.notes||{}).some(n=>n&&n.length));
  return !S.hits.length&&!Object.values(S.lanes).some(l=>l.notes.length)&&!(S.sec||[]).some(has)}
-const VIEWS=['home','studio','newbeat','groove','tribute','remix','aisong','aisongs','practice','styles','solo','ear','guide'];let view_='home';
+const VIEWS=['home','studio','newbeat','groove','tribute','remix','aisong','aisongs','aiprompt','practice','styles','solo','ear','guide'];let view_='home';
 function show(v){if(v=='licks'){GO.part='bass';saveGO();v='groove'} // the bass lick maker is now the groove maker's Bass part
  if(!VIEWS.includes(v))v='home';view_=v;for(const id of VIEWS)$('#'+id).hidden=id!=v;
  if(v!='studio'&&playing)stop();if(v!='practice')pStop();
  if(v=='home'){const e=isEmpty();$('#mainTxt').textContent=e?'Start a beat':'Carry on';$('#contTxt').textContent=e?'Tap squares, then tap play':'Your beat in '+S.num+'/'+S.den;$('#delBeat').hidden=e;$('#homeTop').classList.toggle('two',!e);aiShelf()}
  else $('#homeMsg').textContent='';
- if(v=='studio'){tabs();sync()}if(v=='newbeat')nbInit();if(v=='groove'){gM=null;grInit()}if(v=='practice')pInit();if(v=='aisong')aiInit();if(v=='aisongs')aiShelf(true);if(window.cadenceLessons)cadenceLessons.show(v);if(window.cadenceTribute)cadenceTribute.show(v);if(window.cadenceRemix)cadenceRemix.show(v);scrollTo(0,0)}
+ if(v=='studio'){tabs();sync()}if(v=='newbeat')nbInit();if(v=='groove'){gM=null;grInit()}if(v=='practice')pInit();if(v=='aisong')aiInit();if(v=='aisongs')aiShelf(true);if(window.cadenceLessons)cadenceLessons.show(v);if(window.cadenceTribute)cadenceTribute.show(v);if(window.cadenceRemix)cadenceRemix.show(v);if(window.cadencePrompt)cadencePrompt.show(v);scrollTo(0,0)}
 // views live in history state, not the hash, because #p= is the share link
 function go(v){if(v!=view_){try{history.pushState({v},'')}catch(e){}}show(v)}
 addEventListener('popstate',e=>{if($('#modal').hidden)show(e.state&&e.state.v||'home');else{$('#mNo').click();try{history.pushState({v:view_},'')}catch(x){}}});
@@ -2469,5 +2482,6 @@ checkHash();addEventListener('hashchange',checkHash);
 <script src="tribute.js"></script>
 <script src="worked.js"></script>
 <script src="remix.js"></script>
+<script src="prompt.js"></script>
 </body>
 </html>
