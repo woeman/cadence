@@ -705,7 +705,7 @@ try {
   // Remix maker: 18 public-domain tunes in 3 styles each, filters, practice part, Spin again
   await page.click('#homeBtn');
   await page.waitForSelector('#home', { state: 'visible' });
-  check((await page.$$eval('#makers [data-go]', b => b.map(x => x.dataset.go).join())) === 'groove,tribute,remix', 'Make one for me has one Remix maker button beside the other makers');
+  check((await page.$$eval('#makers [data-go]', b => b.map(x => x.dataset.go).join())) === 'groove,tribute,remix,aisong', 'Make one for me has one Remix maker button beside the other makers, then Song from an AI');
   await page.click('#home [data-go="remix"]');
   const rl = await page.evaluate(() => { const R = window.cadenceRemix, bad = [];
     for (const t of R.TUNES) { if (t.styles.length < 3) bad.push(t.id + ' has under 3 styles');
