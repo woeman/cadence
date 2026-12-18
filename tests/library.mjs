@@ -1,4 +1,4 @@
-// Song library service (library/core.js) against an in-memory store: sharing, the share code, limits, reports, admin.
+// Song library service (library/core.js) against an in-memory store: sharing (open to anyone), plays, likes, the leaderboard, limits, reports, admin.
 import { readFileSync } from 'node:fs';
 import { makeLibrary, memoryStore, LIMITS } from '../library/core.js';
 import { soundLib } from '../tools/song-format.mjs';
@@ -12,27 +12,42 @@ const call = async (method, path, body, h = {}) => { const r = await app(new Req
 const song = JSON.parse(readFileSync(new URL('../songs/ai/seven-lanterns-example.json', import.meta.url), 'utf8'));
 
 let r = await call('POST', '/songs', { song, by: 'Sam', ai: 'Grok' });
-check(r.s === 403 && /share code/.test(r.j.error), 'sharing without the share code is refused, in plain words');
-r = await call('POST', '/songs', { song, by: 'Sam', ai: 'Grok', code: 'lantern' });
-check(r.s === 201 && r.j.id && r.cors === '*', 'a real song with the share code (any case) is shared and gets an id');
+check(r.s === 201 && r.j.id && r.cors === '*', 'anyone can share a real song with no code (even if an old share code is still set) and it gets an id');
 const id = r.j.id;
 r = await call('GET', '/songs');
 check(r.s === 200 && r.j.songs.length === 1 && r.j.songs[0].title === 'Seven Lanterns (example)' && r.j.songs[0].by === 'Sam' && r.j.songs[0].ai === 'Grok' && /7\/8/.test(r.j.songs[0].summary), 'the list shows its title, who shared it, which AI and a summary');
 const one = await app(new Request('https://lib.test/songs/' + id)); const back = read(await one.text(), lib, {});
 check(back.errors.length === 0 && back.title === 'Seven Lanterns (example)', 'the shared song comes back whole and plays');
-r = await call('POST', '/songs', { song: 'Sure! Here is a poem about drums.', by: 'Sam', ai: 'Grok', code: 'Lantern' });
+r = await call('POST', '/songs', { song: 'Sure! Here is a poem about drums.', by: 'Sam', ai: 'Grok' });
 check(r.s === 400 && /can't play/.test(r.j.error), 'something that isn\'t a song is refused with the reason');
-r = await call('POST', '/songs', { song: { ...song, title: 'shit song' }, by: 'Sam', code: 'Lantern' });
+r = await call('POST', '/songs', { song: { ...song, title: 'shit song' }, by: 'Sam' });
 check(r.s === 400 && /different title/.test(r.j.error), 'a rude title is refused');
-r = await call('POST', '/songs', { song: { ...song, junk: 'x'.repeat(LIMITS.maxBytes) }, by: 'Sam', code: 'Lantern' });
+r = await call('POST', '/songs', { song: { ...song, junk: 'x'.repeat(LIMITS.maxBytes) }, by: 'Sam' });
 check(r.s === 413, 'a huge file is refused');
-r = await call('POST', '/songs', { song, by: '<b>Sam</b>\u0007 the very long name that keeps going and going on', ai: 'Skynet', code: 'Lantern' });
+r = await call('POST', '/songs', { song, by: '<b>Sam</b>\u0007 the very long name that keeps going and going on', ai: 'Skynet' });
 const row = store.rows.find(x => x.id === r.j.id);
 check(r.s === 201 && row.by.length <= 40 && !/[<>]/.test(row.by) && row.ai === 'Another AI', 'names are trimmed and cleaned, and an unknown AI is listed as Another AI');
-for (let i = 0; i <= LIMITS.perDay; i++) r = await call('POST', '/songs', { song, by: 'Flood', code: 'Lantern' }, { ip: '9.9.9.9' });
+for (let i = 0; i <= LIMITS.perDay; i++) r = await call('POST', '/songs', { song, by: 'Flood' }, { ip: '9.9.9.9' });
 check(r.s === 429 && /limit/.test(r.j.error), `one connection can share ${LIMITS.perDay} songs a day, then is told to wait`);
-r = await call('POST', '/songs', { song, by: 'Other', code: 'Lantern' }, { ip: '8.8.8.8' });
+r = await call('POST', '/songs', { song, by: 'Other' }, { ip: '8.8.8.8' });
 check(r.s === 201, 'someone else can still share');
+// plays, likes and the leaderboard
+const s2 = (await call('POST', '/songs', { song: { ...song, title: 'Second Song' }, by: 'Kim', ai: 'Claude' }, { ip: '5.5.5.5' })).j.id;
+for (const [ip, me] of [['1.1.1.1', 'a'], ['1.1.1.1', 'a'], ['1.1.1.1', 'b'], ['6.6.6.6', 'a']]) r = await call('POST', `/songs/${id}/play`, { me }, { ip });
+check(r.s === 200 && r.j.plays === 3, 'plays count once per listener: the same phone playing twice counts once, two phones on one wifi count twice');
+await call('POST', `/songs/${s2}/play`, { me: 'z' });
+r = await call('POST', `/songs/${s2}/like`, { me: 'a', on: true }); await call('POST', `/songs/${s2}/like`, { me: 'a', on: true });
+check(r.j.likes === 1, 'liking twice from one phone counts once');
+const top = (await call('GET', '/songs?sort=top')).j.songs;
+check(top[0].id === s2 && top[0].likes === 1 && top.find(x => x.id === id).plays === 3, 'the leaderboard puts the most liked first and shows plays and likes');
+check((await call('GET', '/songs')).j.songs[0].id === s2, 'the newest list is still newest first');
+r = await call('POST', `/songs/${s2}/like`, { me: 'a', on: false });
+check(r.j.likes === 0, 'a like can be taken back');
+r = await call('POST', '/songs/nosuchsong/like', { me: 'a' });
+check(r.s === 404, 'liking a song that isn\'t there says so');
+for (let i = 0; i <= LIMITS.votesPerDay; i++) r = await call('POST', `/songs/${s2}/play`, { me: 'x' + i }, { ip: '7.7.7.7' });
+check(r.s === 429 && (await call('GET', '/songs?sort=top')).j.songs.find(x => x.id === s2).plays === LIMITS.votesPerDay + 1, `one connection can't pump plays past ${LIMITS.votesPerDay} a day`);
+await call('DELETE', '/songs/' + s2, null, { auth: 'admin-secret' });
 for (const ip of ['2.2.2.2', '2.2.2.2', '3.3.3.3']) await call('POST', `/songs/${id}/report`, null, { ip });
 check((await call('GET', '/songs')).j.songs.some(x => x.id === id), 'two people reporting a song (one of them twice) doesn\'t hide it yet');
 r = await call('POST', `/songs/${id}/report`, null, { ip: '4.4.4.4' });
@@ -49,6 +64,6 @@ const hid = store.rows[0].id; await call('POST', `/songs/${hid}/hide`, { hidden:
 check((await call('GET', '/songs/' + hid)).s === 404, 'a song the admin hid can\'t be opened');
 check((await call('OPTIONS', '/songs')).s === 204, 'the app on another site may call the library (CORS)');
 const open = makeLibrary({ store: memoryStore(), read, lib, env: {} });
-check((await open(new Request('https://lib.test/songs', { method: 'POST', body: JSON.stringify({ song, by: 'Anyone' }) }))).status === 201, 'with no share code set, anyone can share');
+check((await open(new Request('https://lib.test/songs', { method: 'POST', body: JSON.stringify({ song, by: 'Anyone' }) }))).status === 201, 'with no secrets set at all, anyone can share');
 if (fails.length) { console.error(`\n${fails.length} library check(s) failed`); process.exit(1); }
 console.log('\nLibrary checks passed');

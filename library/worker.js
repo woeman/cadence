@@ -1,5 +1,5 @@
 // Cloudflare Worker entry for the Cadence song library: core.js's logic over a D1 database (binding DB).
-// Secrets: SHARE_CODE (needed to share; leave unset for a fully open library) and ADMIN_KEY (hide and delete).
+// Secret: ADMIN_KEY (hide and delete). Anyone can share; there is no share code.
 import './shim.js';
 import '../sounds.js';
 import '../songfile.js';
@@ -11,9 +11,20 @@ const lib = globalThis.CadenceSoundLib;
 function d1Store(db) {
   const vis = all => all ? '' : `AND hidden = 0 AND reports < ${LIMITS.reportsToHide}`;
   return {
-    async list(before, limit, all) {
-      const { results } = await db.prepare(`SELECT id, title, by, ai, summary, created, basedOn, reports, hidden FROM songs WHERE (?1 = 0 OR created < ?1) ${vis(all)} ORDER BY created DESC LIMIT ?2`).bind(before, limit).all();
+    async list(before, limit, all, top, skip = 0) {
+      const { results } = await db.prepare(`SELECT id, title, by, ai, summary, created, basedOn, reports, hidden,
+          (SELECT COUNT(*) FROM plays WHERE song = songs.id) AS plays, (SELECT COUNT(*) FROM likes WHERE song = songs.id) AS likes
+        FROM songs WHERE (?1 = 0 OR created < ?1) ${vis(all)}
+        ORDER BY ${top ? 'likes DESC, plays DESC, created DESC' : 'created DESC'} LIMIT ?2 OFFSET ?3`).bind(before, limit, skip).all();
       return results;
+    },
+    async play(id, who) {
+      await db.prepare('INSERT OR IGNORE INTO plays (song, who) VALUES (?1, ?2)').bind(id, who).run();
+      return (await db.prepare('SELECT COUNT(*) AS n FROM plays WHERE song = ?1').bind(id).first()).n;
+    },
+    async like(id, who, on) {
+      await db.prepare(on ? 'INSERT OR IGNORE INTO likes (song, who) VALUES (?1, ?2)' : 'DELETE FROM likes WHERE song = ?1 AND who = ?2').bind(id, who).run();
+      return (await db.prepare('SELECT COUNT(*) AS n FROM likes WHERE song = ?1').bind(id).first()).n;
     },
     async get(id) { return await db.prepare('SELECT * FROM songs WHERE id = ?1').bind(id).first(); },
     async add(r) { await db.prepare('INSERT INTO songs (id, title, by, ai, summary, created, basedOn, json) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)').bind(r.id, r.title, r.by, r.ai, r.summary, r.created, r.basedOn, r.json).run(); },
@@ -24,7 +35,7 @@ function d1Store(db) {
       return r ? r.reports : 0;
     },
     async hide(id, h) { await db.prepare('UPDATE songs SET hidden = ?2 WHERE id = ?1').bind(id, h).run(); },
-    async del(id) { await db.batch([db.prepare('DELETE FROM songs WHERE id = ?1').bind(id), db.prepare('DELETE FROM reports WHERE song = ?1').bind(id)]); },
+    async del(id) { await db.batch([db.prepare('DELETE FROM songs WHERE id = ?1').bind(id), db.prepare('DELETE FROM reports WHERE song = ?1').bind(id), db.prepare('DELETE FROM plays WHERE song = ?1').bind(id), db.prepare('DELETE FROM likes WHERE song = ?1').bind(id)]); },
   };
 }
 

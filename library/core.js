@@ -1,17 +1,21 @@
-// The Cadence song library: a tiny web service where anyone with the app (and the share code) can share a song
-// an AI wrote, and everyone can play it. This file is the logic only; worker.js wires it to Cloudflare (D1),
+// The Cadence song library: a tiny web service where anyone with the app can share a song they or an AI made,
+// and everyone can play and like it. No sign-up: people just type a name. This file is the logic only; worker.js wires it to Cloudflare (D1),
 // and tests/library.mjs runs it against an in-memory store.
 //
 // GET    /songs?before=<created>      newest shared songs, 50 at a time (hidden and reported ones left out)
+// GET    /songs?sort=top&skip=<n>     the leaderboard: most liked first, then most played
 // GET    /songs/<id>                  one song's JSON
-// POST   /songs                       share: {song, by, ai, code, basedOn} -> {id}
+// POST   /songs                       share: {song, by, ai, basedOn} -> {id}
+// POST   /songs/<id>/play  {me}       count a play (once per listener) -> {plays}
+// POST   /songs/<id>/like  {me, on}   like or unlike (once per listener) -> {likes}
 // POST   /songs/<id>/report           report a song; 3 reports from different people hide it
+// "me" is a random id the app keeps on the phone, so two friends on the same wifi count as two listeners.
 // Admin (header "Authorization: Bearer <ADMIN_KEY>"):
 // GET    /admin/songs                 every song, hidden ones too
 // POST   /songs/<id>/hide  {hidden}   hide or show a song
 // DELETE /songs/<id>                  delete a song
 
-export const LIMITS = { perDay: 10, maxBytes: 100e3, text: 40, page: 50, reportsToHide: 3 };
+export const LIMITS = { perDay: 10, votesPerDay: 300, maxBytes: 100e3, text: 40, page: 50, reportsToHide: 3 };
 export const AIS = ['Grok', 'ChatGPT', 'Claude', 'Gemini', 'Another AI', 'A person'];
 // words that can't appear in a title or name; extend as needed
 const BAD = /\b(fuck\w*|shit\w*|cunt\w*|nigg\w*|fag\w*|retard\w*|rape\w*|whore\w*|slut\w*|kys|nazi\w*|hitler)\b/i;
@@ -23,18 +27,18 @@ const clip = (s, n) => String(s == null ? '' : s).replace(/[\u0000-\u001f\u007f<
 const newId = () => { const a = new Uint8Array(6); crypto.getRandomValues(a); return [...a].map(b => (b % 36).toString(36)).join(''); };
 async function hash(s) { const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)); return [...new Uint8Array(d)].slice(0, 12).map(b => b.toString(16).padStart(2, '0')).join(''); }
 
-// store: { list(before, limit, all), get(id), add(row), bump(key) -> count, report(id, who) -> reports, hide(id, hidden), del(id) }
-// read: songfile.js's read(text, lib, opts); lib: the sound library. env: { SHARE_CODE?, ADMIN_KEY? }
+// store: { list(before, limit, all, top, skip) -> rows with plays and likes, play(id, who) -> plays, like(id, who, on) -> likes, get(id), add(row), bump(key) -> count, report(id, who) -> reports, hide(id, hidden), del(id) }
+// read: songfile.js's read(text, lib, opts); lib: the sound library. env: { ADMIN_KEY? }
 export function makeLibrary({ store, read, lib, env, now = () => Date.now() }) {
   const admin = req => !!env.ADMIN_KEY && req.headers.get('authorization') === 'Bearer ' + env.ADMIN_KEY;
-  const who = req => hash((req.headers.get('cf-connecting-ip') || req.headers.get('x-forwarded-for') || 'local') + '|' + (env.ADMIN_KEY || 'cadence'));
-  const pub = r => ({ id: r.id, title: r.title, by: r.by, ai: r.ai, summary: r.summary, created: r.created, basedOn: r.basedOn || null, ...(r.hidden || r.reports ? { hidden: !!r.hidden, reports: r.reports } : {}) });
+  const ip = req => req.headers.get('cf-connecting-ip') || req.headers.get('x-forwarded-for') || 'local';
+  const who = req => hash(ip(req) + '|' + (env.ADMIN_KEY || 'cadence'));
+  const pub = r => ({ id: r.id, title: r.title, by: r.by, ai: r.ai, summary: r.summary, created: r.created, basedOn: r.basedOn || null, plays: r.plays || 0, likes: r.likes || 0, ...(r.hidden || r.reports ? { hidden: !!r.hidden, reports: r.reports } : {}) });
 
   async function share(req) {
     const raw = await req.text();
     if (raw.length > LIMITS.maxBytes * 1.5) return fail(413, 'That song is too big to share.');
     let b; try { b = JSON.parse(raw); } catch { return fail(400, 'That wasn\'t a song Cadence could read.'); }
-    if (env.SHARE_CODE && clip(b.code, 40).toLowerCase() !== String(env.SHARE_CODE).toLowerCase()) return fail(403, 'The share code is missing or wrong. Ask whoever sent you Cadence for the link with the code in it.');
     const text = typeof b.song == 'string' ? b.song : JSON.stringify(b.song || null);
     if (text.length > LIMITS.maxBytes) return fail(413, 'That song is too big to share. Ask the AI for a shorter one.');
     const r = read(text, lib, {});
@@ -50,20 +54,33 @@ export function makeLibrary({ store, read, lib, env, now = () => Date.now() }) {
     return json({ id: row.id, title, summary: row.summary }, 201);
   }
 
+  // plays and likes: one per listener (the app's random id, mixed with the address), and a daily cap per address
+  async function vote(req, id, kind) {
+    let b = {}; try { b = JSON.parse(await req.text() || '{}'); } catch {}
+    const r = await store.get(id); if (!r || r.hidden) return fail(404, 'That song isn\'t in the library any more.');
+    const day = new Date(now()).toISOString().slice(0, 10), addr = await hash(ip(req) + '|' + (env.ADMIN_KEY || 'cadence'));
+    if (await store.bump(day + ':v:' + addr) > LIMITS.votesPerDay) return fail(429, 'Too many taps today. Try again tomorrow.');
+    const me = await hash(addr + '|' + clip(b.me, 40));
+    if (kind === 'play') return json({ plays: await store.play(id, me) });
+    return json({ likes: await store.like(id, me, b.on !== false) });
+  }
+
   return async function handle(req) {
     const url = new URL(req.url), p = url.pathname.replace(/\/+$/, '') || '/', m = req.method;
     if (m === 'OPTIONS') return new Response(null, { status: 204, headers: CORS });
     try {
       if (p === '/songs' && m === 'GET') {
-        const before = +url.searchParams.get('before') || 0;
-        return json({ songs: (await store.list(before, LIMITS.page, false)).map(pub) });
+        const before = +url.searchParams.get('before') || 0, top = url.searchParams.get('sort') === 'top';
+        const skip = Math.max(0, Math.min(1e4, +url.searchParams.get('skip') || 0));
+        return json({ songs: (await store.list(top ? 0 : before, LIMITS.page, false, top, top ? skip : 0)).map(pub) });
       }
       if (p === '/songs' && m === 'POST') return await share(req);
       if (p === '/admin/songs' && m === 'GET') { if (!admin(req)) return fail(401, 'Wrong admin key.'); return json({ songs: (await store.list(+url.searchParams.get('before') || 0, 200, true)).map(pub) }); }
-      const s = p.match(/^\/songs\/([a-z0-9]{4,20})(\/report|\/hide)?$/);
+      const s = p.match(/^\/songs\/([a-z0-9]{4,20})(\/report|\/hide|\/play|\/like)?$/);
       if (s) {
         const [, id, act] = s;
         if (!act && m === 'GET') { const r = await store.get(id); if (!r || (r.hidden && !admin(req))) return fail(404, 'That song isn\'t in the library any more.'); return new Response(r.json, { headers: { 'content-type': 'application/json', ...CORS } }); }
+        if ((act === '/play' || act === '/like') && m === 'POST') return await vote(req, id, act.slice(1));
         if (act === '/report' && m === 'POST') { const r = await store.get(id); if (!r) return fail(404, 'No such song.'); const n = await store.report(id, await who(req)); return json({ reports: n, hidden: n >= LIMITS.reportsToHide }); }
         if (act === '/hide' && m === 'POST') { if (!admin(req)) return fail(401, 'Wrong admin key.'); let h = 1; try { h = (await req.json()).hidden ? 1 : 0; } catch {} await store.hide(id, h); return json({ id, hidden: !!h }); }
         if (!act && m === 'DELETE') { if (!admin(req)) return fail(401, 'Wrong admin key.'); await store.del(id); return json({ id, deleted: true }); }
@@ -76,16 +93,23 @@ export function makeLibrary({ store, read, lib, env, now = () => Date.now() }) {
 
 // an in-memory store, for tests and local runs
 export function memoryStore() {
-  const rows = [], limits = {}, reps = {};
+  const rows = [], limits = {}, reps = {}, plays = {}, likes = {};
+  const n = (o, id) => (o[id] ? o[id].size : 0), withCounts = r => Object.assign({}, r, { plays: n(plays, r.id), likes: n(likes, r.id) });
   const vis = (r, all) => all || (!r.hidden && r.reports < LIMITS.reportsToHide);
   return {
     rows,
-    async list(before, limit, all) { return rows.filter(r => vis(r, all) && (!before || r.created < before)).sort((a, b) => b.created - a.created).slice(0, limit); },
+    async list(before, limit, all, top, skip = 0) {
+      const out = rows.filter(r => vis(r, all) && (!before || r.created < before)).map(withCounts);
+      out.sort(top ? (a, b) => b.likes - a.likes || b.plays - a.plays || b.created - a.created : (a, b) => b.created - a.created);
+      return out.slice(skip, skip + limit);
+    },
+    async play(id, w) { (plays[id] = plays[id] || new Set()).add(w); return n(plays, id); },
+    async like(id, w, on) { const s = (likes[id] = likes[id] || new Set()); on ? s.add(w) : s.delete(w); return n(likes, id); },
     async get(id) { return rows.find(r => r.id === id) || null; },
     async add(r) { rows.push(r); },
     async bump(k) { return (limits[k] = (limits[k] || 0) + 1); },
     async report(id, w) { (reps[id] = reps[id] || new Set()).add(w); const r = rows.find(x => x.id === id); r.reports = reps[id].size; return r.reports; },
     async hide(id, h) { const r = rows.find(x => x.id === id); if (r) r.hidden = h; },
-    async del(id) { const i = rows.findIndex(x => x.id === id); if (i >= 0) rows.splice(i, 1); },
+    async del(id) { const i = rows.findIndex(x => x.id === id); if (i >= 0) rows.splice(i, 1); delete plays[id]; delete likes[id]; },
   };
 }
