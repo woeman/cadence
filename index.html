@@ -521,10 +521,18 @@ const AC=window.AudioContext||window.webkitAudioContext;const ctx=new AC();
 const BUF={},OFF=new Map(),USER={};let uid=0;let soundsReady=false;
 const master=ctx.createGain();master.gain.value=.9;
 const comp=ctx.createDynamicsCompressor();comp.threshold.value=-14;comp.ratio.value=3;
+// a last peak limiter, so a loud drum hit or chord never clips the speakers or the bounced file
+const lim=ctx.createDynamicsCompressor();lim.threshold.value=-1.5;lim.knee.value=0;lim.ratio.value=20;lim.attack.value=.001;lim.release.value=.08;
 const verb=ctx.createConvolver(),vsend=ctx.createGain();vsend.gain.value=S.rev;
-verb.buffer=(()=>{const n=ctx.sampleRate*2.2,b=ctx.createBuffer(2,n,ctx.sampleRate);for(let c=0;c<2;c++){const d=b.getChannelData(c);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,3.2)*.5}return b})();
-vsend.connect(verb);verb.connect(master);master.connect(comp);comp.connect(ctx.destination);
-const rec=ctx.createMediaStreamDestination?ctx.createMediaStreamDestination():null;if(rec)comp.connect(rec);
+// the shared room: a short pre-delay, a few early reflections, then a tail whose highs die away faster than its lows,
+// different in each ear so it sounds wide (plain decaying noise sounds like hiss)
+verb.buffer=(()=>{const sr=ctx.sampleRate,n=Math.floor(sr*2.4),b=ctx.createBuffer(2,n,sr),pre=Math.floor(sr*.012);
+ for(let c=0;c<2;c++){const d=b.getChannelData(c);let lo=0,seed=c?7919:104729;const rnd=()=>(seed=(seed*16807)%2147483647)/1073741823.5-1;
+  for(let i=pre;i<n;i++){const t=(i-pre)/sr,x=rnd();lo+=.18*(x-lo);const hi=x-lo;d[i]=(lo*1.6*Math.exp(-t*2.6)+hi*Math.exp(-t*6.5))*.42*Math.min(1,t/.03)}
+  for(const[ms,g] of c?[[17,.5],[29,-.34],[43,.27],[61,-.2],[83,.15]]:[[13,.48],[23,-.36],[37,.3],[53,-.22],[71,.16]])d[pre+Math.floor(ms*sr/1000)]+=g}
+ return b})();
+vsend.connect(verb);verb.connect(master);master.connect(comp);comp.connect(lim);lim.connect(ctx.destination);
+const rec=ctx.createMediaStreamDestination?ctx.createMediaStreamDestination():null;if(rec)lim.connect(rec);
 const bus={};for(const k of ['piano','bass','lead','drums']){bus[k]=ctx.createGain()}
 // ---------- effects on each channel: bus > filter > compressor > makeup > pan > pump (sidechain duck) > master,
 // with sends from after the pump to a tempo delay of its own and to the shared room reverb
@@ -557,8 +565,23 @@ const NOTES={};
 function notes(s){if(NOTES[s])return NOTES[s];const a=SETS[s][0];let o=a;
  if(a.length==3&&a[1]>a[0]&&a[2]<=12){o=[];for(let i=a[0];i<=a[1];i+=a[2])o.push(i)}return NOTES[s]=o}
 const surl=(s,n)=>'s/'+s+'/'+n+'.mp3',durl=k=>'s/dr/'+k+'.mp3';
-function instFiles(id){const I=INST[id];if(!I||!I.s)return[];return(I.vl?I.vl.map(x=>x[0]):[I.s]).flatMap(s=>notes(s).map(n=>surl(s,n)))}
-function drumFiles(k){return has(DR,k)&&k!='k808'?[durl(k)]:[]}
+// Deep-sampled sets and drums: SETS[set][2] or DR[id][4] is {v:[lowest velocity of each layer, soft to hard], rr:takes per layer,
+// f:folder to share, l:[folder layer numbers]}. Their files are <note>_<layer>_<take>.mp3 (drums: s/dr/<id>_<layer>_<take>.mp3).
+// A note picks the layer played as hard as it is, then the next take in turn, so repeated notes never sound copy-pasted.
+const sopt=s=>SETS[s][2]||null,dopt=k=>DR[k]&&DR[k][4]||null;
+const deepUrl=(base,o,l,r)=>base+'_'+(o.l?o.l[l]:l+1)+'_'+r+'.mp3';
+function deepFiles(base,o){const a=[];for(let l=0;l<(o.v?o.v.length:1);l++)for(let r=1;r<=(o.rr||1);r++)a.push(deepUrl(base,o,l,r));return a}
+const RR={};
+function deepPick(base,o,vel){let l=0;if(o.v)o.v.forEach((lo,i)=>{if(vel>=lo)l=i});const n=o.rr||1;
+ // the next take in turn, starting at a random one; a take not loaded yet falls back to any loaded file of this note
+ let r=RR[base]=RR[base]==null?Math.floor(Math.random()*n):(RR[base]+1)%n;
+ for(let k=0;k<n;k++){const u=deepUrl(base,o,l,(r+k)%n+1);if(BUF[u])return BUF[u]}
+ for(const u of deepFiles(base,o))if(BUF[u])return BUF[u];return null}
+function noteBuf(s,n,vel){const o=sopt(s);return o?deepPick('s/'+(o.f||s)+'/'+n,o,vel??90):BUF[surl(s,n)]}
+function drumBuf(k,vel){const o=dopt(k);return o?deepPick('s/dr/'+k,o,vel??90):BUF[durl(k)]}
+function setFiles(s){const o=sopt(s);return notes(s).flatMap(n=>o?deepFiles('s/'+(o.f||s)+'/'+n,o):[surl(s,n)])}
+function instFiles(id){const I=INST[id];if(!I||!I.s)return[];return(I.vl?I.vl.map(x=>x[0]):[I.s]).flatMap(setFiles)}
+function drumFiles(k){if(!has(DR,k)||k=='k808')return[];const o=dopt(k);return o?deepFiles('s/dr/'+k,o):[durl(k)]}
 function need(s){s=s||S;const f=new Set();for(const k in s.lanes)for(const u of instFiles(s.lanes[k].inst))f.add(u);for(const k of s.drumRows)for(const u of drumFiles(k))f.add(u);return[...f]}
 const PEND={};
 function loadFile(u){if(BUF[u])return Promise.resolve(BUF[u]);if(PEND[u])return PEND[u];
@@ -629,7 +652,7 @@ function sampVoice(I,p,when,vg,dest,lg,vel){let set=I.s;
  const peak=vg*(I.g||1)/(fx.dr?Math.min(2.5,1+fx.dr*.25):1);
  const fin_=lg?.03:fx.at;if(fin_){g.gain.setValueAtTime(0,when);g.gain.linearRampToValueAtTime(peak,when+fin_)}else g.gain.setValueAtTime(peak,when);
  let longest=0;
- for(const[semi,cents,lv] of [[0,0,1]].concat(fx.lay||[])){const q=p+semi,root=pick(q),buf=BUF[surl(set,root)];if(!buf)continue;
+ for(const[semi,cents,lv] of [[0,0,1]].concat(fx.lay||[])){const q=p+semi,root=pick(q),buf=noteBuf(set,root,vel);if(!buf)continue;
   const s=v.add(ctx.createBufferSource()),sg=ctx.createGain(),rate=Math.pow(2,(q-root)/12+(cents-(C[root]||0))/1200);s.buffer=buf;s.playbackRate.value=rate;
   sg.gain.value=lv;s.connect(sg);sg.connect(inp);if(fx.vib)lfo(v,fx.vib[0],rate*(Math.pow(2,fx.vib[1]/1200)-1),s.playbackRate,when);
   s.start(when,(OFF.get(buf)||0)+(lg?Math.min(.08,buf.duration*.1):0));longest=Math.max(longest,buf.duration/rate)}
@@ -682,9 +705,11 @@ function dpan(r){const x=DPAN[r];if(!x||!ctx.createStereoPanner)return bus.drums
 function playDrum(k,when,v){const vg=Math.pow(v/100,1.2);
  if(k=='k808'){kick808(when,vg);return}
  if(USER[k]){voice(USER[k].buf,when,1,vg*.9,null,bus.drums,0,.15);return}
- const d=DR[k],r=d&&d[2];if(d&&!BUF[durl(k)]&&!WANT[k]){WANT[k]=1;loadFile(durl(k)).catch(()=>{})}voice(BUF[durl(k)],when,1,vg*(d?d[1]:.5)*1.6,null,dpan(r),0,r=='ride'||r=='bell'||r=='crash'?.22:r=='fx'?.3:r=='kick'||r=='boom'?.04:.12)}
+ const d=DR[k],r=d&&d[2],o=dopt(k);if(d&&!WANT[k]&&drumFiles(k).some(u=>!BUF[u])){WANT[k]=1;ensure(drumFiles(k))}
+ // stereo drums were mixed from close and overhead mics with the kit already spread, so they skip the panner
+ voice(drumBuf(k,v),when,1,vg*(d?d[1]:.5)*1.6,null,o&&o.st?bus.drums:dpan(r),0,r=='ride'||r=='bell'||r=='crash'?.22:r=='fx'?.3:r=='kick'||r=='boom'?.04:.12)}
 // tap to hear a drum: loads it first if it has not been used yet
-function hearDrum(k,v){unlock();const f=drumFiles(k);if(f.length&&!BUF[f[0]]){loadFile(f[0]).then(()=>playDrum(k,ctx.currentTime+.01,v||90),()=>{});return}playDrum(k,ctx.currentTime+.01,v||90)}
+function hearDrum(k,v){unlock();const f=drumFiles(k);if(f.some(u=>!BUF[u])){ensure(f).then(()=>playDrum(k,ctx.currentTime+.01,v||90));return}playDrum(k,ctx.currentTime+.01,v||90)}
 const SHAPE={};
 function shaper(dr){const k=Math.round(dr*20);if(SHAPE[k])return SHAPE[k];const n=1024,c=new Float32Array(n),a=1+k*1.2;for(let i=0;i<n;i++){const x=i/(n-1)*2-1;c[i]=Math.tanh(a*x)/Math.tanh(a)}const w=ctx.createWaveShaper();w.curve=c;w.connect(bus.drums);return SHAPE[k]=w}
 function kick808(when,vg){const P=Object.assign({},DEF808,S.k808||{}),f0=P.pitch,top=f0*(1+P.depth*7),sw=.03+P.depth*.07;
@@ -1623,10 +1648,10 @@ async function getTap(){if(TAP)return TAP;const sink=ctx.createGain();sink.gain.
   const src='class T extends AudioWorkletProcessor{process(i){const c=i[0];if(c&&c.length)this.port.postMessage([currentFrame,c.map(x=>x.slice())]);return true}}registerProcessor("cadence-tap",T)';
   const u=URL.createObjectURL(new Blob([src],{type:'text/javascript'}));await ctx.audioWorklet.addModule(u);URL.revokeObjectURL(u);
   const n=new AudioWorkletNode(ctx,'cadence-tap',{numberOfInputs:1,numberOfOutputs:1,channelCount:2,channelCountMode:'explicit'});
-  n.port.onmessage=e=>{if(T.on)T.on(e.data[0],e.data[1])};comp.connect(n);n.connect(sink);return TAP=T}catch(e){}}
+  n.port.onmessage=e=>{if(T.on)T.on(e.data[0],e.data[1])};lim.connect(n);n.connect(sink);return TAP=T}catch(e){}}
  if(!ctx.createScriptProcessor)return null;
  const n=ctx.createScriptProcessor(4096,2,2);n.onaudioprocess=e=>{if(!T.on)return;const b=e.inputBuffer;T.on(Math.round(e.playbackTime*ctx.sampleRate),[b.getChannelData(0).slice(),b.getChannelData(b.numberOfChannels>1?1:0).slice()])};
- comp.connect(n);n.connect(sink);return TAP=T}
+ lim.connect(n);n.connect(sink);return TAP=T}
 function wavOf(L,R,sr){const n=L.length,b=new ArrayBuffer(44+n*4),v=new DataView(b),w=(o,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i))};
  w(0,'RIFF');v.setUint32(4,36+n*4,true);w(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,2,true);v.setUint32(24,sr,true);v.setUint32(28,sr*4,true);v.setUint16(32,4,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*4,true);
  const s=x=>Math.max(-32768,Math.min(32767,Math.round(x*32767)));for(let i=0,o=44;i<n;i++,o+=4){v.setInt16(o,s(L[i]),true);v.setInt16(o+2,s(R[i]),true)}return new Blob([b],{type:'audio/wav'})}
@@ -2341,7 +2366,7 @@ function lkInit(){ // the Bass only choices on the groove maker screen (time sig
  for(const[id,k]of[['#lDrums','drums'],['#lKeys','keys']]){$(id).classList.toggle('on',!!LO[k]);$(id).setAttribute('aria-pressed',!!LO[k]);$(id).onclick=()=>{LO[k]=!LO[k];saveLO();lkInit()}}}
 chipLbl();
 // lessons.js (style lessons, soloing practice, ear training) plays through these same sounds
-window.cadenceCore={ctx,master,bus,playNote,playDrum,unlock,setBus,note,
+window.cadenceCore={ctx,master,bus,playNote,playDrum,unlock,setBus,note,noteBuf,drumBuf,drumFiles,instFiles,
  hasDrum:k=>has(DR,k),hasInst:i=>has(INST,i),instName:iname,load:(ids,drums)=>ensure([...new Set([...(ids||[]).flatMap(instFiles),...(drums||[]).flatMap(drumFiles)])]),
  song:()=>S,tab:()=>tab,legato,events,skip,lastExport:()=>bLast,fx:FXN,fxFlat:()=>fxApply(true),
  // the studio's feel, for players of their own: a nudge in seconds and a loudness for one event. e: {f,k,t,v,o,ln}
