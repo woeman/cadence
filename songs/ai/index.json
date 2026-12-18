@@ -1,6 +1,34 @@
 {
  "songs": [
   {
+   "file": "glass-stairs-7-8.json",
+   "title": "Glass Stairs",
+   "added": "2026-12-18",
+   "by": "Grok",
+   "summary": "7/8 at 92 bpm, 1:13 long, 2 sections played A A B A. 34 notes and 13 drum hits, on Rhodes, Electric bass, Vibraphone, soft mallets."
+  },
+  {
+   "file": "glass-stairs.json",
+   "title": "Glass Stairs",
+   "added": "2026-12-18",
+   "by": "Grok",
+   "summary": "7/8 at 108 bpm, 1:02 long, 2 sections played A A B A. 36 notes and 8 drum hits, on Marimba, Harp, Celesta, sampled."
+  },
+  {
+   "file": "lydian-phase-13.json",
+   "title": "Lydian Phase 13",
+   "added": "2026-12-18",
+   "by": "Grok",
+   "summary": "13/8 at 300 bpm, 1:23 long, 6 sections played A B C D E F F. 335 notes and 164 drum hits, on Marimba, Harp, Celesta, sampled."
+  },
+  {
+   "file": "one-a-m-in-seven.json",
+   "title": "One A.M. in Seven",
+   "added": "2026-12-18",
+   "by": "Grok",
+   "summary": "7/8 at 216 bpm, 1:28 long, 6 sections played A B C D E C F. 404 notes and 343 drum hits, on Rhodes, hard bark, Electric bass, short, Vibraphone, hard mallets."
+  },
+  {
    "file": "seven-lanterns-example.json",
    "title": "Seven Lanterns (example)",
    "added": "2026-12-18",
