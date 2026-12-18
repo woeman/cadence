@@ -4,6 +4,10 @@
 //   node tools/ai-songs.mjs collect   first copy songs/ai/*.json from every grok/songs-* branch
 //                                     (fetched by the GitHub Action), then rebuild the index
 //
+// Versions: a song's first file is songs/ai/<song>.json; each later version is a new file,
+// songs/ai/<song>--<n>-<who>.json (e.g. seven-lanterns--2-will.json), so no version overwrites another.
+// A pushed file whose name is already taken by different content is saved as the next version instead.
+//
 // Each file is checked with songfile.js, the same reader the app uses for Song from an AI, so the
 // index says in plain words why a song won't play instead of the shelf breaking. Only data is copied:
 // nothing from those branches is run.
@@ -15,15 +19,26 @@ import { soundLib } from './song-format.mjs';
 const root = fileURLToPath(new URL('..', import.meta.url));
 const dir = root + 'songs/ai/';
 const MAX = 400e3; // a song file is a few KB; anything this big isn't one
-const NAME = /^[a-z0-9][a-z0-9-]{0,60}\.json$/;
+const NAME = /^[a-z0-9][a-z0-9-]{0,80}\.json$/;
 // songfile.js is a plain browser script (the package is ESM), so run it with a stand-in window
 const songFile = (() => { const w = {}; new Function('window', readFileSync(root + 'songfile.js', 'utf8'))(w); return w.cadenceSongFile; })();
 
 // a file name the shelf can serve: lower case, letters, digits and dashes
 export function safeName(n) {
-  const base = String(n).toLowerCase().replace(/\.json$/, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60);
-  return base ? base + '.json' : null;
+  const part = x => x.replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+  const [song, ...rest] = String(n).toLowerCase().replace(/\.json$/, '').split('--');
+  const a = part(song).slice(0, 60), b = part(rest.join('-')).slice(0, 20);
+  return a ? a + (b ? '--' + b : '') + '.json' : null;
 }
+
+// "seven-lanterns--2-will.json" -> {song:'seven-lanterns', ver:2, who:'will'}; "seven-lanterns.json" is version 1
+export function parseName(f) {
+  const b = f.replace(/\.json$/, ''), m = b.match(/^(.+?)--(\d{1,3})(?:-([a-z0-9-]+))?$/);
+  return m ? { song: m[1], ver: +m[2], who: m[3] || '' } : { song: b, ver: 1, who: '' };
+}
+export const versionName = (song, ver, who) => `${song}--${ver}${who ? '-' + safeName(who).replace(/\.json$/, '') : ''}.json`;
+// the next free version number of a song, from the files in songs/ai
+function nextVer(song) { let n = 1; for (const f of readdirSync(dir)) { const p = parseName(f); if (f !== 'index.json' && p.song === song) n = Math.max(n, p.ver); } return n + 1; }
 
 // check one song's text the way the app does; returns what the shelf shows
 export function check(text, lib = soundLib()) {
@@ -35,7 +50,7 @@ export function check(text, lib = soundLib()) {
   return { title: r.title || '', by, summary: r.summary, changed: r.notes.length };
 }
 
-export function build(today = new Date().toISOString().slice(0, 10)) {
+export function build(today = new Date().toISOString().replace(/\.\d+Z$/, 'Z')) {
   if (!existsSync(dir)) mkdirSync(dir, { recursive: true });
   let old = [];
   try { old = JSON.parse(readFileSync(dir + 'index.json', 'utf8')).songs || []; } catch {}
@@ -46,13 +61,17 @@ export function build(today = new Date().toISOString().slice(0, 10)) {
     const text = readFileSync(dir + f, 'utf8');
     const c = text.length > MAX ? { error: 'This file is too big to be a song.' } : check(text, lib);
     const was = old.find(x => x.file === f);
-    const e = { file: f, title: c.title || f.replace(/\.json$/, '').replace(/-/g, ' '), added: (was && was.added) || today };
-    if (c.by) e.by = c.by;
+    const v = parseName(f);
+    const e = { file: f, song: v.song, ver: v.ver, title: c.title || v.song.replace(/-/g, ' '), added: (was && was.added) || today };
+    if (c.by || v.who) e.by = c.by || v.who;
     if (c.error) e.error = c.error; else e.summary = c.summary;
     songs.push(e);
     console.log(`${c.error ? 'BAD ' : 'ok  '}${f}: ${c.error || c.summary}`);
   }
-  songs.sort((a, b) => b.added.localeCompare(a.added) || a.title.localeCompare(b.title));
+  // newest song first, each song's versions together, newest version first
+  const latest = {};
+  for (const x of songs) if (!latest[x.song] || x.added > latest[x.song]) latest[x.song] = x.added;
+  songs.sort((a, b) => latest[b.song].localeCompare(latest[a.song]) || a.song.localeCompare(b.song) || b.ver - a.ver);
   writeFileSync(dir + 'index.json', JSON.stringify({ songs }, null, 1) + '\n');
   return songs;
 }
@@ -69,8 +88,16 @@ export function collect() {
       const size = +git('cat-file', '-s', `${ref}:${p}`).trim();
       if (!name || size > MAX) { console.log(`skip ${ref} ${p}: ${name ? 'too big' : 'bad name'}`); continue; }
       const text = git('show', `${ref}:${p}`);
-      const path = dir + name;
-      if (!existsSync(path) || readFileSync(path, 'utf8') !== text) { writeFileSync(path, text); console.log(`took ${name} from ${ref}`); }
+      let path = dir + name;
+      if (existsSync(path) && readFileSync(path, 'utf8') === text) { took.push(ref); continue; }
+      if (existsSync(path)) {
+        // that name is taken by another version: keep both, this one as the song's next version
+        const v = parseName(name), who = v.who || (check(text).by || 'grok').toLowerCase();
+        const already = readdirSync(dir).find(f => f !== 'index.json' && parseName(f).song === v.song && readFileSync(dir + f, 'utf8') === text);
+        if (already) { took.push(ref); continue; }
+        path = dir + versionName(v.song, nextVer(v.song), who);
+      }
+      writeFileSync(path, text); console.log(`took ${path.slice(dir.length)} from ${ref}`);
       took.push(ref);
     }
   }
@@ -81,7 +108,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   if (!existsSync(dir)) mkdirSync(dir, { recursive: true });
   if (process.argv[2] === 'collect') {
     const refs = collect();
-    writeFileSync(root + '.ai-songs-branches', refs.map(r => r.replace(/^origin\//, '')).join('\n'));
+    writeFileSync(root + '.ai-songs-branches', refs.map(r => r.replace(/^origin\//, '') + '\n').join(''));
   }
   build();
 }

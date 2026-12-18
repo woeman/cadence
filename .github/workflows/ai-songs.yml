@@ -1,10 +1,13 @@
 # Collects songs a chatbot (Grok) saved on grok/songs-* branches into main's songs/ai/,
 # rebuilds songs/ai/index.json, and pushes to main so they show on the AI songs shelf of the live site.
+# Also rebuilds the index when a version is saved straight to main (the app's "Save my version").
+# A name that's already taken by different content is kept as the song's next version, never overwritten.
 # Only .json files under songs/ai/ are copied, as data; nothing from those branches is run.
 name: Collect AI songs
 on:
   push:
-    branches: ['grok/songs-*']
+    branches: ['grok/songs-*', 'main']
+    paths: ['songs/ai/**']
   schedule:
     - cron: '17,47 * * * *'
   workflow_dispatch:

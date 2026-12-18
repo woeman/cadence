@@ -2,33 +2,43 @@
  "songs": [
   {
    "file": "balkan-seven.json",
+   "song": "balkan-seven",
+   "ver": 1,
    "title": "balkan seven",
    "added": "2026-12-18",
    "error": "I couldn't find a song in that text. A Cadence song is one block that starts with { and ends with }. Ask the AI to reply with the song as JSON."
   },
   {
-   "file": "harpsichord-fugue.json",
-   "title": "Fugue in D Minor",
-   "added": "2026-12-18",
-   "by": "Grok",
-   "summary": "4/4 at 88 bpm, 0:44 long, 2 sections played A B. 80 notes and 0 drum hits, on Harpsichord."
-  },
-  {
-   "file": "glass-stairs-7-8.json",
-   "title": "Glass Stairs",
-   "added": "2026-12-18",
-   "by": "Grok",
-   "summary": "7/8 at 92 bpm, 1:13 long, 2 sections played A A B A. 34 notes and 13 drum hits, on Rhodes, Electric bass, Vibraphone, soft mallets."
-  },
-  {
    "file": "glass-stairs.json",
+   "song": "glass-stairs",
+   "ver": 1,
    "title": "Glass Stairs",
    "added": "2026-12-18",
    "by": "Grok",
    "summary": "7/8 at 108 bpm, 1:02 long, 2 sections played A A B A. 36 notes and 8 drum hits, on Marimba, Harp, Celesta, sampled."
   },
   {
+   "file": "glass-stairs-7-8.json",
+   "song": "glass-stairs-7-8",
+   "ver": 1,
+   "title": "Glass Stairs",
+   "added": "2026-12-18",
+   "by": "Grok",
+   "summary": "7/8 at 92 bpm, 1:13 long, 2 sections played A A B A. 34 notes and 13 drum hits, on Rhodes, Electric bass, Vibraphone, soft mallets."
+  },
+  {
+   "file": "harpsichord-fugue.json",
+   "song": "harpsichord-fugue",
+   "ver": 1,
+   "title": "Fugue in D Minor",
+   "added": "2026-12-18",
+   "by": "Grok",
+   "summary": "4/4 at 88 bpm, 0:44 long, 2 sections played A B. 80 notes and 0 drum hits, on Harpsichord."
+  },
+  {
    "file": "lydian-phase-13.json",
+   "song": "lydian-phase-13",
+   "ver": 1,
    "title": "Lydian Phase 13",
    "added": "2026-12-18",
    "by": "Grok",
@@ -36,6 +46,8 @@
   },
   {
    "file": "one-a-m-in-seven.json",
+   "song": "one-a-m-in-seven",
+   "ver": 1,
    "title": "One A.M. in Seven",
    "added": "2026-12-18",
    "by": "Grok",
@@ -43,6 +55,8 @@
   },
   {
    "file": "seven-lanterns-example.json",
+   "song": "seven-lanterns-example",
+   "ver": 1,
    "title": "Seven Lanterns (example)",
    "added": "2026-12-18",
    "by": "Claude",
