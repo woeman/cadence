@@ -76,6 +76,14 @@ export function build(today = new Date().toISOString().replace(/\.\d+Z$/, 'Z')) 
   return songs;
 }
 
+// Grok sometimes saves a stand-in ("PLACEHOLDER") first and the real song a moment later. A file with no song
+// in it at all is left on its branch, so the next run (when the real file is pushed) takes the song instead.
+export function worthTaking(text) {
+  const t = String(text || '').trim();
+  if (t.length < 60) return false;
+  try { return !songFile.dig(t).err; } catch { return false; }
+}
+
 // copy song files from the grok/songs-* branches the Action fetched into origin/grok/songs-*
 export function collect() {
   const git = (...a) => execFileSync('git', a, { cwd: root, encoding: 'utf8', maxBuffer: 64e6 });
@@ -88,6 +96,7 @@ export function collect() {
       const size = +git('cat-file', '-s', `${ref}:${p}`).trim();
       if (!name || size > MAX) { console.log(`skip ${ref} ${p}: ${name ? 'too big' : 'bad name'}`); continue; }
       const text = git('show', `${ref}:${p}`);
+      if (!worthTaking(text)) { console.log(`wait ${ref} ${p}: no song in it yet (a placeholder?), so the branch stays for the next run`); continue; }
       let path = dir + name;
       if (existsSync(path) && readFileSync(path, 'utf8') === text) { took.push(ref); continue; }
       if (existsSync(path)) {
