@@ -19,6 +19,16 @@ A chatbot that can write to GitHub, such as Grok with its GitHub connector, can 
 
 Two optional fields help the shelf: `"title"` is the name on the card, and `"by"` says who wrote it, such as `"by": "Grok"`.
 
+### Versions: taking turns on one song
+
+A song can be passed back and forth: a person opens it from the shelf, changes it in Cadence and taps **Save my version** (in Setup, under AI songs), then asks the AI to open that version and carry on. Every version is its own file, so none overwrites another.
+
+- A song's first version is `songs/ai/<song>.json`. Version 2 and later are `songs/ai/<song>--<n>-<who>.json`, such as `songs/ai/seven-lanterns--3-grok.json`: two dashes, the version number, a dash, and who made it.
+- To find the newest version, read the shelf's list, [songs/ai/index.json](https://raw.githubusercontent.com/woeman/cadence/main/songs/ai/index.json). Each entry has `file`, `song` (the part before `--`), `ver`, `title` and `by`. Take the entry with the song's `song` and the highest `ver`, and read its file at `https://raw.githubusercontent.com/woeman/cadence/main/songs/ai/<file>`.
+- To save your turn, write the whole song (not only the changes) as the next version, `songs/ai/<song>--<ver + 1>-<who>.json`, on a new branch `grok/songs-<song>-v<ver + 1>`, and keep the same `"title"`. Add `"basedOn": "<the file you started from>"` so the history is clear.
+- If that version number is taken by the time it arrives, Cadence saves yours as the next free number instead. Nothing is lost.
+- A song saved from the app keeps all its notes and hits in its sections (`sec`), with `order` saying how they play; its top-level tracks hold only the instruments, with empty `notes` and `hits`. Keep it that way: change the sections in `sec`, and leave the top-level `notes` and `hits` empty.
+
 ## The short version
 
 A song is one JSON object. Time is counted in beats, pitches are MIDI note numbers (60 is middle C), and loudness is 1 to 127. There are three note tracks, `piano`, `bass` and `lead`, and one drum track made of hits. A song can be one loop, or up to eight sections (A to H) played in an order such as A A B A.

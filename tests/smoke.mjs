@@ -1091,12 +1091,48 @@ try {
     await s.click('#aiShelf [data-ai]:has-text("Broken one")');
     await s.waitForFunction(() => /won't play/.test(document.querySelector('#homeMsg').textContent));
     check(await s.isVisible('#home') && (await s.textContent('#mainTxt')) === 'Start a beat', 'tapping a file that isn\'t a song says why in plain words and leaves the beat alone');
-    await s.click(`#aiShelf [data-ai="0"]`);
+    await s.click('#aiShelf .row2:has-text("Seven Lanterns")');
     await s.waitForSelector('#studio', { state: 'visible' });
     const st = await s.evaluate(() => ({ S: window.cadenceCore.song() }));
-    check(st.S.num === 7 && st.S.den === 8 && st.S.songPlay && st.S.sec.length === 2, 'one tap on an AI song opens it in the studio as a whole song');
+    check(st.S.num === 7 && st.S.den === 8 && st.S.songPlay && st.S.sec.length === 2 && st.S.bpm === 230, 'one tap on an AI song opens it in the studio as a whole song');
     check(await s.evaluate(() => JSON.parse(localStorage.getItem('cadence.songs') || '[]').some(x => /Seven Lanterns/.test(x.name || x.title || ''))), 'an AI song played from the shelf is kept in Saved songs');
     await s.close();
+
+    // versions: one card per song with older versions as chips; Save my version writes the next version through GitHub's API
+    const v = await ctx.newPage();
+    v.on('pageerror', e => errors.push('page error (ai versions): ' + e.message));
+    const lant = real.find(x => x.file === 'seven-lanterns-example.json'), lantText = await readFile(join(root, 'songs/ai', lant.file), 'utf8');
+    await v.route('**/songs/ai/index.json', r => r.fulfill({ contentType: 'application/json', body: JSON.stringify({ songs: [
+      { ...lant, file: 'seven-lanterns-example--2-will.json', by: 'Will', added: '2026-12-19T01:00:00Z' }, lant] }) }));
+    await v.route('**/songs/ai/seven-lanterns-example--2-will.json', r => r.fulfill({ contentType: 'application/json', body: lantText }));
+    const puts = [];
+    await v.route('https://api.github.com/**', async r => {
+      const q = r.request();
+      if (q.method() === 'GET') return r.fulfill({ contentType: 'application/json', body: JSON.stringify(['index.json', 'seven-lanterns-example.json', 'seven-lanterns-example--2-will.json'].map(name => ({ name }))) });
+      puts.push({ url: q.url(), auth: q.headers().authorization, body: JSON.parse(q.postData()) });
+      return r.fulfill({ status: puts.length === 1 ? 422 : 201, contentType: 'application/json', body: '{}' });
+    });
+    await v.goto(url); await v.evaluate(() => localStorage.clear()); await v.reload();
+    await v.waitForSelector('#aiShelf [data-ai]');
+    const vs = await v.evaluate(() => ({ cards: document.querySelectorAll('#aiShelf .row2').length, chips: [...document.querySelectorAll('#aiShelf .aivers .chip')].map(c => c.textContent), first: document.querySelector('#aiShelf .row2').textContent }));
+    check(vs.cards === 1 && vs.chips.join() === 'v1 Claude' && /version 2/.test(vs.first) && /Will/.test(vs.first), 'a song with versions shows one card for its newest version and a chip for each older one');
+    await v.click('#aiShelf .row2');
+    await v.waitForSelector('#studio', { state: 'visible' });
+    await v.click('#tabs button[data-t="setup"]');
+    check(/version 2/.test(await v.textContent('#aiVerHint')), 'Setup says which AI song and version the beat came from');
+    await v.fill('#aiWho', 'Tester'); await v.click('#aiVerSave');
+    check(/Connect GitHub/.test(await v.textContent('#aiVerMsg')) && await v.evaluate(() => document.querySelector('#aiTokBox').open) && puts.length === 0, 'Save my version without a GitHub key asks for one and sends nothing');
+    await v.fill('#aiTok', 'github_pat_test'); await v.click('#aiTokSave'); await v.click('#aiVerSave');
+    await v.waitForFunction(() => /Saved as version/.test(document.querySelector('#aiVerMsg').textContent));
+    const put = puts[puts.length - 1], saved = Buffer.from(put.body.content, 'base64').toString('utf8');
+    const back = await v.evaluate(t => { const r = window.cadenceSongFile.read(t, window.cadenceSounds.lib, {}); return { e: r.errors, sec: r.song && r.song.sec.length }; }, saved);
+    const sj = JSON.parse(saved);
+    check(puts.length === 2 && /seven-lanterns-example--3-tester\.json$/.test(puts[0].url) && /seven-lanterns-example--4-tester\.json$/.test(put.url) && put.body.branch === 'main' && put.auth === 'Bearer github_pat_test',
+      'Save my version writes the next free version file to main, and takes the one after if that name was just taken');
+    check(sj.by === 'Tester' && sj.ver === 4 && sj.song === 'seven-lanterns-example' && sj.basedOn === 'seven-lanterns-example--2-will.json' && sj.title === 'Seven Lanterns (example)' && !sj.hits.length && back.e.length === 0 && back.sec === 2,
+      'the saved version names who made it and what it came from, keeps its notes in its sections, and reads back as the same song');
+    check(/version 5/.test(await v.textContent('#aiVerHint')) || /version 4/.test(await v.textContent('#aiVerHint')), 'after saving, the next save builds on the version just saved');
+    await v.close();
   }
 
   // Desktop: Clear track still sits beside the track title

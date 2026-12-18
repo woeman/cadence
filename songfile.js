@@ -95,11 +95,15 @@ function read(text,lib,opts){opts=opts||{};const errors=[],notes=[],say=t=>{if(!
   if(named)say(`Read ${plural(named,'note name')} like "C4" as note numbers.`);
   if(bad)say(`${plural(bad,'note')} on the ${where} ${bad==1?'was':'were'} missing a start ("t"), length ("d") or pitch ("p"), or had one out of range, so ${bad==1?'it was':'they were'} left out.`);return out};
  const unknownDrums={},fixHits=(arr,where)=>{if(arr==null)return[];if(!Array.isArray(arr)){say(`The drum hits${where} weren't a list, so they were left out.`);return[]}
-  let bad=0;const out=[];for(const h of arr){if(!h||typeof h!='object'||!fin(h.t)||h.t<0){bad++;continue}const f=findDrum(lib,h.k);
+  let bad=0,alt=0,altName='';const out=[];for(let h of arr){if(!h||typeof h!='object'||!fin(h.t)||h.t<0){bad++;continue}
+   // a chatbot sometimes names the drum with another field ("d", "drum", "sound"): read it as "k"
+   if(h.k==null){const a=['d','drum','sound','id','name'].find(a=>typeof h[a]=='string');if(a){h=Object.assign({},h,{k:h[a]});delete h[a];alt++;altName=a}}
+   const f=findDrum(lib,h.k);
    if(!f.id){const key=typeof h.k=='string'?h.k:JSON.stringify(h.k);(unknownDrums[key]=unknownDrums[key]||{n:0,sug:f.sug||[]}).n++;continue}
    if(f.gone)say(`The drum sound "${h.k}" was taken out of Cadence, so it plays ${dname(f.id)} (${f.id}) instead.`);else if(f.matched&&h.k!==f.id)say(`The drum "${h.k}" was read as ${dname(f.id)} (${f.id}).`);
    const y=Object.assign({},h,{k:f.id});if(y.v==null)y.v=90;out.push(y)}
-  if(bad)say(`${plural(bad,'drum hit')}${where} had no start time ("t") and ${bad==1?'was':'were'} left out.`);return out};
+  if(bad)say(`${plural(bad,'drum hit')}${where} had no start time ("t") and ${bad==1?'was':'were'} left out.`);
+  if(alt)say(`${plural(alt,'drum hit')}${where} named ${alt==1?'its':'their'} sound with "${altName}" instead of "k", so Cadence read it as "k".`);return out};
  const late=(arr,bars,where)=>{const B=bars*o.num,c=arr.filter(x=>x.t>=B-1e-6).length;if(c&&fin(o.num))say(`${plural(c,where)} ${c==1?'starts':'start'} after the end of bar ${bars}, so you won't hear ${c==1?'it':'them'}. Make "bars" bigger, or use sections.`)};
  for(const k in LANES){o.lanes[k].notes=fixNotes(o.lanes[k].notes,LANES[k]+' track')}
  o.hits=fixHits(o.hits,'');
