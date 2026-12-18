@@ -1074,7 +1074,8 @@ try {
     const rebuilt = build(JSON.parse(before).songs[0]?.added);
     const now = await readFile(join(root, 'songs/ai/index.json'), 'utf8');
     check(before === now, 'songs/ai/index.json matches the song files (run node tools/ai-songs.mjs after adding one)');
-    check(rebuilt.length >= 1 && rebuilt.every(x => !x.error), 'every song file in songs/ai plays' + rebuilt.filter(x => x.error).map(x => `: ${x.file} ${x.error}`).join(''));
+    // an AI's broken file is allowed on the shelf (its card says why), so only the example must play; each entry must carry a reason or a summary
+    check(rebuilt.some(x => x.file === 'seven-lanterns-example.json' && !x.error) && rebuilt.every(x => x.error || x.summary), 'the example song in songs/ai plays, and every other entry has a summary or a plain reason it won\'t');
     const s = await ctx.newPage();
     s.on('pageerror', e => errors.push('page error (ai shelf): ' + e.message));
     const real = JSON.parse(before).songs;
