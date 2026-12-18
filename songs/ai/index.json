@@ -1,6 +1,15 @@
 {
  "songs": [
   {
+   "file": "balkan-seven--2-grok.json",
+   "song": "balkan-seven",
+   "ver": 2,
+   "title": "Balkan Seven",
+   "added": "2026-12-18T14:06:19Z",
+   "by": "Grok",
+   "summary": "7/8 at 168 bpm, 1:30 long, 4 sections played A B C D D. 244 notes and 132 drum hits, on Trumpet, Tuba, Clarinet."
+  },
+  {
    "file": "balkan-seven.json",
    "song": "balkan-seven",
    "ver": 1,
