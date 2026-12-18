@@ -9,6 +9,16 @@ This page tells an AI (or a person) everything needed to write a song that plays
 3. Copy the chatbot's whole reply. In Cadence, tap **Song from an AI**, paste it in the box (or choose the `.json` file if the chatbot gave you one) and tap **Check it**. Cadence finds the song in the reply, fixes small slips, and says in plain words anything it had to change or leave out.
 4. Tap **Play it** to open it in the studio, or **Save as MP3** or **Save as video** to keep it.
 
+## Saving a song straight to Cadence (no copy and paste)
+
+A chatbot that can write to GitHub, such as Grok with its GitHub connector, can put a song on the **AI songs** shelf on Cadence's title page, where it plays with one tap.
+
+1. Save the song as one JSON object (just the song, no other text) in a new file `songs/ai/<name>.json` in the repository [woeman/cadence](https://github.com/woeman/cadence). `<name>` is lower case letters, digits and dashes, such as `songs/ai/glass-stairs-7-8.json`. Use a new name for each song; the same name replaces the old song.
+2. Put the file on a new branch named `grok/songs-<name>`, made from `main`, and push it. Don't change any other file, and don't open a pull request.
+3. Within about half an hour (usually a minute or two) a GitHub Action checks the song, copies it to `main` and lists it in `songs/ai/index.json`, and the site updates soon after. A song that won't play still shows on the shelf with a short reason, so it can be fixed and pushed again under the same name.
+
+Two optional fields help the shelf: `"title"` is the name on the card, and `"by"` says who wrote it, such as `"by": "Grok"`.
+
 ## The short version
 
 A song is one JSON object. Time is counted in beats, pitches are MIDI note numbers (60 is middle C), and loudness is 1 to 127. There are three note tracks, `piano`, `bass` and `lead`, and one drum track made of hits. A song can be one loop, or up to eight sections (A to H) played in an order such as A A B A.

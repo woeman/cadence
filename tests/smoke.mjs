@@ -51,7 +51,7 @@ try {
     fit: [...document.querySelectorAll('#home button')].filter(b => !b.hidden).every(b => { const r = b.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth && r.height >= 44; }),
     wide: document.documentElement.scrollWidth <= innerWidth,
   }));
-  check(home.groups.join('|') === 'Your beats|Make one for me|Practise and explore', 'the title page groups its buttons: Your beats, Make one for me, Practise and explore');
+  check(home.groups.join('|') === 'Your beats|AI songs|Make one for me|Practise and explore', 'the title page groups its buttons: Your beats, AI songs, Make one for me, Practise and explore');
   check(home.fit && home.wide, 'every title page button fits the phone screen and is big enough to tap');
   await page.click('[data-go="demo"]');
   await page.waitForSelector('#studio', { state: 'visible' });
@@ -1064,6 +1064,38 @@ try {
     const mo = await s.evaluate(() => { const S = cadenceCore.song(); const hk = (S.sec || [{ hits: S.hits }]).flatMap(x => x.hits).map(h => h.k); return [S.lanes.piano.inst, S.lanes.bass.inst, S.lanes.lead.inst, [...new Set(hk)].sort().join('+'), Object.keys(S.poly || {}).join('+'), S.drumRows.some(r => r === 'ch_kick' || r === 'zap')].join(); });
     check(mo === 'celesta2,pluckbass,brasssec,909_rim+el_kick,fx_down,false', 'an old save on toy piano, chip bass, orchestra hit and the 8-bit kit opens on the nearest good sounds: ' + mo);
     check(await s.evaluate(() => [...document.querySelectorAll('#bFmt [data-f]')].map(b => b.dataset.f).includes('video')), 'Setup offers Video beside WAV and MP3');
+    await s.close();
+  }
+
+  // AI songs shelf: songs/ai/index.json is current, each song is one tap to play, and a broken file says why without breaking the shelf
+  {
+    const { build } = await import('../tools/ai-songs.mjs');
+    const before = await readFile(join(root, 'songs/ai/index.json'), 'utf8');
+    const rebuilt = build(JSON.parse(before).songs[0]?.added);
+    const now = await readFile(join(root, 'songs/ai/index.json'), 'utf8');
+    check(before === now, 'songs/ai/index.json matches the song files (run node tools/ai-songs.mjs after adding one)');
+    check(rebuilt.length >= 1 && rebuilt.every(x => !x.error), 'every song file in songs/ai plays' + rebuilt.filter(x => x.error).map(x => `: ${x.file} ${x.error}`).join(''));
+    const s = await ctx.newPage();
+    s.on('pageerror', e => errors.push('page error (ai shelf): ' + e.message));
+    const real = JSON.parse(before).songs;
+    await s.route('**/songs/ai/index.json', r => r.fulfill({ contentType: 'application/json', body: JSON.stringify({ songs: [...real,
+      { file: 'not-a-song.json', title: 'Broken one', added: '2026-12-01' },
+      { file: 'flagged.json', title: 'Flagged one', added: '2026-12-01', error: 'This song has no notes and no drum hits.' },
+      { file: '../../evil.json', title: 'Sneaky path', added: '2026-12-01' }] }) }));
+    await s.route('**/songs/ai/not-a-song.json', r => r.fulfill({ contentType: 'application/json', body: 'Sure! Here is a poem about drums instead.' }));
+    await s.goto(url); await s.evaluate(() => localStorage.clear()); await s.reload();
+    await s.waitForSelector('#aiShelf [data-ai]');
+    const shelf = await s.$$eval('#aiShelf [data-ai]', b => b.map(x => ({ t: x.textContent, bad: x.classList.contains('bad') })));
+    check(shelf.length === real.length + 2 && shelf[0].t.includes(real[0].title), 'the AI songs shelf lists each song by title, and leaves out a file name that tries to leave songs/ai');
+    check(shelf.find(x => x.t.includes('Flagged one')).bad && shelf.find(x => x.t.includes('Flagged one')).t.includes('Won\'t play'), 'a song the index flags as broken shows a short reason on its card');
+    await s.click('#aiShelf [data-ai]:has-text("Broken one")');
+    await s.waitForFunction(() => /won't play/.test(document.querySelector('#homeMsg').textContent));
+    check(await s.isVisible('#home') && (await s.textContent('#mainTxt')) === 'Start a beat', 'tapping a file that isn\'t a song says why in plain words and leaves the beat alone');
+    await s.click(`#aiShelf [data-ai="0"]`);
+    await s.waitForSelector('#studio', { state: 'visible' });
+    const st = await s.evaluate(() => ({ S: window.cadenceCore.song() }));
+    check(st.S.num === 7 && st.S.den === 8 && st.S.songPlay && st.S.sec.length === 2, 'one tap on an AI song opens it in the studio as a whole song');
+    check(await s.evaluate(() => JSON.parse(localStorage.getItem('cadence.songs') || '[]').some(x => /Seven Lanterns/.test(x.name || x.title || ''))), 'an AI song played from the shelf is kept in Saved songs');
     await s.close();
   }
 

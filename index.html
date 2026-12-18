@@ -208,6 +208,7 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none}
 .row2 img{width:28px;height:28px;flex:none}
 .row2 .gl{width:28px;height:28px;flex:none;display:grid;place-items:center;border:2px solid var(--bone);border-radius:50%;font:700 18px/1 "Archivo Narrow",sans-serif;font-style:normal;color:var(--fl)}
 .row2:active{border-color:var(--emb)}
+#aiShelf .hint{margin:0}#aiShelf .row2.bad{border-style:dashed;opacity:.85}#aiShelf .row2.bad small{color:#e8a08c}
 .row2.wide{grid-column:1/-1}.row2 small{display:block;font-weight:500;font-size:14px;color:var(--ash);margin-top:2px}
 .linkbtn{display:block;margin:18px auto 0;background:none;border:0;color:var(--ash);text-decoration:underline;font-size:15px;min-height:44px}
 .btn.danger{background:transparent;border-color:#e0644a;color:#ff9b86}
@@ -266,6 +267,8 @@ details.fine{margin:6px 0}details.fine summary{min-height:44px;display:flex;alig
   <button class="row2" data-go="newbeat"><i class="gl" aria-hidden="true">+</i>New beat</button>
   <button class="row2" data-go="songs"><img src="art/batch-4/icon-history.png" alt="" width="28" height="28">Saved songs</button>
  </div>
+ <h2 class="hgrp">AI songs</h2>
+ <div class="more one" id="aiShelf"><p class="hint">Looking for songs…</p></div>
  <h2 class="hgrp">Make one for me</h2>
  <div class="more one" id="makers">
   <button class="row2" data-go="groove"><i class="gl" aria-hidden="true">✦</i><span>Groove maker<small>Pick your part, mute it and play along with the band</small></span></button>
@@ -430,6 +433,7 @@ details.fine{margin:6px 0}details.fine summary{min-height:44px;display:flex;alig
  <button class="btn" data-go="remix">Open the remix maker</button></details>
  <details><summary>17. Song from an AI</summary>
  <p><b>Song from an AI</b>, under Make one for me, lets a chatbot write a whole song for Cadence. Tap <b>Copy instructions for the AI</b> and paste them into ChatGPT, Gemini, Grok or any other chatbot with your idea for a song. Copy its reply, paste it back in and tap <b>Check it</b>.</p>
+<p>A chatbot that can save to GitHub, such as Grok, can skip the copying: songs it saves show up under <b>AI songs</b> on the title page, and one tap plays them. <b>SONG_FORMAT.md</b> says where it saves them.</p>
  <p>Cadence finds the song in the reply, fixes small slips, and lists in plain words anything it had to change or leave out. If the song can't play, <b>Copy the problems for the AI</b> gives you a message to send back to the chatbot. Then <b>Play it</b>, or save it as an MP3 or a video. The format itself is in SONG_FORMAT.md in the Cadence repository.</p>
  <button class="btn" data-go="aisong">Open Song from an AI</button></details>
  <div class="tools"><button class="btn red" data-go="home">Back to the title page</button></div>
@@ -1537,6 +1541,24 @@ async function aiOpen(play){if(!aiSong)return false;
  if(play){tab='drums';go('studio');start()}return true}
 async function aiSave(fmt){if(bouncing||!aiSong)return;await aiOpen(false);bOut={msg:'#aiBmsg',link:'#aiBlink'};
  const keep=[bFmt,bLoops];bFmt=fmt;bLoops=S.songPlay?1:2;try{await bounce()}finally{[bFmt,bLoops]=keep}}
+// ---------- AI songs shelf on the title page: songs a chatbot saved in songs/ai/ (see SONG_FORMAT.md), one tap to play
+let aiShelfAt=0,aiShelfList=null;
+async function aiShelf(force){const box=$('#aiShelf');if(!box)return;if(!force&&aiShelfList&&Date.now()-aiShelfAt<60e3)return;aiShelfAt=Date.now();
+ let L;try{const r=await fetch('songs/ai/index.json',{cache:'no-cache'});if(!r.ok)throw 0;L=(await r.json()).songs;if(!Array.isArray(L))throw 0}
+ catch(e){if(!aiShelfList)box.innerHTML='<p class="hint">The AI songs couldn\'t be loaded. Check you\'re online, then come back to this page.</p>';return}
+ aiShelfList=L.filter(x=>x&&typeof x.file=='string'&&/^[a-z0-9-]+\.json$/.test(x.file));
+ if(!aiShelfList.length){box.innerHTML='<p class="hint">No AI songs yet. When Grok saves one, it shows up here.</p>';return}
+ const day=d=>{const t=new Date(d+'T12:00:00');return isNaN(t)?'':t.toLocaleDateString(undefined,{day:'numeric',month:'short'})};
+ box.innerHTML=aiShelfList.map((x,i)=>{const sub=x.error?'Won\'t play: '+x.error:[x.summary&&x.summary.split(',').slice(0,2).join(','),x.by&&'by '+x.by,day(x.added)].filter(Boolean).join(' · ');
+  return `<button class="row2${x.error?' bad':''}" data-ai="${i}"><i class="gl" aria-hidden="true">${x.error?'!':'▶'}</i><span>${esc(String(x.title||x.file).slice(0,80))}<small>${esc(sub)}</small></span></button>`}).join('');
+ for(const b of box.querySelectorAll('[data-ai]'))b.onclick=()=>aiShelfPlay(aiShelfList[+b.dataset.ai],b)}
+// fetch the file and check it as Song from an AI does; a song that won't play says why and leaves the beat alone
+async function aiShelfPlay(x,b){if(!x)return;unlock();const say=t=>{$('#homeMsg').textContent=t};say('Opening '+(x.title||'the song')+'…');
+ let text;try{const r=await fetch('songs/ai/'+x.file,{cache:'no-cache'});if(!r.ok)throw 0;text=await r.text()}catch(e){say('That song couldn\'t be loaded. Check you\'re online and try again.');return}
+ const r=window.cadenceSongFile.read(text,LIB,{feels:Object.keys(FEELS),scales:Object.keys(SCALES)});let n=null;
+ if(!r.errors.length){try{n=dup(r.song);if(r.title&&!n.label)n.label=r.title;n=clean(n)}catch(e){n=null;r.errors.push('Cadence couldn\'t open it.')}}
+ if(!n){say('"'+(x.title||x.file)+'" won\'t play: '+r.errors[0]);if(b){b.classList.add('bad');const s=b.querySelector('small');if(s)s.textContent='Won\'t play: '+r.errors[0]}return}
+ say('');aiSong={S:n,title:r.title||x.title||'AI song'};await aiOpen(true)}
 function defGroup(n){if(n==5)return[3,2];if(n==7)return[2,2,3];if(n%3==0)return Array(n/3).fill(3);if(n%2==0)return Array(n/2).fill(2);const g=Array((n-3)/2).fill(2);g.push(3);return g}
 
 // ---------- checking a pattern that came from outside (pasted, shared or saved)
@@ -1818,7 +1840,7 @@ const VIEWS=['home','studio','newbeat','groove','tribute','remix','aisong','prac
 function show(v){if(v=='licks'){GO.part='bass';saveGO();v='groove'} // the bass lick maker is now the groove maker's Bass part
  if(!VIEWS.includes(v))v='home';view_=v;for(const id of VIEWS)$('#'+id).hidden=id!=v;
  if(v!='studio'&&playing)stop();if(v!='practice')pStop();
- if(v=='home'){const e=isEmpty();$('#mainTxt').textContent=e?'Start a beat':'Carry on';$('#contTxt').textContent=e?'Tap squares, then tap play':'Your beat in '+S.num+'/'+S.den;$('#delBeat').hidden=e;$('#homeTop').classList.toggle('two',!e)}
+ if(v=='home'){const e=isEmpty();$('#mainTxt').textContent=e?'Start a beat':'Carry on';$('#contTxt').textContent=e?'Tap squares, then tap play':'Your beat in '+S.num+'/'+S.den;$('#delBeat').hidden=e;$('#homeTop').classList.toggle('two',!e);aiShelf()}
  else $('#homeMsg').textContent='';
  if(v=='studio'){tabs();sync()}if(v=='newbeat')nbInit();if(v=='groove'){gM=null;grInit()}if(v=='practice')pInit();if(v=='aisong')aiInit();if(window.cadenceLessons)cadenceLessons.show(v);if(window.cadenceTribute)cadenceTribute.show(v);if(window.cadenceRemix)cadenceRemix.show(v);scrollTo(0,0)}
 // views live in history state, not the hash, because #p= is the share link
