@@ -661,12 +661,12 @@ function render() {
   const el = $('#remix'); if (!el) return;
   const list = shown();
   el.innerHTML = `<h2>Remix maker</h2><p class="hint">Old tunes in new styles. Tap a style under a tune and it opens in the Studio. Spin again there gives a fresh take on the same style.</p>
-  ${workedHtml()}
   <div class="fams" role="group" aria-label="Mood">${chips([['all', 'All moods'], ...MOODS], PF.mood, 'mood')}</div>
   <div class="fams" role="group" aria-label="Style family">${chips([['all', 'All styles'], ...GENRES], PF.genre, 'genre')}</div>
   <p class="rmx-lbl" id="rmxPartL">What are you practising?</p>
   <div class="fams" role="group" aria-labelledby="rmxPartL">${chips(PARTS, PF.part, 'part')}</div>
   <div class="msg" id="rmxMsg" role="status"></div>
+  ${workedHtml()}
   <div class="rmx-list">${list.length ? list.map(t => `<div class="rmx-tune${PF.last && PF.last.tune == t.id ? ' on' : ''}"><h3>${esc(t.name)}</h3><small>${esc(t.by)} · public domain</small>
     <div class="rmx-sty">${(PF.genre == 'all' ? t.styles : [...t.styles.filter(x => SBY[x].genre == PF.genre), ...t.styles.filter(x => SBY[x].genre != PF.genre)]).map(x => chipS(t, x)).join('')}</div>
     <div class="rmx-sty rmx-odd" role="group" aria-label="${esc(t.name)} in odd time"><span class="rmx-oddl">Odd time</span>${ODD.map(x => chipS(t, x)).join('')}</div></div>`).join('')
@@ -698,10 +698,14 @@ function workedHtml() {
 }
 async function openWorked(id, b) {
   C.unlock(); const r = window.cadenceWorked && window.cadenceWorked.make(id); if (!r) return false;
+  // practising a part: it comes forward a little, the rest steps back, and Mute my ... appears in the Studio
+  const S = r.S, lane = { melody: 'lead', bass: 'bass', chords: 'piano' }[PF.part];
+  const part = PF.part == 'drums' ? 'drums' : PF.part == 'melody' ? 'lead' : PF.part == 'bass' ? 'bass' : PF.part == 'chords' ? (/gtr|guitar/.test(S.lanes.piano.inst) ? 'gtr' : 'keys') : null;
+  if (part) { for (const k in S.lanes) S.lanes[k].vol = +(S.lanes[k].vol * (k == lane ? 1.2 : .85)).toFixed(2); S.drumVol = +(S.drumVol * (part == 'drums' ? 1.1 : .85)).toFixed(2); S.part = part; }
   const msg = $('#rmxMsg'); if (b) b.disabled = true; if (msg) msg.textContent = 'Loading sounds…';
-  const ok = await open({ S: r.S }, 'drums');
+  const ok = await open({ S }, part ? (part == 'drums' ? 'drums' : PL[part]) : 'drums');
   if (b) b.disabled = false; if (msg) msg.textContent = '';
-  if (ok) C.note(`${r.w.tune}, ${r.w.style}, arranged by hand. Press play.`);
+  if (ok) C.note(`${r.w.tune}, ${r.w.style}, arranged by hand.` + (part ? ` Your ${PW[part]} is out front. Tap Mute my ${PW[part]} and play along.` : ' Press play.'));
   return ok;
 }
 async function make(tid, sid, b) {
