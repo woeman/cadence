@@ -557,7 +557,7 @@ const NOTES={};
 function notes(s){if(NOTES[s])return NOTES[s];const a=SETS[s][0];let o=a;
  if(a.length==3&&a[1]>a[0]&&a[2]<=12){o=[];for(let i=a[0];i<=a[1];i+=a[2])o.push(i)}return NOTES[s]=o}
 const surl=(s,n)=>'s/'+s+'/'+n+'.mp3',durl=k=>'s/dr/'+k+'.mp3';
-function instFiles(id){const I=INST[id];return I&&I.s?notes(I.s).map(n=>surl(I.s,n)):[]}
+function instFiles(id){const I=INST[id];if(!I||!I.s)return[];return(I.vl?I.vl.map(x=>x[0]):[I.s]).flatMap(s=>notes(s).map(n=>surl(s,n)))}
 function drumFiles(k){return has(DR,k)&&k!='k808'?[durl(k)]:[]}
 function need(s){s=s||S;const f=new Set();for(const k in s.lanes)for(const u of instFiles(s.lanes[k].inst))f.add(u);for(const k of s.drumRows)for(const u of drumFiles(k))f.add(u);return[...f]}
 const PEND={};
@@ -606,7 +606,7 @@ function outTo(node,dest,send){node.connect(dest);if(send){const sg=ctx.createGa
 function startVoice(id,p,when,v,dest,lg){const vg=Math.pow(v/100,1.4);
  if(USER[id])return userVoice(USER[id],p,when,vg,dest);
  const I=INST[id]||INST.piano;if(I.s&&!WANT[I.s]){WANT[I.s]=1;ensure(instFiles(INST[id]?id:'piano'))}
- return I.y?synVoice(I,p,when,vg,dest):sampVoice(I,p,when,vg,dest,lg)}
+ return I.y?synVoice(I,p,when,vg,dest):sampVoice(I,p,when,vg,dest,lg,v)}
 const WANT={}; // a sound played before it was picked starts loading, so the next notes have it
 function userVoice(u,p,when,vg,dest){const v=V(when),s=v.add(ctx.createBufferSource()),g=ctx.createGain();s.buffer=u.buf;
  g.gain.setValueAtTime(vg*.9,when);s.connect(g);outTo(g,dest,.2);
@@ -614,8 +614,12 @@ function userVoice(u,p,when,vg,dest){const v=V(when),s=v.add(ctx.createBufferSou
  if(u.cuts&&u.cuts.length){const n=u.cuts.length,[a,b]=u.cuts[((p-u.root)%n+n)%n];s.start(when,a);g.gain.setTargetAtTime(0,when+Math.max(.005,b-a-.012),.004);s.stop(when+b-a+.05)}
  else{s.playbackRate.value=Math.pow(2,(p-u.root)/12);s.start(when,OFF.get(u.buf)||0)}
  return t=>{t=Math.max(t??ctx.currentTime,when);g.gain.cancelScheduledValues(t);g.gain.setTargetAtTime(0,t,.08/3);v.end(t+.3)}}
-// lg: a slurred note. It skips the sample's attack and fades in, so a wind or string line sounds joined up
-function sampVoice(I,p,when,vg,dest,lg){const fx=I.fx||{},R=notes(I.s),C=SETS[I.s][1],v=V(when),rel=I.r||.2;
+// lg: a slurred note. It skips the sample's attack and fades in, so a wind or string line sounds joined up.
+// vl: velocity layers [[set, lowest velocity], ...] soft to hard. The note picks the recording played
+// as hard as it is, so loud notes get a brighter hammer, not just more volume; the gain then only shades within a layer.
+function sampVoice(I,p,when,vg,dest,lg,vel){let set=I.s;
+ if(I.vl){vel=vel??100;for(const[s,lo] of I.vl)if(vel>=lo)set=s;vg=Math.pow(vel/100,.5)}
+ const fx=I.fx||{},R=notes(set),C=SETS[set][1],v=V(when),rel=I.r||.2;
  const pick=q=>{let r=R[0];for(const x of R)if(Math.abs(x-q)<Math.abs(r-q))r=x;return r};
  const inp=ctx.createGain(),g=ctx.createGain();let at=inp;
  if(fx.dr){const w=drive(fx.dr);at.connect(w);at=w}
@@ -625,7 +629,7 @@ function sampVoice(I,p,when,vg,dest,lg){const fx=I.fx||{},R=notes(I.s),C=SETS[I.
  const peak=vg*(I.g||1)/(fx.dr?Math.min(2.5,1+fx.dr*.25):1);
  const fin_=lg?.03:fx.at;if(fin_){g.gain.setValueAtTime(0,when);g.gain.linearRampToValueAtTime(peak,when+fin_)}else g.gain.setValueAtTime(peak,when);
  let longest=0;
- for(const[semi,cents,lv] of [[0,0,1]].concat(fx.lay||[])){const q=p+semi,root=pick(q),buf=BUF[surl(I.s,root)];if(!buf)continue;
+ for(const[semi,cents,lv] of [[0,0,1]].concat(fx.lay||[])){const q=p+semi,root=pick(q),buf=BUF[surl(set,root)];if(!buf)continue;
   const s=v.add(ctx.createBufferSource()),sg=ctx.createGain(),rate=Math.pow(2,(q-root)/12+(cents-(C[root]||0))/1200);s.buffer=buf;s.playbackRate.value=rate;
   sg.gain.value=lv;s.connect(sg);sg.connect(inp);if(fx.vib)lfo(v,fx.vib[0],rate*(Math.pow(2,fx.vib[1]/1200)-1),s.playbackRate,when);
   s.start(when,(OFF.get(buf)||0)+(lg?Math.min(.08,buf.duration*.1):0));longest=Math.max(longest,buf.duration/rate)}
