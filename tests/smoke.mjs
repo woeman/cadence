@@ -243,7 +243,8 @@ try {
   await page.waitForTimeout(400);
   let gs = await page.evaluate(() => JSON.parse(localStorage.getItem('cadence.v1') || '{}'));
   check((await page.textContent('#meterTxt')) === '7/8' && gs.num === 7 && gs.den === 8, 'Groove maker spawns a groove in 7/8');
-  check(gs.lanes.piano.inst === 'vibes' && gs.lanes.bass.inst === 'bass' && gs.lanes.lead.inst === 'vibes' && gs.hits.length > 8 && gs.lanes.piano.notes.length > 0 && gs.lanes.bass.notes.length > 0, 'the groove is vibes, double bass and drums, with notes and hits');
+  const REAL = ['ebassst', 'ebass', 'ebassdark', 'dbpizz', 'wurli', 'rhodes', 'rhodesbark', 'rhodessoft', 'grand', 'vibhard', 'vibsoft'];
+  check(REAL.includes(gs.lanes.piano.inst) && REAL.includes(gs.lanes.bass.inst) && REAL.includes(gs.lanes.lead.inst) && gs.fx && gs.fx.piano.pan < 0 && gs.fx.lead.pan > 0 && !gs.part && gs.lanes.bass.vol < gs.lanes.piano.vol && gs.hits.length > 8 && gs.lanes.piano.notes.length > 0 && gs.lanes.bass.notes.length > 0, 'the groove is a band of real recorded instruments, chords and tune panned apart and the bass under the chords, with notes and hits');
   const firstHits = JSON.stringify(gs.hits);
   await page.click('#grooveBtn');
   check(!(await page.isVisible('#modal')), 'the Groove chip swaps an untouched groove without asking');
@@ -357,9 +358,9 @@ try {
     return out; });
   for (const [m, c] of fe) check(c, 'feel: ' + m);
   for (const [part, style, tabWant, ok, what] of [
-    ['drums', 'funk', 'drums', s => s.drumVol === 1 && s.drumRows.every(k => /^st_/.test(k)) && s.lanes.bass.inst === 'ebassst' && s.lanes.piano.inst === 'clav', 'Drums over funk: studio kit out front, electric bass and clav behind'],
-    ['gtr', 'soul', 'piano', s => s.lanes.piano.inst === 'hofner' && s.lanes.piano.vol === 1 && s.lanes.bass.inst === 'ebass' && s.drumRows.every(k => /^rm_/.test(k)), 'Guitar over soul: hollowbody guitar out front, electric bass and room kit behind'],
-    ['lead', 'latin', 'lead', s => s.lanes.lead.inst === 'flute' && s.lanes.lead.vol === 1 && s.lanes.lead.notes.length > 0, 'Melody over Latin: a flute tune out front'],
+    ['drums', 'funk', 'drums', s => s.drumVol === .85 && s.drumRows.every(k => /^st_/.test(k)) && s.lanes.bass.inst === 'ebassst' && s.lanes.piano.inst === 'wurli', 'Drums over funk: studio kit out front, electric bass and Wurlitzer behind'],
+    ['gtr', 'soul', 'piano', s => s.lanes.piano.inst === 'hofner' && s.lanes.piano.vol === .95 && s.fx.piano.pan > 0 && s.lanes.bass.inst === 'ebass' && s.drumRows.every(k => /^rm_/.test(k)), 'Guitar over soul: hollowbody guitar out front, electric bass and room kit behind'],
+    ['lead', 'latin', 'lead', s => s.lanes.lead.inst === 'flute' && s.lanes.lead.vol === .95 && s.sec.some(x => x.notes.lead.some(n => n.lg === 1)), 'Melody over Latin: a slurred flute tune out front'],
   ]) {
     await page.click('#homeBtn');
     await page.click('#home [data-go="groove"]');
@@ -415,7 +416,7 @@ try {
   await page.waitForSelector('#studio', { state: 'visible' });
   await page.waitForTimeout(400);
   let ls = await page.evaluate(() => JSON.parse(localStorage.getItem('cadence.v1') || '{}'));
-  check((await page.textContent('#meterTxt')) === '7/8' && ls.lanes.bass.inst === 'ebassst' && ls.lanes.bass.vol === 1 && ls.lanes.bass.notes.length > 3 && ls.hits.some(h => h.k === 'st_kick') && ls.lanes.piano.inst === 'rhodes' && ls.lanes.piano.notes.length > 0 && ls.part === 'bass', 'Bass spawns a 7/8 funk line on electric bass, out front of a studio kit and Rhodes chords');
+  check((await page.textContent('#meterTxt')) === '7/8' && ls.lanes.bass.inst === 'ebassst' && ls.lanes.bass.vol === .75 && ls.lanes.bass.notes.length > 3 && ls.hits.some(h => h.k === 'st_kick') && ls.lanes.piano.inst === 'rhodesbark' && ls.lanes.piano.notes.length > 0 && ls.part === 'bass', 'Bass spawns a 7/8 funk line on electric bass, out front of a studio kit and barking Rhodes chords');
   await page.click('#partBtn');
   await page.waitForTimeout(400);
   ls = await page.evaluate(() => JSON.parse(localStorage.getItem('cadence.v1') || '{}'));
@@ -766,6 +767,9 @@ try {
     for (const t of R.TUNES) for (const sid of [...t.styles, ...R.ODD]) for (const seed of [11, 22]) { const g = R.build(t.id, sid, { seed }), S = g.S;
       if (S.sec.length > 8 || S.sec.some(x => x.bars < 1 || x.bars > 16)) out.push(t.id + '/' + sid + ' sections');
       for (const k in S.lanes) if (!C.hasInst(S.lanes[k].inst)) out.push(t.id + '/' + sid + ' sound ' + S.lanes[k].inst);
+      if (S.lanes.lead.inst == 'violin' && !S.sec.some(x => x.notes.lead.some(n => n.lg === 1))) out.push(t.id + '/' + sid + ' violin not slurred');
+      for (const k in S.lanes) if (['sax', 'saxsoft', 'tenor', 'trumpet', 'trpstab', 'sawlead', 'brightlead', 'melodica', 'harmonica', 'funkclav', 'clav', 'soulorg', 'b3full', 'gospel', 'bass', 'vibes'].includes(S.lanes[k].inst)) out.push(t.id + '/' + sid + ' cheesy sound ' + S.lanes[k].inst);
+      if (!S.fx || !(S.fx.piano.pan * S.fx.lead.pan < 0) || S.lanes.bass.vol > .6) out.push(t.id + '/' + sid + ' mix');
       for (const k of S.drumRows) if (!C.hasDrum(k)) out.push(t.id + '/' + sid + ' drum ' + k);
       const bn = []; let off = 0; for (const x of S.sec) { for (const n of x.notes.bass) bn.push(Object.assign({}, n, { t: n.t + off })); for (const k in x.notes) for (const n of x.notes[k]) if (!(n.d > 0 && n.t >= 0 && isFinite(n.p))) out.push(t.id + '/' + sid + ' bad note'); off += x.bars * S.num; }
       if (g.s.bass && T.check(bn.sort((a, b) => a.t - b.t), g.o).length) out.push(t.id + '/' + sid + ' bass leaves the scale');
@@ -773,7 +777,7 @@ try {
       if (S.bpm * 4 / S.den / g.fit.mt < Math.min(t.bpm * 1.1, S.bpm * 4 / S.den) - 1) out.push(t.id + '/' + sid + ' tune slower than it needs to be');
       const want = g.melody.length, got = S.sec.reduce((a, x) => a + x.notes[g.s.mel.on == 'bass' ? 'bass' : 'lead'].length, 0); if (got < want) out.push(t.id + '/' + sid + ' lost tune notes'); }
     return [...new Set(out)]; });
-  check(rt.length === 0, 'all 108 remixes, odd time ones included, build on the grid at a brisk pace on real sounds, keep every tune note, and keep the bass in the scale' + (rt.length ? ': ' + rt.join('; ') : ''));
+  check(rt.length === 0, 'all 108 remixes, odd time ones included, build on the grid at a brisk pace on real recorded sounds (no sax, synth leads or browser organs), mix the bass under the band with chords and tune panned apart, keep every tune note, and keep the bass in the scale' + (rt.length ? ': ' + rt.join('; ') : ''));
 
   // Title page modes: new beat in 7/8, meter practice, the guide, and Reset everything
   await page.click('#homeBtn');
@@ -859,13 +863,17 @@ try {
     await f.waitForTimeout(300);
     const fx = await f.evaluate(() => { const n = cadenceCore.fx.bass.flt; return { type: n.type, hz: n.frequency.value, s: cadenceCore.song().fx.bass }; });
     check(fx.type === 'lowpass' && fx.hz < 300 && fx.s.flt === -1 && fx.s.sc === 0.7, `the filter knob all the way left darkens the bass (${Math.round(fx.hz)} Hz)`);
+    await f.fill('#fx_pan', '-0.5'); await f.dispatchEvent('#fx_pan', 'input');
+    await f.waitForTimeout(300);
+    const pn = await f.evaluate(() => ({ v: cadenceCore.fx.bass.pan.pan.value, s: cadenceCore.song().fx.bass.pan, say: document.querySelector('#fo_pan').textContent }));
+    check(Math.abs(pn.v + .5) < .02 && pn.s === -0.5 && pn.say === 'Left 50%', 'the Pan knob moves the bass to the left');
     await f.click('#play');
     const dip = await f.evaluate(async () => { let lo = 1; const g = cadenceCore.fx.bass.duck.gain; const end = performance.now() + 2500; while (performance.now() < end) { lo = Math.min(lo, g.value); await new Promise(r => setTimeout(r, 5)); } return lo; });
     await f.click('#play');
     check(dip < 0.6, `the kick pumps the bass down while playing (lowest ${dip.toFixed(2)})`);
     await f.click('#fxPre [data-pre="Clean"]');
     await f.waitForTimeout(200);
-    check(await f.evaluate(() => cadenceCore.song().fx.bass.sc === 0 && cadenceCore.song().fx.bass.flt === 0), 'Clean puts the effects back to none');
+    check(await f.evaluate(() => cadenceCore.song().fx.bass.sc === 0 && cadenceCore.song().fx.bass.flt === 0 && cadenceCore.song().fx.bass.pan === -0.5), 'Clean puts the effects back to none and keeps the pan');
     await f.close();
   }
 
