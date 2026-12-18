@@ -101,6 +101,8 @@ input[type=range]{accent-color:var(--emb);width:130px;height:32px}
 .list{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px}
 .list li{display:flex;gap:8px;align-items:center;justify-content:space-between;border:1px dashed rgba(245,219,174,.35);border-radius:4px;padding:6px 6px 6px 10px;font-weight:600}
 .msg{font-size:15px;font-weight:600;color:var(--fl);min-height:1.3em;margin:6px 0}
+.step{margin:16px 0 4px;font-size:17px}.aiout{margin-top:8px}.ailist{margin:4px 0 8px;padding-left:20px;display:grid;gap:4px;font-size:15px}.aibad{color:#ff9d84;margin:8px 0 2px}.aigood{margin:8px 0 2px}
+.vidprev{width:100%;max-width:640px;aspect-ratio:16/9;border-radius:6px;margin-top:8px;display:block;border:1.5px solid var(--line)}
 textarea{width:100%;min-height:90px;border:1.5px solid rgba(245,219,174,.35);border-radius:6px;background:#022f2d;color:var(--bone);font:13px/1.4 ui-monospace,monospace;padding:8px}
 .fx,.chords{margin-top:14px}.fxin{padding:0 12px 10px}.fxin .hint{margin-top:0;padding:0}
 .hum{margin-top:18px;padding-top:14px;border-top:1.5px dashed rgba(245,219,174,.25)}
@@ -269,6 +271,7 @@ details.fine{margin:6px 0}details.fine summary{min-height:44px;display:flex;alig
   <button class="row2" data-go="groove"><i class="gl" aria-hidden="true">✦</i><span>Groove maker<small>Pick your part, mute it and play along with the band</small></span></button>
   <button class="row2" data-go="tribute"><i class="gl" aria-hidden="true">★</i><span>Tribute maker<small>A new beat in the style of an artist you pick</small></span></button>
   <button class="row2" data-go="remix"><i class="gl" aria-hidden="true">♪</i><span>Remix maker<small>Old public-domain tunes in new styles</small></span></button>
+  <button class="row2" data-go="aisong"><i class="gl" aria-hidden="true">⇄</i><span>Song from an AI<small>Have a chatbot write a song, then play it and save it</small></span></button>
  </div>
  <h2 class="hgrp">Practise and explore</h2>
  <div class="more one" id="lessons">
@@ -344,6 +347,25 @@ details.fine{margin:6px 0}details.fine summary{min-height:44px;display:flex;alig
 <!-- filled in by lessons.js -->
 <section id="tribute" class="label panel" hidden></section>
 <section id="remix" class="label panel" hidden></section>
+<section id="aisong" class="label panel" hidden>
+ <h2>Song from an AI</h2><p class="hint">Any chatbot can write a song for Cadence, free ones included: ChatGPT, Gemini, Grok, Claude and the rest.</p>
+ <h3 class="step">1. Give the AI the instructions</h3>
+ <p class="hint">Copy them, paste them into the chatbot, and write your idea for a song where it says [YOUR IDEA].</p>
+ <div class="tools"><button class="btn mus" id="aiCopy">Copy instructions for the AI</button><a class="btn" href="https://github.com/woeman/cadence/blob/main/SONG_FORMAT.md" target="_blank" rel="noopener">Read the guide</a></div>
+ <div class="msg" id="aiCopyMsg" role="status"></div>
+ <h3 class="step">2. Bring the song back</h3>
+ <p class="hint">Copy the chatbot's whole reply and paste it here, or choose the file it gave you.</p>
+ <textarea id="aiText" placeholder="Paste the AI's reply here" aria-label="The AI's reply"></textarea>
+ <div class="tools"><button class="btn red" id="aiCheck">Check it</button><button class="btn" id="aiPick">Choose a file</button><input type="file" id="aiFile" accept=".json,.txt,application/json,text/plain" hidden></div>
+ <div id="aiOut" class="aiout" role="status"></div>
+ <div id="aiAct" hidden>
+  <h3 class="step">3. Play it and save it</h3>
+  <div class="tools"><button class="btn red" id="aiPlay">Play it</button><button class="btn mus" id="aiMp3">Save as MP3</button><button class="btn mus" id="aiVid">Save as video</button></div>
+  <div class="msg" id="aiBmsg" role="status"></div><div id="aiBlink"></div>
+  <p class="hint">Play it opens the song in the Studio, where you can change anything. It goes into Saved songs too.</p>
+ </div>
+ <div class="tools"><button class="btn" data-go="home">Back</button></div>
+</section>
 <section id="styles" class="label panel" hidden></section>
 <section id="solo" class="label panel" hidden></section>
 <section id="ear" class="label panel" hidden></section>
@@ -406,6 +428,10 @@ details.fine{margin:6px 0}details.fine summary{min-height:44px;display:flex;alig
  <p><b>Remix maker</b>, under Make one for me, plays old public-domain tunes in new styles: Greensleeves as liquid drum and bass, In the Hall of the Mountain King as funk with the tune on slap bass, Gymnopédie No. 1 as lo-fi, and 15 more. Each tune has three styles; tap one and the remix opens in the Studio. The mood and style filters at the top keep the list short on a phone.</p>
  <p>Pick <b>What are you practising?</b> first (melody, bass, chords or drums) and your part comes out front; tap <b>Mute my …</b> in the Studio to play it yourself. <b>✦ Spin again</b> in the Studio makes a new take on the same style: new drums, chords, bass and fills under the same tune, with Undo if you liked the last one better. Every melody is written from the composer's own score or the traditional tune, never from a modern recording or arrangement, and each remix says "Remix of …, public domain" on every track.</p>
  <button class="btn" data-go="remix">Open the remix maker</button></details>
+ <details><summary>17. Song from an AI</summary>
+ <p><b>Song from an AI</b>, under Make one for me, lets a chatbot write a whole song for Cadence. Tap <b>Copy instructions for the AI</b> and paste them into ChatGPT, Gemini, Grok or any other chatbot with your idea for a song. Copy its reply, paste it back in and tap <b>Check it</b>.</p>
+ <p>Cadence finds the song in the reply, fixes small slips, and lists in plain words anything it had to change or leave out. If the song can't play, <b>Copy the problems for the AI</b> gives you a message to send back to the chatbot. Then <b>Play it</b>, or save it as an MP3 or a video. The format itself is in SONG_FORMAT.md in the Cadence repository.</p>
+ <button class="btn" data-go="aisong">Open Song from an AI</button></details>
  <div class="tools"><button class="btn red" data-go="home">Back to the title page</button></div>
 </section>
 
@@ -433,6 +459,7 @@ details.fine{margin:6px 0}details.fine summary{min-height:44px;display:flex;alig
 </div>
 
 <script src="sounds.js"></script>
+<script src="songfile.js"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -471,9 +498,13 @@ function demo(){
  return songify(s)}
 // songs made with the old anthem maker used its own sounds; play them on the nearest built-in ones
 const OLDKIT={rkick:'kick',rsnare:'snare',thigh:'tom',tlow:'tom'},OLDINST={acoustic:'piano',dist:'piano',rbass:'bass',voice:'sax'};
-function oldIds(n){if(!n||typeof n!='object')return n;const hk=h=>{if(h&&typeof h=='object'&&OLDKIT[h.k])h.k=OLDKIT[h.k]};
+// sounds taken out of the library (cheesy ones, Dec 2026) open on the nearest good sound
+for(const k in window.CadenceSoundLib.GONE.inst)OLDINST[k]=window.CadenceSoundLib.GONE.inst[k];
+for(const k in window.CadenceSoundLib.GONE.drum)OLDKIT[k]=window.CadenceSoundLib.GONE.drum[k];
+function oldIds(n){if(!n||typeof n!='object')return n;const hk=h=>{if(h&&typeof h=='object'&&typeof h.k=='string'&&Object.prototype.hasOwnProperty.call(OLDKIT,h.k))h.k=OLDKIT[h.k]};
  if(n.lanes&&typeof n.lanes=='object')for(const k in n.lanes){const L=n.lanes[k];if(L&&typeof L=='object'&&typeof L.inst=='string'&&Object.prototype.hasOwnProperty.call(OLDINST,L.inst))L.inst=OLDINST[L.inst]}
- if(Array.isArray(n.drumRows))n.drumRows=[...new Set(n.drumRows.map(k=>OLDKIT[k]||k))];
+ if(Array.isArray(n.drumRows))n.drumRows=[...new Set(n.drumRows.map(k=>typeof k=='string'&&Object.prototype.hasOwnProperty.call(OLDKIT,k)?OLDKIT[k]:k))];
+ if(n.poly&&typeof n.poly=='object')for(const k of Object.keys(n.poly))if(Object.prototype.hasOwnProperty.call(OLDKIT,k)){const v=n.poly[k];delete n.poly[k];if(!(OLDKIT[k] in n.poly))n.poly[OLDKIT[k]]=v}
  if(Array.isArray(n.hits))n.hits.forEach(hk);
  if(Array.isArray(n.sec))for(const x of n.sec)if(x&&typeof x=='object'){if(Array.isArray(x.hits))x.hits.forEach(hk);delete x.snd}
  return n}
@@ -1343,7 +1374,7 @@ function setupView(P){
  <div class="row"><input class="field" id="songName" placeholder="Song name" maxlength="40" aria-label="Song name" style="flex:1 1 160px"><button class="btn mus" id="songSave">Save as new song</button></div>
  <div class="msg" id="songMsg" role="status"></div>
  <ul class="list songs" id="songs"></ul>
- <h2 style="margin-top:18px">Export audio</h2><p class="hint">Plays the whole mix once from bar 1 and saves it as a sound file, with its effects and a moment for the echoes to ring out. The click is left out. WAV is full quality for other music apps; MP3 is smaller for sending.</p>
+ <h2 style="margin-top:18px">Export audio or video</h2><p class="hint">Plays the whole mix from bar 1 and saves it as a file, with its effects and a moment for the echoes to ring out. The click is left out. WAV is full quality for other music apps; MP3 is smaller for sending; Video shows the notes scrolling past, with the sound.</p>
  <div class="row"><label>Format <span class="seg big" id="bFmt">${BFMTS.map(([v,n])=>`<button data-f="${v}" class="${v==bFmt?'on':''}" aria-pressed="${v==bFmt}">${n}</button>`).join('')}</span></label></div>
  <div class="row"><label>Loops <span class="seg big" id="bLoops">${[1,2,4].map(n=>`<button data-n="${n}" class="${n==bLoops?'on':''}">${n}</button>`).join('')}</span></label><button class="btn mus" id="bnc">Save as audio</button></div>
  <div class="msg" id="bmsg" role="status"></div><div id="blink"></div>`;
@@ -1386,8 +1417,97 @@ function setupView(P){
  if(navigator.share)$('#share').insertAdjacentHTML('afterend','<button class="btn mus" id="sendLink">Send link…</button>');
  if($('#sendLink'))$('#sendLink').onclick=async()=>{let u;try{u=location.origin+location.pathname+'#p='+await packPat(dup(S))}catch(e){m('Could not make a link for this pattern.');return}
   try{await navigator.share({title:'A beat from Cadence',text:S.num+'/'+S.den+' at '+S.bpm+' bpm',url:u})}catch(e){if(e&&e.name!='AbortError')m('Sharing did not work here. Use Copy share link instead.')}};
- $('#bnc').onclick=bounce;
- bounceUI()}
+ $('#bnc').onclick=()=>{bOut={msg:'#bmsg',link:'#blink'};bounce()};
+ if(!bouncing)bOut={msg:'#bmsg',link:'#blink'};bounceUI()}
+// ---------- export as video: the notes scroll past a playhead while the mix plays, recorded with its sound
+const canVideo=()=>!!(rec&&window.MediaRecorder&&window.HTMLCanvasElement&&HTMLCanvasElement.prototype.captureStream);
+function vidEvents(loops){const ev=[],P=plen();for(let i=0;i<loops;i++)for(const e of events()){const t=e.t+i*P;if(e.f=='n')ev.push({f:'n',k:e.k,t,d:e.n.d,p:e.n.p,v:e.n.v});else ev.push({f:'d',k:e.h.k,t,v:e.h.v})}return ev}
+function vidDraw(g,V,p){const W=1280,H=720,num=S.num,ppb=(W-360)/(num*2),X=t=>300+(t-p)*ppb;
+ g.fillStyle='#012a28';g.fillRect(0,0,W,H);
+ g.fillStyle='#f5dbae';g.font='700 40px system-ui,sans-serif';g.textBaseline='alphabetic';g.fillText(V.title.slice(0,44),40,64);
+ const oi=S.songPlay&&p>=0?where(Math.min(p,V.beats-1e-6)%plen()).oi:-1,sx=oi>=0?S.sec.find(x=>x.id==S.order[oi]):null,sn=sx?(sx.name||'Section '+sx.id):'';
+ g.font='600 24px system-ui,sans-serif';g.fillStyle='#8fb3ab';g.fillText(`${num}/${S.den} · ${S.bpm} bpm${sn?' · '+sn:''}`,40,100);
+ const secs=Math.max(0,p*spBeat()),tot=V.beats*spBeat();g.textAlign='right';g.fillText(mmss(Math.min(secs,tot))+' / '+mmss(tot),W-40,64);g.textAlign='left';
+ // lanes, top to bottom: lead, piano, bass, drums
+ const top=130,lh=130,rows=[['lead',LANES.lead.col],['piano',LANES.piano.col],['bass',LANES.bass.col],['drums','#f5dbae']];
+ rows.forEach(([k,c],i)=>{const y=top+i*lh;g.fillStyle='rgba(245,219,174,.05)';g.fillRect(0,y+4,W,lh-8);g.fillStyle=c;g.globalAlpha=.8;g.font='700 18px system-ui,sans-serif';
+  g.fillText(k=='drums'?'Drums':LANES[k].name+(S.lanes[k]?' · '+iname(S.lanes[k].inst):''),20,y+26);g.globalAlpha=1});
+ // bar lines
+ const b0=Math.floor((p-300/ppb)/num),b1=Math.ceil((p+(W-300)/ppb)/num);g.strokeStyle='rgba(245,219,174,.18)';g.lineWidth=2;
+ for(let b=b0;b<=b1;b++){const x=X(b*num);if(x<0||x>W)continue;g.beginPath();g.moveTo(x,top);g.lineTo(x,top+4*lh);g.stroke()}
+ for(const e of V.ev){if(e.t>p+(W-300)/ppb+1||e.t+(e.d||.25)<p-300/ppb-1)continue;
+  if(e.f=='n'){const r=V.rng[e.k],i=e.k=='lead'?0:e.k=='piano'?1:2,y0=top+i*lh+36,hh=lh-50,y=y0+hh-(e.p-r[0])/(r[1]-r[0]||1)*hh,x=X(e.t),w=Math.max(6,e.d*ppb-3),act=p>=e.t&&p<e.t+e.d;
+   g.fillStyle=LANES[e.k].col;g.globalAlpha=act?1:.45+.3*e.v/127;g.fillRect(x,y-6,w,12);if(act){g.globalAlpha=.35;g.fillRect(x-3,y-10,w+6,20)}g.globalAlpha=1}
+  else{const j=V.drums.indexOf(e.k),n=V.drums.length,y=top+3*lh+36+(n>1?j/(n-1):.5)*(lh-56),x=X(e.t),age=p-e.t,act=age>=0&&age<.2;
+   g.fillStyle='#f5dbae';g.globalAlpha=act?1:.35+.35*e.v/127;g.beginPath();g.arc(x,y,act?9:5,0,7);g.fill();g.globalAlpha=1}}
+ g.fillStyle='#f2c868';g.fillRect(298,top-6,4,4*lh+6);
+ g.font='600 18px system-ui,sans-serif';g.fillStyle='#8fb3ab';g.fillText('Made in Cadence',40,H-24)}
+async function bounceVideo(){const say=t=>{const e=$(bOut.msg);if(e)e.textContent=t};
+ if(!canVideo()){say('This browser cannot record video. Try Chrome, or save as MP3.');return}
+ if(!isReady()){say('Loading sounds…');if(await ready()){say('Some sounds could not load. Check your connection, then try again.');return}}
+ unlock();try{await ctx.resume()}catch(e){}if(playing)stop();
+ const cv=document.createElement('canvas');cv.width=1280;cv.height=720;cv.className='vidprev';cv.setAttribute('aria-label','Video preview');const g=cv.getContext('2d');
+ if(!g){say('This browser cannot record video. Try Chrome, or save as MP3.');return}
+ const lk=$(bOut.link);if(lk){lk.innerHTML='';lk.append(cv)}
+ const V={ev:vidEvents(bLoops),beats:plen()*bLoops,rng:{},drums:[],title:S.label||(curSong&&(songs().find(x=>x.id==curSong)||{}).name)||'A song in Cadence'};
+ for(const k in LANES){const ps=V.ev.filter(e=>e.f=='n'&&e.k==k).map(e=>e.p);V.rng[k]=ps.length?[Math.min(...ps)-2,Math.max(...ps)+2]:[48,72]}
+ for(const e of V.ev)if(e.f=='d'&&!V.drums.includes(e.k))V.drums.push(e.k);V.drums.sort((a,b)=>S.drumRows.indexOf(a)-S.drumRows.indexOf(b));
+ vidDraw(g,V,-.5);
+ const vs=cv.captureStream(30),stream=new MediaStream([...vs.getVideoTracks(),...rec.stream.getAudioTracks()]);
+ const type=['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'].find(t=>{try{return MediaRecorder.isTypeSupported(t)}catch(e){return false}});
+ let r;try{r=new MediaRecorder(stream,Object.assign({videoBitsPerSecond:3e6},type?{mimeType:type}:{}))}catch(e){say('This browser cannot record video. Try Chrome, or save as MP3.');return}
+ const ch=[],L=plen()*spBeat()*bLoops,base='cadence-'+(S.songPlay?'song-':'')+S.num+'-'+S.den+'-'+S.bpm+'bpm',B=bouncing={keepLink:true};
+ r.ondataavailable=e=>{if(e.data&&e.data.size)ch.push(e.data)};
+ const done=new Promise(res=>{r.onstop=()=>{clearInterval(B.iv);bouncing=null;playUntil=Infinity;for(const t of vs.getTracks())t.stop();
+  if(B.cancel||!ch.length){bounceUI();say(B.cancel?'Stopped before the end, so nothing was saved.':'Nothing was recorded. Try again.');res();return}
+  const mt=(r.mimeType||type||'video/webm').split(';')[0],fn=base+'.'+(mt.includes('mp4')?'mp4':'webm'),blob=new Blob(ch,{type:mt});
+  if(bLast)URL.revokeObjectURL(bLast.url);bLast={url:URL.createObjectURL(blob),fn,blob,secs:L+1.5};bounceUI();say('Done: '+mmss(L+1.5)+' of video.');saveBlob(blob,bLast.url,fn);res()}});
+ r.onerror=()=>{B.cancel=true;try{r.stop()}catch(e){}};
+ const started=new Promise(res=>{r.onstart=res;setTimeout(res,600)});
+ try{r.start(1000)}catch(e){bouncing=null;say('This browser cannot record video. Try Chrome, or save as MP3.');return}
+ bounceUI();say('Getting ready…');await started;
+ if(playing)stop();start();const pe=t0+L,endRec=pe+1.5;playUntil=pe;
+ const step=()=>{if(B.stopping)return;const now=ctx.currentTime;vidDraw(g,V,(now-t0)/spBeat());
+  if(now<pe&&!playing){B.cancel=B.stopping=true;try{r.stop()}catch(e){}return}
+  if(now>=pe&&playing&&playUntil===pe)stop();
+  if(now>=endRec){B.stopping=true;try{r.stop()}catch(e){}return}
+  say('Recording video… '+Math.ceil(endRec-now)+' s left. Keep this screen open.')};
+ step();B.iv=setInterval(step,1000/30);await done}
+
+// ---------- Song from an AI: copy the guide for a chatbot, then check, play and save the song it writes
+let aiSong=null,aiLoaded=null;
+function aiInit(){const say=t=>{$('#aiCopyMsg').textContent=t};
+ $('#aiCopy').onclick=async()=>{const get=fetch('SONG_FORMAT.md',{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.text()});let ok=false;
+  try{if(window.ClipboardItem&&navigator.clipboard&&navigator.clipboard.write){await navigator.clipboard.write([new ClipboardItem({'text/plain':get.then(t=>new Blob([t],{type:'text/plain'}))})]);ok=true}}catch(e){}
+  if(!ok){try{await navigator.clipboard.writeText(await get);ok=true}catch(e){}}
+  say(ok?'Copied. Paste it into the chatbot, then write your idea for a song where it says [YOUR IDEA].':'Copying didn\'t work here. Tap Read the guide and copy the whole page from there.')};
+ $('#aiPick').onclick=()=>$('#aiFile').click();
+ $('#aiFile').onchange=e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;
+  if(f.size>2e6){aiShow({errors:['That file is too big to be a song. A song file is a small text file, usually ending in .json.']});return}
+  f.text().then(t=>{$('#aiText').value=t;aiCheck()},()=>aiShow({errors:['That file couldn\'t be read. Try pasting the song instead.']}))};
+ $('#aiCheck').onclick=()=>aiCheck();
+ $('#aiPlay').onclick=()=>aiOpen(true);
+ $('#aiMp3').onclick=()=>aiSave('mp3');$('#aiVid').onclick=()=>aiSave('video');
+ if(!aiSong){$('#aiOut').innerHTML='';$('#aiAct').hidden=true}}
+async function aiCheck(){const v=$('#aiText').value;aiSong=null;aiLoaded=null;$('#aiBmsg').textContent='';$('#aiBlink').innerHTML='';
+ if(v.includes('#p=')){try{const n=await unpackPat(v.slice(v.indexOf('#p=')+3).trim().split(/\s/)[0]);aiSong={S:n,title:n.label||''};aiShow({summary:'A Cadence share link: '+n.num+'/'+n.den+' at '+n.bpm+' bpm.',notes:[]});return}
+  catch(e){aiShow({errors:[e=='nozip'?'This browser cannot open that link. Try another browser.':'That link is not a whole Cadence share link. Copy it again.']});return}}
+ const r=window.cadenceSongFile.read(v,LIB,{feels:Object.keys(FEELS),scales:Object.keys(SCALES)});
+ if(!r.errors.length){const n=dup(r.song);if(r.title&&!n.label)n.label=r.title;try{aiSong={S:clean(n),title:r.title}}catch(e){r.errors.push('Cadence couldn\'t open it, even after fixing what it could. Ask the AI to write it again, following the guide.')}}
+ aiShow(r)}
+function aiShow(r){const o=$('#aiOut'),li=a=>'<ul class="ailist">'+a.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>',bad=r.errors&&r.errors.length,notes=r.notes||[];
+ o.innerHTML=bad?`<p class="aibad"><b>It won't play yet.</b></p>${li(r.errors)}${notes.length?'<p class="hint">Also:</p>'+li(notes):''}<div class="tools"><button class="btn mus" id="aiFix">Copy the problems for the AI</button></div><div class="msg" id="aiFixMsg" role="status"></div>`
+  :`<p class="aigood"><b>It plays.</b> ${r.title?esc(r.title)+': ':''}${esc(r.summary||'')}</p>${notes.length?'<p class="hint">Cadence changed a few things so it plays:</p>'+li(notes)+'<div class="tools"><button class="btn" id="aiFix">Copy these for the AI</button></div><div class="msg" id="aiFixMsg" role="status"></div>':''}`;
+ $('#aiAct').hidden=!!bad||!aiSong;
+ if($('#aiFix'))$('#aiFix').onclick=()=>{const t=(bad?'Cadence couldn\'t play your song. Please fix these problems and send the whole song again as one JSON object:\n':'Cadence played your song but had to change these things. Please fix them and send the whole song again as one JSON object:\n')+[...(r.errors||[]),...notes].map(x=>'- '+x).join('\n');
+  (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>{$('#aiFixMsg').textContent='Copied. Paste it into the chatbot.'},()=>{$('#aiText').value=t;$('#aiFixMsg').textContent='Copy the message in the box above and paste it into the chatbot.'})};
+ o.scrollIntoView({block:'nearest'})}
+// put the checked song into the studio (once per check), with Undo, and keep it in Saved songs
+async function aiOpen(play){if(!aiSong)return false;
+ if(aiLoaded!==aiSong){if(playing)stop();recStop();await replaceBeat(()=>{S=songify(dup(aiSong.S))});const x=addSong(aiSong.title||'Song from an AI',S);if(x){curSong=x.id;saveCur()}aiLoaded=aiSong}
+ if(play){tab='drums';go('studio');start()}return true}
+async function aiSave(fmt){if(bouncing||!aiSong)return;await aiOpen(false);bOut={msg:'#aiBmsg',link:'#aiBlink'};
+ const keep=[bFmt,bLoops];bFmt=fmt;bLoops=S.songPlay?1:2;try{await bounce()}finally{[bFmt,bLoops]=keep}}
 function defGroup(n){if(n==5)return[3,2];if(n==7)return[2,2,3];if(n%3==0)return Array(n/3).fill(3);if(n%2==0)return Array(n/2).fill(2);const g=Array((n-3)/2).fill(2);g.push(3);return g}
 
 // ---------- checking a pattern that came from outside (pasted, shared or saved)
@@ -1483,13 +1603,15 @@ function loadSong(id){const x=songs().find(s=>s.id==id);if(!x)return;let p;
 
 // ---------- bounce to audio: everything runs master > comp > ctx.destination, and comp also feeds rec
 let bLoops=2,bLast=null,bFmt='wav';
-const BFMTS=[['wav','WAV'],['mp3','MP3'],['small','Small']];
+const BFMTS=[['wav','WAV'],['mp3','MP3'],['small','Small'],['video','Video']];
+let bOut={msg:'#bmsg',link:'#blink'}; // where export messages and the finished file's link go
 const canPCM=()=>!!(window.AudioWorkletNode||ctx.createScriptProcessor);
-function bounceUI(){const b=$('#bnc');if(!b)return;const ok=bFmt=='small'?!!(rec&&window.MediaRecorder):canPCM();b.disabled=!ok||!!bouncing;b.textContent=bouncing?'Recording…':'Save as '+(bFmt=='small'?'audio':bFmt.toUpperCase());
- if(!ok)$('#bmsg').textContent='This browser cannot record audio, so saving as audio is not available here.';
+function bounceUI(){const b=$('#bnc'),ok=bFmt=='small'?!!(rec&&window.MediaRecorder):bFmt=='video'?canVideo():canPCM(),m=$(bOut.msg),lk=$(bOut.link);
+ if(b){b.disabled=!ok||!!bouncing;b.textContent=bouncing?'Recording…':'Save as '+(bFmt=='small'?'audio':bFmt=='video'?'video':bFmt.toUpperCase())}
+ if(!ok&&m&&bOut.msg=='#bmsg')m.textContent=bFmt=='video'?'This browser cannot record video. Try Chrome, or save as MP3.':'This browser cannot record audio, so saving as audio is not available here.';
  const file=bLast&&bLast.blob&&window.File?new File([bLast.blob],bLast.fn,{type:bLast.blob.type}):null,sh=!!(file&&navigator.canShare&&navigator.canShare({files:[file]}));
- $('#blink').innerHTML=bLast&&!bouncing?`<p class="hint" style="margin:6px 0 0">Saved ${esc(bLast.fn)}. If nothing downloaded: <a class="btn" href="${bLast.url}" download="${esc(bLast.fn)}">Download it</a>${sh?' <button class="btn mus" id="bShare">Share…</button>':''}</p>`:'';
- if(sh)$('#bShare').onclick=()=>navigator.share({files:[file],title:bLast.fn}).catch(()=>{})}
+ if(lk&&!(bouncing&&bouncing.keepLink))lk.innerHTML=bLast&&!bouncing?`<p class="hint" style="margin:6px 0 0">Saved ${esc(bLast.fn)}. If nothing downloaded: <a class="btn" href="${bLast.url}" download="${esc(bLast.fn)}">Download it</a>${sh?' <button class="btn mus" id="bShare">Share…</button>':''}</p>`:'';
+ if(sh&&$('#bShare'))$('#bShare').onclick=()=>navigator.share({files:[file],title:bLast.fn}).catch(()=>{})}
 // ---------- export as WAV or MP3: a tap after the master compressor hands back every sample while the song plays once
 let TAP=null;
 async function getTap(){if(TAP)return TAP;const sink=ctx.createGain();sink.gain.value=0;sink.connect(ctx.destination);const T={on:null};
@@ -1509,7 +1631,7 @@ function loadLame(){return lameP=lameP||new Promise((res,rej)=>{if(window.lamejs
 async function mp3Of(L,R,sr,say){const lj=await loadLame(),enc=new lj.Mp3Encoder(2,sr,192),out=[],B=1152,i16=a=>{const o=new Int16Array(a.length);for(let i=0;i<a.length;i++)o[i]=Math.max(-32768,Math.min(32767,Math.round(a[i]*32767)));return o};
  const l=i16(L),r=i16(R);for(let i=0;i<l.length;i+=B){const m=enc.encodeBuffer(l.subarray(i,i+B),r.subarray(i,i+B));if(m.length)out.push(m);if(i%(B*400)==0){say('Making the MP3… '+Math.round(i/l.length*100)+'%');await new Promise(z=>setTimeout(z,0))}}
  const f=enc.flush();if(f.length)out.push(f);return new Blob(out,{type:'audio/mpeg'})}
-async function bouncePCM(){const say=t=>{const e=$('#bmsg');if(e)e.textContent=t};
+async function bouncePCM(){const say=t=>{const e=$(bOut.msg);if(e)e.textContent=t};
  if(!isReady()){say('Loading sounds…');if(await ready()){say('Some sounds could not load. Check your connection, then try again.');return}}
  unlock();try{await ctx.resume()}catch(e){}if(playing)stop();
  const T=await getTap();if(!T){say('This browser cannot record audio, so saving as audio is not available here.');return}
@@ -1531,7 +1653,7 @@ async function bouncePCM(){const say=t=>{const e=$('#bmsg');if(e)e.textContent=t
 async function saveBlob(blob,url,fn){
  if(window.claude&&window.claude.use){try{const dl=await window.claude.use('downloads');if(dl){await dl.save({filename:fn,data:blob});return}}catch(e){if(e&&e.code=='declined')return}}
  try{const a=document.createElement('a');a.href=url;a.download=fn;document.body.append(a);a.click();a.remove()}catch(e){}}
-async function bounce(){if(bouncing)return;if(bFmt!='small')return bouncePCM();const say=t=>{const e=$('#bmsg');if(e)e.textContent=t};
+async function bounce(){if(bouncing)return;if(bFmt=='video')return bounceVideo();if(bFmt!='small')return bouncePCM();const say=t=>{const e=$(bOut.msg);if(e)e.textContent=t};
  if(!rec||!window.MediaRecorder){bounceUI();return}
  if(!isReady()){say('Loading sounds…');if(await ready()){say('Some sounds could not load. Check your connection, then try again.');return}}
  unlock();try{await ctx.resume()}catch(e){}
@@ -1663,13 +1785,13 @@ function blank(num,den,bpm){return songify({v:1,bpm,num,den,group:defGroup(num),
  drumRows:['chh','ohh','snare','kick','k808'],hits:[]})}
 function isEmpty(){const has=x=>x&&(x.hits&&x.hits.length||Object.values(x.notes||{}).some(n=>n&&n.length));
  return !S.hits.length&&!Object.values(S.lanes).some(l=>l.notes.length)&&!(S.sec||[]).some(has)}
-const VIEWS=['home','studio','newbeat','groove','tribute','remix','practice','styles','solo','ear','guide'];let view_='home';
+const VIEWS=['home','studio','newbeat','groove','tribute','remix','aisong','practice','styles','solo','ear','guide'];let view_='home';
 function show(v){if(v=='licks'){GO.part='bass';saveGO();v='groove'} // the bass lick maker is now the groove maker's Bass part
  if(!VIEWS.includes(v))v='home';view_=v;for(const id of VIEWS)$('#'+id).hidden=id!=v;
  if(v!='studio'&&playing)stop();if(v!='practice')pStop();
  if(v=='home'){const e=isEmpty();$('#mainTxt').textContent=e?'Start a beat':'Carry on';$('#contTxt').textContent=e?'Tap squares, then tap play':'Your beat in '+S.num+'/'+S.den;$('#delBeat').hidden=e;$('#homeTop').classList.toggle('two',!e)}
  else $('#homeMsg').textContent='';
- if(v=='studio'){tabs();sync()}if(v=='newbeat')nbInit();if(v=='groove'){gM=null;grInit()}if(v=='practice')pInit();if(window.cadenceLessons)cadenceLessons.show(v);if(window.cadenceTribute)cadenceTribute.show(v);if(window.cadenceRemix)cadenceRemix.show(v);scrollTo(0,0)}
+ if(v=='studio'){tabs();sync()}if(v=='newbeat')nbInit();if(v=='groove'){gM=null;grInit()}if(v=='practice')pInit();if(v=='aisong')aiInit();if(window.cadenceLessons)cadenceLessons.show(v);if(window.cadenceTribute)cadenceTribute.show(v);if(window.cadenceRemix)cadenceRemix.show(v);scrollTo(0,0)}
 // views live in history state, not the hash, because #p= is the share link
 function go(v){if(v!=view_){try{history.pushState({v},'')}catch(e){}}show(v)}
 addEventListener('popstate',e=>{if($('#modal').hidden)show(e.state&&e.state.v||'home');else{$('#mNo').click();try{history.pushState({v:view_},'')}catch(x){}}});
