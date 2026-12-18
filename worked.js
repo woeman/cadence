@@ -374,20 +374,32 @@ function ode(){
   const V={D:[62,66,69],Eb:[63,67,70],Gm:[62,67,70],Cm:[60,63,67]}, RT={D:38,Eb:39,Gm:43,Cm:36};
   const map=e=>e<6?e:6+(e-6)*1.5; // eighths of a 4/4 bar to the 2+2+2+3 bar
   const chAt=(tb,e)=>{let c='D';for(const [n,q] of CH[tb%16])if(e>=map(q*2))c=n;return c;};
-  // the clarinet, with quick turns and mordents on the longer notes
+  // the clarinet: legato and on the beat, full length, steady and strong, with a mordent now and then on a long note
   const tune=(S,b,tb,oct=12,lvl=1,lane='lead',orn=true)=>{for(const [n0,t,d] of T[tb]){if(n0==null)continue;const n=hj(n0)+oct,e=map(t*2),e2=map((t+d)*2),len=e2-e;
-      if(orn&&len>=2&&R()<.8){const i=sc.indexOf(n);const up=sc[i+1]||n+1;
-        if(R()<.5||b*9+e<.5){S.notes[lane].push({t:r4(b*9+e),d:.2,p:n,v:J(92*lvl)},{t:r4(b*9+e+.25),d:.2,p:up,v:J(80*lvl)},{t:r4(b*9+e+.5),d:r4(len*.9-.5),p:n,v:J(96*lvl)});}
-        else{const dn=sc[i-1]||n-1;S.notes[lane].push({t:r4(b*9+e-.5),d:.12,p:up,v:J(70*lvl)},{t:r4(b*9+e-.375),d:.12,p:n,v:J(72*lvl)},{t:r4(b*9+e-.25),d:.12,p:dn,v:J(72*lvl)},{t:r4(b*9+e),d:r4(len*.9),p:n,v:J(98*lvl)});}
-      }else S.notes[lane].push({t:r4(b*9+e),d:r4(Math.max(.3,len*.88)),p:n,v:J((e==0?100:88)*lvl)});}};
+      const v=J(([0,2,4,6].includes(e)?104:96)*lvl,3);
+      if(orn&&len>=3&&R()<.5){const up=sc[sc.indexOf(n)+1]||n+1;S.notes[lane].push({t:r4(b*9+e),d:.2,p:n,v},{t:r4(b*9+e+.25),d:.2,p:up,v:v-8},{t:r4(b*9+e+.5),d:r4(len-.52),p:n,v});}
+      else S.notes[lane].push({t:r4(b*9+e),d:r4(len-.04),p:n,v});}};
   // oom-pah: bass on each group, accordion chord on the off-beats
   const oompah=(S,b,tb,lvl=1,acc=true)=>{for(const [e,pah] of [[0,1],[2,3],[4,5],[6,7.5]]){const c=chAt(tb,e),r=RT[c];
       S.notes.bass.push({t:r4(b*9+e),d:.8,p:e==4?r+7-12:r,v:J((e==0?100:88)*lvl)});
       if(acc)V[c].forEach((n,j)=>S.notes.piano.push({t:r4(b*9+pah),d:.6,p:n,v:J(74*lvl),o:j*.005}));}};
-  // the solo: fast Hijaz runs over the D drone, two bars a phrase
-  const solo=(S,b)=>{let i=sc.indexOf(74)+(b%3)-1,dir=b%2?-1:1,t=b%2?0:1;while(t<(b%2?8:8.5)){const p=sc[Math.max(0,Math.min(sc.length-1,i))];
-      S.notes.lead.push({t:r4(b*9+t),d:.22,p,v:J(t%1?78:94)});i+=dir;if(i>sc.indexOf(86)||i<sc.indexOf(62)||R()<.15)dir=-dir;t+=.5;}
-    const end=[74,78,74,81][b%4];S.notes.lead.push({t:r4(b*9+(b%2?8:8.5)),d:b%2?.9:.4,p:end,v:J(96)});};
+  // the solo: it starts in eighths and takes off into sixteenths, runs, arpeggios and sequences in Hijaz,
+  // leaning on the Eb-F# step, and ends each eight bars on a trill
+  const solo=(S,b)=>{const at=(t,p,d,v)=>S.notes.lead.push({t:r4(b*9+t),d,p,v:J(v,4)});const ix=p=>{let i=sc.indexOf(p);while(i<0){p--;i=sc.indexOf(p);}return i;};
+    const acc=t=>[0,2,4,6].includes(t)?104:t%1?82:92;
+    if(b==0){[[0,74],[1,75],[2,78],[3,79],[4,81],[5,82],[6,84],[7,86],[7.5,87],[8,86],[8.5,84]].forEach(([t,p])=>at(t,p,t%1?.22:.45,acc(t)));return;}
+    let i=ix([74,78,81,86,79,84,90,74][b%8]),dir=b%2?-1:1,t=0;const top=ix(91),bot=ix(62);
+    const shape=['run','arp','seq','run','turn','arp','seq','trill'][b%8];
+    while(t<9-1e-6){let p=sc[i];
+      if(shape=='trill'&&t>=4.5){p=(Math.round(t*4)%2)?sc[ix(86)+1]:86;at(t,p,.12,90);t+=.25;continue;}
+      at(t,p,.2,acc(t));
+      if(shape=='run')i+=dir;
+      else if(shape=='arp')i+=dir*2;
+      else if(shape=='seq'){const k=Math.round(t*4)%4;i+=k==3?-dir*2:dir;}
+      else if(shape=='turn'){const k=Math.round(t*4)%4;i+=[1,-1,-1,1][k]*dir+(k==3?dir:0);}
+      else i+=dir;
+      if(i>=top){i=top;dir=-1;} if(i<=bot){i=bot;dir=1;}
+      t+=.25;}};
   const secs=[];
   {const S=sec('Darbuka',2);drums(S,0,GR.perc,.9);drums(S,1,GR.a);oompah(S,1,0,.9);secs.push(S);}
   {const S=sec('The tune',16);for(let b=0;b<16;b++){drums(S,b,b==15?GR.fill:b%8==7?GR.b:GR.a);oompah(S,b,b);tune(S,b,b);}hit(S,0,'crash',90);hit(S,8*9,'crash',85);secs.push(S);}
@@ -396,12 +408,11 @@ function ode(){
   {const S=sec('Hey!',1);hit(S,0,'kick',100);hit(S,0,'crash',110);hit(S,0,'darb',100);hit(S,2,'snare',90);hit(S,2,'kick',90);
     S.notes.lead.push({t:0,d:.2,p:74,v:96},{t:.25,d:.2,p:75,v:88},{t:.5,d:1.2,p:74,v:100},{t:2,d:4,p:86,v:100});
     V.D.forEach(n=>S.notes.piano.push({t:2,d:4,p:n,v:92}));S.notes.bass.push({t:0,d:.8,p:38,v:100},{t:2,d:3,p:26,v:104});secs.push(S);}
-  return finish(secs,{bpm:340,num:9,den:8,group:[2,2,2,3],spb:2,swing:.5,rev:.22,drumVol:.6,feel:.45,fs:'straight',
+  return finish(secs,{bpm:340,num:9,den:8,group:[2,2,2,3],spb:2,swing:.5,rev:.22,drumVol:.6,feel:.25,fs:'straight',
     lanes:{piano:{inst:'gmaccord',vol:.6},bass:{inst:'dbpizz',vol:.2},lead:{inst:'clarinet',vol:.95}},
-    fx:{drums:{cmp:.45,rev:.15},bass:{flt:-.2},piano:{rev:.2},lead:{rev:.3,dly:.1,dt:.75,fb:.15}},
+    fx:{drums:{cmp:.45,rev:.15},bass:{flt:-.2},piano:{rev:.2},lead:{rev:.28,dly:.08,dt:.75,fb:.12,cmp:.4}},
     label:'Ode to Joy, 9/8 Balkan, public domain',worked:'oj98'});
 }
-
 
 const LIST = [{ id: 'mk78', tune: 'In the Hall of the Mountain King', by: 'Edvard Grieg, 1875', style: '7/8 funk', make: mountainKing,
   why: 'Arranged by hand: the drums start alone, the Rhodes creeps in, the bass takes Grieg\'s riff with octave pops and dead notes, a muted guitar doubles it two octaves up, then it climbs into F# on the ride, breaks down to bass and rim, and comes back full. 7/8 counted 2+2+3 at 240 eighths a minute.' },
@@ -416,6 +427,6 @@ const LIST = [{ id: 'mk78', tune: 'In the Hall of the Mountain King', by: 'Edvar
   { id: 'gs74', tune: 'Greensleeves', by: 'Traditional English tune, 1500s', style: '7/4 modal jazz', make: greensleeves,
   why: 'Arranged by hand: an archtop guitar plays the tune in octaves over ride cymbal, walking double bass and Rhodes comping, then the Rhodes takes a solo over a Dorian vamp. Two bars of the tune fill each 7/4 bar, counted 3+4, the second held a beat longer. 152 a minute, swung.' },
   { id: 'oj98', tune: 'Ode to Joy', by: 'Ludwig van Beethoven, 1824', style: '9/8 Balkan', make: ode,
-  why: 'Arranged by hand in D Hijaz, so every E of the tune becomes E flat: clarinet with quick turns and mordents over darbuka, frame drum and tambourine, an accordion oom-pah and double bass, fast clarinet runs in the middle, and a hey! to finish. 9/8 counted 2+2+2+3 at 340 eighths a minute.' }];
+  why: 'Arranged by hand in D Hijaz, so every E of the tune becomes E flat: the clarinet sings the tune legato over darbuka, frame drum and tambourine, an accordion oom-pah and double bass, then takes off into a sixteenth-note solo of runs, arpeggios and a trill, and a hey! to finish. 9/8 counted 2+2+2+3 at 340 eighths a minute.' }];
 window.cadenceWorked = { LIST, make: id => { const w = LIST.find(x => x.id == id); if (!w) return null; const S = w.make(); S.why = w.why; return { w, S }; } };
 })();
