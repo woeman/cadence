@@ -360,7 +360,11 @@ try {
   for (const [part, style, tabWant, ok, what] of [
     ['drums', 'funk', 'drums', s => s.drumVol === .85 && s.drumRows.every(k => /^st_/.test(k)) && s.lanes.bass.inst === 'ebassst' && s.lanes.piano.inst === 'wurli', 'Drums over funk: studio kit out front, electric bass and Wurlitzer behind'],
     ['gtr', 'soul', 'piano', s => s.lanes.piano.inst === 'hofner' && s.lanes.piano.vol === .95 && s.fx.piano.pan > 0 && s.lanes.bass.inst === 'ebass' && s.drumRows.every(k => /^rm_/.test(k)), 'Guitar over soul: hollowbody guitar out front, electric bass and room kit behind'],
-    ['lead', 'latin', 'lead', s => s.lanes.lead.inst === 'flute' && s.lanes.lead.vol === .95 && s.sec.some(x => x.notes.lead.some(n => n.lg === 1)), 'Melody over Latin: a slurred flute tune out front'],
+    // the tune is random, so it can happen to have no two notes close enough to slur; check that every pair that can be slurred is
+    ['lead', 'latin', 'lead', s => s.lanes.lead.inst === 'flute' && s.lanes.lead.vol === .95 && s.sec.some(x => x.notes.lead.length) && s.sec.every(x => {
+      const a = x.notes.lead.slice().sort((p, q) => p.t - q.t || q.p - p.p).filter((n, i, A) => !i || Math.abs(n.t - A[i - 1].t) > 1e-6);
+      return a.every((n, i) => { const m = a[i + 1]; if (!m) return true; const gap = m.t - (n.t + n.d), step = Math.abs(m.p - n.p);
+        return !(gap <= Math.max(.26, (m.t - n.t) * .3) && step >= 1 && step <= 7 && m.t - n.t <= 2) || m.lg === 1; }); }), 'Melody over Latin: a flute tune out front, slurred wherever its notes run into each other'],
   ]) {
     await page.click('#homeBtn');
     await page.click('#home [data-go="groove"]');
