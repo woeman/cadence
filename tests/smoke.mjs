@@ -709,14 +709,21 @@ try {
   const rl = await page.evaluate(() => { const R = window.cadenceRemix, bad = [];
     for (const t of R.TUNES) { if (t.styles.length < 3) bad.push(t.id + ' has under 3 styles');
       R.parseMel(t.mel, 0).forEach((b, i) => { const s = b.reduce((a, e) => a + e.d, 0); if (Math.abs(s - R.barLen(t)) > 1e-3) bad.push(t.id + ' bar ' + (i + 1) + ' is ' + s + ' beats'); }); }
-    return { tunes: R.TUNES.length, cards: document.querySelectorAll('#remix .rmx-tune').length, chips: document.querySelectorAll('#remix [data-t]').length, odd: [...document.querySelectorAll('#remix .rmx-odd')].every(r => r.querySelectorAll('[data-s]').length == 3), bad }; });
+    return { tunes: R.TUNES.length, cards: document.querySelectorAll('#remix .rmx-tune:not(.rmx-work .rmx-tune)').length, chips: document.querySelectorAll('#remix [data-t]').length, odd: [...document.querySelectorAll('#remix .rmx-odd')].every(r => r.querySelectorAll('[data-s]').length == 3), bad }; });
   check(rl.tunes === 18 && rl.cards === 18 && rl.chips >= 108 && rl.odd && !rl.bad.length, `the remix maker lists 18 tunes with three styles each plus 5/4, 7/8 and 9/8, and every bar adds up` + (rl.bad.length ? ': ' + rl.bad.join('; ') : ''));
   await page.click('#remix [data-mood="dark"]');
   await page.click('#remix [data-genre="dnb"]');
-  const rf = await page.$$eval('#remix .rmx-tune h3', h => h.map(x => x.textContent));
+  const rf = await page.$$eval('#remix .rmx-tune:not(.rmx-work .rmx-tune) h3', h => h.map(x => x.textContent));
   check(rf.length > 0 && rf.length < 18 && rf.includes('In the Hall of the Mountain King') && !rf.includes('Ode to Joy'), 'mood and style filters cut the list down');
   await page.click('#remix [data-mood="all"]');
   await page.click('#remix [data-genre="all"]');
+  check(await page.isVisible('#remix [data-w="mk78"]'), 'the remix maker shows the hand-arranged worked versions');
+  await page.click('#remix [data-w="mk78"]');
+  await page.waitForSelector('#studio', { state: 'visible' });
+  await page.waitForTimeout(400);
+  { const wk = await saved(); check(wk.num === 7 && wk.den === 8 && wk.sec.length === 7 && wk.songPlay && wk.lanes.bass.inst === 'ebass' && wk.sec[1].notes.bass.length > 40 && wk.sec[0].notes.bass.length === 0, 'a worked version opens as a whole 7/8 song, drums alone first and the riff on bass'); }
+  await page.click('#homeBtn'); await page.waitForSelector('#home', { state: 'visible' });
+  await page.click('#home [data-go="remix"]');
   for (const w of [360, 390]) { await page.setViewportSize({ width: w, height: 800 });
     const rfit = await page.evaluate(() => [...document.querySelectorAll('#remix .rmx-tune, #remix .rmx-sty .chip, #remix .tools button')].every(b => { const r = b.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth + 1 && b.scrollWidth <= b.clientWidth + 1; }) && document.documentElement.scrollWidth <= innerWidth);
     check(rfit, `the remix maker fits a ${w} px phone with nothing cut off`); }
