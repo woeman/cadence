@@ -9,6 +9,7 @@
 window.CadenceSoundLib=(()=>{
 const SETS={
  grand:[[23,27,31,35,38,41,45,48,52,55,58,62,65,69,72,76,79,82,85,88,91,94,97,100],{23:11,27:5,31:13,35:11,38:17,41:4,45:12,48:12,52:15,55:11,58:10,62:9,65:11,69:12,72:6,76:8,79:10,82:9,85:8,88:16,91:11,94:11,97:12,100:11}],
+ salpp:[[21,108,3],{}],salmp:[[21,108,3],{}],salmf:[[21,108,3],{}],salff:[[21,108,3],{}],
  upright:[[24,31,36,43,48,55,60,67,72,79,84,91,96],{24:3,31:6,36:-4,43:3,55:5,67:8,72:4,79:3,96:3}],
  rhodes:[[29,35,40,45,50,55,59,62,65,71,76,81,86,91,96],{29:6,40:9,45:3,50:6,59:3,62:5,71:4,76:5,81:5,86:4,91:6,96:5}],
  rhodes2:[[29,35,40,45,50,55,59,62,65,71,76,81,86,91,96],{29:5,35:4,40:4,55:4,62:5,71:3,76:4,81:4,86:4,91:6,96:5}],
@@ -197,6 +198,8 @@ const I={
  grandsoft:{n:'Concert grand, warm',f:'piano',d:'The concert grand with the top rolled off',s:'grand',g:0.96,r:.35,v:.32,fx:{lp:2200}},
  octpiano:{n:'Octave piano',f:'piano',d:'Grand with an octave above doubled in',s:'grand',g:0.93,r:.35,v:.3,fx:{lay:[[12,0,.45]]}},
  stagegrand:{n:'Stage grand',f:'piano',d:'Electric grand, slightly chorused, for band mixes',s:'grand',g:0.75,r:.3,v:.25,fx:{lay:[[0,8,.6]],lp:6000,hp:120}},
+ salgrand:{n:'Salamander grand',f:'piano',d:'Yamaha C5 grand in stereo, four touch layers: soft notes are darker, hard ones ring',s:'salmf',vl:[['salpp',0],['salmp',48],['salmf',72],['salff',100]],g:.9,r:.5,v:.3},
+ salwarm:{n:'Salamander grand, hushed',f:'piano',d:'The Salamander grand with the lid down, for quiet late-night playing',s:'salmf',vl:[['salpp',0],['salmp',48],['salmf',72],['salff',100]],g:1.25,r:.6,v:.35,fx:{lp:3200}},
  upright:{n:'Upright piano',f:'piano',d:'Yamaha upright, homely and woody',s:'upright',g:1.07,r:.3,v:.25},
  felt:{n:'Felt piano',f:'piano',d:'Muted upright, soft and close, good for lo-fi',s:'upright',g:1.05,r:.25,v:.35,fx:{lp:1100}},
  harpsi:{n:'Harpsichord',f:'piano',d:'Flemish harpsichord, plucked strings',s:'harpsi',g:1.05,r:.25,v:.3},

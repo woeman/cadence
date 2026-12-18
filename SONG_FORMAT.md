@@ -307,7 +307,7 @@ For anything longer than a loop, use sections.
 
 <!-- sound lists: written by tools/song-format.mjs, do not edit by hand -->
 
-### Instruments (242)
+### Instruments (244)
 
 Use the id in backticks as a track's "inst". Any instrument can go on any of the three tracks.
 
@@ -318,6 +318,8 @@ Use the id in backticks as a track's "inst". Any instrument can go on any of the
 - `grandsoft` Concert grand, warm: The concert grand with the top rolled off
 - `octpiano` Octave piano: Grand with an octave above doubled in
 - `stagegrand` Stage grand: Electric grand, slightly chorused, for band mixes
+- `salgrand` Salamander grand: Yamaha C5 grand in stereo, four touch layers: soft notes are darker, hard ones ring
+- `salwarm` Salamander grand, hushed: The Salamander grand with the lid down, for quiet late-night playing
 - `upright` Upright piano: Yamaha upright, homely and woody
 - `felt` Felt piano: Muted upright, soft and close, good for lo-fi
 - `harpsi` Harpsichord: Flemish harpsichord, plucked strings
