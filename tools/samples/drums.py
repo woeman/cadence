@@ -30,6 +30,8 @@ KITS = {
     'lf': {'lofi': 1.0},
 }
 PAN = {'snaremic': 0.06}
+# how much wider than recorded each stereo mic is spread (the overheads are a little narrow; the room is wide already)
+WIDTH = {'oh': 1.25, 'room': 1.0, 'mid': 1.0}
 
 def takes(mic, folder, art):
     """Return the takes as [[take, ...] per recorded layer] for one mic, soft to hard."""
@@ -67,7 +69,7 @@ def mixed(kit, folder, art, sel):
             d = d if kit == 'lf' else np.concatenate([d * np.cos(th), d * np.sin(th)], axis=1)
         else:
             m, s = d.mean(1, keepdims=True), (d[:, :1] - d[:, 1:]) / 2
-            s = s * 1.5
+            s = s * WIDTH.get(mic, 1.0)
             d = np.concatenate([m + s, m - s], axis=1)
         d = d * g
         if out is None:
