@@ -572,10 +572,10 @@ function lfo(v,rate,depth,param,when){const o=v.add(ctx.createOscillator()),g=ct
 function trem(v,T,when){if(T[2]&&ctx.createStereoPanner){const p=ctx.createStereoPanner();lfo(v,T[0],T[1]*.8,p.pan,when);return[p,p]}
  const g=ctx.createGain();g.gain.value=1-T[1]/2;lfo(v,T[0],T[1]/2,g.gain,when);return[g,g]}
 function outTo(node,dest,send){node.connect(dest);if(send){const sg=ctx.createGain();sg.gain.value=send;node.connect(sg);sg.connect(vsend)}}
-function startVoice(id,p,when,v,dest){const vg=Math.pow(v/100,1.4);
+function startVoice(id,p,when,v,dest,lg){const vg=Math.pow(v/100,1.4);
  if(USER[id])return userVoice(USER[id],p,when,vg,dest);
  const I=INST[id]||INST.piano;if(I.s&&!WANT[I.s]){WANT[I.s]=1;ensure(instFiles(INST[id]?id:'piano'))}
- return I.y?synVoice(I,p,when,vg,dest):sampVoice(I,p,when,vg,dest)}
+ return I.y?synVoice(I,p,when,vg,dest):sampVoice(I,p,when,vg,dest,lg)}
 const WANT={}; // a sound played before it was picked starts loading, so the next notes have it
 function userVoice(u,p,when,vg,dest){const v=V(when),s=v.add(ctx.createBufferSource()),g=ctx.createGain();s.buffer=u.buf;
  g.gain.setValueAtTime(vg*.9,when);s.connect(g);outTo(g,dest,.2);
@@ -583,7 +583,8 @@ function userVoice(u,p,when,vg,dest){const v=V(when),s=v.add(ctx.createBufferSou
  if(u.cuts&&u.cuts.length){const n=u.cuts.length,[a,b]=u.cuts[((p-u.root)%n+n)%n];s.start(when,a);g.gain.setTargetAtTime(0,when+Math.max(.005,b-a-.012),.004);s.stop(when+b-a+.05)}
  else{s.playbackRate.value=Math.pow(2,(p-u.root)/12);s.start(when,OFF.get(u.buf)||0)}
  return t=>{t=Math.max(t??ctx.currentTime,when);g.gain.cancelScheduledValues(t);g.gain.setTargetAtTime(0,t,.08/3);v.end(t+.3)}}
-function sampVoice(I,p,when,vg,dest){const fx=I.fx||{},R=notes(I.s),C=SETS[I.s][1],v=V(when),rel=I.r||.2;
+// lg: a slurred note. It skips the sample's attack and fades in, so a wind or string line sounds joined up
+function sampVoice(I,p,when,vg,dest,lg){const fx=I.fx||{},R=notes(I.s),C=SETS[I.s][1],v=V(when),rel=I.r||.2;
  const pick=q=>{let r=R[0];for(const x of R)if(Math.abs(x-q)<Math.abs(r-q))r=x;return r};
  const inp=ctx.createGain(),g=ctx.createGain();let at=inp;
  if(fx.dr){const w=drive(fx.dr);at.connect(w);at=w}
@@ -591,12 +592,12 @@ function sampVoice(I,p,when,vg,dest){const fx=I.fx||{},R=notes(I.s),C=SETS[I.s][
  if(fx.hp){const f=ctx.createBiquadFilter();f.type='highpass';f.frequency.value=fx.hp;at.connect(f);at=f}
  at.connect(g);let out=g;if(fx.tr){const[a,b]=trem(v,fx.tr,when);g.connect(a);out=b}
  const peak=vg*(I.g||1)/(fx.dr?Math.min(2.5,1+fx.dr*.25):1);
- if(fx.at){g.gain.setValueAtTime(0,when);g.gain.linearRampToValueAtTime(peak,when+fx.at)}else g.gain.setValueAtTime(peak,when);
+ const fin_=lg?.03:fx.at;if(fin_){g.gain.setValueAtTime(0,when);g.gain.linearRampToValueAtTime(peak,when+fin_)}else g.gain.setValueAtTime(peak,when);
  let longest=0;
  for(const[semi,cents,lv] of [[0,0,1]].concat(fx.lay||[])){const q=p+semi,root=pick(q),buf=BUF[surl(I.s,root)];if(!buf)continue;
   const s=v.add(ctx.createBufferSource()),sg=ctx.createGain(),rate=Math.pow(2,(q-root)/12+(cents-(C[root]||0))/1200);s.buffer=buf;s.playbackRate.value=rate;
   sg.gain.value=lv;s.connect(sg);sg.connect(inp);if(fx.vib)lfo(v,fx.vib[0],rate*(Math.pow(2,fx.vib[1]/1200)-1),s.playbackRate,when);
-  s.start(when,OFF.get(buf)||0);longest=Math.max(longest,buf.duration/rate)}
+  s.start(when,(OFF.get(buf)||0)+(lg?Math.min(.08,buf.duration*.1):0));longest=Math.max(longest,buf.duration/rate)}
  if(!longest)return null;
  outTo(out,dest,I.v);v.end(when+longest+.1);
  return t=>{t=Math.max(t??ctx.currentTime,when+(fx.at||0)+.003);g.gain.cancelScheduledValues(t);g.gain.setTargetAtTime(0,t,rel/3);v.end(t+rel*3+.05)}}
@@ -631,7 +632,7 @@ function synVoice(I,p,when,vg,dest){const Y=I.y,f=440*Math.pow(2,(p-69)/12),E=Y.
  if(Y.click){const s=v.add(ctx.createBufferSource()),h=ctx.createBiquadFilter(),g=ctx.createGain();s.buffer=noise();h.type='highpass';h.frequency.value=1500;g.gain.setValueAtTime(Y.click*vg,when);g.gain.setTargetAtTime(0,when,.004);s.connect(h);h.connect(g);g.connect(post);s.start(when,Math.random());s.stop(when+.05)}
  const rel=E[3];
  return t=>{t=Math.max(t??ctx.currentTime,when+E[0]+.003);amp.gain.cancelScheduledValues(t);amp.gain.setTargetAtTime(0,t,rel/3);v.end(t+rel*4+.05)}}
-function playNote(inst,p,when,dur,v,dest){const st=startVoice(inst,p,when,v,dest);if(st)st(when+dur)}
+function playNote(inst,p,when,dur,v,dest,lg){const st=startVoice(inst,p,when,v,dest,lg);if(st)st(when+dur)}
 function playDrum(k,when,v){const vg=Math.pow(v/100,1.2);
  if(k=='k808'){kick808(when,vg);return}
  if(USER[k]){voice(USER[k].buf,when,1,vg*.9,null,bus.drums,0,.15);return}
@@ -721,7 +722,7 @@ function tick(){if(!playing)return;const end=Math.min(ctx.currentTime+.15,playUn
    let w=base+(e.nw?e.t:warp(e.t))*sb,v=e.f=='n'?e.n.v:e.f=='d'?e.h.v:0;
    if(fa&&e.f!='c'){if(w<cursor-.25||w>=end+.25)continue;const h=hum(F,fa,e.r,e.t,e.o,e.rk,i,k,sb,v);w=Math.min(Math.max(w+h[0],base),base+L-1e-4);v=h[1]}
    if(w>=cursor&&w<end){
-   if(e.f=='n'){const d=(warp(e.t+e.n.d)-warp(e.t))*sb*.98;playNote(S.lanes[e.k].inst,e.n.p,w,d,v,bus[e.k])}
+   if(e.f=='n'){const d=(warp(e.t+e.n.d)-warp(e.t))*sb*.98;playNote(S.lanes[e.k].inst,e.n.p,w,d,v,bus[e.k],e.n.lg)}
    else if(e.f=='d'){playDrum(e.h.k,w,v);if(e.r=='kick')duck(w)}else clickAt(w,e.acc)}}k++}
  autoRun();
  cursor=end;if(ctx.currentTime>=t0){const p=pos();if(p<lastP){passes++;ST.loops++}lastP=p}if(Date.now()-lastCk>1000){lastCk=Date.now();checkAwards()}}
@@ -1564,7 +1565,7 @@ function songify(s){const top={id:'A',name:'',bars:s.bars,notes:{},hits:s.hits};
  s.songPlay=!!s.songPlay;return s}
 // pattern from outside: check its sections the same way clean() checks the top-level pattern
 // a note's own lean off the grid, kept small
-function lean(o,x){if(fin(x.o)&&x.o)o.o=Math.round(clamp(x.o,-.12,.12,0)*1000)/1000;if(fin(x.c)&&x.c<1)o.c=Math.round(clamp(x.c,.05,1,1)*100)/100;return o}
+function lean(o,x){if(x.lg===1)o.lg=1;if(fin(x.o)&&x.o)o.o=Math.round(clamp(x.o,-.12,.12,0)*1000)/1000;if(fin(x.c)&&x.c<1)o.c=Math.round(clamp(x.c,.05,1,1)*100)/100;return o}
 function songClean(o,n){
  const notes=a=>(Array.isArray(a)?a:[]).filter(x=>x&&fin(x.t)&&fin(x.d)&&fin(x.p)&&x.t>=0&&x.d>0).map(x=>lean({t:x.t,d:x.d,p:Math.round(clamp(x.p,0,127,60)),v:Math.round(clamp(x.v,1,127,85))},x));
  if(Array.isArray(n.sec)){o.sec=n.sec.slice(0,8).filter(x=>x&&typeof x=='object').map(x=>{const nt={};for(const k in LANES)nt[k]=notes(x.notes&&x.notes[k]);
