@@ -729,6 +729,14 @@ try {
       const ok = await Promise.all(['salpp', 'salmp', 'salmf', 'salff'].map(s => fetch('s/' + s + '/60.mp3').then(r => r.ok)));
       return [fail, ...ok, window.cadenceCore.instName('salgrand')]; });
     check(vl[0] === 0 && vl.slice(1, 5).every(Boolean) && vl[5] === 'Salamander grand', `the Salamander grand loads all four touch layers (${vl})`); }
+  { const dp = await page.evaluate(async () => { const C = window.cadenceCore, kit = ['st_kick', 'st_snare', 'st_chh', 'rm_snare', 'lf_snare'];
+      const fail = await C.load(['rhodes', 'rhodessoft', 'rhodesbark', 'dbpizz', 'ebass', 'ebassst', 'gtrmute', 'strings', 'harp', 'vibsoft'], kit);
+      const soft = C.noteBuf('rhodes', 62, 30), hard = C.noteBuf('rhodes', 62, 120);
+      const takes = new Set([1, 2, 3, 4, 5, 6].map(() => C.drumBuf('st_snare', 100))), ghost = C.drumBuf('st_snare', 30), acc = C.drumBuf('st_snare', 127);
+      return { fail, files: C.instFiles('rhodes').length, rhodesSt: soft && soft.numberOfChannels, layers: soft !== hard, snareSt: ghost && ghost.numberOfChannels,
+        takes: takes.size, dyn: ghost !== acc && !takes.has(ghost), pizz: new Set([1, 2, 3].map(() => C.noteBuf('dbpizz', 45, 90))).size, shared: C.instFiles('rhodessoft').every(u => u.startsWith('s/rhodes/')) }; });
+    check(dp.fail === 0 && dp.files === 75 && dp.rhodesSt === 2 && dp.layers && dp.snareSt === 2 && dp.takes === 3 && dp.dyn && dp.pizz === 3 && dp.shared,
+      `deep-sampled sounds: stereo Rhodes in five touch layers, stereo kit with ghost and accent layers, a new take on every repeat (${JSON.stringify(dp)})`); }
   { const lg = await page.evaluate(async () => { const S = window.cadenceWorked.make('oj98').S; await window.cadenceCore.openBeat(S, 'lead'); await new Promise(r => setTimeout(r, 600));
       const k = JSON.parse(localStorage.getItem('cadence.v1') || '{}'); return k.sec ? k.sec[1].notes.lead.filter(n => n.lg === 1).length : -1; });
     check(lg > 40, `slurred clarinet notes keep their slur when the song is saved (${lg})`); }
