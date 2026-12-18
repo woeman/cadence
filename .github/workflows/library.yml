@@ -1,0 +1,83 @@
+# Deploys the song library (library/) to Cloudflare, and writes its address into library.json so the app shows it.
+# Needs these repository secrets (Settings > Secrets and variables > Actions):
+#   CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID  (from a free Cloudflare account)
+#   LIBRARY_SHARE_CODE  (optional: the code friends need to share; leave it out for a fully open library)
+#   LIBRARY_ADMIN_KEY   (the key for hiding and deleting songs in the app's Library > Run the library)
+# Until the Cloudflare secrets are added, this does nothing.
+name: Deploy song library
+on:
+  push:
+    branches: [main]
+    paths: ['library/**', 'sounds.js', 'songfile.js', '.github/workflows/library.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+concurrency:
+  group: library
+  cancel-in-progress: false
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - name: Check Cloudflare is set up
+        id: ready
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "::notice::Add the CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID secrets to deploy the song library."
+            echo "go=no" >> "$GITHUB_OUTPUT"
+          else echo "go=yes" >> "$GITHUB_OUTPUT"; fi
+      - uses: actions/checkout@v4
+        if: steps.ready.outputs.go == 'yes'
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        if: steps.ready.outputs.go == 'yes'
+        with:
+          node-version: 22
+      - name: Test the library logic
+        if: steps.ready.outputs.go == 'yes'
+        run: node tests/library.mjs
+      - name: Make the database (first time only) and its tables
+        if: steps.ready.outputs.go == 'yes'
+        working-directory: library
+        run: |
+          W="npx --yes wrangler@4"
+          id=$($W d1 list --json | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const a=JSON.parse(s);const d=a.find(x=>x.name=="cadence-library");console.log(d?d.uuid:"")})')
+          if [ -z "$id" ]; then
+            $W d1 create cadence-library
+            id=$($W d1 list --json | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const a=JSON.parse(s);console.log(a.find(x=>x.name=="cadence-library").uuid)})')
+          fi
+          sed -i "s/DATABASE_ID/$id/" wrangler.toml
+          $W d1 execute cadence-library --remote --file schema.sql
+      - name: Deploy
+        id: deploy
+        if: steps.ready.outputs.go == 'yes'
+        working-directory: library
+        env:
+          SHARE_CODE: ${{ secrets.LIBRARY_SHARE_CODE }}
+          ADMIN_KEY: ${{ secrets.LIBRARY_ADMIN_KEY }}
+        run: |
+          W="npx --yes wrangler@4"
+          $W deploy | tee deploy.log
+          if [ -n "$ADMIN_KEY" ]; then printf '%s' "$ADMIN_KEY" | $W secret put ADMIN_KEY; fi
+          if [ -n "$SHARE_CODE" ]; then printf '%s' "$SHARE_CODE" | $W secret put SHARE_CODE; else $W secret delete SHARE_CODE --force 2>/dev/null || true; fi
+          url=$(grep -oE 'https://cadence-library\.[a-z0-9-]+\.workers\.dev' deploy.log | head -1)
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+          if [ -n "$url" ]; then sleep 5; curl -fsS "$url/songs" > /dev/null && echo "The library answers at $url" || echo "::warning::Deployed, but $url didn't answer yet."; else echo "::warning::Couldn't find the library's address in wrangler's output. If this is a new Cloudflare account, open Workers & Pages in the dashboard once to pick a workers.dev subdomain, then run this again."; fi
+      - name: Point the app at it
+        if: steps.ready.outputs.go == 'yes' && steps.deploy.outputs.url != ''
+        run: |
+          printf '{"url": "%s"}\n' "${{ steps.deploy.outputs.url }}" > library.json
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add library.json
+          if git diff --cached --quiet; then echo "library.json already points there."; exit 0; fi
+          git commit -m "Song library: live at ${{ steps.deploy.outputs.url }}"
+          for i in 1 2 3; do git pull --rebase origin main && git push origin HEAD:main && break; sleep 5; done
+          gh api -X POST "repos/${{ github.repository }}/pages/builds" || true
+        env:
+          GH_TOKEN: ${{ github.token }}

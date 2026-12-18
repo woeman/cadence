@@ -1,0 +1,13 @@
+# Cadence song library. Deployed by .github/workflows/library.yml, which fills in database_id.
+name = "cadence-library"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+[[d1_databases]]
+binding = "DB"
+database_name = "cadence-library"
+database_id = "DATABASE_ID"
+
+[triggers]
+crons = ["7 0 * * *"]
