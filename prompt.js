@@ -30,6 +30,7 @@ function save() { try { localStorage.setItem(KEY, JSON.stringify(C)); } catch (e
 const name = (arr, id) => (arr.find(x => x[0] == id) || [, id])[1];
 const listJoin = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1];
 const HUMAN = 'Make it feel played by people: vary how hard notes are played, lean some notes a little early or late with "o", add ghost notes, and put fills at the ends of sections. Keep it brisk and snappy, never dead on the grid or ballad-slow unless I asked for slow.';
+const MAKEIT = 'After the song, add a short "Make it yours" list: 4 specific ways I could personalise this song next, each one line I could send you as my next message (for example a different meter, swapping a sound, a part left sparse for me to play, a story or place for it to be about), and say in a few words what each would change.';
 const NUDGE = { chatgpt: 'Put the song in your reply as a code block, not in a canvas or a file.', claude: 'Put the song in your reply as a code block, not in an artifact.', gemini: 'Put the song in your reply as a code block, and don\'t shorten it.', grok: 'Put the song in your reply as a code block.', other: '' };
 
 // the idea, in words, from the choices
@@ -77,7 +78,8 @@ function text(c, guideText, song) {
         `   - Make a new branch from main named grok/songs-<name>, where <name> is the song's name in lower case with dashes`,
         `   - On that branch, create exactly one file: songs/ai/<name>.json containing only the JSON (no comments, no code fences, no other text)`,
         `   - Commit and push. Don't change any other file and don't open a pull request.`,
-        `4. Reply with the branch name, the file path, and two lines on the song (meter, tempo, instruments).`, '',
+        `4. Reply with the branch name, the file path, and two lines on the song (meter, tempo, instruments).`,
+        `5. ${MAKEIT}`, '',
         `If you can't push to GitHub, say so plainly in one line, then reply with the whole song as one JSON code block and nothing else.`);
     }
     return out.join('\n');
@@ -90,11 +92,26 @@ function text(c, guideText, song) {
       `Keep everything I didn't ask you to change exactly as it is, and keep the same "title". Set "by" to your name and add "basedOn": "${song.file}".`);
   } else {
     out.push(`Using the Cadence song format, write me an original song.`, '', `My idea: ${idea(c)}`, '', HUMAN,
-      'Fill in "title", "by" (your name) and a short "why" about your musical choices.');
+      'Fill in "title", "by" (your name) and a short "why" about your musical choices.', '', MAKEIT);
   }
   out.push('', 'Reply with the whole song as one JSON object in a ```json code block, with nothing but the JSON inside the block. Use only instrument and drum ids from the lists, and make every note fit inside its section.');
   if (NUDGE[c.ai]) out.push(NUDGE[c.ai]);
   return out.join('\n');
+}
+
+// "Make it yours": what the AI can do with a little more from you, each with an Add button that puts it in Anything else
+const STYLE_TIP = { 'Jazz-funk': 'tight clav stabs and a bass line that never sits still', 'Neo-soul': 'lazy, behind-the-beat drums and rich extended chords', 'Drum and bass': 'a rolling break with a deep sub under it', 'Afrobeat': 'interlocking guitar and percussion parts', 'Bossa nova': 'soft nylon guitar and brushed drums', 'Hip-hop': 'a dusty loop with a heavy, swung beat', 'Trip-hop': 'slow, heavy drums and a haunted melody', House: 'a four-on-the-floor kick and chord stabs', 'Balkan brass': 'fast odd-meter dance rhythms and wild horn lines', Flamenco: 'the 12-beat compás with clapping and nylon guitar', 'Prog rock': 'meter changes and a big unison riff', 'Lo-fi': 'warm, wobbly keys and a laid-back beat', Ambient: 'slow pads that drift and change', Baroque: 'counterpoint, with two lines answering each other' };
+const PLAYS = { rhodes: 'Rhodes', grand: 'piano', funkclav: 'clav', jazzorg: 'organ', ebass: 'bass', bass: 'bass', moogbass: 'bass', reese: 'bass', funkgtr: 'guitar', nylon: 'guitar', vibes: 'vibes', marimba: 'marimba', strings: 'strings', harp: 'harp', flute: 'flute', trumpet: 'trumpet', tenor: 'sax', monolead: 'lead', warmpad: 'pad' };
+function tips(c) {
+  const [n] = c.meter.split('/'), t = [];
+  t.push({ h: 'Give it a story', w: `A place, a person or a memory gives the AI something to write about, and it shapes the melody and the mood.`, add: 'Make it about the last train home after a long night out.' });
+  t.push({ h: 'Leave a part for you', w: `The AI can keep one part sparse, so you can play it yourself on the live keys.`, add: `Keep the ${PLAYS[c.sounds.find(x => PLAYS[x] == 'bass') || c.sounds[0]] || 'bass'} part simple and sparse, so I can play it myself.` });
+  if (['5', '7', '9', '11', '13', '15'].includes(n)) t.push({ h: `Shape the ${c.meter} groove`, w: `An odd meter can be split in different ways, and each feels different. Telling the AI how to count it changes the whole groove.`, add: n == '7' ? 'Count the 7 as 3+2+2 in the verse and 2+2+3 in the chorus.' : n == '5' ? 'Count the 5 as 3+2, and switch to 2+3 for the last section.' : `Group the ${n} beats so the bar feels like it rolls forward, and change the grouping once for a surprise.` });
+  else t.push({ h: 'Try a twist in time', w: `Even a 4/4 song can have a moment in an odd meter, which makes people sit up.`, add: 'Put a short section in 7/8 before the last chorus.' });
+  t.push({ h: `Make the ${c.style.toLowerCase()} sound yours`, w: `Name what you love about the style, and the AI leans into it: here, ${STYLE_TIP[c.style] || 'the sounds that define it'}.`, add: `Lean into ${STYLE_TIP[c.style] || 'what makes the style special'}.` });
+  t.push({ h: 'Ask for a moment', w: `One big moment, like a drop, a key change or everything stopping, makes a song memorable.`, add: 'Have every part stop for one beat before the last section, then come back in together.' });
+  t.push({ h: 'Say who it\'s for', w: `Telling the AI who will hear it, and what they like, changes its choices.`, add: 'It\'s for my friend\'s birthday, and she loves Herbie Hancock.' });
+  return t;
 }
 
 function random(c) {
@@ -138,6 +155,11 @@ function preview() {
     ? 'Grok needs its GitHub connector, with permission to write to woeman/cadence. Its song shows up in AI songs a few minutes after it saves.'
     : `Copying adds Cadence's whole song guide in front of this${guide ? ' (about ' + Math.round(guide.length / 1000) + ' KB)' : ''}, so the AI knows every sound it can use. Then paste the AI's reply into Song from an AI.`;
   $('#pbBack').hidden = C.ai == 'grokgh';
+  const tb = $('#pbTips');
+  if (tb) { const T = C.song ? [] : tips(C);
+    tb.innerHTML = T.length ? `<h3 class="step">Make it yours</h3><p class="hint">AIs do their best work when you tell them what matters to you. Tap Add to put an idea in Anything else, then change the words to make it yours. The AI will also suggest more ways to personalise it when it replies.</p>`
+      + T.map((x, i) => `<div class="pbtip"><div><b>${esc(x.h)}</b><small>${esc(x.w)}</small><em>"${esc(x.add)}"</em></div><button class="chip" data-tip="${i}">Add</button></div>`).join('') : '';
+    for (const b of tb.querySelectorAll('[data-tip]')) b.onclick = () => { const a = T[+b.dataset.tip].add; if (!C.more.includes(a)) C.more = (C.more.trim() + ' ' + a).trim(); save(); render(); const m = $('#pbMore'); if (m) { m.focus(); m.scrollIntoView({ block: 'center' }); } }; }
 }
 async function loadSong() {
   current = null; if (!C.song) return;
@@ -174,6 +196,6 @@ function init() {
   $('#pbDice').onclick = () => { random(C); C.song = ''; current = null; save(); render(); };
   $('#pbCopy').onclick = copy;
 }
-window.cadencePrompt = { text, idea, show, DEF, random, ids: () => SOUNDS.map(x => x[0]), kits: () => KITS };
+window.cadencePrompt = { text, idea, tips, show, DEF, random, ids: () => SOUNDS.map(x => x[0]), kits: () => KITS };
 if (document.readyState == 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();

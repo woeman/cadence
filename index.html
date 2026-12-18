@@ -210,6 +210,7 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none}
 .row2:active{border-color:var(--emb)}
 #aiShelf .hint{margin:0}.aivers{display:flex;flex-wrap:wrap;gap:6px;margin:-2px 0 4px 46px}.aivers .chip{min-height:36px}.aivers .chip.bad{opacity:.6}#aiShelf .row2.bad{border-style:dashed;opacity:.85}#aiShelf .row2.bad small{color:#e8a08c}
 .pbrow{margin:10px 0}.pbl{display:block;font-weight:700;font-size:14px;letter-spacing:.06em;text-transform:uppercase;color:var(--emb);margin-bottom:4px}.pbl small{text-transform:none;letter-spacing:0;color:var(--ash);font-weight:500}
+.pbtip{display:flex;gap:10px;align-items:center;justify-content:space-between;border:1.5px solid rgba(245,219,174,.25);border-radius:8px;padding:8px 10px;margin:6px 0}.pbtip b{display:block}.pbtip small{display:block;color:var(--ash);font-size:14px;margin:2px 0}.pbtip em{display:block;font-size:14px;color:var(--fl)}.pbtip .chip{flex:none}
 .pbch{display:flex;flex-wrap:wrap;gap:6px}.pbch .chip{min-height:40px}.pbrow select{width:100%;min-height:44px}
 .pbout{white-space:pre-wrap;word-break:break-word;max-height:260px;overflow:auto;border:1.5px dashed rgba(245,219,174,.35);border-radius:6px;padding:8px;background:#022f2d;color:var(--bone);font:12px/1.45 ui-monospace,monospace;margin:4px 0}
 .row2.wide{grid-column:1/-1}.row2 small{display:block;font-weight:500;font-size:14px;color:var(--ash);margin-top:2px}
@@ -269,6 +270,7 @@ details.fine{margin:6px 0}details.fine summary{min-height:44px;display:flex;alig
  <div class="more">
   <button class="row2" data-go="newbeat"><i class="gl" aria-hidden="true">+</i>New beat</button>
   <button class="row2" data-go="songs"><img src="art/batch-4/icon-history.png" alt="" width="28" height="28">Saved songs</button>
+  <button class="row2 wide" data-go="library" id="libBtn" hidden><i class="gl" aria-hidden="true">♫</i><span>Library<small>Songs friends made with AI and shared</small></span></button>
   <button class="row2 wide" data-go="aisongs"><i class="gl" aria-hidden="true">▶</i><span>AI songs<small id="aiCount">Songs Grok and other AIs wrote for you</small></span></button>
  </div>
  <h2 class="hgrp">Make one for me</h2>
@@ -352,6 +354,14 @@ details.fine{margin:6px 0}details.fine summary{min-height:44px;display:flex;alig
 <!-- filled in by lessons.js -->
 <section id="tribute" class="label panel" hidden></section>
 <section id="remix" class="label panel" hidden></section>
+<section id="library" class="label panel" hidden>
+ <h2>Library</h2><p class="hint">Songs that friends made with AIs and shared, newest first. Tap one to play it. To add yours, check a song in Song from an AI and tap Share to the library.</p>
+ <div class="more one" id="libList"><p class="hint">Looking for songs…</p></div>
+ <div class="msg" id="libMsg" role="status"></div>
+ <div class="tools"><button class="btn" id="libMore" hidden>Older songs</button><button class="btn mus" data-go="aisong">Song from an AI</button><button class="btn" data-go="home">Back</button></div>
+ <details class="fine" id="libAdmBox"><summary>Run the library</summary><p class="hint">For whoever runs the library: paste the admin key to see reported and hidden songs, and hide or delete any song. The key stays on this device.</p>
+ <div class="row"><input class="field" id="libAdm" type="password" autocomplete="off" placeholder="Admin key" aria-label="Admin key" style="flex:1 1 160px"><button class="btn" id="libAdmSave">Use key</button><button class="btn" id="libAdmDel">Forget key</button></div></details>
+</section>
 <section id="aisongs" class="label panel" hidden>
  <h2>AI songs</h2><p class="hint">Songs that Grok and other AIs wrote, newest first. Tap one to play it. To change it, open Setup in the studio and tap Save my version under AI songs.</p>
  <div class="more one" style="margin-bottom:8px"><button class="row2" data-go="aiprompt"><i class="gl" aria-hidden="true">✎</i><span>Ask an AI for a song<small>Pick a style, meter and mood, and copy a ready prompt</small></span></button></div>
@@ -365,6 +375,7 @@ details.fine{margin:6px 0}details.fine summary{min-height:44px;display:flex;alig
  <h3 class="step">Your prompt</h3>
  <pre class="pbout" id="pbOut" aria-label="The prompt"></pre>
  <p class="hint" id="pbNote"></p>
+ <div id="pbTips"></div>
  <div class="tools"><button class="btn red" id="pbCopy">Copy prompt</button><button class="btn mus" id="pbDice">🎲 Surprise me</button><button class="btn" id="pbBack" data-go="aisong">Paste the reply</button><button class="btn" data-go="aisongs">AI songs</button></div>
  <div class="msg" id="pbMsg" role="status"></div>
 </section>
@@ -384,6 +395,7 @@ details.fine{margin:6px 0}details.fine summary{min-height:44px;display:flex;alig
   <div class="tools"><button class="btn red" id="aiPlay">Play it</button><button class="btn mus" id="aiMp3">Save as MP3</button><button class="btn mus" id="aiVid">Save as video</button></div>
   <div class="msg" id="aiBmsg" role="status"></div><div id="aiBlink"></div>
   <p class="hint">Play it opens the song in the Studio, where you can change anything. It goes into Saved songs too.</p>
+  <div id="libShareAi" class="libshare"></div>
  </div>
  <div class="tools"><button class="btn" data-go="home">Back</button></div>
 </section>
@@ -1428,6 +1440,7 @@ function setupView(P){
  <h2 style="margin-top:18px">AI songs</h2><p class="hint" id="aiVerHint"></p>
  <div class="row"><input class="field" id="aiWho" placeholder="Your name" maxlength="20" aria-label="Your name, shown on your version" style="flex:1 1 120px"><button class="btn red" id="aiVerSave">Save my version</button></div>
  <div class="msg" id="aiVerMsg" role="status"></div>
+ <div id="libShareSetup" class="libshare"></div>
  <details class="fine" id="aiTokBox"><summary>Connect GitHub so Cadence can save</summary>
  <p class="hint">Cadence saves songs as files in the ${AIREPO} repository, so it needs a GitHub key that can write there. You make it once; it stays on this device only. <span id="aiTokState"></span></p>
  <ol class="hint"><li>Open <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHub: new fine-grained token</a> (sign in if asked).</li><li>Name it Cadence. Under Repository access pick <b>Only select repositories</b> and choose <b>cadence</b>.</li><li>Under Permissions, Repository permissions, set <b>Contents</b> to <b>Read and write</b>. Leave the rest.</li><li>Tap Generate token, copy it and paste it here.</li></ol>
@@ -1469,7 +1482,7 @@ function setupView(P){
  $('#aiVerSave').onclick=aiVerSave;
  $('#aiTokSave').onclick=()=>{const v=$('#aiTok').value.trim();if(!v){$('#aiVerMsg').textContent='Paste the key first.';return}lsSet(AITOK,v);$('#aiTok').value='';aiVerView();$('#aiTokBox').open=false;$('#aiVerMsg').textContent='Key saved on this device. Now tap Save my version.'};
  $('#aiTokDel').onclick=()=>{lsSet(AITOK,'');aiVerView();$('#aiVerMsg').textContent='Key forgotten.'};
- aiVerView();
+ aiVerView();libForm('#libShareSetup',libSetupSong);
  $('#songUpd').onclick=()=>{const a=songs(),x=a.find(s=>s.id==curSong);if(!x){curSong=null;saveCur();renderSongs();return}
   x.S=dup(S);x.saved=Date.now();if(!putSongs(a)){sm('Could not save. This device may be out of space.');return}renderSongs();sm('Saved changes to '+x.name+'.')};
  renderSongs();
@@ -1560,7 +1573,7 @@ async function aiCheck(){const v=$('#aiText').value;aiSong=null;aiLoaded=null;$(
 function aiShow(r){const o=$('#aiOut'),li=a=>'<ul class="ailist">'+a.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>',bad=r.errors&&r.errors.length,notes=r.notes||[];
  o.innerHTML=bad?`<p class="aibad"><b>It won't play yet.</b></p>${li(r.errors)}${notes.length?'<p class="hint">Also:</p>'+li(notes):''}<div class="tools"><button class="btn mus" id="aiFix">Copy the problems for the AI</button></div><div class="msg" id="aiFixMsg" role="status"></div>`
   :`<p class="aigood"><b>It plays.</b> ${r.title?esc(r.title)+': ':''}${esc(r.summary||'')}</p>${notes.length?'<p class="hint">Cadence changed a few things so it plays:</p>'+li(notes)+'<div class="tools"><button class="btn" id="aiFix">Copy these for the AI</button></div><div class="msg" id="aiFixMsg" role="status"></div>':''}`;
- $('#aiAct').hidden=!!bad||!aiSong;
+ $('#aiAct').hidden=!!bad||!aiSong;if(aiSong&&!bad)libForm('#libShareAi',()=>aiSong&&{S:aiSong.S,title:aiSong.title});
  if($('#aiFix'))$('#aiFix').onclick=()=>{const t=(bad?'Cadence couldn\'t play your song. Please fix these problems and send the whole song again as one JSON object:\n':'Cadence played your song but had to change these things. Please fix them and send the whole song again as one JSON object:\n')+[...(r.errors||[]),...notes].map(x=>'- '+x).join('\n');
   (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>{$('#aiFixMsg').textContent='Copied. Paste it into the chatbot.'},()=>{$('#aiText').value=t;$('#aiFixMsg').textContent='Copy the message in the box above and paste it into the chatbot.'})};
  o.scrollIntoView({block:'nearest'})}
@@ -1639,6 +1652,62 @@ async function aiVerSave(){const m=t=>{$('#aiVerMsg').textContent=t},key=lsGet(A
    m(`Saved as version ${ver} of ${title}. It shows on the AI songs shelf in a minute or two. To hand it to Grok, say: open "${title}" version ${ver} from the Cadence AI songs, and tell it what to change.`);return}
   m('Someone else saved versions at the same moment. Try again.')}
  finally{$('#aiVerSave').disabled=false}}
+// ---------- Song library: songs friends shared through the library service (library/, a Cloudflare Worker).
+// library.json says where the service is; until it's set up the Library stays hidden.
+const LIBCODE='cadence.libcode',LIBADM='cadence.libadmin',LIBSRC='cadence.libsrc',LIBAIS=['Grok','ChatGPT','Claude','Gemini','Another AI','A person'];
+let libURL=null,libRows=[],libEnd=false;
+async function libBase(){if(libURL!==null)return libURL;try{const r=await fetch('library.json',{cache:'no-cache'});libURL=r.ok?String((await r.json()).url||'').replace(/\/+$/,''):''}catch(e){libURL=''}return libURL}
+// a share link with ?code=… keeps the share code on this device, so sharing just works
+(()=>{try{const u=new URL(location.href),c=u.searchParams.get('code');if(c){lsSet(LIBCODE,c.slice(0,40));u.searchParams.delete('code');history.replaceState(history.state,'',u.pathname+u.search+u.hash)}}catch(e){}})();
+function libSrcs(){try{return JSON.parse(localStorage.getItem(LIBSRC))||{}}catch(e){return{}}}
+const libDay=t=>new Date(t).toLocaleDateString(undefined,{day:'numeric',month:'short'});
+async function libShow(more){const box=$('#libList'),m=t=>{$('#libMsg').textContent=t},base=await libBase(),adm=lsGet(LIBADM);
+ $('#libAdmBox').open=false;if(!more){libRows=[];libEnd=false;m('');box.innerHTML='<p class="hint">Looking for songs…</p>'}
+ if(!base){box.innerHTML='<p class="hint">The library isn\'t switched on yet.</p>';$('#libMore').hidden=true;return}
+ try{const before=more&&libRows.length?libRows[libRows.length-1].created:0;
+  const r=await fetch(base+(adm?'/admin/songs':'/songs')+(before?'?before='+before:''),{cache:'no-store',headers:adm?{Authorization:'Bearer '+adm}:{}});
+  if(r.status==401){lsSet(LIBADM,'');m('That admin key didn\'t work, so you\'re seeing the normal library.');return libShow()}
+  if(!r.ok)throw 0;const L=(await r.json()).songs||[];libRows=libRows.concat(L);libEnd=L.length<(adm?200:50)}
+ catch(e){box.innerHTML='<p class="hint">The library couldn\'t be reached. Check you\'re online, then try again.</p>';return}
+ $('#libMore').hidden=libEnd;
+ if(!libRows.length){box.innerHTML='<p class="hint">No songs yet. Be the first: check a song in Song from an AI, then tap Share to the library.</p>';return}
+ box.innerHTML=libRows.map((x,i)=>`<button class="row2${x.hidden?' bad':''}" data-lib="${i}"><i class="gl" aria-hidden="true">▶</i><span>${esc(x.title)}<small>${esc([String(x.summary||'').split(',').slice(0,2).join(','),'by '+x.by+(x.ai&&x.ai!='A person'?' with '+x.ai:''),libDay(x.created)].filter(Boolean).join(' · '))}</small></span></button>`
+  +`<div class="aivers">${adm?`<button class="chip" data-libh="${i}">${x.hidden?'Show':'Hide'}</button><button class="chip" data-libd="${i}">Delete</button>${x.reports?`<span class="hint">${x.reports} report${x.reports>1?'s':''}</span>`:''}`:`<button class="chip" data-libr="${i}">Report</button>`}</div>`).join('');
+ for(const b of box.querySelectorAll('[data-lib]'))b.onclick=()=>libPlay(libRows[+b.dataset.lib]);
+ for(const b of box.querySelectorAll('[data-libr]'))b.onclick=async()=>{const x=libRows[+b.dataset.libr];if(!await modal(`Report "${x.title}" as rude, spam or not a song? Songs that several people report are hidden.`,'Report'))return;
+  try{const r=await fetch(base+'/songs/'+x.id+'/report',{method:'POST'});const j=await r.json();m(j.hidden?'Thanks. That song is hidden now.':'Thanks, it\'s reported.');b.disabled=true;if(j.hidden)libShow()}catch(e){m('The report didn\'t go through. Try again.')}};
+ const H={Authorization:'Bearer '+adm,'Content-Type':'application/json'};
+ for(const b of box.querySelectorAll('[data-libh]'))b.onclick=async()=>{const x=libRows[+b.dataset.libh];await fetch(base+'/songs/'+x.id+'/hide',{method:'POST',headers:H,body:JSON.stringify({hidden:!x.hidden})}).catch(()=>{});libShow()};
+ for(const b of box.querySelectorAll('[data-libd]'))b.onclick=async()=>{const x=libRows[+b.dataset.libd];if(!await modal(`Delete "${x.title}" by ${x.by} from the library for everyone? This can't be undone.`,'Delete'))return;await fetch(base+'/songs/'+x.id,{method:'DELETE',headers:H}).catch(()=>{});libShow()}}
+async function libPlay(x){if(!x)return;unlock();const m=t=>{$('#libMsg').textContent=t};m('Opening '+x.title+'…');
+ let text;try{const r=await fetch((await libBase())+'/songs/'+x.id,{cache:'no-store',headers:lsGet(LIBADM)?{Authorization:'Bearer '+lsGet(LIBADM)}:{}});if(!r.ok)throw 0;text=await r.text()}catch(e){m('That song couldn\'t be loaded. Try again.');return}
+ const r=window.cadenceSongFile.read(text,LIB,{feels:Object.keys(FEELS),scales:Object.keys(SCALES)});let n=null;
+ if(!r.errors.length){try{n=dup(r.song);n.label=x.title;n=clean(n)}catch(e){n=null}}
+ if(!n){m('"'+x.title+'" won\'t play: '+(r.errors[0]||'Cadence couldn\'t open it.'));return}
+ m('');aiSong={S:n,title:x.title};await aiOpen(true);
+ const a=libSrcs();a[curSong]={id:x.id,title:x.title};try{localStorage.setItem(LIBSRC,JSON.stringify(a))}catch(e){}
+ note(`${x.title}, by ${x.by}. Change anything you like, then share your version from Setup.`)}
+// the beat in the studio, for Share to the library in Setup
+function libSetupSong(){if(S.sec)stash();const src=aiSrc(curSong),ls=libSrcs()[curSong];
+ const title=(ls&&ls.title)||(src&&src.title)||$('#songName').value.trim()||S.label||(curSong&&(songs().find(x=>x.id==curSong)||{}).name)||'';
+ return{S,title,basedOn:ls&&ls.id}}
+// a small form: name, which AI, the share code if needed, and Share to the library
+async function libForm(sel,get){const box=$(sel);if(!box)return;const base=await libBase();if(!base){box.innerHTML='';return}
+ const k=box.id;box.innerHTML=`<h3 class="step">Share it with everyone</h3><p class="hint">Puts it in the Library, where anyone with Cadence can play it.</p>
+ <div class="row"><input class="field" id="${k}By" placeholder="Your name" maxlength="40" aria-label="Your name, shown with the song" style="flex:1 1 120px"><select class="field" id="${k}Ai" aria-label="Who wrote it">${LIBAIS.map(a=>`<option>${a}</option>`).join('')}</select></div>
+ <div class="row" id="${k}CodeRow"${lsGet(LIBCODE)?' hidden':''}><input class="field" id="${k}Code" placeholder="Share code" autocomplete="off" aria-label="Share code" style="flex:1 1 120px"><small>It comes in the link you were sent.</small></div>
+ <div class="tools"><button class="btn mus" id="${k}Go">Share to the library</button></div><div class="msg" id="${k}Msg" role="status"></div>`;
+ $('#'+k+'By').value=lsGet(AIWHO);
+ $('#'+k+'Go').onclick=async()=>{const m=t=>{$('#'+k+'Msg').textContent=t},g=get(),by=$('#'+k+'By').value.trim(),code=$('#'+k+'Code').value.trim()||lsGet(LIBCODE);
+  if(!g||!g.S){m('Check a song first.');return}if(!by){m('Type your name first.');$('#'+k+'By').focus();return}if(!g.title){m('Give the song a name in Song name first.');return}
+  lsSet(AIWHO,by);const song=JSON.parse(JSON.stringify(g.S));delete song.label;song.title=g.title;
+  m('Sharing…');$('#'+k+'Go').disabled=true;
+  try{const r=await fetch(base+'/songs',{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({song,by,ai:$('#'+k+'Ai').value,code,basedOn:g.basedOn||null})});let j={};try{j=await r.json()}catch(e){}
+   if(r.status==403){lsSet(LIBCODE,'');$('#'+k+'CodeRow').hidden=false;m(j.error||'The share code is wrong.');return}
+   if(!r.ok){m(j.error||'The library said no. Try again in a minute.');return}
+   if(code)lsSet(LIBCODE,code);$('#'+k+'CodeRow').hidden=true;m(`Shared. "${j.title||g.title}" is in the Library now.`)}
+  catch(e){m('Couldn\'t reach the library. Check you\'re online and try again.')}finally{$('#'+k+'Go').disabled=false}}}
+$('#libAdmSave').onclick=()=>{const v=$('#libAdm').value.trim();if(!v)return;lsSet(LIBADM,v);$('#libAdm').value='';libShow()};$('#libAdmDel').onclick=()=>{lsSet(LIBADM,'');libShow()};$('#libMore').onclick=()=>libShow(true);
 function defGroup(n){if(n==5)return[3,2];if(n==7)return[2,2,3];if(n%3==0)return Array(n/3).fill(3);if(n%2==0)return Array(n/2).fill(2);const g=Array((n-3)/2).fill(2);g.push(3);return g}
 
 // ---------- checking a pattern that came from outside (pasted, shared or saved)
@@ -1916,13 +1985,13 @@ function blank(num,den,bpm){return songify({v:1,bpm,num,den,group:defGroup(num),
  drumRows:['chh','ohh','snare','kick','k808'],hits:[]})}
 function isEmpty(){const has=x=>x&&(x.hits&&x.hits.length||Object.values(x.notes||{}).some(n=>n&&n.length));
  return !S.hits.length&&!Object.values(S.lanes).some(l=>l.notes.length)&&!(S.sec||[]).some(has)}
-const VIEWS=['home','studio','newbeat','groove','tribute','remix','aisong','aisongs','aiprompt','practice','styles','solo','ear','guide'];let view_='home';
+const VIEWS=['home','studio','newbeat','groove','tribute','remix','aisong','aisongs','aiprompt','library','practice','styles','solo','ear','guide'];let view_='home';
 function show(v){if(v=='licks'){GO.part='bass';saveGO();v='groove'} // the bass lick maker is now the groove maker's Bass part
  if(!VIEWS.includes(v))v='home';view_=v;for(const id of VIEWS)$('#'+id).hidden=id!=v;
  if(v!='studio'&&playing)stop();if(v!='practice')pStop();
- if(v=='home'){const e=isEmpty();$('#mainTxt').textContent=e?'Start a beat':'Carry on';$('#contTxt').textContent=e?'Tap squares, then tap play':'Your beat in '+S.num+'/'+S.den;$('#delBeat').hidden=e;$('#homeTop').classList.toggle('two',!e);aiShelf()}
+ if(v=='home'){const e=isEmpty();$('#mainTxt').textContent=e?'Start a beat':'Carry on';$('#contTxt').textContent=e?'Tap squares, then tap play':'Your beat in '+S.num+'/'+S.den;$('#delBeat').hidden=e;$('#homeTop').classList.toggle('two',!e);aiShelf();libBase().then(u=>{$('#libBtn').hidden=!u})}
  else $('#homeMsg').textContent='';
- if(v=='studio'){tabs();sync()}if(v=='newbeat')nbInit();if(v=='groove'){gM=null;grInit()}if(v=='practice')pInit();if(v=='aisong')aiInit();if(v=='aisongs')aiShelf(true);if(window.cadenceLessons)cadenceLessons.show(v);if(window.cadenceTribute)cadenceTribute.show(v);if(window.cadenceRemix)cadenceRemix.show(v);if(window.cadencePrompt)cadencePrompt.show(v);scrollTo(0,0)}
+ if(v=='studio'){tabs();sync()}if(v=='newbeat')nbInit();if(v=='groove'){gM=null;grInit()}if(v=='practice')pInit();if(v=='aisong')aiInit();if(v=='aisongs')aiShelf(true);if(v=='library')libShow();if(window.cadenceLessons)cadenceLessons.show(v);if(window.cadenceTribute)cadenceTribute.show(v);if(window.cadenceRemix)cadenceRemix.show(v);if(window.cadencePrompt)cadencePrompt.show(v);scrollTo(0,0)}
 // views live in history state, not the hash, because #p= is the share link
 function go(v){if(v!=view_){try{history.pushState({v},'')}catch(e){}}show(v)}
 addEventListener('popstate',e=>{if($('#modal').hidden)show(e.state&&e.state.v||'home');else{$('#mNo').click();try{history.pushState({v:view_},'')}catch(x){}}});

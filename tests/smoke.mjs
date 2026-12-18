@@ -1160,6 +1160,10 @@ try {
     await q.click('#pbCopy'); await q.waitForFunction(() => /Copied/.test(document.querySelector('#pbMsg').textContent));
     const clip = await q.evaluate(() => window.__clip || '');
     check(clip.startsWith('# Cadence song format') && /Here is my request/.test(clip) && /11\/8/.test(clip), 'Copy prompt puts the whole song guide in front of the request for an AI that can\'t save to Cadence');
+    check(/Make it yours/.test(clip), 'the prompt asks the AI for a "Make it yours" list of ways to personalise the song');
+    const tipN = await q.$$eval('#pbTips .pbtip', t => t.length);
+    await q.click('#pbTips [data-tip="1"]');
+    check(tipN >= 5 && /so I can play it myself/.test(await q.inputValue('#pbMore')) && /so I can play it myself/.test(await q.textContent('#pbOut')), 'Make it yours shows ideas, and Add puts one in Anything else and the prompt');
     await q.click('#pbDice'); pv = await q.textContent('#pbOut');
     check(/A [a-z]+ .+ song in \d+\/\d/.test(pv), 'Surprise me fills in a fresh idea');
     check(await q.evaluate(() => [...document.querySelectorAll('#pbSong option')].some(o => o.value === 'seven-lanterns-example.json')), 'songs from AI songs can be picked to change');
@@ -1172,6 +1176,55 @@ try {
     const c2 = await q.evaluate(() => window.__clip || '');
     check(/"basedOn": "seven-lanterns-example\.json"/.test(c2) && /"bpm":230/.test(c2) && /artifact/.test(c2), 'changing a shelf song with another AI includes the song itself and what it came from');
     await q.close();
+  }
+
+  // Song library: hidden until library.json names the service; share from Song from an AI with the share code, play, report, admin delete.
+  // The service here is library/core.js itself, run in this process over an in-memory store.
+  {
+    const { makeLibrary, memoryStore } = await import('../library/core.js');
+    const { soundLib } = await import('../tools/song-format.mjs');
+    const w = {}; new Function('window', await readFile(join(root, 'songfile.js'), 'utf8'))(w);
+    const store = memoryStore(), svc = makeLibrary({ store, read: w.cadenceSongFile.read, lib: soundLib(), env: { SHARE_CODE: 'lantern', ADMIN_KEY: 'adm' } });
+    const L = await ctx.newPage();
+    L.on('pageerror', e => errors.push('page error (library): ' + e.message));
+    await L.goto(url); await L.evaluate(() => localStorage.clear()); await L.reload();
+    await L.waitForTimeout(300);
+    check(!(await L.isVisible('#libBtn')), 'the Library button stays hidden until the library is set up');
+    await L.route('**/library.json', r => r.fulfill({ contentType: 'application/json', body: '{"url":"https://lib.test"}' }));
+    await L.route('https://lib.test/**', async r => { const q = r.request(); const res = await svc(new Request(q.url(), { method: q.method(), headers: q.headers(), body: ['GET', 'HEAD'].includes(q.method()) ? undefined : q.postData() }));
+      r.fulfill({ status: res.status, headers: Object.fromEntries(res.headers), body: Buffer.from(await res.arrayBuffer()) }); });
+    await L.goto(url + '?code=lantern');
+    await L.waitForSelector('#libBtn', { state: 'visible' });
+    check(await L.evaluate(() => localStorage.getItem('cadence.libcode') === 'lantern' && !location.search.includes('code')), 'a link with ?code= keeps the share code on the device and tidies the address');
+    await L.click('#libBtn'); await L.waitForSelector('#library', { state: 'visible' });
+    await L.waitForFunction(() => /No songs yet/.test(document.querySelector('#libList').textContent));
+    check(true, 'an empty library says how to add the first song');
+    await L.evaluate(() => localStorage.removeItem('cadence.libcode'));
+    await L.click('#library [data-go="aisong"]'); await L.waitForSelector('#aisong', { state: 'visible' });
+    const guide = await readFile(join(root, 'SONG_FORMAT.md'), 'utf8'), tiny = [...guide.matchAll(/```json\n([\s\S]*?)```/g)][0][1];
+    await L.fill('#aiText', tiny); await L.click('#aiCheck'); await L.waitForSelector('#libShareAiGo', { state: 'visible' });
+    await L.fill('#libShareAiBy', 'Sam'); await L.selectOption('#libShareAiAi', 'ChatGPT'); await L.click('#libShareAiGo');
+    await L.waitForFunction(() => /share code/.test(document.querySelector('#libShareAiMsg').textContent));
+    check(await L.isVisible('#libShareAiCode') && store.rows.length === 0, 'sharing without the share code asks for it and shares nothing');
+    await L.fill('#libShareAiCode', 'lantern'); await L.click('#libShareAiGo');
+    await L.waitForFunction(() => /Shared/.test(document.querySelector('#libShareAiMsg').textContent));
+    check(store.rows.length === 1 && store.rows[0].by === 'Sam' && store.rows[0].ai === 'ChatGPT' && store.rows[0].title === 'Tiny example', 'with the code, the checked song is shared with its title, name and AI');
+    await L.click('#aisong [data-go="home"]'); await L.click('#libBtn');
+    await L.waitForSelector('#libList [data-lib]');
+    check(/Tiny example/.test(await L.textContent('#libList')) && /by Sam with ChatGPT/.test(await L.textContent('#libList')), 'the Library lists the shared song, who shared it and which AI');
+    await L.click('#libList [data-lib="0"]'); await L.waitForSelector('#studio', { state: 'visible' });
+    check(await L.evaluate(() => window.cadenceCore.song().label === 'Tiny example'), 'one tap on a library song opens it in the studio');
+    await L.click('#homeBtn'); await L.click('#libBtn'); await L.waitForSelector('#libList [data-libr]');
+    await L.click('#libList [data-libr="0"]'); await L.click('#mOk');
+    await L.waitForFunction(() => /reported/.test(document.querySelector('#libMsg').textContent));
+    check(store.rows[0].reports === 1, 'Report sends a report after asking first');
+    await L.evaluate(() => { document.querySelector('#libAdmBox').open = true; }); await L.fill('#libAdm', 'adm'); await L.click('#libAdmSave');
+    await L.waitForSelector('#libList [data-libd]');
+    check(/1 report/.test(await L.textContent('#libList')), 'with the admin key, the list shows report counts and Hide and Delete');
+    await L.click('#libList [data-libd="0"]'); await L.click('#mOk');
+    await L.waitForFunction(() => /No songs yet/.test(document.querySelector('#libList').textContent));
+    check(store.rows.length === 0, 'the admin can delete a song for everyone, after a confirm');
+    await L.close();
   }
 
   // Desktop: Clear track still sits beside the track title
