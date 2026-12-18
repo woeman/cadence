@@ -1069,7 +1069,9 @@ try {
 
   // AI songs shelf: songs/ai/index.json is current, each song is one tap to play, and a broken file says why without breaking the shelf
   {
-    const { build } = await import('../tools/ai-songs.mjs');
+    const { build, worthTaking } = await import('../tools/ai-songs.mjs');
+    check(!worthTaking('PLACEHOLDER') && !worthTaking('') && !worthTaking('Sure! I will write the song next.') && worthTaking(await readFile(join(root, 'songs/ai/seven-lanterns-example.json'), 'utf8')) && worthTaking('{"title":"Half done","bpm":120,"num":4,"den":4,"lanes":{}, "hits": [] }'),
+      'the copy step leaves a placeholder or a reply with no song in it on its branch, but takes a real song (even a broken one, which then says why)');
     const before = await readFile(join(root, 'songs/ai/index.json'), 'utf8');
     const rebuilt = build(JSON.parse(before).songs[0]?.added);
     const now = await readFile(join(root, 'songs/ai/index.json'), 'utf8');
