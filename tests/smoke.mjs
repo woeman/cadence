@@ -1141,6 +1141,39 @@ try {
     await v.close();
   }
 
+  // Prompt builder: tap choices, the prompt updates; Grok is told to save to the shelf, other AIs get the guide; a shelf song can be handed back to change
+  {
+    const q = await ctx.newPage();
+    q.on('pageerror', e => errors.push('page error (prompt builder): ' + e.message));
+    await q.goto(url); await q.evaluate(() => { localStorage.clear(); }); await q.reload();
+    await q.evaluate(() => { Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async t => { window.__clip = t; }, write: async items => { const b = await items[0].getType('text/plain'); window.__clip = await (await b).text(); } } }); });
+    const ids = await q.evaluate(() => { const L = window.cadenceSounds.lib, P = window.cadencePrompt; return { bad: P.ids().filter(i => !L.I[i]) }; });
+    check(ids.bad.length === 0, 'every sound in the prompt builder is a real instrument id' + (ids.bad.length ? ': ' + ids.bad.join(', ') : ''));
+    await q.click('#home [data-go="aisongs"]'); await q.click('#aisongs [data-go="aiprompt"]');
+    await q.waitForSelector('#aiprompt', { state: 'visible' }); await q.waitForSelector('#pbBody .chip');
+    check(await q.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'the prompt builder fits the phone screen');
+    let pv = await q.textContent('#pbOut');
+    check(/grok\/songs-/.test(pv) && /7\/8/.test(pv) && /"rhodes"/.test(pv) && /dorian/.test(pv), 'by default the prompt is for Grok, saves to the AI songs list, and says the style, meter, scale and sounds');
+    await q.click('#pbBody [data-k="ai"] [data-v="chatgpt"]'); await q.click('#pbBody [data-k="meter"] [data-v="11/8"]'); await q.click('#pbBody [data-k="sounds"] [data-v="harp"]');
+    pv = await q.textContent('#pbOut');
+    check(/11\/8/.test(pv) && /"harp"/.test(pv) && /canvas/.test(pv) && !/grok\/songs-/.test(pv) && await q.isVisible('#pbBack'), 'picking ChatGPT, 11/8 and harp updates the prompt at once, with no GitHub steps and a way back to paste the reply');
+    await q.click('#pbCopy'); await q.waitForFunction(() => /Copied/.test(document.querySelector('#pbMsg').textContent));
+    const clip = await q.evaluate(() => window.__clip || '');
+    check(clip.startsWith('# Cadence song format') && /Here is my request/.test(clip) && /11\/8/.test(clip), 'Copy prompt puts the whole song guide in front of the request for an AI that can\'t save to Cadence');
+    await q.click('#pbDice'); pv = await q.textContent('#pbOut');
+    check(/A [a-z]+ .+ song in \d+\/\d/.test(pv), 'Surprise me fills in a fresh idea');
+    check(await q.evaluate(() => [...document.querySelectorAll('#pbSong option')].some(o => o.value === 'seven-lanterns-example.json')), 'songs from AI songs can be picked to change');
+    await q.selectOption('#pbSong', 'seven-lanterns-example.json'); await q.waitForSelector('#pbChange');
+    await q.fill('#pbChange', 'make the outro longer');
+    await q.click('#pbBody [data-k="ai"] [data-v="grokgh"]');
+    pv = await q.textContent('#pbOut');
+    check(/Seven Lanterns/.test(pv) && /make the outro longer/.test(pv) && /songs\/ai\/seven-lanterns-example--<next>-grok\.json/.test(pv), 'changing a shelf song with Grok asks for its next version file, with what to change');
+    await q.click('#pbBody [data-k="ai"] [data-v="claude"]'); await q.click('#pbCopy'); await q.waitForFunction(() => /Copied/.test(document.querySelector('#pbMsg').textContent));
+    const c2 = await q.evaluate(() => window.__clip || '');
+    check(/"basedOn": "seven-lanterns-example\.json"/.test(c2) && /"bpm":230/.test(c2) && /artifact/.test(c2), 'changing a shelf song with another AI includes the song itself and what it came from');
+    await q.close();
+  }
+
   // Desktop: Clear track still sits beside the track title
   const desk = await browser.newContext({ viewport: { width: 1280, height: 800 } });
   const dp = await desk.newPage();

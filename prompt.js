@@ -1,0 +1,179 @@
+// Cadence prompt builder: pick an AI, a style, a meter, a mood and some sounds, and get a ready prompt to
+// paste into that AI. Grok (with its GitHub connector) is told to save straight to the AI songs shelf; any other
+// AI gets the whole song guide and is asked to reply with the song, which goes back in through Song from an AI.
+// It can also hand a song from the shelf back to an AI to change ("carry on" mode).
+// window.cadencePrompt.text(choices, guide, song) builds the prompt without the page, for tests.
+(() => {
+const $ = s => document.querySelector(s);
+const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const RAW = 'https://raw.githubusercontent.com/woeman/cadence/main/';
+
+const AIS = [['grokgh', 'Grok, saves to Cadence'], ['grok', 'Grok'], ['chatgpt', 'ChatGPT'], ['claude', 'Claude'], ['gemini', 'Gemini'], ['other', 'Another AI']];
+const STYLES = ['Jazz-funk', 'Neo-soul', 'Drum and bass', 'Afrobeat', 'Bossa nova', 'Hip-hop', 'Trip-hop', 'House', 'Balkan brass', 'Flamenco', 'Prog rock', 'Lo-fi', 'Ambient', 'Baroque'];
+const METERS = ['4/4', '3/4', '5/4', '6/8', '7/8', '9/8', '11/8', '13/8', '15/8'];
+const TEMPOS = [['slow', 'Slow', '70 to 90'], ['medium', 'Medium', '95 to 120'], ['brisk', 'Brisk', '125 to 150'], ['fast', 'Fast', '160 to 180']];
+const MOODS = ['Dark', 'Bright', 'Dreamy', 'Tense', 'Playful', 'Bittersweet'];
+const SCALES = ['Minor', 'Dorian', 'Phrygian', 'Major', 'Lydian', 'Mixolydian'];
+const SOUNDS = [['rhodes', 'Rhodes'], ['grand', 'Grand piano'], ['funkclav', 'Clav'], ['jazzorg', 'Organ'], ['ebass', 'Electric bass'], ['bass', 'Upright bass'], ['moogbass', 'Synth bass'], ['reese', 'Reese bass'],
+  ['funkgtr', 'Funk guitar'], ['nylon', 'Nylon guitar'], ['vibes', 'Vibes'], ['marimba', 'Marimba'], ['strings', 'Strings'], ['harp', 'Harp'], ['flute', 'Flute'], ['trumpet', 'Trumpet'], ['tenor', 'Tenor sax'], ['monolead', 'Synth lead'], ['warmpad', 'Pad']];
+const KITS = [['st', 'Studio kit', 'ids starting st_'], ['jazz', 'Jazz kit', 'ids such as kick, snare, ride and chh'], ['br', 'Brush kit', 'ids starting br_'], ['808', '808 kit', 'ids starting 808_'], ['hand', 'Hand percussion', 'the Hand percussion ids'], ['el', 'Electronic kit', 'ids starting el_'], ['none', 'No drums', '']];
+const LENGTHS = [['30', 'About 30 s'], ['60', 'About 1 min'], ['120', 'About 2 min']];
+const EXTRAS = ['A solo', 'Fills and ornaments', 'A breakdown', 'Call and response', 'A polyrhythm', 'A big ending'];
+const MAXS = 4;
+
+const DEF = { ai: 'grokgh', song: '', style: 'Jazz-funk', meter: '7/8', tempo: 'brisk', mood: 'Dark', scale: 'Dorian', sounds: ['rhodes', 'ebass'], kit: 'st', len: '60', extras: ['Fills and ornaments'], more: '', change: '' };
+const KEY = 'cadence.prompt';
+let C = load(), guide = '', list = [];
+function load() { try { return Object.assign({}, DEF, JSON.parse(localStorage.getItem(KEY)) || {}); } catch (e) { return Object.assign({}, DEF); } }
+function save() { try { localStorage.setItem(KEY, JSON.stringify(C)); } catch (e) {} }
+
+const name = (arr, id) => (arr.find(x => x[0] == id) || [, id])[1];
+const listJoin = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1];
+const HUMAN = 'Make it feel played by people: vary how hard notes are played, lean some notes a little early or late with "o", add ghost notes, and put fills at the ends of sections. Keep it brisk and snappy, never dead on the grid or ballad-slow unless I asked for slow.';
+const NUDGE = { chatgpt: 'Put the song in your reply as a code block, not in a canvas or a file.', claude: 'Put the song in your reply as a code block, not in an artifact.', gemini: 'Put the song in your reply as a code block, and don\'t shorten it.', grok: 'Put the song in your reply as a code block.', other: '' };
+
+// the idea, in words, from the choices
+function idea(c) {
+  const t = TEMPOS.find(x => x[0] == c.tempo) || TEMPOS[2], k = KITS.find(x => x[0] == c.kit) || KITS[0];
+  const [n, d] = c.meter.split('/'), odd = !['4/4', '3/4', '6/8'].includes(c.meter);
+  const s = [`A ${c.mood.toLowerCase()} ${c.style.toLowerCase()} song in ${c.meter} ("num": ${n}, "den": ${d}${odd ? ', with a "group" that makes the odd meter groove' : ''}), ${t[1].toLowerCase()}: about ${t[2]} beats a minute${d == 8 ? ' counting eighth notes' : ''}.`];
+  s.push(`Use a ${c.scale.toLowerCase()} scale or mode.`);
+  if (c.sounds.length) s.push(`Instruments: ${listJoin(c.sounds.map(id => `${name(SOUNDS, id)} ("${id}")`))}. Put them on the piano, bass and lead tracks as they fit.`);
+  else s.push('Pick the instruments that suit the style from the instrument list.');
+  s.push(k[0] == 'none' ? 'No drums.' : `Drums: the ${k[1]} (${k[2]}).`);
+  s.push(`${name(LENGTHS, c.len)} long: use sections and an "order", not one loop.`);
+  if (c.extras.length) s.push(`Include ${listJoin(c.extras.map(x => x.toLowerCase()))}.`);
+  if (c.more.trim()) s.push(c.more.trim());
+  return s.join(' ');
+}
+
+// the whole prompt. guide: SONG_FORMAT.md's text (for AIs that can't save to GitHub); song: {title, file, json} in carry-on mode
+function text(c, guideText, song) {
+  const out = [];
+  if (c.ai == 'grokgh') {
+    if (song) {
+      const p = song.file.replace(/\.json$/, '').match(/^(.+?)(?:--(\d+).*)?$/), base = p[1], ver = +(p[2] || 1);
+      out.push(`Let's keep working on a song in Cadence, the phone music studio, taking turns.`, '',
+        `1. Read the song format, including its "Versions" section: ${RAW}SONG_FORMAT.md`,
+        `2. Read the list of songs: ${RAW}songs/ai/index.json`,
+        `   Find the song "${song.title}". Take its entry with the highest "ver" (it should be version ${ver} or later), and read its file at ${RAW}songs/ai/<file>`,
+        `3. Tell me in two lines what changed in the latest version compared with the one before, so I know you've read it.`,
+        `4. Then do this: ${c.change.trim() || '[WHAT TO CHANGE]'}`,
+        `   Keep everything I didn't ask you to change exactly as it is. Keep the same "title", set "by": "Grok", and add "basedOn": "<the file you started from>". Notes and hits live in the sections ("sec"); leave the top-level "notes" and "hits" empty.`,
+        `5. Save it with your GitHub connector to woeman/cadence as the next version:`,
+        `   - New branch from main: grok/songs-${base}-v<next>, where <next> is the latest "ver" plus 1`,
+        `   - One file on it: songs/ai/${base}--<next>-grok.json, containing only the JSON`,
+        `   - Commit and push. Don't change any other file and don't open a pull request.`,
+        `6. Reply with the file path and what you changed, in a few lines.`, '',
+        `If you can't push to GitHub, say so in one line, then reply with the whole song as one JSON code block and nothing else.`);
+    } else {
+      out.push(`You're writing a song for Cadence, a music studio app that runs in a phone browser, and saving it straight to its GitHub repo so it plays on the app's AI songs list.`, '',
+        `1. Read the full song format first: ${RAW}SONG_FORMAT.md`,
+        `   Follow it exactly: one JSON object, times in beats, MIDI pitches, only instrument and drum ids from its lists, at most 8 sections of at most 16 bars each.`,
+        `2. Write this song: ${idea(c)}`,
+        `   Add "title" (the name shown in the app) and "by": "Grok" to the JSON.`,
+        `   ${HUMAN}`,
+        `3. Save it with your GitHub connector to the repo woeman/cadence:`,
+        `   - Make a new branch from main named grok/songs-<name>, where <name> is the song's name in lower case with dashes`,
+        `   - On that branch, create exactly one file: songs/ai/<name>.json containing only the JSON (no comments, no code fences, no other text)`,
+        `   - Commit and push. Don't change any other file and don't open a pull request.`,
+        `4. Reply with the branch name, the file path, and two lines on the song (meter, tempo, instruments).`, '',
+        `If you can't push to GitHub, say so plainly in one line, then reply with the whole song as one JSON code block and nothing else.`);
+    }
+    return out.join('\n');
+  }
+  if (guideText) out.push(guideText.trim(), '', '---', '', 'Ignore the example request just above. Here is my request.', '');
+  else out.push(`Read the Cadence song format first and follow it exactly: ${RAW}SONG_FORMAT.md`, '');
+  if (song) {
+    out.push(`Here is a song in that format, "${song.title}":`, '', '```json', song.json.trim(), '```', '',
+      `Change it like this: ${c.change.trim() || '[WHAT TO CHANGE]'}`,
+      `Keep everything I didn't ask you to change exactly as it is, and keep the same "title". Set "by" to your name and add "basedOn": "${song.file}".`);
+  } else {
+    out.push(`Using the Cadence song format, write me an original song.`, '', `My idea: ${idea(c)}`, '', HUMAN,
+      'Fill in "title", "by" (your name) and a short "why" about your musical choices.');
+  }
+  out.push('', 'Reply with the whole song as one JSON object in a ```json code block, with nothing but the JSON inside the block. Use only instrument and drum ids from the lists, and make every note fit inside its section.');
+  if (NUDGE[c.ai]) out.push(NUDGE[c.ai]);
+  return out.join('\n');
+}
+
+function random(c) {
+  const pick = a => a[Math.floor(Math.random() * a.length)];
+  const shuffle = a => a.map(x => [Math.random(), x]).sort((x, y) => x[0] - y[0]).map(x => x[1]);
+  c.style = pick(STYLES); c.meter = pick(['5/4', '7/8', '7/8', '9/8', '11/8', '13/8', '15/8', '4/4', '6/8']); c.tempo = pick(['medium', 'brisk', 'brisk', 'fast']);
+  c.mood = pick(MOODS); c.scale = pick(SCALES); c.kit = pick(KITS.slice(0, 6))[0]; c.len = pick(['60', '60', '120']);
+  c.sounds = shuffle(SOUNDS.map(x => x[0])).slice(0, 2 + Math.floor(Math.random() * 2)); c.extras = shuffle(EXTRAS).slice(0, 1 + Math.floor(Math.random() * 2));
+}
+
+// ---------- the screen
+const row = (label, key, items, multi) => `<div class="pbrow"><span class="pbl">${label}</span><div class="pbch" data-k="${key}"${multi ? ' data-multi="1"' : ''}>${items.map(([v, n]) => {
+  const on = multi ? C[key].includes(v) : C[key] == v; return `<button class="chip${on ? ' on' : ''}" data-v="${esc(v)}" aria-pressed="${on}">${esc(n)}</button>`; }).join('')}</div></div>`;
+const pairs = a => a.map(x => Array.isArray(x) ? [x[0], x[1]] : [x, x]);
+let current = null; // the shelf song in carry-on mode: {title, file, json}
+
+function render() {
+  const box = $('#pbBody'); if (!box) return;
+  const carry = !!C.song;
+  box.innerHTML = row('For', 'ai', pairs(AIS))
+    + `<div class="pbrow"><span class="pbl">Song</span><select class="field" id="pbSong" aria-label="New song, or a song from your AI songs to change"><option value="">A new song</option>${list.map(x => `<option value="${esc(x.file)}"${C.song == x.file ? ' selected' : ''}>Change ${esc(x.title)}${x.ver > 1 ? ' (v' + x.ver + ')' : ''}</option>`).join('')}</select></div>`
+    + (carry ? `<div class="pbrow"><span class="pbl">Change</span><textarea id="pbChange" placeholder="What should the AI change? e.g. I've changed the bridge, have a go at the outro" aria-label="What to change">${esc(C.change)}</textarea></div>`
+      : row('Style', 'style', pairs(STYLES)) + row('Meter', 'meter', pairs(METERS)) + row('Speed', 'tempo', pairs(TEMPOS)) + row('Mood', 'mood', pairs(MOODS)) + row('Scale', 'scale', pairs(SCALES))
+      + row(`Sounds <small>up to ${MAXS}</small>`, 'sounds', pairs(SOUNDS), true) + row('Drums', 'kit', pairs(KITS)) + row('Length', 'len', pairs(LENGTHS)) + row('Add', 'extras', pairs(EXTRAS), true)
+      + `<div class="pbrow"><span class="pbl">Anything else</span><textarea id="pbMore" placeholder="Optional, e.g. a tune that sounds like rain on a tin roof" aria-label="Anything else">${esc(C.more)}</textarea></div>`);
+  for (const g of box.querySelectorAll('.pbch')) g.onclick = e => {
+    const b = e.target.closest('button'); if (!b) return; const k = g.dataset.k, v = b.dataset.v;
+    if (g.dataset.multi) { const a = C[k]; const i = a.indexOf(v); if (i >= 0) a.splice(i, 1); else { if (k == 'sounds' && a.length >= MAXS) a.shift(); a.push(v); } } else C[k] = v;
+    save(); render(); };
+  $('#pbSong').onchange = async e => { C.song = e.target.value; save(); await loadSong(); render(); };
+  if ($('#pbChange')) $('#pbChange').oninput = e => { C.change = e.target.value; save(); preview(); };
+  if ($('#pbMore')) $('#pbMore').oninput = e => { C.more = e.target.value; save(); preview(); };
+  $('#pbDice').hidden = carry;
+  preview();
+}
+function preview() {
+  const p = $('#pbOut'); if (!p) return;
+  const t = text(C, '', current);
+  p.textContent = C.ai == 'grokgh' ? t : t.replace(/^Read the Cadence song format first[^\n]*\n\n/, '');
+  $('#pbNote').textContent = C.ai == 'grokgh'
+    ? 'Grok needs its GitHub connector, with permission to write to woeman/cadence. Its song shows up in AI songs a few minutes after it saves.'
+    : `Copying adds Cadence's whole song guide in front of this${guide ? ' (about ' + Math.round(guide.length / 1000) + ' KB)' : ''}, so the AI knows every sound it can use. Then paste the AI's reply into Song from an AI.`;
+  $('#pbBack').hidden = C.ai == 'grokgh';
+}
+async function loadSong() {
+  current = null; if (!C.song) return;
+  const x = list.find(y => y.file == C.song); if (!x) { C.song = ''; return; }
+  try { const r = await fetch('songs/ai/' + x.file, { cache: 'no-cache' }); if (!r.ok) throw 0; current = { title: x.title, file: x.file, json: await r.text() }; }
+  catch (e) { $('#pbMsg').textContent = 'That song couldn\'t be loaded. Check you\'re online.'; C.song = ''; }
+}
+async function copy() {
+  const m = t => { $('#pbMsg').textContent = t; };
+  m('Copying…');
+  if (C.song && !current) await loadSong();
+  const needGuide = C.ai != 'grokgh';
+  const get = needGuide && !guide ? fetch('SONG_FORMAT.md', { cache: 'no-cache' }).then(r => { if (!r.ok) throw 0; return r.text(); }).then(t => (guide = t)) : Promise.resolve(guide);
+  const full = () => get.then(g => text(C, needGuide ? g : '', current));
+  let ok = false;
+  try { if (window.ClipboardItem && navigator.clipboard && navigator.clipboard.write) { await navigator.clipboard.write([new ClipboardItem({ 'text/plain': full().then(t => new Blob([t], { type: 'text/plain' })) })]); ok = true; } } catch (e) {}
+  if (!ok) { try { await navigator.clipboard.writeText(await full()); ok = true; } catch (e) {} }
+  window.__lastPrompt = await full().catch(() => '');
+  m(ok ? (C.ai == 'grokgh' ? 'Copied. Paste it into Grok. Its song shows up in AI songs a few minutes after it saves.' : `Copied. Paste it into ${name(AIS, C.ai)}, then bring its reply back to Song from an AI.`)
+    : 'Copying didn\'t work here. Select the prompt above and copy it by hand.');
+}
+async function show(v) {
+  if (v != 'aiprompt') return;
+  $('#pbMsg').textContent = '';
+  try { const r = await fetch('songs/ai/index.json', { cache: 'no-cache' }); const L = (await r.json()).songs || [];
+    const seen = {}; list = [];
+    for (const x of L.filter(x => x && !x.error && /^[a-z0-9-]+\.json$/.test(x.file || ''))) { const s = x.song || x.file.replace(/--.*|\.json$/g, ''); if (!seen[s] || (x.ver || 1) > seen[s].ver) seen[s] = { title: x.title, file: x.file, ver: x.ver || 1 }; }
+    list = Object.values(seen); } catch (e) { list = []; }
+  if (!guide) fetch('SONG_FORMAT.md', { cache: 'no-cache' }).then(r => r.ok ? r.text() : '').then(t => { guide = t; preview(); }).catch(() => {});
+  await loadSong(); render();
+}
+function init() {
+  const sec = $('#aiprompt'); if (!sec) return;
+  $('#pbDice').onclick = () => { random(C); C.song = ''; current = null; save(); render(); };
+  $('#pbCopy').onclick = copy;
+}
+window.cadencePrompt = { text, idea, show, DEF, random, ids: () => SOUNDS.map(x => x[0]), kits: () => KITS };
+if (document.readyState == 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+})();
