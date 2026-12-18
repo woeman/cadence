@@ -10,14 +10,6 @@
    "summary": "7/8 at 168 bpm, 1:30 long, 4 sections played A B C D D. 244 notes and 132 drum hits, on Trumpet, Tuba, Clarinet."
   },
   {
-   "file": "balkan-seven.json",
-   "song": "balkan-seven",
-   "ver": 1,
-   "title": "balkan seven",
-   "added": "2026-12-18",
-   "error": "I couldn't find a song in that text. A Cadence song is one block that starts with { and ends with }. Ask the AI to reply with the song as JSON."
-  },
-  {
    "file": "glass-stairs.json",
    "song": "glass-stairs",
    "ver": 1,
