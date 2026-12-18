@@ -504,8 +504,9 @@ function habanera(){
     label:'Habanera from Carmen, 7/8 tango-funk, public domain',worked:'hb78'});
 }
 
-// ---------- Moonlight Sonata (first movement), 5/4 trip-hop in C# minor at 90. Beethoven's triplet arpeggios run on a
-// tape piano through all five beats; the tune takes four beats of each bar on a slurred cello, and the fifth is a breath.
+// ---------- Moonlight Sonata (first movement), 5/4 trip-hop in C# minor at 90, played like a pianist with a band: Beethoven's
+// triplet arpeggios on the hushed Salamander grand through all five beats, the tune in octaves on the open grand, the fifth
+// beat a breath; double bass and a dry, lazy kit. The grand has velocity layers, so the touch sets the tone.
 function moonlight(){
   const {R,J,r4}=kit(89);
   const K={kick:'rm_kick',snare:'rm_snare',ghost:'rm_snare',hat:'rm_chh',open:'rm_ohh',rim:'rm_xstick',ride:'rm_ride',crash:'rm_crash'};
@@ -528,9 +529,9 @@ function moonlight(){
   const chAt=(tb,q)=>{let c=CH[tb][0][0];for(const [n,s] of CH[tb])if(q>=s)c=n;return c;};
   const arp3=c=>{const out=[];for(let p=55;out.length<3&&p<70;p++)if(PC[c].includes(p%12))out.push(p);return out;};
   // the arpeggios: three notes rising in triplets, the chord of the bar, carried on through the fifth beat
-  const arps=(S,b,tb,lvl=1)=>{for(let i=0;i<15;i++){const q=i/3,c=chAt(tb,Math.min(q,3.99)),a=arp3(c);S.notes.piano.push({t:r4(b*5+q),d:.5,p:a[i%3],v:J((i%3==0?70:58)*lvl,4)});}};
+  const arps=(S,b,tb,lvl=1)=>{for(let i=0;i<15;i++){const q=i/3,c=chAt(tb,Math.min(q,3.99)),a=arp3(c);S.notes.piano.push({t:r4(b*5+q),d:.62,p:a[i%3],v:J((i%3==0?66:54)*lvl*(.92+.12*Math.sin(Math.PI*i/15)),3)});}};
   const tune=(S,b,tb,oct=0,lvl=1)=>{let prev=null;const bb=T[tb];bb.forEach(([n,t,d],i)=>{if(n==null){prev=null;return;}const last=i==bb.length-1,p=n+oct;
-      S.notes.lead.push(Object.assign({t:r4(b*5+t),d:r4(d+(last?.9:.05)),p,v:J((d>=1?96:84)*lvl,3)},prev!=null&&prev!=p?{lg:1}:{}));prev=p;});};
+      const v=J((d>=1?86:78)*lvl,3);S.notes.lead.push({t:r4(b*5+t),d:r4(d+(last?.9:0)),p,v},{t:r4(b*5+t),d:r4(d+(last?.9:0)),p:p-12,v:v-14,o:.01});prev=p;});};
   const bass=(S,b,tb,lvl=1)=>{for(const [c,q] of CH[tb]){const r=RT[c];S.notes.bass.push({t:r4(b*5+q),d:q==0&&CH[tb].length==1?4.4:1.8,p:r,v:J(96*lvl)});}
     if(CH[tb].length==1)S.notes.bass.push({t:r4(b*5+4+2/3),d:.3,p:RT[CH[tb][0][0]]+12,v:J(70*lvl)});};
   const secs=[];
@@ -539,12 +540,11 @@ function moonlight(){
   {const S=sec('Under water',4);for(let b=0;b<4;b++){arps(S,b,[0,1,4,5][b],.85);bass(S,b,[0,1,4,5][b],.9);drums(S,b,b==3?GR.fill:GR.thin,.9);}secs.push(S);}
   {const S=sec('Moonlight again',9);for(let b=0;b<9;b++){arps(S,b,b+6,1.05);bass(S,b,b+6,1.05);drums(S,b,b==8?GR.fill:GR.b,1.05);tune(S,b,b+6,0,1.05);}hit(S,0,'crash',80);secs.push(S);}
   {const S=sec('End',2);arps(S,0,0,.8);S.notes.bass.push({t:0,d:9,p:37,v:90});S.notes.lead.push({t:0,d:8,p:68,v:84});[49,56,61,64,68].forEach((p,j)=>S.notes.piano.push({t:5+j*.15,d:4.5,p,v:60}));secs.push(S);}
-  return finish(secs,{bpm:90,num:5,den:4,group:[3,2],spb:3,swing:.5,rev:.3,drumVol:.7,feel:.5,fs:'straight',
-    lanes:{piano:{inst:'tapepiano',vol:.55},bass:{inst:'ebassdark',vol:.2},lead:{inst:'cello',vol:.85}},
-    fx:{drums:{cmp:.85,flt:-.35,rev:.15},bass:{cmp:.4,flt:-.3},piano:{rev:.35,flt:-.2,dly:.15,dt:1.5,fb:.25},lead:{rev:.4,dly:.18,dt:.75,fb:.25,cmp:.3}},
+  return finish(secs,{bpm:90,num:5,den:4,group:[3,2],spb:3,swing:.5,rev:.2,drumVol:.45,feel:.5,fs:'straight',
+    lanes:{piano:{inst:'salwarm',vol:.55},bass:{inst:'dbpizz',vol:.28},lead:{inst:'salgrand',vol:.85}},
+    fx:{drums:{cmp:.6,flt:-.2,rev:.1},bass:{flt:-.2},piano:{rev:.24},lead:{rev:.24}},
     label:'Moonlight Sonata, 5/4 trip-hop, public domain',worked:'ms54'});
 }
-
 
 const LIST = [{ id: 'mk78', tune: 'In the Hall of the Mountain King', by: 'Edvard Grieg, 1875', style: '7/8 funk', make: mountainKing,
   why: 'Arranged by hand: the drums start alone, the Rhodes creeps in, the bass takes Grieg\'s riff with octave pops and dead notes, a muted guitar doubles it two octaves up, then it climbs into F# on the ride, breaks down to bass and rim, and comes back full. 7/8 counted 2+2+3 at 240 eighths a minute.' },
@@ -565,6 +565,6 @@ const LIST = [{ id: 'mk78', tune: 'In the Hall of the Mountain King', by: 'Edvar
   { id: 'hb78', tune: 'Habanera from Carmen', by: 'Georges Bizet, 1875', style: '7/8 tango-funk', make: habanera,
   why: 'Arranged by hand in D minor: a slurred tango violin sings the aria over marcato accordion stabs, the bass keeps the habanera rhythm, and a tight funk kit drives it. The violin jumps an octave the second time, and a tango break slides in before the last verse. 7/8 counted 3+2+2 at 230 eighths a minute.' },
   { id: 'ms54', tune: 'Moonlight Sonata', by: 'Ludwig van Beethoven, 1801', style: '5/4 trip-hop', make: moonlight,
-  why: 'Arranged by hand in C# minor: Beethoven\'s triplet arpeggios on a worn tape piano through all five beats, the tune on a slurred cello with echo and a fifth beat to breathe, a lazy, muffled break behind the beat, and an under-water middle. 5/4 at 90.' }];
+  why: 'Arranged by hand in C# minor on a recorded concert grand: Beethoven\'s triplet arpeggios run soft through all five beats, the tune rings out in octaves with the fifth beat to breathe, over double bass and a lazy, dry break behind the beat, with an under-water middle. 5/4 at 90.' }];
 window.cadenceWorked = { LIST, make: id => { const w = LIST.find(x => x.id == id); if (!w) return null; const S = w.make(); S.why = w.why; return { w, S }; } };
 })();
