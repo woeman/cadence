@@ -729,6 +729,18 @@ try {
     check(lg > 40, `slurred clarinet notes keep their slur when the song is saved (${lg})`); }
   await page.click('#homeBtn'); await page.waitForSelector('#home', { state: 'visible' });
   await page.click('#home [data-go="remix"]');
+  await page.click('#remix [data-part="bass"]');
+  await page.click('#remix [data-w="sf54"]');
+  await page.waitForSelector('#studio', { state: 'visible' });
+  await page.waitForTimeout(400);
+  { const wk = await saved(); check(wk.part === 'bass' && wk.lanes.bass.vol > wk.lanes.lead.vol * .5 && (await page.textContent('#partBtn')) === 'Mute my bass', 'practising bass on a worked version brings the bass forward with Mute my bass'); }
+  await page.click('#partBtn'); await page.waitForTimeout(400);
+  { const wk = await saved(); check(wk.lanes.bass.mute === true, 'Mute my bass mutes the worked version\'s bass'); }
+  await page.click('#homeBtn'); await page.waitForSelector('#home', { state: 'visible' });
+  await page.click('#home [data-go="remix"]');
+  await page.click('#remix [data-part="listen"]');
+  await page.$eval('#homeBtn', b => b.click()); await page.waitForSelector('#home', { state: 'visible' });
+  await page.click('#home [data-go="remix"]');
   for (const w of [360, 390]) { await page.setViewportSize({ width: w, height: 800 });
     const rfit = await page.evaluate(() => [...document.querySelectorAll('#remix .rmx-tune, #remix .rmx-sty .chip, #remix .tools button')].every(b => { const r = b.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth + 1 && b.scrollWidth <= b.clientWidth + 1; }) && document.documentElement.scrollWidth <= innerWidth);
     check(rfit, `the remix maker fits a ${w} px phone with nothing cut off`); }
