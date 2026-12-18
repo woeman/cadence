@@ -1,6 +1,12 @@
 {
  "songs": [
   {
+   "file": "balkan-seven.json",
+   "title": "balkan seven",
+   "added": "2026-12-18",
+   "error": "I couldn't find a song in that text. A Cadence song is one block that starts with { and ends with }. Ask the AI to reply with the song as JSON."
+  },
+  {
    "file": "glass-stairs-7-8.json",
    "title": "Glass Stairs",
    "added": "2026-12-18",
