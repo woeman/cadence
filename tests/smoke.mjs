@@ -51,7 +51,7 @@ try {
     fit: [...document.querySelectorAll('#home button')].filter(b => !b.hidden).every(b => { const r = b.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth && r.height >= 44; }),
     wide: document.documentElement.scrollWidth <= innerWidth,
   }));
-  check(home.groups.join('|') === 'Your beats|AI songs|Make one for me|Practise and explore', 'the title page groups its buttons: Your beats, AI songs, Make one for me, Practise and explore');
+  check(home.groups.join('|') === 'Your beats|Make one for me|Practise and explore', 'the title page groups its buttons: Your beats, Make one for me, Practise and explore');
   check(home.fit && home.wide, 'every title page button fits the phone screen and is big enough to tap');
   await page.click('[data-go="demo"]');
   await page.waitForSelector('#studio', { state: 'visible' });
@@ -1085,13 +1085,17 @@ try {
       { file: '../../evil.json', title: 'Sneaky path', added: '2026-12-01' }] }) }));
     await s.route('**/songs/ai/not-a-song.json', r => r.fulfill({ contentType: 'application/json', body: 'Sure! Here is a poem about drums instead.' }));
     await s.goto(url); await s.evaluate(() => localStorage.clear()); await s.reload();
+    check(!(await s.$('#home #aiShelf')) && await s.isVisible('#home [data-go="aisongs"]'), 'AI songs live on their own screen, behind one button on the title page');
+    await s.waitForFunction(() => /\d+ songs? written by AIs/.test(document.querySelector('#aiCount').textContent));
+    check(/won't play/.test(await s.textContent('#aiCount')), 'the AI songs button says how many songs there are, and how many won\'t play');
+    await s.click('#home [data-go="aisongs"]');
     await s.waitForSelector('#aiShelf [data-ai]');
     const shelf = await s.$$eval('#aiShelf [data-ai]', b => b.map(x => ({ t: x.textContent, bad: x.classList.contains('bad') })));
     check(shelf.length === real.length + 2 && shelf[0].t.includes(real[0].title), 'the AI songs shelf lists each song by title, and leaves out a file name that tries to leave songs/ai');
     check(shelf.find(x => x.t.includes('Flagged one')).bad && shelf.find(x => x.t.includes('Flagged one')).t.includes('Won\'t play'), 'a song the index flags as broken shows a short reason on its card');
     await s.click('#aiShelf [data-ai]:has-text("Broken one")');
-    await s.waitForFunction(() => /won't play/.test(document.querySelector('#homeMsg').textContent));
-    check(await s.isVisible('#home') && (await s.textContent('#mainTxt')) === 'Start a beat', 'tapping a file that isn\'t a song says why in plain words and leaves the beat alone');
+    await s.waitForFunction(() => /won't play/.test(document.querySelector('#aiShelfMsg').textContent));
+    check(await s.isVisible('#aisongs') && await s.evaluate(() => JSON.parse(localStorage.getItem('cadence.songs') || '[]').length === 0), 'tapping a file that isn\'t a song says why in plain words and leaves the beat alone');
     await s.click('#aiShelf .row2:has-text("Seven Lanterns")');
     await s.waitForSelector('#studio', { state: 'visible' });
     const st = await s.evaluate(() => ({ S: window.cadenceCore.song() }));
@@ -1114,6 +1118,7 @@ try {
       return r.fulfill({ status: puts.length === 1 ? 422 : 201, contentType: 'application/json', body: '{}' });
     });
     await v.goto(url); await v.evaluate(() => localStorage.clear()); await v.reload();
+    await v.click('#home [data-go="aisongs"]');
     await v.waitForSelector('#aiShelf [data-ai]');
     const vs = await v.evaluate(() => ({ cards: document.querySelectorAll('#aiShelf .row2').length, chips: [...document.querySelectorAll('#aiShelf .aivers .chip')].map(c => c.textContent), first: document.querySelector('#aiShelf .row2').textContent }));
     check(vs.cards === 1 && vs.chips.join() === 'v1 Claude' && /version 2/.test(vs.first) && /Will/.test(vs.first), 'a song with versions shows one card for its newest version and a chip for each older one');
