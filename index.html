@@ -380,7 +380,7 @@ details.fine{margin:6px 0}details.fine summary{min-height:44px;display:flex;alig
  <p>Your beat saves by itself. To keep a copy, use <b>Saved songs</b> in Setup. <b>Copy share link</b> makes a link that opens your beat on anyone's phone. <b>Save as audio</b> records it as a sound file.</p>
  <p>To throw your beat away, tap <b>Delete</b> beside Carry on. To start a fresh one in another time signature, tap <b>New beat</b>. To wipe everything, saved songs and sounds included, tap <b>Reset everything</b> at the bottom of the title page. That one asks first, because it can't be undone.</p></details>
  <details><summary>10. Groove maker</summary>
- <p><b>Groove maker</b> on the title page spawns a groove to practise with. First pick what you're practising: <b>Bass</b>, <b>Keys</b>, <b>Guitar</b>, <b>Drums</b>, <b>Melody</b>, or <b>Just the band</b>. Your part comes out front, with a band that suits the style behind it: a jazzy style gets grand piano, double bass and the jazz kit, funk gets clav, electric bass and a studio kit. <b>Just the band</b> gives vibraphone chords, a double bass line, a drum beat and, if you like, a short vibes tune. Pick a time signature, a style (funk, jazz-funk, Latin, swing, soul, Afrobeat, neo-soul or Surprise me), a feel and a length, then tap <b>Spawn a groove</b>. <b>Bass</b> writes a bass line to copy (see 11).</p>
+ <p><b>Groove maker</b> on the title page spawns a groove to practise with. First pick what you're practising: <b>Bass</b>, <b>Keys</b>, <b>Guitar</b>, <b>Drums</b>, <b>Melody</b>, or <b>Just the band</b>. Your part comes out front, with a band that suits the style behind it: a jazzy style gets grand piano, double bass and the jazz kit, funk gets Wurlitzer, muted guitar, electric bass and the punchy studio kit. <b>Just the band</b> gives the same band with nobody out front and, if you like, a short tune on vibes. Every sound is a real recorded instrument, panned left and right like a band on a stage. Pick a time signature, a style (funk, jazz-funk, Latin, swing, soul, Afrobeat, neo-soul or Surprise me), a feel and a length, then tap <b>Spawn a groove</b>. <b>Bass</b> writes a bass line to copy (see 11).</p>
  <p>In the Studio, tap <b>Mute my keys</b> (or bass, guitar, drums, melody) to silence your part and play it yourself over the band; tap it again to hear it. <b>✦ Groove</b> spawns another one in the same time signature and groups. <b>A A B A</b> makes a song with a bridge. Everything it makes can be edited, and <b>Undo</b> brings back what you had.</p>
  <button class="btn" data-go="groove">Open the groove maker</button></details>
  <details><summary>11. Bass lines to copy</summary>
@@ -495,15 +495,15 @@ verb.buffer=(()=>{const n=ctx.sampleRate*2.2,b=ctx.createBuffer(2,n,ctx.sampleRa
 vsend.connect(verb);verb.connect(master);master.connect(comp);comp.connect(ctx.destination);
 const rec=ctx.createMediaStreamDestination?ctx.createMediaStreamDestination():null;if(rec)comp.connect(rec);
 const bus={};for(const k of ['piano','bass','lead','drums']){bus[k]=ctx.createGain()}
-// ---------- effects on each channel: bus > filter > compressor > makeup > pump (sidechain duck) > master,
+// ---------- effects on each channel: bus > filter > compressor > makeup > pan > pump (sidechain duck) > master,
 // with sends from after the pump to a tempo delay of its own and to the shared room reverb
-const FXD={flt:0,cmp:0,rev:0,dly:0,dt:.75,fb:.35,sc:0};
+const FXD={flt:0,cmp:0,rev:0,dly:0,dt:.75,fb:.35,sc:0,pan:0};
 const DTIMES=[[.5,'1/8'],[.75,'Dotted 1/8'],[1,'1/4'],[1.5,'Dotted 1/4']];
 const FXN={};
 for(const k in bus){const n=FXN[k]={flt:ctx.createBiquadFilter(),cmp:ctx.createDynamicsCompressor(),mk:ctx.createGain(),duck:ctx.createGain(),
-  dsend:ctx.createGain(),dl:ctx.createDelay(2),fb:ctx.createGain(),dcol:ctx.createBiquadFilter(),rsend:ctx.createGain()};
+  dsend:ctx.createGain(),dl:ctx.createDelay(2),fb:ctx.createGain(),dcol:ctx.createBiquadFilter(),rsend:ctx.createGain(),pan:ctx.createStereoPanner?ctx.createStereoPanner():ctx.createGain()};
  n.cmp.attack.value=.005;n.cmp.release.value=.15;n.cmp.knee.value=6;n.dcol.type='lowpass';n.dcol.frequency.value=4200;n.flt.Q.value=.7;
- bus[k].connect(n.flt);n.flt.connect(n.cmp);n.cmp.connect(n.mk);n.mk.connect(n.duck);n.duck.connect(master);
+ bus[k].connect(n.flt);n.flt.connect(n.cmp);n.cmp.connect(n.mk);n.mk.connect(n.pan);n.pan.connect(n.duck);n.duck.connect(master);
  n.duck.connect(n.dsend);n.dsend.connect(n.dl);n.dl.connect(n.dcol);n.dcol.connect(n.fb);n.fb.connect(n.dl);n.dcol.connect(master);
  n.duck.connect(n.rsend);n.rsend.connect(vsend)}
 const fxOf=k=>Object.assign({},FXD,S.fx&&S.fx[k]);
@@ -514,7 +514,7 @@ function fxApply(flat){const now=ctx.currentTime,set=(p,v)=>p.setTargetAtTime(v,
   n.flt.type=F.flt>0?'highpass':'lowpass';set(n.flt.frequency,F.flt?fltHz(F.flt):20000);
   set(n.cmp.threshold,-F.cmp*32);set(n.cmp.ratio,1+F.cmp*7);set(n.mk.gain,1+F.cmp*.9);
   set(n.dsend.gain,F.dly*.8);set(n.dl.delayTime,Math.min(2,F.dt*60/S.bpm));set(n.fb.gain,Math.min(.85,F.fb));
-  set(n.rsend.gain,F.rev*.9)}}
+  set(n.rsend.gain,F.rev*.9);if(n.pan.pan)set(n.pan.pan,F.pan||0)}}
 // pump: every kick the studio plays dips the channels that have it, then lets them swell back
 function duck(when){for(const k in FXN){if(k=='drums')continue;const sc=fxOf(k).sc;if(!sc)continue;const g=FXN[k].duck.gain;
  g.setValueAtTime(1,Math.max(ctx.currentTime,when-.004));g.linearRampToValueAtTime(1-sc*.85,when+.006);g.setTargetAtTime(1,when+.03,.06+sc*.09)}}
@@ -632,11 +632,22 @@ function synVoice(I,p,when,vg,dest){const Y=I.y,f=440*Math.pow(2,(p-69)/12),E=Y.
  if(Y.click){const s=v.add(ctx.createBufferSource()),h=ctx.createBiquadFilter(),g=ctx.createGain();s.buffer=noise();h.type='highpass';h.frequency.value=1500;g.gain.setValueAtTime(Y.click*vg,when);g.gain.setTargetAtTime(0,when,.004);s.connect(h);h.connect(g);g.connect(post);s.start(when,Math.random());s.stop(when+.05)}
  const rel=E[3];
  return t=>{t=Math.max(t??ctx.currentTime,when+E[0]+.003);amp.gain.cancelScheduledValues(t);amp.gain.setTargetAtTime(0,t,rel/3);v.end(t+rel*4+.05)}}
+// slurs: in a sustained tune (winds, brass, strings) each note of a phrase runs into the next and skips its attack, so the
+// line sings instead of re-tonguing every note. A rest of more than a sixteenth, a leap past a fifth or a repeated note starts a new phrase.
+const SLURF={winds:1,brass:1,strings:1};
+function legato(notes,inst){const I=INST[inst];if(!I||!SLURF[I.f]||!Array.isArray(notes))return notes;
+ const a=notes.slice().sort((x,y)=>x.t-y.t||y.p-x.p).filter((n,i,A)=>!i||Math.abs(n.t-A[i-1].t)>1e-6); // one line: the top note
+ for(let i=0;i<a.length-1;i++){const n=a[i],m=a[i+1],gap=m.t-(n.t+n.d),step=Math.abs(m.p-n.p);
+  if(gap<=Math.max(.26,(m.t-n.t)*.3)&&step>=1&&step<=7&&m.t-n.t<=2){n.d=Math.round((m.t-n.t+.04)*1e4)/1e4;m.lg=1}}
+ return a}
 function playNote(inst,p,when,dur,v,dest,lg){const st=startVoice(inst,p,when,v,dest,lg);if(st)st(when+dur)}
+// each drum sits where it would on a real kit, seen from the audience: hats to the right, ride and floor tom to the left
+const DPAN={chh:.32,ohh:.32,pedal:.28,hat:.32,ride:-.34,bell:-.34,crash:-.3,tomhi:.22,tom:-.12,tomlo:-.3,perc:.4,rim:.06,clap:.08},DPN={};
+function dpan(r){const x=DPAN[r];if(!x||!ctx.createStereoPanner)return bus.drums;if(!DPN[r]){const p=DPN[r]=ctx.createStereoPanner();p.pan.value=x;p.connect(bus.drums)}return DPN[r]}
 function playDrum(k,when,v){const vg=Math.pow(v/100,1.2);
  if(k=='k808'){kick808(when,vg);return}
  if(USER[k]){voice(USER[k].buf,when,1,vg*.9,null,bus.drums,0,.15);return}
- const d=DR[k],r=d&&d[2];if(d&&!BUF[durl(k)]&&!WANT[k]){WANT[k]=1;loadFile(durl(k)).catch(()=>{})}voice(BUF[durl(k)],when,1,vg*(d?d[1]:.5)*1.6,null,bus.drums,0,r=='ride'||r=='bell'||r=='crash'?.22:r=='fx'?.3:r=='kick'||r=='boom'?.04:.12)}
+ const d=DR[k],r=d&&d[2];if(d&&!BUF[durl(k)]&&!WANT[k]){WANT[k]=1;loadFile(durl(k)).catch(()=>{})}voice(BUF[durl(k)],when,1,vg*(d?d[1]:.5)*1.6,null,dpan(r),0,r=='ride'||r=='bell'||r=='crash'?.22:r=='fx'?.3:r=='kick'||r=='boom'?.04:.12)}
 // tap to hear a drum: loads it first if it has not been used yet
 function hearDrum(k,v){unlock();const f=drumFiles(k);if(f.length&&!BUF[f[0]]){loadFile(f[0]).then(()=>playDrum(k,ctx.currentTime+.01,v||90),()=>{});return}playDrum(k,ctx.currentTime+.01,v||90)}
 const SHAPE={};
@@ -957,11 +968,11 @@ function arrWire(P){if(!$('#arr'))return;const say=t=>{const e=$('#sgmsg');if(e)
 // ---------- effects box under each track
 let fxOpen=false;
 const FXPRE=[['Clean',{}],['Warm',{flt:-.3,cmp:.3,rev:.15}],['Dub',{flt:-.2,dly:.45,dt:.75,fb:.55,rev:.25}],['Space',{rev:.6,dly:.2,dt:1,fb:.3}],['Lo-fi',{flt:-.55,cmp:.6,rev:.1}],['Pump',{sc:.7,cmp:.35}]];
-const FXDIALS=[['flt','Filter',-1,1,.01],['cmp','Squash',0,1,.01],['rev','Reverb',0,1,.01],['dly','Delay',0,1,.01],['fb','Echoes',0,.85,.01],['sc','Pump',0,1,.01]];
-function fxSay(k,x,v){if(x=='flt')return v==0?'Open':v<0?'Darker '+Math.round(-v*100)+'%':'Thinner '+Math.round(v*100)+'%';return v?Math.round(v*100)+'%':'Off'}
+const FXDIALS=[['flt','Filter',-1,1,.01],['cmp','Squash',0,1,.01],['rev','Reverb',0,1,.01],['dly','Delay',0,1,.01],['fb','Echoes',0,.85,.01],['pan','Pan',-1,1,.05],['sc','Pump',0,1,.01]];
+function fxSay(k,x,v){if(x=='pan')return Math.abs(v)<.03?'Centre':(v<0?'Left ':'Right ')+Math.round(Math.abs(v)*100)+'%';if(x=='flt')return v==0?'Open':v<0?'Darker '+Math.round(-v*100)+'%':'Thinner '+Math.round(v*100)+'%';return v?Math.round(v*100)+'%':'Off'}
 function fxBox(k){const F=fxOf(k),dr=k=='drums';
  return `<details class="fx why" id="fxBox"${fxOpen?' open':''}><summary>Effects</summary><div class="fxin">
- <p class="hint">Shape this track on its own. Filter darkens it to the left and thins it to the right. Squash is a compressor that evens it out and makes it punchier. Reverb and Delay add room and echoes in time with the tempo.${dr?'':' Pump ducks this track every time the kick hits, the breathing sidechain sound of dance music.'}</p>
+ <p class="hint">Shape this track on its own. Filter darkens it to the left and thins it to the right. Squash is a compressor that evens it out and makes it punchier. Reverb and Delay add room and echoes in time with the tempo. Pan places it left or right.${dr?'':' Pump ducks this track every time the kick hits, the breathing sidechain sound of dance music.'}</p>
  <div class="tools" id="fxPre">${FXPRE.filter(p=>!(dr&&p[1].sc)).map(([n])=>`<button class="chip" data-pre="${n}">${n}</button>`).join('')}</div>
  <div class="dials">${FXDIALS.filter(d=>!(dr&&d[0]=='sc')).map(([x,n,a,b,st])=>`<label class="dial"><span>${n} <output id="fo_${x}">${fxSay(k,x,F[x])}</output></span><input type="range" min="${a}" max="${b}" step="${st}" id="fx_${x}" value="${F[x]}"></label>`).join('')}</div>
  <div class="row"><label>Delay time <span class="seg" id="fxDt">${DTIMES.map(([v,n])=>`<button data-dt="${v}" class="${v==F.dt?'on':''}" aria-pressed="${v==F.dt}">${n}</button>`).join('')}</span></label></div></div></details>`}
@@ -969,7 +980,7 @@ function fxWire(k){const box=$('#fxBox');if(!box)return;box.ontoggle=()=>{fxOpen
  const put=(o,undo)=>{if(undo)snap();S.fx=Object.assign({},S.fx);S.fx[k]=Object.assign(fxOf(k),o);if(k=='drums')delete S.fx[k].sc;changed()};
  let dn=0;for(const[x]of FXDIALS){const r=$('#fx_'+x);if(!r)continue;r.oninput=()=>{put({[x]:+r.value},!dn);dn=1;$('#fo_'+x).textContent=fxSay(k,x,+r.value)};r.onchange=()=>{dn=0}}
  for(const b of $('#fxDt').children)b.onclick=()=>{put({dt:+b.dataset.dt},true);for(const y of $('#fxDt').children){y.classList.toggle('on',y==b);y.setAttribute('aria-pressed',y==b)}};
- for(const b of $('#fxPre').children)b.onclick=()=>{const p=FXPRE.find(x=>x[0]==b.dataset.pre);snap();S.fx=Object.assign({},S.fx);S.fx[k]=Object.assign({},FXD,p[1]);changed();fxOpen=true;view();
+ for(const b of $('#fxPre').children)b.onclick=()=>{const p=FXPRE.find(x=>x[0]==b.dataset.pre);snap();S.fx=Object.assign({},S.fx);S.fx[k]=Object.assign({},FXD,{pan:fxOf(k).pan},p[1]);changed();fxOpen=true;view();
   if(!playing){unlock();const t=ctx.currentTime+.05;if(k=='drums'){playDrum('kick',t,90);playDrum('snare',t+.3,80)}else playNote(S.lanes[k].inst,k=='bass'?40:60,t,.25,90,bus[k])}}}
 // ---------- groove tools on the Drums tab: swing, human feel, chance and polyrhythm
 let hitChance=1;
@@ -1407,7 +1418,7 @@ function clean(n){oldIds(n);if(!n||typeof n!='object'||!n.lanes||typeof n.lanes!
    const pts=L.pts.filter(p=>Array.isArray(p)&&fin(p[0])&&fin(p[1])&&p[0]>=0).slice(0,64).map(p=>[Math.round(p[0]*4)/4,Math.round(clamp(p[1],0,1,1)*100)/100]).sort((a,b)=>a[0]-b[0]);
    if(!a.some(y=>y.k==L.k&&y.x==L.x))a.push({k:L.k,x:L.x,pts})}if(a.length)o.auto=a}
  if(n.fx&&typeof n.fx=='object'){const fx={};for(const k of ['piano','bass','lead','drums']){const F=n.fx[k];if(!F||typeof F!='object')continue;
-   const f={flt:clamp(F.flt,-1,1,0),cmp:clamp(F.cmp,0,1,0),rev:clamp(F.rev,0,1,0),dly:clamp(F.dly,0,1,0),dt:DTIMES.some(d=>d[0]===F.dt)?F.dt:FXD.dt,fb:clamp(F.fb,0,.85,FXD.fb),sc:k=='drums'?0:clamp(F.sc,0,1,0)};
+   const f={flt:clamp(F.flt,-1,1,0),cmp:clamp(F.cmp,0,1,0),rev:clamp(F.rev,0,1,0),dly:clamp(F.dly,0,1,0),dt:DTIMES.some(d=>d[0]===F.dt)?F.dt:FXD.dt,fb:clamp(F.fb,0,.85,FXD.fb),sc:k=='drums'?0:clamp(F.sc,0,1,0),pan:clamp(F.pan,-1,1,0)};
    for(const x in f)f[x]=Math.round(f[x]*100)/100;fx[k]=f}if(Object.keys(fx).length)o.fx=fx}
  if(n.k808&&typeof n.k808=='object'){o.k808={};for(const k in DEF808)o.k808[k]=clamp(n.k808[k],k=='pitch'?30:k=='decay'?.15:0,k=='pitch'?90:k=='decay'?2.5:1,DEF808[k])}
  return songClean(o,n)}
@@ -1824,14 +1835,14 @@ function groove(o){
     if(s==open&&(alt||chance(.5)))H(b,s,'ohh',82);else H(b,s,hk,(st.accent?[56,96,80,84]:[54,70,82,94])[l]*(hk=='ride'?.85:1))}
    // kick
    if(st.kick=='feather'){for(const s of steps)if(isQ(s))H(b,s,'kick',s==0?62:32);if(chance(.35)){const s=pick(steps.filter(x=>lvl(x)==1));if(s!=null&&!cut(s))H(b,s,'kick',82)}}
-   else if(st.kick=='bossa'){for(const s of steps)if(isQ(s)&&!cut(s)){H(b,s,'kick',isG(s)?96:74);if(s>0&&!cut(s-1))H(b,s-1,'kick',58)}if(chance(.5)&&!cut(N-1))H(b,N-1,'kick',58)}
-   else{for(const s of B.kk)if(!cut(s))H(b,s,'kick',100);for(const s of alt?xk2:xk)if(!cut(s))H(b,s,'kick',84)}
+   else if(st.kick=='bossa'){for(const s of steps)if(isQ(s)&&!cut(s)){H(b,s,'kick',isG(s)?80:64);if(s>0&&!cut(s-1))H(b,s-1,'kick',58)}if(chance(.5)&&!cut(N-1))H(b,N-1,'kick',58)}
+   else{for(const s of B.kk)if(!cut(s))H(b,s,'kick',s==0?76:70);for(const s of alt?xk2:xk)if(!cut(s))H(b,s,'kick',rf(56,66))}
    // snare, side stick and ghosts
    if(st.snare=='clave'){for(const s of clave)if(!cut(s))H(b,s,'stick',s==0?88:78);if(v)for(const s of B.sn)if(!cut(s))H(b,s,'snare',84)}
    else if(st.snare=='comp'){for(const s of comp)if(!cut(s))H(b,s,'snare',ri(44,64))}
-   else{for(const s of B.sn)if(!cut(s))H(b,s,'snare',100);for(const s of ghosts)if(!cut(s))H(b,s,gk,rf(26,42))}
+   else{for(const s of B.sn)if(!cut(s))H(b,s,'snare',b%2&&s==Math.max(...B.sn)?104:rf(90,98));for(const s of ghosts)if(!cut(s))H(b,s,gk,rf(26,42))}
    // a fill into the next time round
-   if(fill){const fs=steps.filter(s=>s>=fillAt&&(fillAll||isE(s))),tom=chance(.4);fs.forEach((s,i)=>H(b,s,tom&&i>=fs.length/2?'tom':'snare',58+46*i/Math.max(1,fs.length-1)));if(hat!='ride')H(b,fillAt,'kick',96)}}
+   if(fill){const fs=steps.filter(s=>s>=fillAt&&(fillAll||isE(s))),tom=chance(.4);fs.forEach((s,i)=>H(b,s,tom&&i>=fs.length/2?'tom':'snare',58+46*i/Math.max(1,fs.length-1)));if(hat!='ride')H(b,fillAt,'kick',80)}}
   return{hits,rows}}
  // ---- chords: where each one starts (in steps) and which chord it is
  function harm(prog){const L=prog.length;return prog.map(([d,q],i)=>({s:L<=bars?i*bars/L*N:Math.floor(i/2)*N+(i%2?half:0),pc:(key+d)%12,q}))}
@@ -1921,19 +1932,28 @@ if(GO.mode){if(!GO.part||GO.part=='none')GO.part=GO.mode=='bass'?'bass':'none';d
 const PARTS=[['none','Just the band'],['bass','Bass'],['keys','Keys'],['gtr','Guitar'],['drums','Drums'],['lead','Melody']];
 if(!PARTS.some(([k])=>k==GO.part))GO.part='none';
 // the band behind the part you practise, by style: bass, keys, guitar, the tune when it is not your part, the tune when it is, kit
-const GBAND={funk:['ebassst','clav','gtrmute','vibes','tenor','st'],jazzfunk:['ebass','rhodes','gtrchorus','vibes','tenor','st'],latin:['dbpizz','grand','jazzgtr','vibes','flute','jazz'],
- swing:['dbpizz','grand','jazzgtr','vibes','tenor','jazz'],soul:['ebass','rhodes','hofner','vibes','tenor','rm'],afro:['ebass','soulorg','gtrmute','vibes','tenor','st'],neo:['ebassdark','rhodessoft','gtrchorus','vibsoft','tenor','lf']};
+// Only real recorded instruments: Rhodes, Wurlitzer, vibes, muted and archtop guitar, finger and double bass. No sax or synth
+// leads, which sound fake when the tune cuts them short, and no browser-made organs or clavs. Funk gets the punchy studio kit.
+const GBAND={funk:['ebassst','wurli','gtrmute','vibhard','vibhard','st'],jazzfunk:['ebass','rhodes','gtrchorus','vibhard','vibhard','st'],latin:['dbpizz','grand','jazzgtr','vibsoft','flute','jazz'],
+ swing:['dbpizz','grand','jazzgtr','vibsoft','vibhard','jazz'],soul:['ebass','rhodes','hofner','vibsoft','wurli','rm'],afro:['ebass','rhodesbark','gtrmute','vibhard','vibhard','st'],neo:['ebassdark','rhodessoft','gtrchorus','vibsoft','rhodesbark','lf']};
 // and behind a bass line, by groove: bass, chords on keys, kit
-const LBAND={funk:['ebassst','rhodes','st'],rock:['ebass','rockorg','rm'],soul:['ebass','rhodes','rm'],reggae:['ebassdark','soulorg','rm'],latin:['ebass','grand','jazz'],walk:['dbpizz','grand','jazz']};
+const LBAND={funk:['ebassst','rhodesbark','st'],rock:['ebass','wurli','rm'],soul:['ebass','rhodes','rm'],reggae:['ebassdark','rhodesdark','rm'],latin:['ebass','grand','jazz'],walk:['dbpizz','grand','jazz']};
 // put your part out front: it plays loud, the band sits back, and the studio shows "Mute my ..." for it
-function bandUp(s,part,b){const L=s.lanes;if(b){L.bass.inst=b[0];L.piano.inst=part=='gtr'?b[2]:b[1];if(b[3])L.lead.inst=part=='lead'?b[4]:b[3];const K=KITS.find(x=>x.id==b[5]);if(K&&b[5]!='jazz')kitOn(s,K)}
- L.bass.vol=.8;L.piano.vol=.55;L.lead.vol=.45;s.drumVol=.7;if(part=='drums')s.drumVol=1;else L[PLANE[part]].vol=1;
- for(const k in L)L[k].mute=false;s.drumMute=false;s.part=part;s.hits=s.sec[s.cur].hits;return s}
+// part 'none' (just the band) gets the same band with nobody out front. The bass sits under the kit, not on top of it,
+// each track gets a little room and its own place left to right, and a sustained tune is slurred
+function bandUp(s,part,b){const L=s.lanes,solo=part&&part!='none';if(b){L.bass.inst=b[0];L.piano.inst=part=='gtr'?b[2]:b[1];if(b[3])L.lead.inst=part=='lead'?b[4]:b[3];const K=KITS.find(x=>x.id==b[5]);if(K&&b[5]!='jazz')kitOn(s,K)}
+ L.bass.vol=.45;L.piano.vol=.7;L.lead.vol=.6;s.drumVol=.6;
+ if(solo){L.bass.vol=.4;L.piano.vol=.55;L.lead.vol=.45;s.drumVol=.5;if(part=='drums')s.drumVol=.85;else L[PLANE[part]].vol=part=='bass'?.75:.95}
+ const gtr=/^gtr|jazzgtr|hofner/.test(L.piano.inst);
+ s.fx=Object.assign({drums:{cmp:.45,rev:.06},bass:{cmp:.4,flt:-.12},piano:{rev:.24,flt:-.06,pan:gtr?.3:-.22},lead:{rev:.2,dly:.12,dt:.75,fb:.2,pan:gtr?-.2:.24}},s.fx);
+ for(const x of s.sec)x.notes.lead=legato(x.notes.lead,L.lead.inst);L.lead.notes=s.sec[s.cur].notes.lead;
+ for(const k in L)L[k].mute=false;s.drumMute=false;if(solo)s.part=part;else delete s.part;s.hits=s.sec[s.cur].hits;return s}
+window.cadenceBand=(s,style,part)=>bandUp(s,part,GBAND[style]); // for the smoke test
 const saveGO=()=>{try{localStorage.setItem('cadence.groove',JSON.stringify(GO))}catch(e){}};
 const GSTYLES=[['any','Surprise me']].concat(Object.keys(GST).map(k=>[k,GST[k].name]));
 let gM=null,lastGroove=null; // gM: meter picked on the groove screen; lastGroove: the beat as last spawned, so another spawn needs no question
 async function spawnGroove(num,den,group){const part=GO.part!='none'&&GO.part!='bass'?GO.part:null;
- recStop();const g=groove({num,den,group,style:GO.style,feel:GO.feel,bars:GO.bars,form:GO.form,tune:GO.tune||part=='lead'});if(part)bandUp(g.S,part,GBAND[g.style]);keepFeel(g.S);
+ recStop();const g=groove({num,den,group,style:GO.style,feel:GO.feel,bars:GO.bars,form:GO.form,tune:GO.tune||part=='lead'});bandUp(g.S,part||'none',GBAND[g.style]);keepFeel(g.S);
  if(lastGroove&&JSON.stringify(S)===lastGroove){recStop();snap();retime(()=>{S=g.S});curSong=null;saveCur();setBus();changed()}
  else if(!await replaceBeat(()=>{S=g.S}))return false;
  stash();lastGroove=JSON.stringify(S);setMaker('groove');note(`${g.info}: ${g.chords}.`+(part?` Your ${PWORD[part]} is out front. Tap Mute my ${PWORD[part]} and play along.`:' Tap Groove for another.'));return true}
@@ -1955,7 +1975,7 @@ function grInit(){if(!gM)gM={num:S.num,den:S.den,group:S.group.slice()};
  for(const c of $('#gPart').children)c.onclick=()=>{GO.part=c.dataset.p;saveGO();grInit()};
  const part=GO.part,bassOnly=part=='bass',w=PWORD[part];$('#gBand').hidden=bassOnly;$('#gLick').hidden=!bassOnly;$('#gTune').hidden=part=='lead';
  $('#gHint').textContent=bassOnly?'A bass line on electric bass, out front, with drums and chords behind it. Pick a key, a groove and a time signature, then spawn. In the studio, tap Mute my bass and play it yourself.'
-  :part=='none'?'Vibraphone chords, double bass and drums in any time signature. Pick a style, then spawn. Every spawn is different, so keep going until one grabs you.'
+  :part=='none'?'A band that suits the style, on real recorded Rhodes, vibes, guitar and bass, in any time signature. Pick a style, then spawn. Every spawn is different, so keep going until one grabs you.'
   :`A groove with your ${w} out front and a band that suits the style behind it. Pick a style and a time signature, then spawn. In the studio, tap Mute my ${w} and play along.`;
  $('#gGo').textContent=bassOnly?'Spawn a bass line':'Spawn a groove';if(bassOnly)lkInit()}
 $('#gGo').onclick=async()=>{unlock();const p=GO.part;if(p=='bass'){if(await spawnLick(gM.num,gM.den,gM.group)){tab='bass';go('studio')}}
@@ -2197,7 +2217,7 @@ chipLbl();
 // lessons.js (style lessons, soloing practice, ear training) plays through these same sounds
 window.cadenceCore={ctx,master,bus,playNote,playDrum,unlock,setBus,note,
  hasDrum:k=>has(DR,k),hasInst:i=>has(INST,i),instName:iname,load:(ids,drums)=>ensure([...new Set([...(ids||[]).flatMap(instFiles),...(drums||[]).flatMap(drumFiles)])]),
- song:()=>S,tab:()=>tab,events,skip,lastExport:()=>bLast,fx:FXN,fxFlat:()=>fxApply(true),
+ song:()=>S,tab:()=>tab,legato,events,skip,lastExport:()=>bLast,fx:FXN,fxFlat:()=>fxApply(true),
  // the studio's feel, for players of their own: a nudge in seconds and a loudness for one event. e: {f,k,t,v,o,ln}
  hum:(fs,amt,e,i,k,sb)=>{const r=e.f=='d'?drole(e.k):own(LANES,e.ln)?e.ln:'piano';return hum(FEELS[fs]||FEELS.straight,amt*2,r,e.t,e.o||0,0,i,k,sb,e.v)},
  openBeat:async(s,t)=>{if(playing)stop();if(s&&s.feel==null&&s.remix&&S&&S.remix&&S.remix.tune==s.remix.tune&&fin(S.feel))s.feel=S.feel;if(s&&s.fs==null&&s.remix)s.fs=RMXFEEL[s.remix.style];if(s&&s.feel==null){const f=s.fs||s.remix&&RMXFEEL[s.remix.style];if(f){s.feel=.5;s.fs=own(FEELS,f)?f:'straight'}}recStop();if(!await replaceBeat(()=>{S=songify(s)}))return false;stash();tab=t||'drums';go('studio');return true}};
