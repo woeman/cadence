@@ -1,6 +1,15 @@
 {
  "songs": [
   {
+   "file": "night-rhodes.json",
+   "song": "night-rhodes",
+   "ver": 1,
+   "title": "Night Rhodes",
+   "added": "2026-12-19T14:29:52Z",
+   "by": "Grok",
+   "summary": "4/4 at 76 bpm, 0:51 long, 1 section played A A A A. 24 notes and 12 drum hits, on Rhodes, Electric bass."
+  },
+  {
    "file": "balkan-seven--2-grok.json",
    "song": "balkan-seven",
    "ver": 2,
