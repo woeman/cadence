@@ -9,9 +9,9 @@ def pipes(s,t,seq,v=110):
     """the tune with a high-G grace note before each note of a dotted quarter or longer, and doublings on the strong beats"""
     for p,d in seq:
         if p is None: t+=d;continue
-        if d>=2 and P(p)<P('G5'): s.n('lead',t-.12,.12,'G5',v-10)
+        if d>=2 and P(p)<P('G5'): s.n('lead',t-.12,.12,'G5',v-10,quiet=1)
         elif d>=1 and (t%3)==0 and P(p)<P('E5'): s.n('lead',t-.1,.1,dia(p,2,DM),v-14)
-        s.n('lead',t,d*.97,p,v);t+=d
+        s.n('lead',t,d,p,v);t+=d   # pipes never stop between notes
     return t
 def gallop(s,b,ch,v=1.0):
     t=b*6

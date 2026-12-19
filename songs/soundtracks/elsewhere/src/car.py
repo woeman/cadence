@@ -71,7 +71,7 @@ def rally(inst,name,title):
         t=b*4;r=prog[b%4]
         for i in range(8): B.ch('piano',t+i*.5,.42 if i%2==0 else .3,pc(r) if i%2==0 else pc(r)[:2],110-(i%2)*14)
         for i in range(8): B.n('bass',t+i*.5,.42,P(r)-12 if P(r)-12>=28 else P(r),102-(i%2)*10)
-        rock(B,b,crash=b>=4);B.mel('lead',t,grace(REEL[b]),v=108)
+        rock(B,b,crash=b>=4);B.mel('lead',t,grace(REEL[b]),v=108,gap=1 if inst=='pipes' else .95)
     S.append(B)
     C=Sec('C','Hairpin',8,4)
     for b in range(8):
@@ -80,7 +80,7 @@ def rally(inst,name,title):
         C.n('bass',t,2.8,P(r),108);C.n('bass',t+3,.4,P(r),96);C.n('bass',t+3.5,.4,P(r)+12,100)
         rock(C,b,half=True)
         for i in range(4): C.h(t+i,'pw_bell',80)
-    C.mel('lead',0,grace([('C#5',2),('D5',1),('E5',1),('F#5',4),('E5',2),('D5',1),('C#5',1),('A4',4),('B4',2),('C#5',1),('D5',1),('E5',3),('F#5',1),('G5',2),('F#5',1),('E5',1),('E5',4)]),v=104)
+    C.mel('lead',0,gap=1 if inst=='pipes' else .95,seq=grace([('C#5',2),('D5',1),('E5',1),('F#5',4),('E5',2),('D5',1),('C#5',1),('A4',4),('B4',2),('C#5',1),('D5',1),('E5',3),('F#5',1),('G5',2),('F#5',1),('E5',1),('E5',4)]),v=104)
     S.append(C)
     D=Sec('D','Flat out',8,4)
     for b in range(8):
@@ -89,7 +89,7 @@ def rally(inst,name,title):
         for i in range(8): D.n('bass',t+i*.5,.42,P(r)-12 if P(r)-12>=28 else P(r),106)
         rock(D,b,crash=True)
         for i in range(16): D.h(t+i*.25,'pw_kick',96) if b>=6 else None
-    D.mel('lead',0,grace(sum(HOOK,[])),v=112)
+    D.mel('lead',0,grace(sum(HOOK,[])),v=112,gap=1 if inst=='pipes' else .95)
     S.append(D)
     song(OUT+name,title,
      'Rally rock for the Highland stages in A mixolydian (A, G, D, A), with an original reel on top written inside the bagpipe scale, so the same tune works on fiddle or on the pipes (the pipes version adds high-G grace notes). A start-line riff, the reel over driving rock, a half-time hairpin in F#m, then a flat-out hook with a double-kick finish.',

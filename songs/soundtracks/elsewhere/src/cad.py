@@ -12,8 +12,10 @@ class Sec:
     @property
     def L(s): return s.bars*s.num
     def n(s,lane,t,d,p,v=90,**kw):
-        if t<0 or t>=s.L-1e-6: return
-        d=min(d,s.L-t) if kw.pop('clip',False) else d
+        if t<0 or t>=s.L-1e-6:
+            if not kw.get('quiet'): print('  skipped',s.id,lane,round(t,3),p)
+            return
+        kw.pop('quiet',None);d=min(d,s.L-t) if kw.pop('clip',False) else d
         o={'t':r3(t),'d':r3(max(.05,d)),'p':P(p),'v':int(max(1,min(127,v)))}
         for k,val in kw.items():
             if val is not None: o[k]=r3(val) if isinstance(val,float) else val
@@ -26,13 +28,13 @@ class Sec:
         for kk,val in kw.items():
             if val is not None: o[kk]=r3(val) if isinstance(val,float) else val
         s.hits.append(o)
-    def mel(s,lane,t,seq,v=95,**kw):
-        """seq: list of (pitch|None, dur[, vel])"""
+    def mel(s,lane,t,seq,v=95,gap=.95,**kw):
+        """seq: list of (pitch|None, dur[, vel]); gap is how much of each note sounds (1 = joined, as on bagpipes)"""
         for it in seq:
             p,d=it[0],it[1];vv=it[2] if len(it)>2 else v
             if p is not None:
-                if isinstance(p,(list,tuple)): s.ch(lane,t,d*.95,p,vv,**kw)
-                else: s.n(lane,t,d*.95,p,vv,**kw)
+                if isinstance(p,(list,tuple)): s.ch(lane,t,d*gap,p,vv,**kw)
+                else: s.n(lane,t,d*gap,p,vv,**kw)
             t+=d
         return t
     def dict(s):
@@ -66,3 +68,12 @@ def variant(sec,id,name,lead,start=0,v=90,transpose=0):
     s.notes['lead']=[]
     s.mel('lead',start,lead,v=v)
     return s
+
+def fit(seq,L,start=0):
+    """keep a melody inside L beats: drop what starts at or after the end and let the last note ring to the end"""
+    out=[];t=start
+    for it in seq:
+        if t>=L-1e-6: break
+        out.append(list(it));t+=it[1]
+    if out and t>L: out[-1][1]-=t-L
+    return [tuple(x) for x in out]
