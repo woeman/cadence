@@ -699,6 +699,18 @@ function sampVoice(I,p,when,vg,dest,lg,vel){let set=I.s;
  if(!longest)return null;
  outTo(out,dest,I.v);v.end(when+longest+.1);
  return t=>{t=Math.max(t??ctx.currentTime,when+(fx.at||0)+.003);g.gain.cancelScheduledValues(t);g.gain.setTargetAtTime(0,t,rel/3);v.end(t+rel*3+.05)}}
+// drones (Y.drn: [[midi, level, cents], ...]): real bagpipes never stop droning between notes, so a part played on them keeps one
+// set of drones per channel, started by its first note and held until a moment after its last (Y.drh seconds), not one per note
+const DRN=new Map();
+function drone(I,dest,when,end){const Y=I.y,hold=Y.drh||.9,lv=Y.drv||.4;let d=DRN.get(dest);
+ if(!d||when>d.until-.02||ctx.currentTime>d.fade-.02){
+  const f=ctx.createBiquadFilter(),g=ctx.createGain(),post=ctx.createGain();f.type='lowpass';f.frequency.value=Y.drf||1600;f.Q.value=.7;
+  g.gain.setValueAtTime(0,when);g.gain.linearRampToValueAtTime(lv,when+.18);f.connect(g);g.connect(post);post.gain.value=I.g||1;outTo(post,dest,I.v);
+  const os=Y.drn.map(([p,l,c])=>{const o=ctx.createOscillator(),og=ctx.createGain();o.type='sawtooth';o.frequency.value=440*Math.pow(2,(p-69)/12);o.detune.value=c||0;og.gain.value=l;o.connect(og);og.connect(f);o.start(when);return o});
+  d={g,os,until:0,fade:Infinity};DRN.set(dest,d)}
+ const u=Math.max(d.until,end+hold);if(u===d.until)return;
+ if(isFinite(d.fade))d.g.gain.cancelScheduledValues(d.fade);
+ d.until=u;d.fade=u;d.g.gain.setTargetAtTime(0,u,.08);for(const o of d.os)try{o.stop(u+.8)}catch(e){}}
 function synVoice(I,p,when,vg,dest){const Y=I.y,f=440*Math.pow(2,(p-69)/12),E=Y.e||[.005,.1,.8,.1],v=V(when);
  const inp=ctx.createGain(),amp=ctx.createGain(),post=ctx.createGain();let at=inp;
  // filter or vowel formants
@@ -729,7 +741,8 @@ function synVoice(I,p,when,vg,dest){const Y=I.y,f=440*Math.pow(2,(p-69)/12),E=Y.
  if(Y.n){const[lv,q]=Y.n,s=v.add(ctx.createBufferSource()),b=ctx.createBiquadFilter(),g=ctx.createGain();s.buffer=noise();s.loop=true;b.type='bandpass';b.frequency.value=f;b.Q.value=q;g.gain.value=lv*Math.sqrt(q)*.5;s.connect(b);b.connect(g);g.connect(inp);s.start(when,Math.random()*1.5)}
  if(Y.click){const s=v.add(ctx.createBufferSource()),h=ctx.createBiquadFilter(),g=ctx.createGain();s.buffer=noise();h.type='highpass';h.frequency.value=1500;g.gain.setValueAtTime(Y.click*vg,when);g.gain.setTargetAtTime(0,when,.004);s.connect(h);h.connect(g);g.connect(post);s.start(when,Math.random());s.stop(when+.05)}
  const rel=E[3];
- return t=>{t=Math.max(t??ctx.currentTime,when+E[0]+.003);amp.gain.cancelScheduledValues(t);amp.gain.setTargetAtTime(0,t,rel/3);v.end(t+rel*4+.05)}}
+ if(Y.drn)drone(I,dest,when,when+.4);
+ return t=>{t=Math.max(t??ctx.currentTime,when+E[0]+.003);if(Y.drn)drone(I,dest,when,t);amp.gain.cancelScheduledValues(t);amp.gain.setTargetAtTime(0,t,rel/3);v.end(t+rel*4+.05)}}
 // slurs: in a sustained tune (winds, brass, strings) each note of a phrase runs into the next and skips its attack, so the
 // line sings instead of re-tonguing every note. A rest of more than a sixteenth, a leap past a fifth or a repeated note starts a new phrase.
 const SLURF={winds:1,brass:1,strings:1};

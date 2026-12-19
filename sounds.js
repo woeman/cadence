@@ -455,7 +455,7 @@ const I={
  shakuhachi:{n:'Shakuhachi',f:'world',d:'Japanese bamboo flute, breathy',s:'shakuhachi',g:0.49,r:0.12,v:0.35},
  tinwhistle:{n:'Tin whistle',f:'world',d:'Irish tin whistle',s:'tinwhistle',g:0.51,r:0.1,v:0.3},
  // synthesised: a pipe chanter is a loud double reed with no dynamics, so the voice barely follows velocity; write the grace notes as short notes
- pipes:{n:'Highland bagpipe',f:'world',d:'Pipe chanter, loud, bright and reedy, always full volume. Add quick grace notes above the tune',y:{k:'sub',o:[['saw',0,0,.24],['saw',0,8,.16],['p25',0,-5,.12],['square',12,3,.04]],fo:[[520,1.2,.8],[1150,3,1],[2600,3,1.3],[3900,4,.8]],n:[.025,1.5],dr:1.4,e:[.008,.04,1,.035]},g:0.62,v:.04},
+ pipes:{n:'Highland bagpipe',f:'world',d:'Pipe chanter with its drones (A2 and two A3s) humming underneath, loud and reedy, always full volume. Best in A mixolydian, D major or B minor; add quick grace notes above the tune',y:{k:'sub',o:[['saw',0,0,.24],['saw',0,3,.14],['p25',0,-2,.12],['square',12,2,.04]],fo:[[520,1.2,.8],[1150,3,1],[2600,3,1.3],[3900,4,.8]],n:[.02,1.5],dr:1.4,e:[.004,.04,1,.03],drn:[[45,.5,0],[57,.32,-3],[57,.32,4]],drf:1500,drv:.34,drh:.9},g:0.62,v:.04},
  pipedrone:{n:'Bagpipe drone',f:'world',d:'The pipes\' droning reeds: hold one long low note (A2 or A3) under a tune',y:{k:'sub',o:[['saw',0,0,.2],['saw',12,5,.12],['saw',0,-6,.12],['p25',19,0,.03]],f:['lowpass',1600,1.2,0,0,.4],n:[.012,1],dr:1.2,e:[.25,.2,1,.4]},g:0.6,v:.05},
  dulcimer:{n:'Hammered dulcimer',f:'world',d:'Hammered strings, bright and ringing',s:'dulcimer',g:0.81,r:0.4,v:0.3},
  kenyakal:{n:'Kalimba, Kenyan',f:'world',d:'A real Kenyan kalimba, plucked metal tines',s:'kenyakal',g:1.34,r:0.4,v:0.3},
