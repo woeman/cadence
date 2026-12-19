@@ -1,0 +1,84 @@
+// Checks tools/render.mjs, the command-line export for game soundtracks: a seamless loop is exactly one pass of the song long
+// and joins end to start with no jump, stems line up with the mix, --sections and --once work, and a broken song is refused.
+// Uses CHROME_PATH like the smoke test. Run with `node tests/render.mjs` (npm test runs it too).
+import { execFileSync, spawnSync } from 'node:child_process';
+import { mkdtempSync, writeFileSync, readFileSync, existsSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const tool = fileURLToPath(new URL('../tools/render.mjs', import.meta.url));
+const dir = mkdtempSync(join(tmpdir(), 'cadence-render-test-'));
+const failures = [];
+const check = (ok, msg) => { console.log((ok ? 'ok   ' : 'FAIL ') + msg); if (!ok) failures.push(msg); };
+
+// feel 0, because with feel on every pass is played a little differently on purpose, which would hide what this compares.
+// 120 bpm 4/4: section A is 1 bar (2 s), B is 1 bar, played A B, so one pass is 4 s. A long pad note crosses the loop point.
+const bar = (root, kick) => ({
+  piano: [{ t: 0, d: 3.9, p: root, v: 80 }, { t: 0, d: 3.9, p: root + 4, v: 80 }, { t: 0, d: 3.9, p: root + 7, v: 80 }],
+  bass: [{ t: 0, d: 1, p: root - 24, v: 100 }, { t: 2, d: 1, p: root - 17, v: 95 }],
+  lead: [{ t: 3, d: 1, p: root + 12, v: 90 }],
+});
+const song = {
+  title: 'Render test', bpm: 120, num: 4, den: 4, bars: 1, songPlay: true, feel: 0, rev: 0.4,
+  lanes: { piano: { inst: 'piano', notes: [] }, bass: { inst: 'ebass', notes: [] }, lead: { inst: 'sax', notes: [] } },
+  fx: { lead: { dly: 0.5, dt: 0.75, fb: 0.5 } },
+  drumRows: ['st_kick', 'st_snare', 'st_chh'], hits: [],
+  sec: [
+    { id: 'A', name: 'One', bars: 1, notes: bar(60), hits: [0, 1, 2, 3].flatMap(b => [{ t: b, k: b % 2 ? 'st_snare' : 'st_kick', v: 100 }, { t: b + 0.5, k: 'st_chh', v: 70 }]) },
+    { id: 'B', name: 'Two', bars: 1, notes: bar(65), hits: [0, 1, 2, 3].flatMap(b => [{ t: b, k: b % 2 ? 'st_snare' : 'st_kick', v: 100 }]) },
+  ],
+  order: ['A', 'B'],
+};
+const f = join(dir, 'render-test.json');
+writeFileSync(f, JSON.stringify(song));
+const run = (...a) => spawnSync('node', [tool, ...a], { encoding: 'utf8', env: process.env });
+
+function readWav(file) {
+  const b = readFileSync(file), sr = b.readUInt32LE(24), n = b.readUInt32LE(40) / 6, a = new Float32Array(n * 2);
+  for (let i = 0; i < n * 2; i++) a[i] = b.readIntLE(44 + i * 3, 3) / 8388607;
+  return { a, sr, n };
+}
+const rms = a => Math.sqrt(a.reduce((s, x) => s + x * x, 0) / a.length);
+
+try {
+  const r = run(f, '--out', dir, '--format', 'wav', '--lufs', 'off', '--stems');
+  check(r.status === 0, 'renders a song with stems' + (r.status ? ': ' + r.stdout + r.stderr : ''));
+  const mix = readWav(join(dir, 'render-test.wav')), meta = JSON.parse(readFileSync(join(dir, 'render-test.meta.json'), 'utf8'));
+  check(Math.abs(mix.n - 4 * mix.sr) <= 1 && meta.frames === mix.n && meta.loop && meta.loop.endFrame === mix.n, `the loop is exactly one pass long (${mix.n} frames at ${mix.sr} Hz)`);
+  check(rms(mix.a) > 0.02, 'the loop is not silent');
+  // the join: render A B twice in a row (A,B,A,B) and the middle of that, where one pass runs into the next with nothing cut,
+  // must be the same sound as the loop's end followed by its start
+  const two = run(f, '--out', dir, '--format', 'wav', '--lufs', 'off', '--sections', 'twice:A,B,A,B');
+  const y = two.status === 0 && readWav(join(dir, 'render-test-twice.wav')), w = Math.round(mix.sr * 0.25) * 2, mid = mix.n * 2;
+  const close = (p, q) => { let e = 0, s = 0; for (let i = 0; i < p.length; i++) { e += (p[i] - q[i]) ** 2; s += q[i] ** 2; } return Math.sqrt(e / s); };
+  const head = y && close(mix.a.subarray(0, w), y.a.subarray(mid, mid + w)), tail = y && close(mix.a.subarray(mix.a.length - w), y.a.subarray(mid - w, mid));
+  check(y && head < 0.05 && tail < 0.05, `the end runs into the start exactly as one pass runs into the next (differences ${y ? (head * 100).toFixed(2) + '% and ' + (tail * 100).toFixed(2) + '%' : 'not rendered'})`);
+  // the first 20 ms already hold the reverb and delay tail of the end of the song, so the loop doesn't start dead
+  check(rms(mix.a.subarray(0, Math.round(mix.sr * 0.004) * 2)) > 1e-4, 'the loop starts with the tail of its own end, not silence');
+  const stems = ['piano', 'bass', 'lead', 'drums'].map(k => join(dir, `render-test-${k}.wav`));
+  check(stems.every(existsSync) && meta.stems.length === 4, 'writes a stem for each part');
+  const sum = new Float32Array(mix.a.length);
+  for (const s of stems) { const x = readWav(s).a; for (let i = 0; i < sum.length; i++) sum[i] += x[i]; }
+  let dot = 0, aa = 0, bb = 0; for (let i = 0; i < sum.length; i++) { dot += sum[i] * mix.a[i]; aa += sum[i] * sum[i]; bb += mix.a[i] * mix.a[i]; }
+  const corr = dot / Math.sqrt(aa * bb);
+  check(corr > 0.95, `the stems line up with the mix (correlation ${corr.toFixed(3)})`);
+
+  const s = run(f, '--out', dir, '--format', 'wav', '--lufs', 'off', '--sections', 'calm:B');
+  const cut = existsSync(join(dir, 'render-test-calm.wav')) && readWav(join(dir, 'render-test-calm.wav'));
+  check(s.status === 0 && cut && Math.abs(cut.n - 2 * cut.sr) <= 1, '--sections calm:B makes a 2 s loop of section B alone');
+
+  const o = run(f, '--out', join(dir, 'once'), '--format', 'wav,mp3', '--lufs', 'off', '--once');
+  const one = existsSync(join(dir, 'once', 'render-test.wav')) && readWav(join(dir, 'once', 'render-test.wav'));
+  check(o.status === 0 && one && one.n > 4 * one.sr && one.n < 9 * one.sr && JSON.parse(readFileSync(join(dir, 'once', 'render-test.meta.json'))).loop === null,
+    '--once plays the song once and lets it ring out');
+  check(existsSync(join(dir, 'once', 'render-test.mp3')) && readFileSync(join(dir, 'once', 'render-test.mp3')).length > 10000, 'makes an MP3 too');
+
+  const bad = join(dir, 'bad.json'); writeFileSync(bad, '{"bpm": 120, "lanes": "nope"}');
+  const c = run(bad, '--check');
+  check(c.status === 1 && /WON'T PLAY/.test(c.stdout), '--check refuses a broken song and says why');
+  check(run(f, '--check').status === 0, '--check passes a good song');
+} finally { rmSync(dir, { recursive: true, force: true }); }
+
+if (failures.length) { console.log(`\n${failures.length} render check(s) failed`); process.exit(1); }
+console.log('\nall render checks passed');
