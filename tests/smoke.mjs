@@ -1212,9 +1212,11 @@ try {
     const store = memoryStore(), svc = makeLibrary({ store, read: w.cadenceSongFile.read, lib: soundLib(), env: { ADMIN_KEY: 'adm' } });
     const L = await ctx.newPage();
     L.on('pageerror', e => errors.push('page error (library): ' + e.message));
+    await L.route('**/library.json', r => r.fulfill({ contentType: 'application/json', body: '{"url":""}' }));
     await L.goto(url); await L.evaluate(() => localStorage.clear()); await L.reload();
     await L.waitForTimeout(300);
     check(!(await L.isVisible('#libBtn')), 'the Library button stays hidden until the library is set up');
+    await L.unroute('**/library.json');
     await L.route('**/library.json', r => r.fulfill({ contentType: 'application/json', body: '{"url":"https://lib.test"}' }));
     await L.route('https://lib.test/**', async r => { const q = r.request(); const res = await svc(new Request(q.url(), { method: q.method(), headers: q.headers(), body: ['GET', 'HEAD'].includes(q.method()) ? undefined : q.postData() }));
       r.fulfill({ status: res.status, headers: Object.fromEntries(res.headers), body: Buffer.from(await res.arrayBuffer()) }); });
