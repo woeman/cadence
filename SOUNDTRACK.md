@@ -23,6 +23,7 @@ Copy the `.ogg` and `.meta.json` into your game, and keep the song `.json` besid
 | `--stems` | Also one file per part (`-piano`, `-bass`, `-lead`, `-drums`), the same length as the mix and lined up sample for sample, for layering music up and down with the action. |
 | `--format ogg,mp3,wav` | Which files to write. Default `ogg,mp3`. |
 | `--lufs -16` | Loudness, so every track in a game sits at the same level (default -16; `off` keeps the app's own level). Never goes over -1 dBFS. |
+| `--vintage radio` | Wears it out like an old valve radio: narrow band, warm saturation, crackle, hiss and a wobble. `--vintage vinyl` is a worn record instead: full range, crackle and a slow wobble. Loops stay seamless. |
 | `--rate 44100` | Sample rate. Default 48000. |
 | `--check` | Only checks the song files. Needs no browser. |
 

@@ -569,6 +569,9 @@ verb.buffer=(()=>{const sr=ctx.sampleRate,n=Math.floor(sr*2.4),b=ctx.createBuffe
 vsend.connect(verb);verb.connect(master);master.connect(comp);comp.connect(lim);lim.connect(ctx.destination);
 const rec=ctx.createMediaStreamDestination?ctx.createMediaStreamDestination():null;if(rec)lim.connect(rec);
 const bus={};for(const k of ['piano','bass','lead','drums']){bus[k]=ctx.createGain()}
+// each part's own way into the shared room: notes send to the reverb before their channel, so a part the headless render leaves out must close this too
+const RSEND=new Map();for(const k in bus){const g=ctx.createGain();g.connect(vsend);RSEND.set(bus[k],g)}
+const roomIn=dest=>RSEND.get(dest)||vsend;
 // ---------- effects on each channel: bus > filter > compressor > makeup > pan > pump (sidechain duck) > master,
 // with sends from after the pump to a tempo delay of its own and to the shared room reverb
 const FXD={flt:0,cmp:0,rev:0,dly:0,dt:.75,fb:.35,sc:0,pan:0};
@@ -594,7 +597,7 @@ function duck(when){for(const k in FXN){if(k=='drums')continue;const sc=fxOf(k).
  g.setValueAtTime(1,Math.max(ctx.currentTime,when-.004));g.linearRampToValueAtTime(1-sc*.85,when+.006);g.setTargetAtTime(1,when+.03,.06+sc*.09)}}
 // RSOLO: the one part the headless render lets through, for stems (muting a lane instead would change the feel of the rest)
 let RSOLO=null;const gate=k=>RSOLO==null||RSOLO==k?1:0;
-function setBus(){for(const k in LANES){const L=S.lanes[k];bus[k].gain.value=L.mute?0:L.vol*gate(k)}bus.drums.gain.value=S.drumMute?0:(S.drumVol??1)*gate('drums');vsend.gain.value=S.rev;fxApply()}
+function setBus(){for(const k in LANES){const L=S.lanes[k];bus[k].gain.value=L.mute?0:L.vol*gate(k)}bus.drums.gain.value=S.drumMute?0:(S.drumVol??1)*gate('drums');for(const k in bus)RSEND.get(bus[k]).gain.value=gate(k);vsend.gain.value=S.rev;fxApply()}
 setBus();
 function onset(b){const d=b.getChannelData(0);let i=0;while(i<d.length&&Math.abs(d[i])<.003)i++;return Math.max(0,i/b.sampleRate-.003)}
 // ---------- sound files: each instrument's notes load the first time a song or the picker needs them
@@ -639,7 +642,7 @@ loadAll();
 function voice(buf,when,rate,gain,dur,dest,rel,send){
  if(!buf)return;const s=ctx.createBufferSource(),g=ctx.createGain();s.buffer=buf;s.playbackRate.value=rate;
  g.gain.setValueAtTime(gain,when);s.connect(g);g.connect(dest);
- if(send){const sg=ctx.createGain();sg.gain.value=send;g.connect(sg);sg.connect(vsend)}
+ if(send){const sg=ctx.createGain();sg.gain.value=send;g.connect(sg);sg.connect(roomIn(dest))}
  const off=OFF.get(buf)||0;
  if(dur!=null){g.gain.setTargetAtTime(0,when+dur,rel/3);s.start(when,off);s.stop(when+dur+rel*3+.05)}else s.start(when,off)}
 
@@ -662,7 +665,7 @@ function lfo(v,rate,depth,param,when){const o=v.add(ctx.createOscillator()),g=ct
 // tremolo (gain) or auto-pan; returns the node to connect into and the node it comes out of
 function trem(v,T,when){if(T[2]&&ctx.createStereoPanner){const p=ctx.createStereoPanner();lfo(v,T[0],T[1]*.8,p.pan,when);return[p,p]}
  const g=ctx.createGain();g.gain.value=1-T[1]/2;lfo(v,T[0],T[1]/2,g.gain,when);return[g,g]}
-function outTo(node,dest,send){node.connect(dest);if(send){const sg=ctx.createGain();sg.gain.value=send;node.connect(sg);sg.connect(vsend)}}
+function outTo(node,dest,send){node.connect(dest);if(send){const sg=ctx.createGain();sg.gain.value=send;node.connect(sg);sg.connect(roomIn(dest))}}
 function startVoice(id,p,when,v,dest,lg){const vg=Math.pow(v/100,1.4);
  if(USER[id])return userVoice(USER[id],p,when,vg,dest);
  const I=INST[id]||INST.piano;if(I.s&&!WANT[I.s]){WANT[I.s]=1;ensure(instFiles(INST[id]?id:'piano'))}
