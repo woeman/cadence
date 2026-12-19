@@ -74,6 +74,12 @@ try {
     '--once plays the song once and lets it ring out');
   check(existsSync(join(dir, 'once', 'render-test.mp3')) && readFileSync(join(dir, 'once', 'render-test.mp3')).length > 10000, 'makes an MP3 too');
 
+  const v = run(f, '--out', join(dir, 'radio'), '--format', 'wav', '--lufs', 'off', '--vintage', 'radio');
+  const rad = existsSync(join(dir, 'radio', 'render-test.wav')) && readWav(join(dir, 'radio', 'render-test.wav'));
+  // an old radio has no deep bass: compare the low end (a one-pole low-pass at about 100 Hz) of the plain and the radio versions
+  const low = x => { let y = 0, e = 0; for (let i = 0; i < x.length; i += 2) { y += 0.013 * (x[i] - y); e += y * y; } return Math.sqrt(e / (x.length / 2)) / rms(x); };
+  check(v.status === 0 && rad && rad.n === mix.n && low(rad.a) < low(mix.a) * 0.6, `--vintage radio keeps the loop length and thins out the bass (${rad ? (low(rad.a) / low(mix.a)).toFixed(2) : '-'} of the low end left)`);
+
   const bad = join(dir, 'bad.json'); writeFileSync(bad, '{"bpm": 120, "lanes": "nope"}');
   const c = run(bad, '--check');
   check(c.status === 1 && /WON'T PLAY/.test(c.stdout), '--check refuses a broken song and says why');

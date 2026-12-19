@@ -331,7 +331,7 @@ For anything longer than a loop, use sections.
 
 <!-- sound lists: written by tools/song-format.mjs, do not edit by hand -->
 
-### Instruments (244)
+### Instruments (246)
 
 Use the id in backticks as a track's "inst". Any instrument can go on any of the three tracks.
 
@@ -598,6 +598,8 @@ Use the id in backticks as a track's "inst". Any instrument can go on any of the
 - `shenai` Shehnai: Indian double-reed horn, nasal and bright
 - `shakuhachi` Shakuhachi: Japanese bamboo flute, breathy
 - `tinwhistle` Tin whistle: Irish tin whistle
+- `pipes` Highland bagpipe: Pipe chanter, loud, bright and reedy, always full volume. Add quick grace notes above the tune
+- `pipedrone` Bagpipe drone: The pipes' droning reeds: hold one long low note (A2 or A3) under a tune
 - `dulcimer` Hammered dulcimer: Hammered strings, bright and ringing
 - `kenyakal` Kalimba, Kenyan: A real Kenyan kalimba, plucked metal tines
 - `balafon` Balafon: West African wooden xylophone with buzzing gourds

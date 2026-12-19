@@ -12,6 +12,8 @@
 //                      Add a name with a colon to make several loops in one run: --sections calm:A,B --sections fight:C,D
 //   --stems            also write one file per part (piano, bass, lead, drums), lined up sample for sample with the mix
 //   --lufs <n|off>     match loudness so every track in a game sits at the same level (default -16, needs ffmpeg)
+//   --vintage <kind>   wear it out: radio (an old valve radio: narrow, warm, crackling, wobbling) or vinyl (a worn record:
+//                      full range, crackle, hiss and a slow wobble). Loops stay seamless
 //   --rate <hz>        sample rate (default 48000)
 //   --check            only check the song files and say what is wrong, without rendering (needs no browser)
 //
@@ -33,7 +35,7 @@ const songFile = (() => { const w = {}; new Function('window', readFileSync(root
 const PARTS = ['piano', 'bass', 'lead', 'drums'];
 
 export function parseArgs(argv) {
-  const o = { songs: [], cuts: [], out: 'renders', formats: ['ogg', 'mp3'], once: false, stems: false, lufs: -16, rate: 48000, check: false };
+  const o = { songs: [], cuts: [], vintage: null, out: 'renders', formats: ['ogg', 'mp3'], once: false, stems: false, lufs: -16, rate: 48000, check: false };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i], next = () => { if (i + 1 >= argv.length) throw new Error(a + ' needs a value'); return argv[++i]; };
     if (a === '--out') o.out = next();
@@ -49,6 +51,7 @@ export function parseArgs(argv) {
     else if (a === '--lufs') { const v = next(); o.lufs = v === 'off' ? null : +v; if (o.lufs !== null && !isFinite(o.lufs)) throw new Error('--lufs takes a number like -16, or off'); }
     else if (a === '--rate') { o.rate = +next(); if (![22050, 32000, 44100, 48000].includes(o.rate)) throw new Error('--rate is 22050, 32000, 44100 or 48000'); }
     else if (a === '--check') o.check = true;
+    else if (a === '--vintage') { o.vintage = next().toLowerCase(); if (!VINTAGE[o.vintage]) throw new Error('--vintage is radio or vinyl'); }
     else if (a === '-h' || a === '--help') o.help = true;
     else if (a.startsWith('--')) throw new Error('unknown option ' + a);
     else o.songs.push(a);
@@ -171,6 +174,54 @@ function trimTail(a, sr) {
   a.fill(0, end);
 }
 
+// ---------- vintage: an old radio or a worn record, done here in plain JavaScript so it needs nothing else.
+// For a loop everything is periodic over the loop (the wobble makes whole cycles, filters run through the loop twice),
+// so the worn version still loops without a seam.
+export const VINTAGE = {
+  radio: { hp: 280, lp: 3600, sat: 2.2, width: 0.15, wow: 0.0016, flutter: 0.00018, crackle: 26, pops: 0.8, hiss: 0.006, hum: 0.002 },
+  vinyl: { hp: 45, lp: 11000, sat: 1.2, width: 0.8, wow: 0.0011, flutter: 0.00008, crackle: 14, pops: 0.35, hiss: 0.0025, hum: 0 },
+};
+function biquad(type, f, sr, q = 0.707) {
+  const w = 2 * Math.PI * f / sr, c = Math.cos(w), al = Math.sin(w) / (2 * q);
+  const [b0, b1, b2] = type === 'lp' ? [(1 - c) / 2, 1 - c, (1 - c) / 2] : [(1 + c) / 2, -(1 + c), (1 + c) / 2], a0 = 1 + al;
+  return { b0: b0 / a0, b1: b1 / a0, b2: b2 / a0, a1: -2 * c / a0, a2: (1 - al) / a0, x1: 0, x2: 0, y1: 0, y2: 0 };
+}
+const run = (f, x) => { const y = f.b0 * x + f.b1 * f.x1 + f.b2 * f.x2 - f.a1 * f.y1 - f.a2 * f.y2; f.x2 = f.x1; f.x1 = x; f.y2 = f.y1; f.y1 = y; return y; };
+export function vintage(a, sr, kind, loop) {
+  const V = VINTAGE[kind], n = a.length / 2, secs = n / sr;
+  let seed = 12345; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  // whole cycles over the file, so a loop's wobble ends where it began
+  const cyc = hz => loop ? Math.max(1, Math.round(hz * secs)) / secs : hz;
+  const wowHz = cyc(0.55), flHz = cyc(5.7), humHz = 50;
+  const out = new Float32Array(a.length), at = i => loop ? ((i % n) + n) % n : Math.max(0, Math.min(n - 1, i));
+  // 1. wobble: read through a delay that drifts, with linear interpolation
+  const base = (V.wow + V.flutter) * sr + 2;
+  for (let i = 0; i < n; i++) {
+    const d = base + V.wow * sr * Math.sin(2 * Math.PI * wowHz * i / sr) + V.flutter * sr * Math.sin(2 * Math.PI * flHz * i / sr);
+    const p = i - d, j = Math.floor(p), fr = p - j, j0 = at(j), j1 = at(j + 1);
+    out[2 * i] = a[2 * j0] * (1 - fr) + a[2 * j1] * fr; out[2 * i + 1] = a[2 * j0 + 1] * (1 - fr) + a[2 * j1 + 1] * fr;
+  }
+  // 2. crackle and pops: short clicks at random, the same in both ears, plus hiss and a little mains hum
+  const clicks = new Float32Array(n);
+  for (let i = 0; i < n; i++) {
+    if (rnd() < V.crackle / sr) clicks[i] += (rnd() - 0.5) * 0.09;
+    if (rnd() < V.pops / sr) { const amp = 0.12 + rnd() * 0.18, len = Math.round(sr * (0.002 + rnd() * 0.003)); for (let k = 0; k < len && i + k < n; k++) clicks[i + k] += amp * Math.exp(-k / (len / 4)) * (k % 2 ? -1 : 1); }
+  }
+  // 3. narrow the stereo, add the noises, then the radio's band, then its warm saturation; twice round for a loop
+  const fl = [biquad('hp', V.hp, sr), biquad('hp', V.hp, sr), biquad('lp', V.lp, sr), biquad('lp', V.lp, sr)];
+  const fr_ = [biquad('hp', V.hp, sr), biquad('hp', V.hp, sr), biquad('lp', V.lp, sr), biquad('lp', V.lp, sr)];
+  const hissF = biquad('lp', Math.min(V.lp, 6000), sr), sat = x => Math.tanh(x * V.sat) / Math.tanh(V.sat);
+  const res = new Float32Array(a.length);
+  for (let pass = loop ? 0 : 1; pass < 2; pass++) for (let i = 0; i < n; i++) {
+    const L = out[2 * i], R = out[2 * i + 1], m = (L + R) / 2, s = (L - R) / 2 * V.width;
+    const noise = clicks[i] + run(hissF, (rnd() - 0.5) * 2) * V.hiss + V.hum * Math.sin(2 * Math.PI * humHz * i / sr);
+    let l = m + s + noise, r = m - s + noise;
+    for (const f of fl) l = run(f, l); for (const f of fr_) r = run(f, r);
+    if (pass === 1) { res[2 * i] = sat(l); res[2 * i + 1] = sat(r); }
+  }
+  return res;
+}
+
 export function wav24(a, sr) {
   const n = a.length / 2, b = Buffer.alloc(44 + n * 6);
   b.write('RIFF', 0); b.writeUInt32LE(36 + n * 6, 4); b.write('WAVEfmt ', 8); b.writeUInt32LE(16, 16); b.writeUInt16LE(1, 20); b.writeUInt16LE(2, 22);
@@ -237,11 +288,13 @@ async function main() {
       const mix = await renderOne(chromium, exe, url, sink, texts[i], opt, null, cut.order);
       if (mix.errors && mix.errors.length) { console.log(`FAILED ${name}: ${mix.errors.join('; ')}`); bad++; continue; }
       for (const e of mix.pageErrors) console.log('    page error: ' + e);
-      const sr = mix.rate, parts = [['', mix.audio]];
+      const sr = mix.rate, wear = a => opt.vintage ? vintage(a, sr, opt.vintage, !opt.once) : a;
+      mix.audio = wear(mix.audio);
+      const parts = [['', mix.audio]];
       if (opt.stems) for (const k of PARTS) {
-        if (k === 'drums' ? !mix.drums.length : false) continue;
         const s = await renderOne(chromium, exe, url, sink, texts[i], opt, k, cut.order);
-        if (!s.errors || !s.errors.length) { if (peak(s.audio) > 1e-4) parts.push(['-' + k, s.audio]); }
+        // a part with nothing in it (well under -60 dBFS) gets no file
+        if (!s.errors || !s.errors.length) { if (peak(s.audio) > 1e-3) parts.push(['-' + k, wear(s.audio)]); }
       }
       // one gain for the mix and its stems, so the stems still add up to the mix: loudness target, never over -1 dBFS
       let g = 1; const lu = opt.lufs != null ? lufsOf(mix.audio, sr, tmp) : null;
@@ -258,7 +311,7 @@ async function main() {
         bpm: mix.bpm, meter: `${mix.num}/${mix.den}`, sampleRate: sr, frames, seconds: +(frames / sr).toFixed(3),
         loop: opt.once ? null : { seamless: true, startFrame: 0, endFrame: frames, startSeconds: 0, endSeconds: +(frames / sr).toFixed(6) },
         songSeconds: +mix.L.toFixed(3), beats: mix.beats, sounds: { ...mix.lanes, drums: mix.drums },
-        loudness: lu != null ? { targetLUFS: opt.lufs, measuredLUFS: lu, gainDb: +(20 * Math.log10(g)).toFixed(2), heldBackByPeak: capped } : null,
+        vintage: opt.vintage, loudness: lu != null ? { targetLUFS: opt.lufs, measuredLUFS: lu, gainDb: +(20 * Math.log10(g)).toFixed(2), heldBackByPeak: capped } : null,
         files: files.map(f => basename(f)), stems: parts.slice(1).map(p => p[0].slice(1)),
       };
       writeFileSync(join(opt.out, name + '.meta.json'), JSON.stringify(sidecar, null, 2) + '\n');
