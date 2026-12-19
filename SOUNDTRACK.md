@@ -27,7 +27,7 @@ Copy the `.ogg` and `.meta.json` into your game, and keep the song `.json` besid
 | `--rate 44100` | Sample rate. Default 48000. |
 | `--check` | Only checks the song files. Needs no browser. |
 
-Each track's `<name>.meta.json` holds `bpm`, `meter`, `seconds`, `frames`, `sampleRate`, the `loop` points (`startFrame`, `endFrame`, in samples and seconds), the sections it plays, its sounds and the loudness change. The OGG also carries `LOOPSTART`/`LOOPLENGTH` tags.
+Each track's `<name>.meta.json` holds `bpm`, `meter`, `seconds`, `frames`, `sampleRate`, the `loop` points (`startFrame`, `endFrame`, in samples and seconds), the sections it plays, its sounds (with `sectionSounds` listing any instrument a section swaps in) and the loudness change. The OGG also carries `LOOPSTART`/`LOOPLENGTH` tags.
 
 **Use OGG (or WAV) for anything that loops.** MP3 adds a few milliseconds of silence at the start and end, so it can't loop gaplessly. MP3 is for previews and for sharing.
 
@@ -47,7 +47,7 @@ In the Cadence repository, **Actions > Render a soundtrack > Run workflow**, giv
 
 The song format is [SONG_FORMAT.md](SONG_FORMAT.md): read the whole page, it lists every instrument and drum and the rules that keep a song playable. The short of it:
 
-- Three note tracks (`piano`, `bass`, `lead`, but any instrument can go on any of them) plus drums. Each track keeps one instrument for the whole song.
+- Three note tracks (`piano`, `bass`, `lead`, but any instrument can go on any of them) plus drums. A section can give a track a different instrument with `"inst": {"lead": "fiddle"}`, so a tune can pass from accordion to fiddle to pipes without a new track.
 - One tempo and one meter for the whole song. Odd meters are welcome: 5/4, 7/8, 11/8 and so on.
 - Up to 8 sections (A to H), each up to 16 bars, played in an `order` of up to 32 slots, with `"songPlay": true`. `omute` lets tracks sit out in some slots, which is the easy way to build up and break down.
 - Write original music. Folk tunes, sea shanties and classical pieces from before 1929 are fine to use.

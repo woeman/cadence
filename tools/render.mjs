@@ -311,6 +311,7 @@ async function main() {
         bpm: mix.bpm, meter: `${mix.num}/${mix.den}`, sampleRate: sr, frames, seconds: +(frames / sr).toFixed(3),
         loop: opt.once ? null : { seamless: true, startFrame: 0, endFrame: frames, startSeconds: 0, endSeconds: +(frames / sr).toFixed(6) },
         songSeconds: +mix.L.toFixed(3), beats: mix.beats, sounds: { ...mix.lanes, drums: mix.drums },
+        ...(mix.sectionSounds && Object.keys(mix.sectionSounds).length ? { sectionSounds: mix.sectionSounds } : {}),
         vintage: opt.vintage, loudness: lu != null ? { targetLUFS: opt.lufs, measuredLUFS: lu, gainDb: +(20 * Math.log10(g)).toFixed(2), heldBackByPeak: capped } : null,
         files: files.map(f => basename(f)), stems: parts.slice(1).map(p => p[0].slice(1)),
       };

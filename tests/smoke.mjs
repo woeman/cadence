@@ -1030,6 +1030,40 @@ try {
     await a.close();
   }
 
+  // Sounds per section: a track can play its own sound in one section and the song's sound everywhere else
+  {
+    const a = await ctx.newPage();
+    a.on('pageerror', e => errors.push('page error (section sounds): ' + e.message));
+    await a.goto(url); await a.evaluate(() => localStorage.clear()); await a.reload();
+    await a.click('[data-go="demo"]'); await a.waitForSelector('#studio', { state: 'visible' });
+    await a.click('#secAdd');
+    await a.click('#tabs button[data-t="piano"]');
+    const songSnd = await a.evaluate(() => cadenceCore.song().lanes.piano.inst);
+    await a.click('#inst');
+    check(await a.$eval('#shScope', e => e.textContent.includes('Whole song') && e.textContent.includes('Only in B')), 'with two sections the Sound sheet asks: whole song or only in B');
+    await a.click('#shScope [data-o="1"]');
+    await a.click('#sheet [data-fam="mallets"]'); await a.click('#sheet [data-snd="vibes"]'); await a.click('#shDone');
+    const s1 = await a.evaluate(() => { const S = cadenceCore.song(); S.songPlay = true; const ev = cadenceCore.events(), B = S.sec[0].bars * S.num, p = ev.filter(e => e.k == 'piano');
+      return { lane: S.lanes.piano.inst, b: S.sec[1].inst, a: S.sec[0].inst || null, inA: [...new Set(p.filter(e => e.t < B).map(e => e.inst))], inB: [...new Set(p.filter(e => e.t >= B).map(e => e.inst))] }; });
+    check(s1.lane === songSnd && s1.b && s1.b.piano === 'vibes' && !s1.a, 'Only in B gives section B its own piano sound and leaves the song\'s sound alone: ' + JSON.stringify(s1));
+    check(s1.inA.join() === songSnd && s1.inB.join() === 'vibes', 'Play song plays the song\'s sound in A and vibes in B');
+    check((await a.textContent('#inst')).includes('B only'), 'the Sound button says the sound is for B only');
+    await a.click('#secbar [data-sec="A"]');
+    check(!(await a.textContent('#inst')).includes('B only') && (await a.textContent('#inst')).includes(await a.evaluate(id => window.cadenceSounds.name(id), songSnd)), 'in section A the Sound button shows the song\'s sound');
+    await a.click('#tabs button[data-t="song"]');
+    check((await a.textContent('.secl .sswap')).includes('Vibraphone') || (await a.textContent('.secl .sswap')).includes(await a.evaluate(() => window.cadenceSounds.name('vibes'))), 'the Song tab lists the sound B swaps in');
+    await a.click('#tabs button[data-t="setup"]'); await a.click('#copy'); await a.click('#load2'); await a.waitForTimeout(300);
+    check(await a.evaluate(() => { const S = cadenceCore.song(); return S.sec[1].inst && S.sec[1].inst.piano === 'vibes' && !S.sec[0].inst; }), 'the section sound survives copy and paste');
+    await a.click('#secbar [data-sec="B"]'); await a.click('#tabs button[data-t="piano"]');
+    await a.click('#inst'); await a.click('#shScope [data-o="0"]'); await a.click('#shDone');
+    check(await a.evaluate(() => !cadenceCore.song().sec[1].inst), 'Whole song puts B back on the song\'s sound');
+    // a song file can swap sounds per section, and a sound that isn't in Cadence is reported and left out
+    const rd = await a.evaluate(() => window.cadenceSongFile.read(JSON.stringify({ bpm: 100, num: 4, den: 4, lanes: { piano: { inst: 'rhodes' }, bass: { inst: 'ebass' }, lead: { inst: 'sax' } },
+      sec: [{ id: 'A', bars: 1, notes: { lead: [{ t: 0, d: 1, p: 72 }] } }, { id: 'B', bars: 1, inst: { lead: 'flute', piano: 'nosuchthing', drums: 'x' }, notes: { lead: [{ t: 0, d: 1, p: 72 }] } }], order: ['A', 'B'], songPlay: true }), window.cadenceSounds.lib, {}));
+    check(!rd.errors.length && rd.song.sec[1].inst && rd.song.sec[1].inst.lead === 'flute' && !rd.song.sec[1].inst.piano && rd.notes.some(n => /nosuchthing/.test(n)) && rd.notes.some(n => /"drums"/.test(n)), 'a song file\'s section sounds are read and checked: ' + JSON.stringify(rd.song && rd.song.sec[1].inst));
+    await a.close();
+  }
+
   // Song from an AI: the one-page guide matches the sound library, a pasted reply is checked and plays, and it saves as MP3 and video
   {
     const { lists, current } = await import('../tools/song-format.mjs');
