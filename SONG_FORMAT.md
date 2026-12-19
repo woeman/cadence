@@ -29,6 +29,10 @@ A song can be passed back and forth: a person opens it from the shelf, changes i
 - If that version number is taken by the time it arrives, Cadence saves yours as the next free number instead. Nothing is lost.
 - A song saved from the app keeps all its notes and hits in its sections (`sec`), with `order` saying how they play; its top-level tracks hold only the instruments, with empty `notes` and `hits`. Keep it that way: change the sections in `sec`, and leave the top-level `notes` and `hits` empty.
 
+## Music for a game
+
+To turn a song into game audio (seamless OGG loops, a loop per section, stems), see [SOUNDTRACK.md](https://github.com/woeman/cadence/blob/main/SOUNDTRACK.md): one command, `node tools/render.mjs song.json`, no app needed.
+
 ## The short version
 
 A song is one JSON object. Time is counted in beats, pitches are MIDI note numbers (60 is middle C), and loudness is 1 to 127. There are three note tracks, `piano`, `bass` and `lead`, and one drum track made of hits. A song can be one loop, or up to eight sections (A to H) played in an order such as A A B A.

@@ -3,7 +3,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node tests/library.mjs && node tests/smoke.mjs"
+    "test": "node tests/library.mjs && node tests/render.mjs && node tests/smoke.mjs",
+    "render": "node tools/render.mjs"
   },
   "devDependencies": {
     "playwright-core": "^1.49.0"

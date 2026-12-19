@@ -1,0 +1,49 @@
+name: Render a soundtrack
+# Turns song files in this repository into game-ready audio (OGG + MP3, seamless loops) with tools/render.mjs,
+# so no computer is needed: run it from the Actions tab (also on a phone) and download the zip it attaches.
+on:
+  workflow_dispatch:
+    inputs:
+      songs:
+        description: 'Song files, space separated (e.g. songs/soundtracks/pale.json)'
+        required: true
+      sections:
+        description: 'Optional loops per section, space separated, e.g. "calm:A,B fight:C,D"'
+        required: false
+        default: ''
+      once:
+        description: 'Play once with a ring-out instead of a seamless loop'
+        type: boolean
+        default: false
+      stems:
+        description: 'Also export each part on its own'
+        type: boolean
+        default: false
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-audit --no-fund
+      - name: Render
+        env:
+          CHROME_PATH: /usr/bin/google-chrome
+          SONGS: ${{ inputs.songs }}
+          SECTIONS: ${{ inputs.sections }}
+          ONCE: ${{ inputs.once }}
+          STEMS: ${{ inputs.stems }}
+        run: |
+          args=()
+          for s in $SECTIONS; do args+=(--sections "$s"); done
+          [ "$ONCE" = "true" ] && args+=(--once)
+          [ "$STEMS" = "true" ] && args+=(--stems)
+          # word splitting of SONGS is on purpose: one argument per file
+          node tools/render.mjs $SONGS --out renders --format ogg,mp3 "${args[@]}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: soundtrack
+          path: renders/

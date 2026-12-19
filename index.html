@@ -592,7 +592,9 @@ function fxApply(flat){const now=ctx.currentTime,set=(p,v)=>p.setTargetAtTime(v,
 // pump: every kick the studio plays dips the channels that have it, then lets them swell back
 function duck(when){for(const k in FXN){if(k=='drums')continue;const sc=fxOf(k).sc;if(!sc)continue;const g=FXN[k].duck.gain;
  g.setValueAtTime(1,Math.max(ctx.currentTime,when-.004));g.linearRampToValueAtTime(1-sc*.85,when+.006);g.setTargetAtTime(1,when+.03,.06+sc*.09)}}
-function setBus(){for(const k in LANES){const L=S.lanes[k];bus[k].gain.value=L.mute?0:L.vol}bus.drums.gain.value=S.drumMute?0:S.drumVol??1;vsend.gain.value=S.rev;fxApply()}
+// RSOLO: the one part the headless render lets through, for stems (muting a lane instead would change the feel of the rest)
+let RSOLO=null;const gate=k=>RSOLO==null||RSOLO==k?1:0;
+function setBus(){for(const k in LANES){const L=S.lanes[k];bus[k].gain.value=L.mute?0:L.vol*gate(k)}bus.drums.gain.value=S.drumMute?0:(S.drumVol??1)*gate('drums');vsend.gain.value=S.rev;fxApply()}
 setBus();
 function onset(b){const d=b.getChannelData(0);let i=0;while(i<d.length&&Math.abs(d[i])<.003)i++;return Math.max(0,i/b.sampleRate-.003)}
 // ---------- sound files: each instrument's notes load the first time a song or the picker needs them
@@ -1031,7 +1033,7 @@ function autoVal(pts,b){if(!pts.length)return null;if(b<=pts[0][0])return pts[0]
 // every tick while the song plays: move each automated setting to where its line is now
 function autoRun(){if(!S.songPlay||!S.auto||!S.auto.length)return;const b=pos(),now=ctx.currentTime;autoOn=true;
  for(const A of S.auto){const v=autoVal(A.pts,b);if(v==null)continue;const n=FXN[A.k],F=fxOf(A.k);
-  if(A.x=='vol'){const base=A.k=='drums'?(S.drumMute?0:S.drumVol??1):(S.lanes[A.k].mute?0:S.lanes[A.k].vol);bus[A.k].gain.setTargetAtTime(base*v,now,.03)}
+  if(A.x=='vol'){const base=(A.k=='drums'?(S.drumMute?0:S.drumVol??1):(S.lanes[A.k].mute?0:S.lanes[A.k].vol))*gate(A.k);bus[A.k].gain.setTargetAtTime(base*v,now,.03)}
   else if(A.x=='flt'){const f=v*2-1;n.flt.type=f>0?'highpass':'lowpass';n.flt.frequency.setTargetAtTime(Math.abs(f)<.02?20000:fltHz(f),now,.03)}
   else if(A.x=='rev')n.rsend.gain.setTargetAtTime(v*.9,now,.03);
   else if(A.x=='dly')n.dsend.gain.setTargetAtTime(v*.8,now,.03)}}
@@ -2573,6 +2575,27 @@ window.cadenceCore={ctx,master,bus,playNote,playDrum,unlock,setBus,note,noteBuf,
  // the studio's feel, for players of their own: a nudge in seconds and a loudness for one event. e: {f,k,t,v,o,ln}
  hum:(fs,amt,e,i,k,sb)=>{const r=e.f=='d'?drole(e.k):own(LANES,e.ln)?e.ln:'piano';return hum(FEELS[fs]||FEELS.straight,amt*2,r,e.t,e.o||0,0,i,k,sb,e.v)},
  openBeat:async(s,t)=>{if(playing)stop();if(s&&s.feel==null&&s.remix&&S&&S.remix&&S.remix.tune==s.remix.tune&&fin(S.feel))s.feel=S.feel;if(s&&s.fs==null&&s.remix)s.fs=RMXFEEL[s.remix.style];if(s&&s.feel==null){const f=s.fs||s.remix&&RMXFEEL[s.remix.style];if(f){s.feel=.5;s.fs=own(FEELS,f)?f:'straight'}}recStop();if(!await replaceBeat(()=>{S=songify(s)}))return false;stash();tab=t||'drums';go('studio');return true}};
+// ---------- headless render, for tools/render.mjs (game soundtracks without tapping the app): the tool swaps the AudioContext for an
+// OfflineAudioContext before this page runs, loads a song file here, then steps the same scheduler tick by tick while the browser
+// renders faster than real time. So an exported track is the app's own sound: same samples, feel, effects and limiter.
+window.cadenceRender={offline:typeof OfflineAudioContext!='undefined'&&ctx instanceof OfflineAudioContext,
+ // read and open a song file the way the AI songs shelf does; {errors} when it won't play
+ // order (optional, e.g. ['C','D']) plays only those sections, so one song can give a game a separate loop for each mood
+ async load(text,order){if(playing)stop();const r=window.cadenceSongFile.read(text,LIB,{feels:Object.keys(FEELS),scales:Object.keys(SCALES)});let n=null;
+  if(!r.errors.length){try{n=dup(r.song);if(r.title&&!n.label)n.label=r.title;n=clean(n)}catch(e){r.errors.push('Cadence couldn\'t open it, even after fixing what it could.')}}
+  if(n&&order&&order.length){const ids=(n.sec||[]).map(x=>x.id),bad=order.filter(x=>!ids.includes(x));
+   if(bad.length)return{errors:['The song has no section '+bad.join(', ')+'. Its sections are '+(ids.join(', ')||'none')+'.'],notes:r.notes||[]};n.order=order.slice(0,32);n.omute=[];n.songPlay=true}
+  if(!n)return{errors:r.errors,notes:r.notes||[]};
+  S=songify(n);S.click=false;setBus();const failed=await ready();
+  return{errors:failed?[failed+' sound files could not load.']:[],notes:r.notes||[],summary:r.summary||'',title:r.title||S.label||'',
+   bpm:S.bpm,num:S.num,den:S.den,songPlay:!!S.songPlay,beats:plen(),secs:plen()*spBeat(),lanes:Object.fromEntries(Object.keys(LANES).map(k=>[k,S.lanes[k].inst])),drums:S.drumRows.slice()}},
+ // only one part sounds: piano, bass, lead or drums (null brings every part back). Every part still plays, silently, so the
+ // feel and chance dice fall exactly as in the full mix and the stems line up with it
+ solo(k){RSOLO=k||null;setBus()},
+ // start playing at the top and stop scheduling after `loops` times through; the tool then calls tick() as the render moves
+ begin(loops){if(playing)stop();start();clearInterval(timer);const L=plen()*spBeat();playUntil=t0+L*loops;return{t0,L}},
+ tick(){tick()},
+ end(){if(playing)stop();playUntil=Infinity}};
 try{history.replaceState({v:'home'},'')}catch(e){}show('home');
 checkHash();addEventListener('hashchange',checkHash);
 }
