@@ -116,7 +116,13 @@ function read(text,lib,opts){opts=opts||{};const errors=[],notes=[],say=t=>{if(!
    const nt={};for(const k in LANES)nt[k]=fixNotes(x.notes&&x.notes[k],`${LANES[k]} track in section ${id}`);
    if(x.notes&&typeof x.notes=='object')for(const k of Object.keys(x.notes))if(!own(LANES,k))say(`Section ${id} has a track "${k}", which isn't piano, bass or lead, so it was left out.`);
    const hits=fixHits(x.hits,` in section ${id}`);for(const k in LANES)late(nt[k],bars,`note in section ${id}`);late(hits,bars,`drum hit in section ${id}`);
-   keep.push({id,name:typeof x.name=='string'?x.name.slice(0,20):'',bars,notes:nt,hits})}
+   // a section can swap a track's sound for its own: "inst": {"lead": "fiddle"}
+   const si={};if(x.inst!=null){if(typeof x.inst!='object'||Array.isArray(x.inst))say(`Section ${id}'s sounds ("inst") should look like {"lead": "fiddle"}, so it plays the tracks' own sounds.`);
+    else for(const k of Object.keys(x.inst)){const v=x.inst[k];if(!own(LANES,k)){say(`Section ${id} swaps the sound of "${k}", which isn't piano, bass or lead, so that was left out.`);continue}
+     if(v==null||v==='')continue;const f=findInst(lib,v,k);
+     if(f.id){if(f.gone)say(`"${v}" was taken out of Cadence, so the ${LANES[k]} track plays ${iname(f.id)} in section ${id} instead.`);else if(f.matched)say(`The ${LANES[k]} track's sound "${v}" in section ${id} was read as ${iname(f.id)} (${f.id}).`);si[k]=f.id}
+     else say(`The ${LANES[k]} track in section ${id} asked for "${v}", which isn't a Cadence sound, so it plays the track's own sound, ${iname(o.lanes[k].inst)}.`+(f.sug&&f.sug.length?' Close ones: '+f.sug.map(s=>`${iname(s)} (${s})`).join(', ')+'.':''))}}
+   keep.push(Object.assign({id,name:typeof x.name=='string'?x.name.slice(0,20):'',bars,notes:nt,hits},Object.keys(si).length?{inst:si}:{}))}
   o.sec=keep;if(!keep.length){delete o.sec}else{
    if(o.order!=null&&!Array.isArray(o.order)){say('The song order ("order") wasn\'t a list, so the sections play once each, in order.');o.order=null}
    if(Array.isArray(o.order)){const bad=o.order.filter(z=>!keep.some(x=>x.id===z));if(bad.length)say(`The song order names ${bad.map(z=>JSON.stringify(z)).join(', ')}, which ${bad.length==1?'isn\'t a section':'aren\'t sections'}, so ${bad.length==1?'that part was':'those parts were'} skipped.`);
@@ -139,7 +145,7 @@ function read(text,lib,opts){opts=opts||{};const errors=[],notes=[],say=t=>{if(!
  const nHits=o.sec&&o.songPlay?o.sec.reduce((a,x)=>a+x.hits.length,0):o.hits.length;
  if(!nNotes&&!nHits&&!(o.poly&&Object.keys(o.poly).length))errors.push('This song has no notes and no drum hits that Cadence can play, so there\'s nothing to hear.'+(notes.length?' The list below says what was left out.':''));
  if(errors.length)return{errors,notes};
- const inst=Object.keys(LANES).filter(k=>o.lanes[k].notes.length||(o.sec||[]).some(x=>x.notes[k].length)).map(k=>iname(o.lanes[k].inst));
+ const inst=[];for(const k of Object.keys(LANES).filter(k=>o.lanes[k].notes.length||(o.sec||[]).some(x=>x.notes[k].length)))for(const id of [o.lanes[k].inst,...(o.sec||[]).map(x=>x.inst&&x.inst[k]).filter(Boolean)])if(!inst.includes(iname(id)))inst.push(iname(id));
  const parts=o.sec&&o.songPlay?`, ${plural(o.sec.length,'section')} played ${o.order.join(' ')}`:'',lenBeats=o.sec&&o.songPlay?o.order.reduce((a,z)=>a+o.sec.find(x=>x.id===z).bars*o.num,0):o.bars*o.num;
  const secs=lenBeats*60/o.bpm;
  const summary=`${o.num}/${o.den} at ${Math.round(o.bpm)} bpm, ${Math.floor(secs/60)}:${String(Math.round(secs%60)).padStart(2,'0')} long${parts}. ${plural(nNotes,'note')} and ${plural(nHits,'drum hit')}`+(inst.length?`, on ${inst.join(', ')}`:'')+'.';

@@ -80,6 +80,17 @@ try {
   const low = x => { let y = 0, e = 0; for (let i = 0; i < x.length; i += 2) { y += 0.013 * (x[i] - y); e += y * y; } return Math.sqrt(e / (x.length / 2)) / rms(x); };
   check(v.status === 0 && rad && rad.n === mix.n && low(rad.a) < low(mix.a) * 0.6, `--vintage radio keeps the loop length and thins out the bass (${rad ? (low(rad.a) / low(mix.a)).toFixed(2) : '-'} of the low end left)`);
 
+  // a section can swap a track's sound: B plays its chords on vibes, A keeps the piano
+  const swap = join(dir, 'swap-test.json');
+  writeFileSync(swap, JSON.stringify({ ...song, sec: song.sec.map(x => x.id === 'B' ? { ...x, inst: { piano: 'vibes' } } : x) }));
+  const sw = run(swap, '--out', join(dir, 'swap'), '--format', 'wav', '--lufs', 'off', '--once');
+  const plain = readWav(join(dir, 'once', 'render-test.wav')), swp = sw.status === 0 && readWav(join(dir, 'swap', 'swap-test.wav'));
+  const part = (x, a, b) => x.a.subarray(Math.round(a * x.sr) * 2, Math.round(b * x.sr) * 2);
+  const inA = swp && close(part(swp, 0.1, 1.9), part(plain, 0.1, 1.9)), inB = swp && close(part(swp, 2.1, 3.9), part(plain, 2.1, 3.9));
+  check(swp && inA < 0.05 && inB > 0.3, `a section's own sound plays only in that section (A differs by ${swp ? (inA * 100).toFixed(1) : '-'}%, B by ${swp ? (inB * 100).toFixed(1) : '-'}%)`);
+  const swm = swp && JSON.parse(readFileSync(join(dir, 'swap', 'swap-test.meta.json'), 'utf8'));
+  check(swm && swm.sectionSounds && swm.sectionSounds.B && swm.sectionSounds.B.piano === 'vibes', 'the meta file lists the sounds a section swaps in');
+
   const bad = join(dir, 'bad.json'); writeFileSync(bad, '{"bpm": 120, "lanes": "nope"}');
   const c = run(bad, '--check');
   check(c.status === 1 && /WON'T PLAY/.test(c.stdout), '--check refuses a broken song and says why');
