@@ -1,6 +1,15 @@
 {
  "songs": [
   {
+   "file": "night-rhodes--2-grok.json",
+   "song": "night-rhodes",
+   "ver": 2,
+   "title": "Night Rhodes",
+   "added": "2026-12-19T14:30:44Z",
+   "by": "Grok",
+   "summary": "4/4 at 76 bpm, 1:54 long, 3 sections played A B B C B A. 154 notes and 84 drum hits, on Rhodes, Electric bass, Alto sax."
+  },
+  {
    "file": "night-rhodes.json",
    "song": "night-rhodes",
    "ver": 1,
