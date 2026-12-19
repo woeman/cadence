@@ -598,7 +598,7 @@ Use the id in backticks as a track's "inst". Any instrument can go on any of the
 - `shenai` Shehnai: Indian double-reed horn, nasal and bright
 - `shakuhachi` Shakuhachi: Japanese bamboo flute, breathy
 - `tinwhistle` Tin whistle: Irish tin whistle
-- `pipes` Highland bagpipe: Pipe chanter, loud, bright and reedy, always full volume. Add quick grace notes above the tune
+- `pipes` Highland bagpipe: Pipe chanter with its drones (A2 and two A3s) humming underneath, loud and reedy, always full volume. Best in A mixolydian, D major or B minor; add quick grace notes above the tune
 - `pipedrone` Bagpipe drone: The pipes' droning reeds: hold one long low note (A2 or A3) under a tune
 - `dulcimer` Hammered dulcimer: Hammered strings, bright and ringing
 - `kenyakal` Kalimba, Kenyan: A real Kenyan kalimba, plucked metal tines
