@@ -1,6 +1,15 @@
 {
  "songs": [
   {
+   "file": "highlife-sun.json",
+   "song": "highlife-sun",
+   "ver": 1,
+   "title": "Highlife Sun",
+   "added": "2026-12-19T14:31:36Z",
+   "by": "Grok",
+   "summary": "4/4 at 112 bpm, 0:17 long, 1 section played A A. 40 notes and 32 drum hits, on Clean electric guitar, Electric bass."
+  },
+  {
    "file": "night-rhodes--2-grok.json",
    "song": "night-rhodes",
    "ver": 2,
