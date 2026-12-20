@@ -112,9 +112,10 @@ For anything longer than a loop, use sections.
 
 - `sec` is a list of up to 8 sections. Each has `id` (one letter, `A` to `H`, each used once), `name` (up to 20 characters, such as "Verse"), `bars` (1 to 16), `notes` (an object with `piano`, `bass` and `lead` lists of notes) and `hits` (a list of drum hits). Times in a section start from 0 at the section's first beat.
 - A section can change a track's instrument with `inst` (optional): `"inst": {"lead": "flute"}` plays the lead on the flute in that section only. Tracks it leaves out play their sound from `lanes`. Use it to hand a tune from one instrument to another, such as a sax verse and a fiddle chorus.
+- A section can turn tracks up or down with `vol` (optional): `"vol": {"lead": 0.6, "drums": 1.3}` plays the lead at 60% of its volume and the drums at 130% in that section only. Keys are `piano`, `bass`, `lead` and `drums`; each level is 0 to 2 and multiplies the track's own volume. Tracks it leaves out play at their own volume. Use it to build up and break down: a quiet intro, a lead that steps back under a solo, drums that hit harder in the last chorus.
 - `order` is the song's form, as section ids, up to 32 long, for example `["A","A","B","A","C","B"]`.
 - `songPlay: true` plays the whole order. Without it, Cadence loops the section being edited.
-- Instruments and volumes are set once in `lanes`, for the whole song. Volumes are the same in every section; a section's `inst` can swap an instrument. Leave the notes in `lanes` empty: Cadence fills them from the first section.
+- Instruments and volumes are set once in `lanes`, for the whole song. A section's `inst` can swap an instrument and its `vol` can turn a track up or down. Leave the notes in `lanes` empty: Cadence fills them from the first section.
 - `omute` (optional) lets tracks sit out in parts of the order: one string per slot of `order`, using `d` drums, `p` piano, `b` bass, `l` lead. `["d", "", "", ""]` keeps the drums out of the first slot.
 
 ## Feel and sound

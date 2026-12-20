@@ -1064,6 +1064,38 @@ try {
     await a.close();
   }
 
+  // Levels per section: a track can be turned up or down in one section only
+  {
+    const a = await ctx.newPage();
+    a.on('pageerror', e => errors.push('page error (section levels): ' + e.message));
+    await a.goto(url); await a.evaluate(() => localStorage.clear()); await a.reload();
+    await a.click('[data-go="demo"]'); await a.waitForSelector('#studio', { state: 'visible' });
+    await a.click('#tabs button[data-t="lead"]');
+    check(!(await a.$('#slv')), 'with one section there is no section level');
+    await a.click('#secAdd');
+    await a.click('#tabs button[data-t="bass"]');
+    check(await a.$eval('#slv', e => e.closest('label').textContent.includes('Level in B')), 'with two sections each track has a level for the section being edited');
+    await a.$eval('#slv', e => { e.value = '0.5'; e.dispatchEvent(new Event('input', { bubbles: true })); e.dispatchEvent(new Event('change', { bubbles: true })); });
+    check((await a.textContent('#slvo')) === '50%' && (await a.textContent('#slvs')).includes('50%'), 'the level says 50%');
+    await a.click('#tabs button[data-t="drums"]');
+    await a.$eval('#slv', e => { e.value = '1.3'; e.dispatchEvent(new Event('input', { bubbles: true })); });
+    const s1 = await a.evaluate(() => { const S = cadenceCore.song(); S.songPlay = true; const ev = cadenceCore.events(), B = S.sec[0].bars * S.num;
+      const gs = f => [...new Set(ev.filter(f).map(e => e.g ?? 1))];
+      return { b: S.sec[1].vol, a: S.sec[0].vol || null, leadA: gs(e => e.k == 'bass' && e.t < B), leadB: gs(e => e.k == 'bass' && e.t >= B), drA: gs(e => e.f == 'd' && e.t < B), drB: gs(e => e.f == 'd' && e.t >= B), vol: S.lanes.bass.vol }; });
+    check(s1.b && s1.b.bass === 0.5 && s1.b.drums === 1.3 && !s1.a && s1.leadA.join() === '1' && s1.leadB.join() === '0.5' && s1.drA.join() === '1' && s1.drB.join() === '1.3', 'Play song plays B\'s bass at 50% and drums at 130%, A as before: ' + JSON.stringify(s1));
+    await a.click('#tabs button[data-t="song"]');
+    check((await a.textContent('.secl .sswap')).includes('50%') && (await a.textContent('.secl .sswap')).includes('Drums: 130%'), 'the Song tab lists B\'s levels');
+    await a.click('#tabs button[data-t="setup"]'); await a.click('#copy'); await a.click('#load2'); await a.waitForTimeout(300);
+    check(await a.evaluate(() => { const S = cadenceCore.song(); return S.sec[1].vol && S.sec[1].vol.bass === 0.5 && !S.sec[0].vol; }), 'section levels survive copy and paste');
+    await a.click('#secbar [data-sec="B"]'); await a.click('#tabs button[data-t="bass"]');
+    await a.click('#slvRst');
+    check(await a.evaluate(() => { const v = cadenceCore.song().sec[1].vol; return v && !('bass' in v) && v.drums === 1.3; }), 'Same as the song puts B\'s bass back to the track\'s volume');
+    const rd = await a.evaluate(() => window.cadenceSongFile.read(JSON.stringify({ bpm: 100, num: 4, den: 4, lanes: { piano: { inst: 'rhodes' }, bass: { inst: 'ebass' }, lead: { inst: 'sax' } },
+      sec: [{ id: 'A', bars: 1, notes: { lead: [{ t: 0, d: 1, p: 72 }] } }, { id: 'B', bars: 1, vol: { lead: 0.4, drums: 3, horns: 1, bass: 'loud' }, notes: { lead: [{ t: 0, d: 1, p: 72 }] } }], order: ['A', 'B'], songPlay: true }), window.cadenceSounds.lib, {}));
+    check(!rd.errors.length && rd.song.sec[1].vol && rd.song.sec[1].vol.lead === 0.4 && rd.song.sec[1].vol.drums === 2 && !('bass' in rd.song.sec[1].vol) && rd.notes.some(n => /horns/.test(n)) && rd.notes.some(n => /became 2/.test(n)), 'a song file\'s section levels are read and checked: ' + JSON.stringify(rd.song && rd.song.sec[1].vol));
+    await a.close();
+  }
+
   // Song from an AI: the one-page guide matches the sound library, a pasted reply is checked and plays, and it saves as MP3 and video
   {
     const { lists, current } = await import('../tools/song-format.mjs');
