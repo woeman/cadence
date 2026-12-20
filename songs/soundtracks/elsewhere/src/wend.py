@@ -68,6 +68,10 @@ for i,bar in enumerate(CHOR):
     for b in range(8): D.n('piano',i*4+b*.5+.25,.2,P(TRI.get(ch,TRI['Em'])[2])+12,58,c=.55) if ch!='A7' else None
 D.h(0,'cajonslap',110)
 W.append(D)
+# the mix grows with the absurdity: a small plain deck band, a full chorus, the tuba out front, then the squall at full tilt
+W[0].vol={'piano':.8,'bass':.85,'drums':.65}
+W[2].vol={'bass':1.15,'lead':.6,'drums':.85}
+W[3].vol={'piano':1.2,'bass':1.1,'lead':1.25,'drums':1.4}
 song('/home/user/st/songs/wend-shanty.json','The Wend: Drunken Sailor (deck)',
  'Roving the Wend, calm seas: the traditional shanty Drunken Sailor (public domain) on accordion, with tuba oom-pah, banjo on the off-beats and stomps, claps and tambourine. Then the tuba takes the tune while the accordion pumps the chords, and a squall pushes it all up a tone with show-off grace notes before an A7 turns it back home.',
  116,4,4,{'piano':('banjo',.62),'bass':('tuba',.85),'lead':('accordion',.8)},W,['A','B','C','D'],

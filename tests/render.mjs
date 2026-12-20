@@ -91,6 +91,16 @@ try {
   const swm = swp && JSON.parse(readFileSync(join(dir, 'swap', 'swap-test.meta.json'), 'utf8'));
   check(swm && swm.sectionSounds && swm.sectionSounds.B && swm.sectionSounds.B.piano === 'vibes', 'the meta file lists the sounds a section swaps in');
 
+  // a section can set its own mix: B plays everything at half volume, A is untouched
+  const lv = join(dir, 'level-test.json');
+  writeFileSync(lv, JSON.stringify({ ...song, sec: song.sec.map(x => x.id === 'B' ? { ...x, vol: { piano: 0.5, bass: 0.5, lead: 0.5, drums: 0.5 } } : x) }));
+  const lr = run(lv, '--out', join(dir, 'level'), '--format', 'wav', '--lufs', 'off', '--once');
+  const lvw = lr.status === 0 && readWav(join(dir, 'level', 'level-test.wav'));
+  const lA = lvw && close(part(lvw, 0.1, 1.9), part(plain, 0.1, 1.9)), ratio = lvw && rms(part(lvw, 2.2, 3.8)) / rms(part(plain, 2.2, 3.8));
+  check(lvw && lA < 0.05 && ratio > 0.4 && ratio < 0.62, `a section's levels change only that section (A differs by ${lvw ? (lA * 100).toFixed(1) : '-'}%, B plays at ${lvw ? (ratio * 100).toFixed(0) : '-'}% of its level)`);
+  const lvm = lvw && JSON.parse(readFileSync(join(dir, 'level', 'level-test.meta.json'), 'utf8'));
+  check(lvm && lvm.sectionLevels && lvm.sectionLevels.B && lvm.sectionLevels.B.drums === 0.5, 'the meta file lists the levels a section sets');
+
   const bad = join(dir, 'bad.json'); writeFileSync(bad, '{"bpm": 120, "lanes": "nope"}');
   const c = run(bad, '--check');
   check(c.status === 1 && /WON'T PLAY/.test(c.stdout), '--check refuses a broken song and says why');

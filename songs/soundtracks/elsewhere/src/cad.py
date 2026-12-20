@@ -8,7 +8,7 @@ def P(x):
 def r3(x): return round(x,3)
 class Sec:
     def __init__(s,id,name,bars,num):
-        s.id=id;s.name=name;s.bars=bars;s.num=num;s.notes={'piano':[],'bass':[],'lead':[]};s.hits=[]
+        s.id=id;s.name=name;s.bars=bars;s.num=num;s.notes={'piano':[],'bass':[],'lead':[]};s.hits=[];s.vol={}
     @property
     def L(s): return s.bars*s.num
     def n(s,lane,t,d,p,v=90,**kw):
@@ -38,7 +38,9 @@ class Sec:
             t+=d
         return t
     def dict(s):
-        return {'id':s.id,'name':s.name,'bars':s.bars,'notes':s.notes,'hits':s.hits}
+        o={'id':s.id,'name':s.name,'bars':s.bars,'notes':s.notes,'hits':s.hits}
+        if s.vol: o['vol']=dict(s.vol)  # this section's own mix: a level per track (piano, bass, lead, drums), 0 to 2
+        return o
 def song(path,title,why,bpm,num,den,lanes,secs,order,**kw):
     o={'title':title,'by':'Claude (Cadence)','why':why,'bpm':bpm,'num':num,'den':den,'songPlay':True,'click':False,
        'lanes':{k:{'inst':v[0],'vol':v[1],'notes':[]} for k,v in lanes.items()},'hits':[],'bars':secs[0].bars,

@@ -187,6 +187,7 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none}
 .secl li{flex-wrap:wrap}
 .secl .slet{font:400 26px/1 "Rubik Distressed","Archivo Narrow",sans-serif;color:var(--fl);width:30px;text-align:center}
 .secl li.cur{border-style:solid;border-color:var(--emb)}
+.slv small{flex:1 1 100%;opacity:.8}.slv output{min-width:3.2em;display:inline-block}
 .secl .sswap{flex-basis:100%;order:9;color:var(--teal);font-size:12px;padding-left:22px}
 .secl .field{flex:1 1 120px}
 .panel h3{font:700 17px "Archivo Narrow",sans-serif;margin:14px 0 4px;color:var(--bone);letter-spacing:.04em;text-transform:uppercase}
@@ -427,6 +428,7 @@ details.fine{margin:6px 0}details.fine summary{min-height:44px;display:flex;alig
  <details><summary>6. Song</summary>
  <p>A song is a chain of sections, like A A B A. The strip above the tabs shows them. Tap a letter to edit that section, and <b>+</b> to add one. Pick <b>Play song</b> to hear the whole chain, or <b>Loop</b> to repeat one section.</p>
  <p>A track plays the same sound all song until a section picks its own. In section B, open a track's <b>Sound</b>, tap <b>Only in B</b> and pick a sound: B plays it, the rest of the song keeps the old one. <b>Whole song</b> puts B back.</p>
+ <p>Each track also has a <b>Level in B</b> slider under its volume: turn the lead down for a quiet verse or push the drums for the last chorus. 100% plays the track at its own volume.</p>
  <button class="btn" data-show="song">Show me the song</button></details>
  <details><summary>7. Sampler</summary>
  <p>Tap <b>Upload sound or video</b> to load a sound or a video, or <b>Record</b> to use the microphone. Drag <b>Start</b> and <b>End</b> to trim it. Then pick one:</p>
@@ -632,6 +634,15 @@ function secInst(k,i){const x=S.sec&&S.sec[i??S.cur];return x&&x.inst&&x.inst[k]
 function setSecInst(x,k,id){if(!x)return;if(id){x.inst=Object.assign({},x.inst,{[k]:id})}else if(x.inst){delete x.inst[k];if(!Object.keys(x.inst).length)delete x.inst}}
 function secInstTidy(x){if(!x.inst||typeof x.inst!='object'||Array.isArray(x.inst)){delete x.inst;return}const o={};for(const k of ['piano','bass','lead'])if(typeof x.inst[k]=='string'&&x.inst[k])o[k]=x.inst[k];if(Object.keys(o).length)x.inst=o;else delete x.inst}
 // every sound a song uses: the tracks' and any a section swaps in
+// a section can also turn a track up or down for itself (sec[i].vol, e.g. {lead:.6, drums:1.3}): a level times the track's own volume
+const SLV=['piano','bass','lead','drums'];
+function secVol(k,i){const x=S.sec&&S.sec[i??S.cur];const g=x&&x.vol&&x.vol[k];return typeof g=='number'?g:1}
+function setSecVol(x,k,g){if(!x)return;g=Math.round(Math.min(2,Math.max(0,+g||0))*100)/100;if(Math.abs(g-1)>.004){x.vol=Object.assign({},x.vol,{[k]:g})}else if(x.vol){delete x.vol[k];if(!Object.keys(x.vol).length)delete x.vol}}
+function secVolTidy(x){if(!x.vol||typeof x.vol!='object'||Array.isArray(x.vol)){delete x.vol;return}const o={};for(const k of ['piano','bass','lead','drums']){const g=x.vol[k];if(typeof g=='number'&&isFinite(g)){const r=Math.round(Math.min(2,Math.max(0,g))*100)/100;if(r!==1)o[k]=r}}if(Object.keys(o).length)x.vol=o;else delete x.vol}
+// notes at a section's level go through a fixed gain into the track's channel (and a matching send into the room), so a note keeps its level as it rings on
+const LVN=new Map();
+function lvl(dest,g){if(g==null||g===1)return dest;let m=LVN.get(dest);if(!m)LVN.set(dest,m=new Map());let n=m.get(g);
+ if(!n){n=ctx.createGain();n.gain.value=g;n.connect(dest);const sg=ctx.createGain();sg.gain.value=g;sg.connect(roomIn(dest));RSEND.set(n,sg);m.set(g,n)}return n}
 function allInst(s){const u=new Set();for(const k in s.lanes)u.add(s.lanes[k].inst);for(const x of s.sec||[])if(x&&x.inst)for(const k in x.inst)u.add(x.inst[k]);return[...u]}
 function need(s){s=s||S;const f=new Set();for(const id of allInst(s))for(const u of instFiles(id))f.add(u);for(const k of s.drumRows)for(const u of drumFiles(k))f.add(u);return[...f]}
 const PEND={};
@@ -766,7 +777,7 @@ function playNote(inst,p,when,dur,v,dest,lg){const st=startVoice(inst,p,when,v,d
 // each drum sits where it would on a real kit, seen from the audience: hats to the right, ride and floor tom to the left
 const DPAN={chh:.32,ohh:.32,pedal:.28,hat:.32,ride:-.34,bell:-.34,crash:-.3,tomhi:.22,tom:-.12,tomlo:-.3,perc:.4,rim:.06,clap:.08},DPN={};
 function dpan(r){const x=DPAN[r];if(!x||!ctx.createStereoPanner)return bus.drums;if(!DPN[r]){const p=DPN[r]=ctx.createStereoPanner();p.pan.value=x;p.connect(bus.drums)}return DPN[r]}
-function playDrum(k,when,v){const vg=Math.pow(v/100,1.2);
+function playDrum(k,when,v,g){const vg=Math.pow(v/100,1.2)*(g??1);
  if(k=='k808'){kick808(when,vg);return}
  if(USER[k]){voice(USER[k].buf,when,1,vg*.9,null,bus.drums,0,.15);return}
  const d=DR[k],r=d&&d[2],o=dopt(k);if(d&&!WANT[k]&&drumFiles(k).some(u=>!BUF[u])){WANT[k]=1;ensure(drumFiles(k))}
@@ -840,10 +851,11 @@ function events(){const ev=[];let T=0;
  for(const d of playSecs()){const B=d.bars*S.num;
   for(const k in LANES){const L=S.lanes[k];if(L.mute||d.out&&d.out.includes(k[0]))continue;const a=d.notes[k].filter(n=>n.t<B-1e-6);
    if(fl)a.sort((x,y)=>x.t-y.t||x.p-y.p); // chord notes roll up from the bottom, like fingers
-   let rk=0,pt=-1;for(const n of a){rk=Math.abs(n.t-pt)<1e-6?rk+1:0;pt=n.t;ev.push({t:T+n.t,f:'n',k,n,r:k,o:n.o||0,rk,inst:d.inst&&d.inst[k]||L.inst})}}
-  if(!(d.out&&d.out.includes('d')))for(const h of d.hits)if(h.t<B-1e-6&&S.drumRows.includes(h.k))ev.push({t:T+h.t,f:'d',h,r:drole(h.k),o:h.o||0,rk:0});
+   let rk=0,pt=-1;for(const n of a){rk=Math.abs(n.t-pt)<1e-6?rk+1:0;pt=n.t;ev.push({t:T+n.t,f:'n',k,n,r:k,o:n.o||0,rk,inst:d.inst&&d.inst[k]||L.inst,g:d.vol&&d.vol[k]})}}
+  const dg=d.vol&&d.vol.drums;
+  if(!(d.out&&d.out.includes('d')))for(const h of d.hits)if(h.t<B-1e-6&&S.drumRows.includes(h.k))ev.push({t:T+h.t,f:'d',h,r:drole(h.k),o:h.o||0,rk:0,g:dg});
   // polyrhythm: n hits spread evenly over every bar of a row, off the grid and never swung
-  if(S.poly&&!(d.out&&d.out.includes('d')))for(const k in S.poly)if(S.drumRows.includes(k)){const n=S.poly[k];for(let b=0;b<d.bars;b++)for(let j=0;j<n;j++)ev.push({t:T+b*S.num+j*S.num/n,f:'d',h:{k,v:j?72:94},r:drole(k),o:0,rk:0,nw:1})}
+  if(S.poly&&!(d.out&&d.out.includes('d')))for(const k in S.poly)if(S.drumRows.includes(k)){const n=S.poly[k];for(let b=0;b<d.bars;b++)for(let j=0;j<n;j++)ev.push({t:T+b*S.num+j*S.num/n,f:'d',h:{k,v:j?72:94},r:drole(k),o:0,rk:0,nw:1,g:dg})}
   T+=B}
  if(S.click&&!bouncing){const gs=new Set();let a=0;for(const g of S.group){gs.add(a);a+=g}for(let b=0;b<T;b++){const ib=b%S.num;ev.push({t:b,f:'c',acc:ib==0?2:gs.has(ib)?1:0})}}
  return ev}
@@ -857,8 +869,8 @@ function tick(){if(!playing)return;const end=Math.min(ctx.currentTime+.15,playUn
    let w=base+(e.nw?e.t:warp(e.t))*sb,v=e.f=='n'?e.n.v:e.f=='d'?e.h.v:0;
    if(fa&&e.f!='c'){if(w<cursor-.25||w>=end+.25)continue;const h=hum(F,fa,e.r,e.t,e.o,e.rk,i,k,sb,v);w=Math.min(Math.max(w+h[0],base),base+L-1e-4);v=h[1]}
    if(w>=cursor&&w<end){
-   if(e.f=='n'){const d=(warp(e.t+e.n.d)-warp(e.t))*sb*.98;playNote(e.inst||S.lanes[e.k].inst,e.n.p,w,d,v,bus[e.k],e.n.lg)}
-   else if(e.f=='d'){playDrum(e.h.k,w,v);if(e.r=='kick')duck(w)}else clickAt(w,e.acc)}}k++}
+   if(e.f=='n'){const d=(warp(e.t+e.n.d)-warp(e.t))*sb*.98;playNote(e.inst||S.lanes[e.k].inst,e.n.p,w,d,v,lvl(bus[e.k],e.g),e.n.lg)}
+   else if(e.f=='d'){playDrum(e.h.k,w,v,e.g);if(e.r=='kick')duck(w)}else clickAt(w,e.acc)}}k++}
  autoRun();
  cursor=end;if(ctx.currentTime>=t0){const p=pos();if(p<lastP){passes++;ST.loops++}lastP=p}if(Date.now()-lastCk>1000){lastCk=Date.now();checkAwards()}}
 let timer,passes=0,lastP=0,lastCk=0,playUntil=Infinity,bouncing=null;
@@ -953,6 +965,18 @@ function view(){partLbl();spinLbl();if(REC.on&&REC.k!==tab)recStop();grids=[];co
 const WIPE='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const trackHead=n=>`<div class="trackhead"><h2>${n}</h2><button class="btn danger wipe" id="clrTrack">${WIPE}Clear track</button></div>${S.label?`<p class="songlabel">${esc(S.label)}</p>`:''}`;
 // with more than one section, a smaller button still clears just the section being edited
+// with sections, each track gets a level for the section being edited: a share of its volume, 0 to 200%
+const pct=g=>Math.round(g*100)+'%';
+function lvlSay(k){const me=S.sec[S.cur],g=secVol(k),o=S.sec.filter(x=>x!==me&&x.vol&&x.vol[k]!=null).map(x=>x.id+' at '+pct(x.vol[k]));
+ return(g===1?`Section ${me.id} plays at the track's volume.`:`Section ${me.id} plays this track at ${pct(g)} of its volume.`)+(o.length?' '+o.join(', ')+'.':'')}
+const secLvl=k=>S.sec.length>1?`<div class="row slv"><label>Level in ${S.sec[S.cur].id} <input type="range" min="0" max="2" step=".05" value="${secVol(k)}" id="slv" aria-describedby="slvs"> <output id="slvo">${pct(secVol(k))}</output></label>
+ <button class="chip" id="slvRst"${secVol(k)===1?' hidden':''}>Same as the song</button><small id="slvs">${lvlSay(k)}</small></div>`:'';
+function lvlWire(k){const r=$('#slv');if(!r)return;let dn=0;
+ const put=g=>{if(!dn){snap();dn=1}setSecVol(S.sec[S.cur],k,g);changed();$('#slvo').textContent=pct(secVol(k));$('#slvs').textContent=lvlSay(k);$('#slvRst').hidden=secVol(k)===1};
+ r.oninput=()=>put(+r.value);r.onchange=()=>{dn=0};$('#slvRst').onclick=()=>{put(1);dn=0;r.value=1}}
+// the Song tab's line under a section: the sounds it swaps in and the tracks it turns up or down
+function secTags(x){const nm=k=>k=='drums'?'Drums':LANES[k].name,t=[];for(const k of SLV){const i=x.inst&&x.inst[k],g=x.vol&&x.vol[k];
+ if(i||g!=null)t.push(esc(nm(k)+': '+[i?iname(i):'',g!=null?pct(g):''].filter(Boolean).join(' at ')))}return t.join(' · ')}
 const secOnly=w=>S.sec.length>1?`<button class="btn" id="clr">Clear ${w} in ${S.sec[S.cur].id} only</button>`:'';
 async function clearTrack(k){const dr=k=='drums',nm=dr?'drums':LANES[k].name.toLowerCase(),many=S.sec.length>1;
  const where=many?` in every section (${S.sec.map(x=>x.id).join(', ')})`:'';
@@ -962,6 +986,7 @@ async function clearTrack(k){const dr=k=='drums',nm=dr?'drums':LANES[k].name.toL
  useSec(S.cur);
  if(dr){S.drumRows=B.drumRows.slice();S.drumVol=1;S.drumMute=false;S.k808=Object.assign({},DEF808);delete S.poly;hitVel=70}
  else{const L=S.lanes[k],d=B.lanes[k];L.inst=d.inst;L.vol=d.vol;L.mute=d.mute;for(const x of S.sec)setSecInst(x,k,null)}
+ for(const x of S.sec)setSecVol(x,k,1);
  if(S.fx){delete S.fx[k];if(!Object.keys(S.fx).length)delete S.fx}
  setBus();changed();view();undoToast(`The ${nm} track is clear.`,undoLast)}
 function drumView(P){
@@ -972,7 +997,7 @@ function drumView(P){
  <div class="row"><label>Volume <input type="range" min="0" max="1.2" step=".01" value="${S.drumVol??1}" id="dv"></label><button class="chip ${S.drumMute?'on':''}" id="dmute" aria-pressed="${!!S.drumMute}">${S.drumMute?'Muted':'Mute'}</button>
  <label>Kit <select id="kit"><option value="">Swap kit…</option>${KITS.map(K=>`<option value="${K.id}">${esc(K.n)}</option>`).join('')}</select></label>
  <label>Add a row <select id="addRow"><option value="">Choose…</option>${addOpts}</select></label>
- <label>Hit strength <span class="seg" id="vel">${[[40,'Soft'],[70,'Mid'],[100,'Hard']].map(([v,n])=>`<button data-v="${v}" class="${v==hitVel?'on':''}">${n}</button>`).join('')}</span></label></div><div id="g"></div>
+ <label>Hit strength <span class="seg" id="vel">${[[40,'Soft'],[70,'Mid'],[100,'Hard']].map(([v,n])=>`<button data-v="${v}" class="${v==hitVel?'on':''}">${n}</button>`).join('')}</span></label></div>${secLvl('drums')}<div id="g"></div>
  <div class="tools">${secOnly('hits')}<button class="btn" id="rmRow">Remove last row</button></div>
  ${fxBox('drums')}
  ${grooveBox()}
@@ -986,7 +1011,7 @@ function drumView(P){
  $('#rst808').onclick=()=>{S.k808=Object.assign({},DEF808);changed();view()};
  if($('#add808'))$('#add808').onclick=()=>{snap();S.drumRows.push('k808');changed();view()};
  setBus();
- $('#dv').oninput=e=>{S.drumVol=+e.target.value;setBus();changed()};
+ $('#dv').oninput=e=>{S.drumVol=+e.target.value;setBus();changed()};lvlWire('drums');
  $('#dmute').onclick=()=>{S.drumMute=!S.drumMute;setBus();changed();view()};
  $('#addRow').onchange=e=>{const k=e.target.value;if(!k)return;snap();S.drumRows.push(k);changed();view();if(playing)drumFiles(k).forEach(u=>loadFile(u).catch(()=>{}));else hearDrum(k)};
  $('#kit').onchange=e=>{if(e.target.value)swapKit(e.target.value)};
@@ -1132,7 +1157,7 @@ let hitVel=70;
 function laneView(P,k){const L=S.lanes[k],D=LANES[k];
  P.innerHTML=`${trackHead(D.name)}<p class="hint">Tap the grid to add a note of the chosen length, tap a note to remove it. On a computer, drag to stretch a new note. Tap a key on the left to hear it.</p>
  <div class="row"><label>Sound <img class="ithumb" id="ith" alt="" hidden onerror="this.hidden=true"><button class="btn snd" id="inst" aria-haspopup="dialog">${esc(iname(secInst(k)))}${secOwn(k)?` <small class="only">${S.sec[S.cur].id} only</small>`:''} <span aria-hidden="true">▾</span></button></label><label>Volume <input type="range" min="0" max="1.2" step=".01" value="${L.vol}" id="vol"></label>
- <button class="chip ${L.mute?'on':''}" id="mute" aria-pressed="${L.mute}">${L.mute?'Muted':'Mute'}</button></div>
+ <button class="chip ${L.mute?'on':''}" id="mute" aria-pressed="${L.mute}">${L.mute?'Muted':'Mute'}</button></div>${secLvl(k)}
  <div class="row"><label>Note length <span class="seg" id="len">${[1,2,3,4,6,8].map(n=>`<button data-n="${n}" class="${n==noteLen?'on':''}">${n}</button>`).join('')}</span></label><small>steps (${S.spb} per beat)</small></div>
  <div class="row"><label>Chance for new notes ${chanceSeg()}</label></div>
  ${chordBar(k)}
@@ -1143,7 +1168,7 @@ function laneView(P,k){const L=S.lanes[k],D=LANES[k];
  fxWire(k);
  const ith=()=>{const si=secInst(k),a=USER[si]?'badges/sampler':famArt(si),im=$('#ith');im.hidden=!a||a==ART[k];if(!im.hidden)im.src='art/'+a+'.png'};ith();
  $('#inst').onclick=()=>pickSound(k);
- $('#vol').oninput=e=>{L.vol=+e.target.value;setBus();changed()};
+ $('#vol').oninput=e=>{L.vol=+e.target.value;setBus();changed()};lvlWire(k);
  $('#mute').onclick=()=>{L.mute=!L.mute;setBus();changed();view()};
  for(const b of $('#len').children)b.onclick=()=>{noteLen=+b.dataset.n;for(const x of $('#len').children)x.classList.toggle('on',x==b)};
  for(const b of $('#chance').children)b.onclick=()=>{hitChance=+b.dataset.c;for(const x of $('#chance').children){x.classList.toggle('on',x==b);x.setAttribute('aria-pressed',x==b)}};
@@ -1943,19 +1968,19 @@ const SIDS='ABCDEFGH'; // songify() runs before this line (from demo()), so it s
 function songify(s){const top={id:'A',name:'',bars:s.bars,notes:{},hits:s.hits};for(const k in s.lanes)top.notes[k]=s.lanes[k].notes;
  const seen=new Set();let sec=(Array.isArray(s.sec)?s.sec:[]).filter(x=>x&&typeof x=='object'&&typeof x.id=='string'&&'ABCDEFGH'.includes(x.id)&&x.id.length==1&&!seen.has(x.id)&&seen.add(x.id)).slice(0,8);
  let cur=Number.isInteger(s.cur)&&sec[s.cur]?s.cur:0;
- if(!sec.length)sec=[top];else{top.id=sec[cur].id;top.name=sec[cur].name;if(sec[cur].inst)top.inst=sec[cur].inst;sec[cur]=top}
+ if(!sec.length)sec=[top];else{top.id=sec[cur].id;top.name=sec[cur].name;if(sec[cur].inst)top.inst=sec[cur].inst;if(sec[cur].vol)top.vol=sec[cur].vol;sec[cur]=top}
  // a section holds at most 16 bars. A longer one is split into sections of 16 that follow it wherever it plays, while
  // there are letters free; notes and hits that still start past a section's end are dropped, never piled into it
  const bpb=Number.isInteger(s.num)&&s.num>=1?s.num:4,on=(t,a,b)=>t>=a&&t<b;
  for(let i=0;i<sec.length;i++){const x=sec[i];if(x===top||!Number.isInteger(x.bars)||x.bars<=16)continue;
   const add=[];for(let b0=16;b0<x.bars&&sec.length+add.length<8;b0+=16){const id=[...'ABCDEFGH'].find(c=>!sec.some(y=>y.id===c)&&!add.some(y=>y.id===c)),n=Math.min(16,x.bars-b0),a=b0*bpb,e=(b0+n)*bpb,nt={};
    for(const k of ['piano','bass','lead'])nt[k]=(x.notes&&Array.isArray(x.notes[k])?x.notes[k]:[]).filter(q=>on(q.t,a,e)).map(q=>Object.assign({},q,{t:q.t-a}));
-   add.push({id,name:((typeof x.name=='string'?x.name:'')+' '+(b0/16+1)).slice(0,20),bars:n,notes:nt,...(x.inst&&typeof x.inst=='object'?{inst:Object.assign({},x.inst)}:{}),hits:(Array.isArray(x.hits)?x.hits:[]).filter(h=>on(h.t,a,e)).map(h=>Object.assign({},h,{t:h.t-a}))})}
+   add.push({id,name:((typeof x.name=='string'?x.name:'')+' '+(b0/16+1)).slice(0,20),bars:n,notes:nt,...(x.inst&&typeof x.inst=='object'?{inst:Object.assign({},x.inst)}:{}),...(x.vol&&typeof x.vol=='object'?{vol:Object.assign({},x.vol)}:{}),hits:(Array.isArray(x.hits)?x.hits:[]).filter(h=>on(h.t,a,e)).map(h=>Object.assign({},h,{t:h.t-a}))})}
   x.bars=16;if(!add.length)continue;sec.splice(i+1,0,...add);
   if(Array.isArray(s.order)){const om=Array.isArray(s.omute)&&s.omute.length==s.order.length?s.omute:null,o2=[],m2=[];
    s.order.forEach((id,oi)=>{const ids=id===x.id?[id,...add.map(y=>y.id)]:[id];for(const j of ids){o2.push(j);m2.push(om?om[oi]:'')}});s.order=o2;if(om)s.omute=m2}
   i+=add.length}
- for(const x of sec){x.name=typeof x.name=='string'?x.name.slice(0,20):'';secInstTidy(x);x.bars=Number.isInteger(x.bars)?Math.min(16,Math.max(1,x.bars)):4;
+ for(const x of sec){x.name=typeof x.name=='string'?x.name.slice(0,20):'';secInstTidy(x);secVolTidy(x);x.bars=Number.isInteger(x.bars)?Math.min(16,Math.max(1,x.bars)):4;
   if(!x.notes||typeof x.notes!='object')x.notes={};for(const k of ['piano','bass','lead'])if(!Array.isArray(x.notes[k]))x.notes[k]=[];if(!Array.isArray(x.hits))x.hits=[];
   const end=x.bars*bpb;for(const k of ['piano','bass','lead'])if(x.notes[k].some(q=>!(q.t<end))){x.notes[k]=x.notes[k].filter(q=>q.t<end);if(x===top&&s.lanes[k])s.lanes[k].notes=x.notes[k]}
   if(x.hits.some(h=>!(h.t<end))){x.hits=x.hits.filter(h=>h.t<end);if(x===top)s.hits=x.hits}}
@@ -1971,11 +1996,12 @@ function songClean(o,n){
  const notes=a=>(Array.isArray(a)?a:[]).filter(x=>x&&fin(x.t)&&fin(x.d)&&fin(x.p)&&x.t>=0&&x.d>0).map(x=>lean({t:x.t,d:x.d,p:Math.round(clamp(x.p,0,127,60)),v:Math.round(clamp(x.v,1,127,85))},x));
  if(Array.isArray(n.sec)){o.sec=n.sec.slice(0,8).filter(x=>x&&typeof x=='object').map(x=>{const nt={};for(const k in LANES)nt[k]=notes(x.notes&&x.notes[k]);
   const si={};if(x.inst&&typeof x.inst=='object')for(const k in LANES)if(okInst(x.inst[k]))si[k]=x.inst[k];
-  return{id:x.id,name:typeof x.name=='string'?x.name:'',bars:Math.round(clamp(x.bars,1,128,4)),notes:nt,...(Object.keys(si).length?{inst:si}:{}),hits:(Array.isArray(x.hits)?x.hits:[]).filter(h=>h&&fin(h.t)&&h.t>=0&&okDrum(h.k)).map(h=>lean({t:h.t,k:h.k,v:Math.round(clamp(h.v,1,127,70))},h))}});
+  const sv={};if(x.vol&&typeof x.vol=='object')for(const k of ['piano','bass','lead','drums'])if(fin(x.vol[k]))sv[k]=clamp(x.vol[k],0,2,1);
+  return{id:x.id,name:typeof x.name=='string'?x.name:'',bars:Math.round(clamp(x.bars,1,128,4)),notes:nt,...(Object.keys(si).length?{inst:si}:{}),...(Object.keys(sv).length?{vol:sv}:{}),hits:(Array.isArray(x.hits)?x.hits:[]).filter(h=>h&&fin(h.t)&&h.t>=0&&okDrum(h.k)).map(h=>lean({t:h.t,k:h.k,v:Math.round(clamp(h.v,1,127,70))},h))}});
   o.cur=n.cur;o.order=Array.isArray(n.order)?n.order:[];if(Array.isArray(n.omute))o.omute=n.omute.slice(0,32)}
  o.songPlay=!!n.songPlay;return songify(o)}
 // section i as played: the one being edited comes from the live pattern
-function secD(i){if(i==S.cur){const notes={};for(const k in LANES)notes[k]=S.lanes[k].notes;return{id:S.sec[i].id,bars:S.bars,notes,hits:S.hits,inst:S.sec[i].inst}}const x=S.sec[i];return{id:x.id,bars:x.bars,notes:x.notes,hits:x.hits,inst:x.inst}}
+function secD(i){if(i==S.cur){const notes={};for(const k in LANES)notes[k]=S.lanes[k].notes;return{id:S.sec[i].id,bars:S.bars,notes,hits:S.hits,inst:S.sec[i].inst,vol:S.sec[i].vol}}const x=S.sec[i];return{id:x.id,bars:x.bars,notes:x.notes,hits:x.hits,inst:x.inst,vol:x.vol}}
 const secIx=id=>S.sec.findIndex(x=>x.id==id);
 function playSecs(){return S.songPlay?S.order.map((id,oi)=>{const d=secD(secIx(id));d.out=S.omute&&S.omute[oi]||'';return d}).filter(d=>d.notes):[secD(S.cur)]}
 const songBeats=()=>playSecs().reduce((a,d)=>a+d.bars*S.num,0);
@@ -1993,7 +2019,7 @@ function stash(){const x=S.sec[S.cur];x.bars=S.bars;x.hits=S.hits;x.notes={};for
 function useSec(i){S.cur=i;const x=S.sec[i];S.bars=x.bars;S.hits=x.hits;for(const k in LANES)S.lanes[k].notes=x.notes[k]}
 function goSec(id){const i=secIx(id);if(i<0||i==S.cur)return;stash();retime(()=>useSec(i));changed();sync()}
 function newSec(copy){if(S.sec.length>=SIDS.length)return null;stash();const id=[...SIDS].find(c=>!S.sec.some(x=>x.id==c)),me=S.sec[S.cur];
- const x=copy?{id,name:'',bars:me.bars,notes:dup(me.notes),hits:dup(me.hits),...(me.inst?{inst:dup(me.inst)}:{})}:{id,name:'',bars:me.bars,notes:{piano:[],bass:[],lead:[]},hits:[]};
+ const x=copy?{id,name:'',bars:me.bars,notes:dup(me.notes),hits:dup(me.hits),...(me.inst?{inst:dup(me.inst)}:{}),...(me.vol?{vol:dup(me.vol)}:{})}:{id,name:'',bars:me.bars,notes:{piano:[],bass:[],lead:[]},hits:[]};
  snap();retime(()=>{S.sec.push(x);if(S.order.length<32){S.order.push(id);S.omute=omPad();S.omute[S.order.length-1]=''}useSec(S.sec.length-1)});changed();sync();return id}
 const omPad=()=>S.order.map((_,i)=>S.omute&&S.omute[i]||'');
 function delSec(id){const i=secIx(id);if(i<0||S.sec.length<2)return;stash();snap();
@@ -2014,7 +2040,7 @@ function songView(P){const me=S.sec[S.cur],beats=S.order.reduce((a,id)=>{const i
  <h3>Form</h3><ol class="form" id="form">${S.order.map((id,oi)=>{const x=S.sec[secIx(id)];return `<li data-oi="${oi}"><b>${id}</b>${x&&x.name?`<i>${esc(x.name)}</i>`:''}<button class="x" data-rm="${oi}" aria-label="Remove ${id}, number ${oi+1} in the form">×</button></li>`}).join('')}</ol>
  <p class="hint">${bars} bar${bars==1?'':'s'} · ${mmss(beats*spBeat())} at ${S.bpm} bpm</p>
  <div class="tools" style="margin-top:0;align-items:center"><span>Add to the end:</span>${S.sec.map(x=>`<button class="btn" data-addo="${x.id}" aria-label="Add ${x.id} to the end">${x.id}</button>`).join('')}${S.sec.length>=2?`<button class="btn mus" id="aaba">Make it ${S.sec[0].id} ${S.sec[0].id} ${S.sec[1].id} ${S.sec[0].id}</button>`:''}</div>
- <h3>Sections</h3><ul class="list secl">${S.sec.map((x,i)=>{const cur=i==S.cur,b=cur?S.bars:x.bars;return `<li${cur?' class="cur"':''}><span class="slet">${x.id}</span><input class="field" data-nm="${x.id}" value="${esc(x.name)}" maxlength="20" placeholder="Name, e.g. Bridge" aria-label="Name of section ${x.id}">${x.inst?`<small class="sswap">${Object.keys(LANES).filter(k=>x.inst[k]).map(k=>esc(LANES[k].name+': '+iname(x.inst[k]))).join(' · ')}</small>`:''}<select data-bars="${x.id}" aria-label="Bars in section ${x.id}">${[1,2,3,4,6,8].map(n=>`<option value="${n}"${n==b?' selected':''}>${n} bar${n==1?'':'s'}</option>`).join('')}</select><span class="sbtns">${cur?'<button class="btn" disabled>Editing</button>':`<button class="btn mus" data-ed="${x.id}">Edit</button>`}${S.sec.length>1?`<button class="btn" data-del="${x.id}">Delete</button>`:''}</span></li>`}).join('')}</ul>
+ <h3>Sections</h3><ul class="list secl">${S.sec.map((x,i)=>{const cur=i==S.cur,b=cur?S.bars:x.bars;return `<li${cur?' class="cur"':''}><span class="slet">${x.id}</span><input class="field" data-nm="${x.id}" value="${esc(x.name)}" maxlength="20" placeholder="Name, e.g. Bridge" aria-label="Name of section ${x.id}">${x.inst||x.vol?`<small class="sswap">${secTags(x)}</small>`:''}<select data-bars="${x.id}" aria-label="Bars in section ${x.id}">${[1,2,3,4,6,8].map(n=>`<option value="${n}"${n==b?' selected':''}>${n} bar${n==1?'':'s'}</option>`).join('')}</select><span class="sbtns">${cur?'<button class="btn" disabled>Editing</button>':`<button class="btn mus" data-ed="${x.id}">Edit</button>`}${S.sec.length>1?`<button class="btn" data-del="${x.id}">Delete</button>`:''}</span></li>`}).join('')}</ul>
  ${arrHTML()}
  <div class="tools">${S.sec.length<SIDS.length?`<button class="btn red" id="secCopy">Copy ${me.id} to a new section</button><button class="btn" id="secNew">New empty section</button>`:'<span class="hint">Eight sections is the most a song can have.</span>'}</div><div class="msg" id="sgmsg" role="status"></div>`;
  const say=t=>{const e=$('#sgmsg');if(e)e.textContent=t};
@@ -2626,7 +2652,8 @@ window.cadenceRender={offline:typeof OfflineAudioContext!='undefined'&&ctx insta
   S=songify(n);S.click=false;setBus();const failed=await ready();
   return{errors:failed?[failed+' sound files could not load.']:[],notes:r.notes||[],summary:r.summary||'',title:r.title||S.label||'',
    bpm:S.bpm,num:S.num,den:S.den,songPlay:!!S.songPlay,beats:plen(),secs:plen()*spBeat(),lanes:Object.fromEntries(Object.keys(LANES).map(k=>[k,S.lanes[k].inst])),drums:S.drumRows.slice(),
-   sectionSounds:Object.fromEntries(S.sec.filter(x=>x.inst&&S.order.includes(x.id)).map(x=>[x.id,Object.assign({},x.inst)]))}},
+   sectionSounds:Object.fromEntries(S.sec.filter(x=>x.inst&&S.order.includes(x.id)).map(x=>[x.id,Object.assign({},x.inst)])),
+   sectionLevels:Object.fromEntries(S.sec.filter(x=>x.vol&&S.order.includes(x.id)).map(x=>[x.id,Object.assign({},x.vol)]))}},
  // only one part sounds: piano, bass, lead or drums (null brings every part back). Every part still plays, silently, so the
  // feel and chance dice fall exactly as in the full mix and the stems line up with it
  solo(k){RSOLO=k||null;setBus()},

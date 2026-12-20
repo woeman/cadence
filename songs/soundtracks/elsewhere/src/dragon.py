@@ -46,6 +46,11 @@ for b in range(8):
 D.mel('lead',3,[('A4',3),('D5',1.5),('C#5',1.5),('A4',3),(None,3),('F#4',1.5),('G4',1.5),('A4',3),('E4',3)],v=70)
 D.h(21,'or_timplo',60);D.h(22,'or_timplo',74);D.h(22.5,'or_timplo',86)
 S.append(D)
+# levels per section: still air above the clouds, the storm loud and low, the horn on top for the climb, the eye hushed
+S[0].vol={'drums':.7}
+S[1].vol={'bass':1.25,'piano':.85,'drums':1.3}
+S[2].vol={'lead':1.2,'drums':1.1}
+S[3].vol={'piano':.8,'bass':.7,'lead':.85,'drums':.8}
 song('/home/user/st/songs/dragon-flight.json','Elsewhere: Dragonback',
  'Riding a dragon through and above the clouds, in 3/4 like a glide. Above the clouds: harp, high shimmering string tremolo and a solo horn in bright D Lydian. Into the storm: the tremolo drops low and the chords lurch by chromatic mediants (D minor to B-flat minor to F-sharp minor) with a gong and timpani. The dragon climbs: the horn theme in full with racing harp. Eye of the storm: almost nothing, a high harp and a distant horn, before the timpani pick it all up again.',
  92,3,4,{'piano':('harp',.72),'bass':('trem',.6),'lead':('solohorn',.78)},S,['A','B','C','D'],
