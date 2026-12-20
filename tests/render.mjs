@@ -73,6 +73,13 @@ try {
   check(o.status === 0 && one && one.n > 4 * one.sr && one.n < 9 * one.sr && JSON.parse(readFileSync(join(dir, 'once', 'render-test.meta.json'))).loop === null,
     '--once plays the song once and lets it ring out');
   check(existsSync(join(dir, 'once', 'render-test.mp3')) && readFileSync(join(dir, 'once', 'render-test.mp3')).length > 10000, 'makes an MP3 too');
+  // the silence after the ring-out is cut off: the file ends where the sound fades, not seconds later
+  const tailPeak = x => { let m = 0; for (let i = Math.max(0, x.a.length - Math.round(0.25 * x.sr) * 2); i < x.a.length; i++) m = Math.max(m, Math.abs(x.a[i])); return m; };
+  check(one && tailPeak(one) > 1e-5, '--once cuts the silence after the ring-out');
+  const os = run(f, '--out', join(dir, 'oncestems'), '--format', 'wav', '--lufs', 'off', '--once', '--stems');
+  const om = existsSync(join(dir, 'oncestems', 'render-test.wav')) && readWav(join(dir, 'oncestems', 'render-test.wav'));
+  const ob = existsSync(join(dir, 'oncestems', 'render-test-bass.wav')) && readWav(join(dir, 'oncestems', 'render-test-bass.wav'));
+  check(os.status === 0 && om && ob && om.n === ob.n, '--once --stems: the stems are as long as the mix');
 
   const v = run(f, '--out', join(dir, 'radio'), '--format', 'wav', '--lufs', 'off', '--vintage', 'radio');
   const rad = existsSync(join(dir, 'radio', 'render-test.wav')) && readWav(join(dir, 'radio', 'render-test.wav'));

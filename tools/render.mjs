@@ -161,18 +161,19 @@ async function renderOne(chromium, exe, url, sink, text, opt, solo, order) {
     // loop: the second pass, whose start already holds the first pass's tail. once: the song from its first beat plus the tail
     const from = opt.once ? s0 : s0 + n;
     cut.set(all.subarray(from * 2, from * 2 + cut.length));
-    if (opt.once) trimTail(cut, sr);
-    return { ...info, audio: cut, pageErrors: errs };
+    return { ...info, audio: opt.once ? cut.subarray(0, trimTail(cut, sr)) : cut, pageErrors: errs };
   } finally { await b.close(); }
 }
 
-// once: cut the silence after the ring-out and fade the last 50 ms
+// once: fade the last 50 ms of the ring-out and say where it ends, so the silence after it can be cut off
 function trimTail(a, sr) {
   let end = a.length; while (end > 2 && Math.abs(a[end - 1]) < 1e-4 && Math.abs(a[end - 2]) < 1e-4) end -= 2;
   const f = Math.min(Math.round(sr * 0.05) * 2, end);
   for (let i = 0; i < f; i += 2) { const g = i / f; a[end - f + i] *= g; a[end - f + i + 1] *= g; }
-  a.fill(0, end);
+  return end;
 }
+// a stem of a one-shot is cut (or padded) to the mix's length, so the stems still line up with it sample for sample
+function fitTo(a, n) { if (a.length === n) return a; const o = new Float32Array(n); o.set(a.subarray(0, Math.min(n, a.length))); return o; }
 
 // ---------- vintage: an old radio or a worn record, done here in plain JavaScript so it needs nothing else.
 // For a loop everything is periodic over the loop (the wobble makes whole cycles, filters run through the loop twice),
@@ -294,7 +295,7 @@ async function main() {
       if (opt.stems) for (const k of PARTS) {
         const s = await renderOne(chromium, exe, url, sink, texts[i], opt, k, cut.order);
         // a part with nothing in it (well under -60 dBFS) gets no file
-        if (!s.errors || !s.errors.length) { if (peak(s.audio) > 1e-3) parts.push(['-' + k, wear(s.audio)]); }
+        if (!s.errors || !s.errors.length) { if (peak(s.audio) > 1e-3) parts.push(['-' + k, wear(fitTo(s.audio, mix.audio.length))]); }
       }
       // one gain for the mix and its stems, so the stems still add up to the mix: loudness target, never over -1 dBFS
       let g = 1; const lu = opt.lufs != null ? lufsOf(mix.audio, sr, tmp) : null;
