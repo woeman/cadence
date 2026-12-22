@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cadence sound compare</title>
+<style>
+  body { font: 16px/1.45 system-ui, sans-serif; margin: 24px; max-width: 820px; color: #1b1b1b; background: #f6f1e8; }
+  h1 { font-size: 1.6rem; margin: 0 0 8px; }
+  p { margin: 0 0 16px; }
+  section { background: #fff; border-radius: 10px; padding: 12px 14px; margin: 0 0 10px; }
+  h2 { font-size: 1.05rem; margin: 0 0 8px; }
+  button { font: inherit; margin: 0 8px 0 0; padding: 6px 12px; }
+  .note { color: #444; font-size: .92rem; }
+</style>
+</head>
+<body>
+<h1>Sound compare</h1>
+<p>The same 8-bar phrase, before and after. Both files are matched to −16 LUFS so the difference you hear is the instrument, not the level. Nine old ids were restored so saved songs keep the sound they were written with. The new recordings are beside them.</p>
+<div id="list"></div>
+<script>
+const upgraded = [
+  ['cleangtr','Clean electric guitar'],
+  ['distgtr','Distortion guitar'],
+  ['brasssec','Brass section'],
+  ['brasssec2','Brass section, bright'],
+  ['brasssec3','Brass section, soft'],
+  ['barigm','Baritone sax, bright'],
+  ['gmviolin','Violin, expressive'],
+  ['gmcello','Cello, expressive'],
+  ['faststr','Strings, fast'],
+  ['choiraah','Choir, aah'],
+  ['voiceooh','Voices, ooh'],
+  ['nylon','Nylon guitar'],
+  ['contrabass','Contrabass, bowed'],
+];
+const restored = [
+  ['cleangtr2','Clean electric, bright','archgtre'],
+  ['funkgtr','Funk guitar','gtrmute'],
+  ['odgtr','Overdrive guitar','cleandrive'],
+  ['chorusgtr2','Chorus electric guitar','cleanchorus'],
+  ['trumpet2','Trumpet, bright','trumpetb'],
+  ['trombone2','Trombone, warm','trombwarm'],
+  ['slowstr2','Strings, lush','lushstr'],
+  ['churchorg','Church organ','pipefull'],
+  ['gmclav','Clavinet','clav'],
+  ['fingerbass','Finger bass, clean','fingerbass2'],
+];
+const beside = [
+  ['archgtre','Archtop electric, bright'],
+  ['cleandrive','Clean guitar, driven'],
+  ['cleanchorus','Clean guitar, chorus'],
+  ['trumpetb','Trumpet, open bright'],
+  ['trombwarm','Trombone, rolled off'],
+  ['lushstr','Strings, slow start'],
+  ['pipefull','Pipe organ, layered'],
+  ['fingerbass2','Finger bass, recorded'],
+];
+const left = [
+  ['drawbar','Drawbar organ'],
+  ['percorg','Percussive organ'],
+  ['fretless','Fretless bass'],
+  ['pickbass','Picked bass'],
+  ['slap1','Slap bass'],
+  ['steelgtr','Acoustic guitar'],
+  ['fullorch','Full orchestra'],
+];
+const list = document.getElementById('list');
+let audio = null;
+function play(src) {
+  if (audio) audio.pause();
+  audio = new Audio(src);
+  audio.play();
+}
+function heading(text) {
+  const h = document.createElement('h1');
+  h.textContent = text;
+  h.style.marginTop = '28px';
+  list.appendChild(h);
+}
+function block(id, name, kind, besideId) {
+  const s = document.createElement('section');
+  s.innerHTML = '<h2>' + name + ' <span class="note">' + id + '</span></h2>';
+  if (kind === 'upgraded') {
+    const before = document.createElement('button');
+    before.textContent = 'Before';
+    before.onclick = () => play(id + '-before.mp3');
+    s.appendChild(before);
+    const after = document.createElement('button');
+    after.textContent = 'After';
+    after.onclick = () => play(id + '-after.mp3');
+    s.appendChild(after);
+  } else if (kind === 'restored') {
+    const before = document.createElement('button');
+    before.textContent = 'Old id now';
+    before.onclick = () => play(id + '-before.mp3');
+    s.appendChild(before);
+    const n = document.createElement('span');
+    n.className = 'note';
+    n.textContent = 'Restored. The new recording is ' + besideId + '.';
+    s.appendChild(n);
+  } else if (kind === 'beside') {
+    const b = document.createElement('button');
+    b.textContent = 'Play';
+    b.onclick = () => play(id + '.mp3');
+    s.appendChild(b);
+  } else {
+    const before = document.createElement('button');
+    before.textContent = 'Before';
+    before.onclick = () => play(id + '-before.mp3');
+    s.appendChild(before);
+    const n = document.createElement('span');
+    n.className = 'note';
+    n.textContent = 'Left as it was.';
+    s.appendChild(n);
+  }
+  list.appendChild(s);
+}
+upgraded.forEach(([id, name]) => block(id, name, 'upgraded'));
+heading('Restored old ids');
+restored.forEach(([id, name, besideId]) => block(id, name, 'restored', besideId));
+heading('New recordings beside them');
+beside.forEach(([id, name]) => block(id, name, 'beside'));
+heading('Left unchanged');
+left.forEach(([id, name]) => block(id, name, 'left'));
+</script>
+</body>
+</html>

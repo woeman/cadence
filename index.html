@@ -717,7 +717,10 @@ function sampVoice(I,p,when,vg,dest,lg,vel){let set=I.s;
  for(const[semi,cents,lv] of [[0,0,1]].concat(fx.lay||[])){const q=p+semi,root=pick(q),buf=noteBuf(set,root,vel);if(!buf)continue;
   const s=v.add(ctx.createBufferSource()),sg=ctx.createGain(),rate=Math.pow(2,(q-root)/12+(cents-(C[root]||0))/1200);s.buffer=buf;s.playbackRate.value=rate;
   sg.gain.value=lv;s.connect(sg);sg.connect(inp);if(fx.vib)lfo(v,fx.vib[0],rate*(Math.pow(2,fx.vib[1]/1200)-1),s.playbackRate,when);
-  s.start(when,(OFF.get(buf)||0)+(lg?Math.min(.08,buf.duration*.1):0));longest=Math.max(longest,buf.duration/rate)}
+  const so=sopt(set),looped=so&&so.lp&&buf.duration>so.lp[1]+.02;
+  if(looped){s.loop=true;s.loopStart=so.lp[0];s.loopEnd=so.lp[1]}
+  s.start(when,(OFF.get(buf)||0)+(lg?Math.min(.08,buf.duration*.1):0));
+  longest=Math.max(longest,looped?30:buf.duration/rate)}
  if(!longest)return null;
  outTo(out,dest,I.v);v.end(when+longest+.1);
  return t=>{t=Math.max(t??ctx.currentTime,when+(fx.at||0)+.003);g.gain.cancelScheduledValues(t);g.gain.setTargetAtTime(0,t,rel/3);v.end(t+rel*3+.05)}}

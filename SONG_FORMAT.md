@@ -333,7 +333,7 @@ For anything longer than a loop, use sections.
 
 <!-- sound lists: written by tools/song-format.mjs, do not edit by hand -->
 
-### Instruments (246)
+### Instruments (259)
 
 Use the id in backticks as a track's "inst". Any instrument can go on any of the three tracks.
 
@@ -421,10 +421,12 @@ Use the id in backticks as a track's "inst". Any instrument can go on any of the
 - `rockorg2` Rock organ, sampled: Driven organ for rock riffs
 - `detorg` Detuned organ: Tonewheel organ with a chorus shimmer
 - `churchorg` Church organ: Full pipe organ with all the stops
+- `pipefull` Pipe organ, layered: Pipe organ, quiet stops up to the full principals
 - `reedorg` Reed organ: Pump reed organ, homely and warm
 - `gmaccord` Accordion, French: Musette accordion, sampled
 - `italaccord` Accordion, Italian: Italian accordion, bright and wide
 - `bandoneon` Bandoneon: Tango bandoneon, dark and reedy
+- `accordbtn` Button accordion: Hohner button accordion, one reed bank, recorded close
 - `bluesharp` Blues harp: Ten-hole diatonic harmonica, for blues and folk
 
 **Synth keys and leads**
@@ -471,9 +473,9 @@ Use the id in backticks as a track's "inst". Any instrument can go on any of the
 
 **Voices and choirs**
 
-- `choiraah` Choir, aah: Concert choir singing aah
+- `choiraah` Choir, aah: Real singers on aah, soft, medium and loud
 - `choiraahmono` Choir, aah, close: A smaller, closer choir
-- `voiceooh` Voices, ooh: Soft ooh voices, for backing
+- `voiceooh` Voices, ooh: Real singers on ooh, soft, medium and loud
 - `spacevoice` Space voice: Floating choir pad from space
 
 **Synth bass**
@@ -511,8 +513,12 @@ Use the id in backticks as a track's "inst". Any instrument can go on any of the
 - `slap1` Slap bass: Slapped and popped funk bass
 - `slap2` Slap bass, bright: Brighter slap bass
 - `fingerbass` Finger bass, clean: Clean fingerstyle electric bass
+- `fingerbass2` Finger bass, recorded: Fingerstyle electric bass, soft to hard, two takes a note
 - `acbass` Acoustic bass: Plucked acoustic bass
 - `ergo` Electric upright bass: Ergo stick bass with a piezo pickup, deep and modern
+- `bassvi` Bass VI: Six-string bass, picked and a little muted, three touches
+- `flatbass` Flatwound bass: Flatwound electric bass, round and dead, three touches
+- `darkbass` Dark bass: Dark electric bass, soft to loud, two takes a note
 
 **Guitars**
 
@@ -523,21 +529,25 @@ Use the id in backticks as a track's "inst". Any instrument can go on any of the
 - `gtrchorus` Clean chorus guitar: Archtop through a chorus pedal
 - `gtrtrem` Surf tremolo guitar: Club guitar with amp tremolo
 - `gtrdrive` Overdriven guitar: Hollowbody into a pushed amp
-- `nylon` Nylon guitar: Classical guitar, warm, for bossa and ballads
+- `nylon` Nylon guitar: Spanish classical guitar, warm, for bossa and ballads
 - `steelgtr` Acoustic guitar: Steel-string acoustic, bright folk and pop
 - `twelvestr` 12-string guitar: Shimmering 12-string acoustic
 - `ukulele` Ukulele: Little four-string ukulele
 - `mandolin` Mandolin: Bright paired-string mandolin
 - `banjo` Banjo: Five-string banjo, twangy
-- `cleangtr` Clean electric guitar: Clean solid-body electric
+- `cleangtr` Clean electric guitar: Clean solid-body electric, quiet and loud, two takes a note
 - `cleangtr2` Clean electric, bright: Brighter clean electric guitar
+- `archgtre` Archtop electric, bright: Bright archtop electric, three touches and two takes a note
 - `chorusgtr2` Chorus electric guitar: Clean electric with chorus, 80s pop
+- `cleanchorus` Clean guitar, chorus: Clean solid-body electric with a widened chorus
 - `funkgtr` Funk guitar: Scratchy funk rhythm guitar
 - `odgtr` Overdrive guitar: Crunchy overdriven guitar
-- `distgtr` Distortion guitar: Heavy distorted guitar for rock
+- `cleandrive` Clean guitar, driven: Clean solid-body electric pushed into a crunchy amp
+- `distgtr` Distortion guitar: Distorted solid-body electric, quiet and loud, two takes a note
 - `feedback` Feedback guitar: Distorted guitar that blooms into feedback
 - `harmonics` Guitar harmonics: Bell-like harmonics on a guitar
 - `steelslide` Hawaiian guitar: Lap steel, sliding and sweet
+- `archtopmic` Archtop, microphone: Archtop guitar on the microphone, woody, three touches
 
 **Sax and winds**
 
@@ -551,7 +561,7 @@ Use the id in backticks as a track's "inst". Any instrument can go on any of the
 - `clarinet` Clarinet: Clarinet, warm and woody
 - `oboe` Oboe: Oboe, reedy and singing
 - `bassoon` Bassoon: Bassoon, low and nimble
-- `barigm` Baritone sax, bright: Baritone sax for low riffs
+- `barigm` Baritone sax, bright: 1926 Conn baritone, soft and loud, for low riffs
 - `englishhorn` English horn: Cor anglais, dark and plaintive
 - `piccolo` Piccolo: Tiny, very high flute
 - `woodchoir` Woodwind choir: Flutes, oboes and clarinets together
@@ -564,12 +574,14 @@ Use the id in backticks as a track's "inst". Any instrument can go on any of the
 - `trpstab` Trumpet stabs: Short punchy trumpet hits
 - `trombone` Trombone: Tenor trombone
 - `horn` French horn: French horn, round and noble
-- `brasssec` Brass section: Trumpets and trombones together, big band
-- `brasssec2` Brass section, bright: A second, brighter brass section
-- `brasssec3` Brass section, soft: Mellow brass section
+- `brasssec` Brass section: Trumpets, horns and trombones together, soft to loud
+- `brasssec2` Brass section, bright: The brass section with the top left open
+- `brasssec3` Brass section, soft: The brass section played softly, darker
 - `solohorn` French horn, solo: One horn, warm and round
 - `trumpet2` Trumpet, bright: A brighter solo trumpet
+- `trumpetb` Trumpet, open bright: The open trumpet with a brighter edge
 - `trombone2` Trombone, warm: Warm solo trombone
+- `trombwarm` Trombone, rolled off: Tenor trombone with the tone rolled off
 
 **Strings and orchestra**
 
@@ -581,11 +593,12 @@ Use the id in backticks as a track's "inst". Any instrument can go on any of the
 - `viola` Viola: Solo viola
 - `cello` Cello: Solo cello
 - `harp` Harp: Concert harp, plucked
-- `gmviolin` Violin, expressive: Solo violin with vibrato
-- `gmcello` Cello, expressive: Solo cello with vibrato
-- `contrabass` Contrabass, bowed: Orchestral double bass section
-- `faststr` Strings, fast: String section with a quick attack, for rhythm
+- `gmviolin` Violin, expressive: Solo violin with vibrato, soft and loud
+- `gmcello` Cello, expressive: Solo cello, soft to loud, two takes a note
+- `contrabass` Contrabass, bowed: Bowed double bass, soft and loud
+- `faststr` Strings, fast: String section spiccato, soft and loud, two takes
 - `slowstr2` Strings, lush: Big lush string section
+- `lushstr` Strings, slow start: The string section with a slower start
 - `fullorch` Full orchestra: Strings, winds and brass at once
 - `timpani` Timpani: Tuned orchestral kettle drums
 
