@@ -1,0 +1,87 @@
+{
+  "title": "Orbit: Cold Contact",
+  "source": "battle.json",
+  "sections": null,
+  "made": "Cadence tools/render.mjs",
+  "bpm": 120,
+  "meter": "7/8",
+  "sampleRate": 48000,
+  "frames": 5376000,
+  "seconds": 112,
+  "loop": {
+    "seamless": true,
+    "startFrame": 0,
+    "endFrame": 5376000,
+    "startSeconds": 0,
+    "endSeconds": 112
+  },
+  "songSeconds": 112,
+  "beats": 224,
+  "sounds": {
+    "piano": "slowstrings",
+    "bass": "dbarco",
+    "lead": "spacevoice",
+    "drums": [
+      "or_timplo",
+      "wd_frame",
+      "or_fingercym",
+      "or_susp",
+      "or_gong",
+      "or_bd2",
+      "or_bd",
+      "or_snare",
+      "or_timpmid",
+      "or_timphi",
+      "or_cym"
+    ]
+  },
+  "sectionSounds": {
+    "B": {
+      "lead": "englishhorn"
+    },
+    "C": {
+      "piano": "trem",
+      "bass": "contrabass",
+      "lead": "cello"
+    },
+    "D": {
+      "piano": "trem",
+      "bass": "contrabass",
+      "lead": "gmcello"
+    }
+  },
+  "sectionLevels": {
+    "A": {
+      "piano": 0.8,
+      "bass": 0.9,
+      "lead": 0.6,
+      "drums": 0.7
+    },
+    "B": {
+      "lead": 0.88,
+      "drums": 0.75
+    },
+    "C": {
+      "piano": 1.05,
+      "bass": 1.15,
+      "drums": 1.15
+    },
+    "D": {
+      "piano": 1.1,
+      "bass": 1.18,
+      "lead": 1.08,
+      "drums": 1.22
+    }
+  },
+  "vintage": null,
+  "loudness": {
+    "targetLUFS": -16,
+    "measuredLUFS": -12.6,
+    "gainDb": -3.4,
+    "heldBackByPeak": false
+  },
+  "files": [
+    "battle.mp3"
+  ],
+  "stems": []
+}

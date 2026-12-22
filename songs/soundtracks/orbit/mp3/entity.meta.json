@@ -1,0 +1,85 @@
+{
+  "title": "Orbit: Something Turns Over",
+  "source": "entity.json",
+  "sections": null,
+  "made": "Cadence tools/render.mjs",
+  "bpm": 66,
+  "meter": "11/8",
+  "sampleRate": 48000,
+  "frames": 5280000,
+  "seconds": 110,
+  "loop": {
+    "seamless": true,
+    "startFrame": 0,
+    "endFrame": 5280000,
+    "startSeconds": 0,
+    "endSeconds": 110
+  },
+  "songSeconds": 110,
+  "beats": 121,
+  "sounds": {
+    "piano": "darkdrone",
+    "bass": "sub",
+    "lead": "breathpad",
+    "drums": [
+      "or_bd2",
+      "wd_didgedrone",
+      "or_gong",
+      "or_timplo",
+      "or_bd",
+      "or_timpmid",
+      "or_roll",
+      "or_timphi",
+      "or_cym"
+    ]
+  },
+  "sectionSounds": {
+    "B": {
+      "piano": "darkdrone",
+      "lead": "cello"
+    },
+    "C": {
+      "piano": "mystery",
+      "bass": "sub",
+      "lead": "contrabass"
+    },
+    "D": {
+      "piano": "darkdrone",
+      "lead": "gmcello"
+    }
+  },
+  "sectionLevels": {
+    "A": {
+      "piano": 0.7,
+      "bass": 0.95,
+      "lead": 0.55,
+      "drums": 0.6
+    },
+    "B": {
+      "piano": 0.85,
+      "bass": 1.05,
+      "lead": 0.95
+    },
+    "C": {
+      "piano": 1.1,
+      "bass": 1.15,
+      "lead": 1.05,
+      "drums": 1.2
+    },
+    "D": {
+      "lead": 0.85,
+      "drums": 0.8
+    }
+  },
+  "vintage": null,
+  "loudness": {
+    "targetLUFS": -16,
+    "measuredLUFS": -12.3,
+    "gainDb": -3.7,
+    "heldBackByPeak": false
+  },
+  "files": [
+    "entity.mp3"
+  ],
+  "stems": []
+}

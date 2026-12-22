@@ -1,0 +1,44 @@
+{
+  "title": "Orbit: No One Left",
+  "source": "defeat.json",
+  "sections": null,
+  "made": "Cadence tools/render.mjs",
+  "bpm": 48,
+  "meter": "4/4",
+  "sampleRate": 48000,
+  "frames": 1746581,
+  "seconds": 36.387,
+  "loop": null,
+  "songSeconds": 35,
+  "beats": 28,
+  "sounds": {
+    "piano": "felt",
+    "bass": "dbarco",
+    "lead": "englishhorn",
+    "drums": [
+      "or_gong",
+      "or_susp",
+      "or_bd2",
+      "or_windchime"
+    ]
+  },
+  "sectionLevels": {
+    "B": {
+      "piano": 0.75,
+      "bass": 0.85,
+      "lead": 0.7,
+      "drums": 0.7
+    }
+  },
+  "vintage": null,
+  "loudness": {
+    "targetLUFS": -16,
+    "measuredLUFS": -19,
+    "gainDb": 3,
+    "heldBackByPeak": false
+  },
+  "files": [
+    "defeat.mp3"
+  ],
+  "stems": []
+}

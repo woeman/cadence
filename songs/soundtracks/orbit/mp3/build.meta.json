@@ -1,0 +1,81 @@
+{
+  "title": "Orbit: Quiet Vectors",
+  "source": "build.json",
+  "sections": null,
+  "made": "Cadence tools/render.mjs",
+  "bpm": 70,
+  "meter": "5/4",
+  "sampleRate": 48000,
+  "frames": 4937143,
+  "seconds": 102.857,
+  "loop": {
+    "seamless": true,
+    "startFrame": 0,
+    "endFrame": 4937143,
+    "startSeconds": 0,
+    "endSeconds": 102.857146
+  },
+  "songSeconds": 102.857,
+  "beats": 120,
+  "sounds": {
+    "piano": "felt",
+    "bass": "dbarco",
+    "lead": "spacevoice",
+    "drums": [
+      "or_bd2",
+      "wd_frame",
+      "wd_framemute",
+      "or_fingercym",
+      "or_cast",
+      "or_roll",
+      "or_susp",
+      "or_gong",
+      "or_windchime"
+    ]
+  },
+  "sectionSounds": {
+    "B": {
+      "lead": "englishhorn"
+    },
+    "C": {
+      "piano": "pizz",
+      "lead": "cello"
+    },
+    "D": {
+      "lead": "shakuhachi"
+    }
+  },
+  "sectionLevels": {
+    "A": {
+      "piano": 0.75,
+      "lead": 0.55,
+      "drums": 0.7
+    },
+    "B": {
+      "lead": 0.92,
+      "drums": 0.75
+    },
+    "C": {
+      "piano": 0.9,
+      "bass": 1.05,
+      "lead": 0.88,
+      "drums": 0.85
+    },
+    "D": {
+      "piano": 0.8,
+      "lead": 0.7,
+      "drums": 0.6
+    }
+  },
+  "vintage": null,
+  "loudness": {
+    "targetLUFS": -16,
+    "measuredLUFS": -13.2,
+    "gainDb": -2.8,
+    "heldBackByPeak": false
+  },
+  "files": [
+    "build.mp3"
+  ],
+  "stems": []
+}
