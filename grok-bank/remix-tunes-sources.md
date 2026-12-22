@@ -37,13 +37,12 @@ Each melody and rhythm below was checked against the score named here. Chords in
 - First two bars: rest G4 G4 G4 | Eb4
 - The two printed bars of rest are kept. The excerpt ends on the tied half-note C5.
 
-## Winter, first movement
+## Autumn, first movement
 
-- Source: Antonio Vivaldi, *L'Inverno*, Op. 8 No. 4, solo violin, published 1725, from Performers' Facsimiles, as printed by the Mutopia Project (Mutopia-2010/02/08-351). Score PDF: https://www.mutopiaproject.org/ftp/VivaldiA/O8/winter/winter-solo-a4.pdf
+- Source: Antonio Vivaldi, *L'Autunno*, Op. 8 No. 3, solo violin, published 1725, from Performers' Facsimiles, as printed by the Mutopia Project (Mutopia-2010/02/08-350). Score PDF zip: https://www.mutopiaproject.org/ftp/VivaldiA/O8/autumn/autumn-a4-pdfs.zip (autumn-solo-a4.pdf)
 - Year: 1725.
-- The excerpt starts at the first sounding bar, after the three opening bars of rest. First two sounding bars: Bb5 repeated eight times | Bb5 repeated eight times
-- Trills are omitted. The written pitches and eighth-note lengths are kept.
-- The key signature is four flats. On each bar that begins with a printed natural on D5, the natural is kept for the rest of that bar.
+- First two bars: A5 A5 A5 Bb5 A5 A5 Bb5 | A5 A5 A5 A5 Bb5 A5 Bb5
+- The key signature is one flat. Bars 4-6 repeat the opening figure an octave lower.
 
 ## Gnossienne No. 1
 
@@ -77,9 +76,9 @@ Each melody and rhythm below was checked against the score named here. Chords in
 
 ## Nocturne in E-flat, Op. 9 No. 2
 
-- Source: Frédéric Chopin, Nocturne in E-flat major, Op. 9 No. 2, composed 1833, from the G. Schirmer edition of 1881, as printed by the Mutopia Project (Mutopia-2014/12/18-1590). Score PDF: https://www.mutopiaproject.org/ftp/ChopinFF/O9/chopin_nocturne_op9_n2/chopin_nocturne_op9_n2-a4.pdf
-- Year: 1833. First published in 1832.
-- Pickup: Bb4. First two bars: G5 G5 F5 G5 F5 Eb5 Bb4 | G5 C5 C6 G5 Bb5 Ab5 G5
+- Source: Frédéric Chopin, Nocturne in E-flat major, Op. 9 No. 2, composed 1830-31, from the G. Schirmer edition of 1881, as printed by the Mutopia Project (Mutopia-2014/12/18-1590). Score PDF: https://www.mutopiaproject.org/ftp/ChopinFF/O9/chopin_nocturne_op9_n2/chopin_nocturne_op9_n2-a4.pdf
+- Year: composed 1830-31, first published by Maurice Schlesinger in 1832. The Mutopia header prints 1833; the Fryderyk Chopin Institute gives 1830-31.
+- Pickup: Bb4. First two bars: G5 G5 F5 G5 F5 Eb5 Bb4 | G5 C4 C5 G4 Bb4 Ab4 G4
 - Only the top line is used. The key signature is three flats.
 
 ## Summer, first movement
