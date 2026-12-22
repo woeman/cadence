@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cadence listening notes</title>
+<style>
+  :root { color-scheme: light; }
+  body { font: 16px/1.45 system-ui, sans-serif; margin: 0; color: #1c1915; background: #f4efe6; }
+  header { position: sticky; top: 0; z-index: 2; background: #f4efe6; border-bottom: 1px solid #ddd2c2; padding: 16px 20px 12px; }
+  main { padding: 8px 20px 48px; max-width: 920px; }
+  h1 { font-size: 1.55rem; margin: 0 0 6px; }
+  h2 { font-size: 1.2rem; margin: 28px 0 10px; }
+  p { margin: 0 0 10px; }
+  .now { min-height: 1.4em; color: #3d3428; }
+  section.item { background: #fff; border-radius: 10px; padding: 12px 14px; margin: 0 0 10px; }
+  h3 { font-size: 1.02rem; margin: 0 0 8px; }
+  .id { color: #6a5e50; font-weight: 400; }
+  button { font: inherit; margin: 0 8px 6px 0; padding: 6px 12px; }
+  button.keep.on { background: #d9ead3; }
+  button.change.on { background: #f4d6c8; }
+  .choice { color: #3d3428; font-size: .92rem; }
+  textarea { width: 100%; min-height: 180px; margin-top: 8px; font: 14px/1.4 ui-monospace, monospace; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Cadence listening notes</h1>
+  <p>Open this file directly. Each play button uses the audio beside this page. Playing one clip stops the one before it. Mark Keep or Change, then copy the notes.</p>
+  <p class="now" id="now">Nothing playing.</p>
+  <button type="button" id="copy">Copy my notes</button>
+  <span class="choice" id="copyState"></span>
+  <textarea id="notes" hidden readonly></textarea>
+</header>
+<main id="page"></main>
+<script>
+const compare = '../sound-compare/';
+const pairs = [
+  ['cleangtr', 'Clean electric guitar'],
+  ['distgtr', 'Distortion guitar'],
+  ['brasssec', 'Brass section'],
+  ['brasssec2', 'Brass section, bright'],
+  ['brasssec3', 'Brass section, soft'],
+  ['barigm', 'Baritone sax, bright'],
+  ['gmviolin', 'Violin, expressive'],
+  ['gmcello', 'Cello, expressive'],
+  ['faststr', 'Strings, fast'],
+  ['choiraah', 'Choir, aah'],
+  ['voiceooh', 'Voices, ooh'],
+  ['nylon', 'Nylon guitar'],
+  ['contrabass', 'Contrabass, bowed'],
+];
+const added = [
+  ['accordbtn', 'Button accordion', 'accordbtn.mp3'],
+  ['bassvi', 'Bass VI', 'bassvi.mp3'],
+  ['flatbass', 'Flatwound bass', 'flatbass.mp3'],
+  ['darkbass', 'Dark bass', 'darkbass.mp3'],
+  ['archtopmic', 'Archtop, microphone', 'archtopmic.mp3'],
+  ['archgtre', 'Archtop electric, bright', compare + 'archgtre.mp3'],
+  ['cleandrive', 'Clean guitar, driven', compare + 'cleandrive.mp3'],
+  ['cleanchorus', 'Clean guitar, chorus', compare + 'cleanchorus.mp3'],
+  ['trumpetb', 'Trumpet, open bright', compare + 'trumpetb.mp3'],
+  ['trombwarm', 'Trombone, rolled off', compare + 'trombwarm.mp3'],
+  ['lushstr', 'Strings, slow start', compare + 'lushstr.mp3'],
+  ['pipefull', 'Pipe organ, layered', compare + 'pipefull.mp3'],
+  ['fingerbass2', 'Finger bass, recorded', compare + 'fingerbass2.mp3'],
+];
+const songs = [
+  ['Orbit', [
+    ['orbit-title', 'Orbit: The Ring Still Turns', '../../songs/soundtracks/orbit/mp3/title.mp3'],
+    ['orbit-build', 'Orbit: Five Counts', '../../songs/soundtracks/orbit/mp3/build.mp3'],
+    ['orbit-battle', 'Orbit: Guard Pattern', '../../songs/soundtracks/orbit/mp3/battle.mp3'],
+    ['orbit-entity', 'Orbit: Under the Ice', '../../songs/soundtracks/orbit/mp3/entity.mp3'],
+    ['orbit-defeat', 'Orbit: No Reply', '../../songs/soundtracks/orbit/mp3/defeat.mp3'],
+  ]],
+  ['Yew', [
+    ['yew-title', 'Yew: Mud and Rain', '../../songs/soundtracks/yew/mp3/title.mp3'],
+    ['yew-build', 'Yew: Plant the Stakes', '../../songs/soundtracks/yew/mp3/build.mp3'],
+    ['yew-wave', 'Yew: The French Come On', '../../songs/soundtracks/yew/mp3/wave.mp3'],
+    ['yew-victory', 'Yew: The Field Holds', '../../songs/soundtracks/yew/mp3/victory.mp3'],
+    ['yew-defeat', 'Yew: Left in the Mud', '../../songs/soundtracks/yew/mp3/defeat.mp3'],
+  ]],
+  ['Kaizen', [
+    ['kaizen-title', 'Kaizen: After Hours', '../../songs/soundtracks/kaizen/mp3/title.mp3'],
+    ['kaizen-office', 'Kaizen: The Floor at Night', '../../songs/soundtracks/kaizen/mp3/office.mp3'],
+    ['kaizen-battle', 'Kaizen: Synergy Offsite', '../../songs/soundtracks/kaizen/mp3/battle.mp3'],
+    ['kaizen-win', 'Kaizen: Deliverable Accepted', '../../songs/soundtracks/kaizen/mp3/win.mp3'],
+    ['kaizen-lose', 'Kaizen: Parked', '../../songs/soundtracks/kaizen/mp3/lose.mp3'],
+  ]],
+  ['Bass jams', [
+    ['bass-01', 'Jam: Heavy blues rock in E', '../../songs/practice/bass/mp3/01-heavy-blues-rock.mp3'],
+    ['bass-02', 'Jam: Grunge crawl in D minor', '../../songs/practice/bass/mp3/02-grunge.mp3'],
+    ['bass-03', 'Jam: Funk pocket in E minor', '../../songs/practice/bass/mp3/03-funk.mp3'],
+    ['bass-04', 'Jam: Slow blues in G', '../../songs/practice/bass/mp3/04-slow-blues.mp3'],
+    ['bass-05', 'Jam: Dub in 5/4', '../../songs/practice/bass/mp3/05-dub-five.mp3'],
+    ['bass-06', 'Jam: Desert rock in 5/4', '../../songs/practice/bass/mp3/06-desert-five.mp3'],
+    ['bass-07', 'Jam: Balkan seven', '../../songs/practice/bass/mp3/07-balkan-seven.mp3'],
+    ['bass-08', 'Jam: Prog seven', '../../songs/practice/bass/mp3/08-prog-seven.mp3'],
+    ['bass-09', 'Jam: Soul jazz in 6/8', '../../songs/practice/bass/mp3/09-soul-jazz-six.mp3'],
+    ['bass-10', 'Jam: Afrobeat in 9/8', '../../songs/practice/bass/mp3/10-afrobeat-nine.mp3'],
+    ['bass-11', 'Jam: Krautrock in 11/8', '../../songs/practice/bass/mp3/11-kraut-eleven.mp3'],
+    ['bass-12', 'Jam: Post-rock in 13/8', '../../songs/practice/bass/mp3/12-postrock-thirteen.mp3'],
+  ]],
+];
+
+const audio = new Audio();
+const choices = {};
+const items = [];
+const page = document.getElementById('page');
+const now = document.getElementById('now');
+
+function play(src, label) {
+  audio.pause();
+  audio.src = src;
+  now.textContent = 'Playing ' + label;
+  const started = audio.play();
+  if (started && started.catch) started.catch(() => { now.textContent = 'Could not play ' + label; });
+}
+audio.addEventListener('ended', () => { now.textContent = 'Nothing playing.'; });
+
+function heading(text) {
+  const h = document.createElement('h2');
+  h.textContent = text;
+  page.appendChild(h);
+}
+
+function item(id, title, buttons) {
+  items.push({ id, title });
+  const box = document.createElement('section');
+  box.className = 'item';
+  box.dataset.id = id;
+  const h = document.createElement('h3');
+  h.innerHTML = title + ' <span class="id">' + id + '</span>';
+  box.appendChild(h);
+  buttons.forEach(([label, src]) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = label;
+    b.dataset.play = src;
+    b.addEventListener('click', () => play(src, title + ' — ' + label));
+    box.appendChild(b);
+  });
+  const keep = document.createElement('button');
+  keep.type = 'button';
+  keep.className = 'keep';
+  keep.textContent = 'Keep';
+  const change = document.createElement('button');
+  change.type = 'button';
+  change.className = 'change';
+  change.textContent = 'Change';
+  const state = document.createElement('span');
+  state.className = 'choice';
+  function mark(value) {
+    choices[id] = value;
+    keep.classList.toggle('on', value === 'Keep');
+    change.classList.toggle('on', value === 'Change');
+    state.textContent = value;
+  }
+  keep.addEventListener('click', () => mark('Keep'));
+  change.addEventListener('click', () => mark('Change'));
+  box.appendChild(keep);
+  box.appendChild(change);
+  box.appendChild(state);
+  page.appendChild(box);
+}
+
+heading('Before and after');
+pairs.forEach(([id, name]) => {
+  item('pair-' + id, name, [
+    ['Before', compare + id + '-before.mp3'],
+    ['After', compare + id + '-after.mp3'],
+  ]);
+});
+
+heading('New instruments');
+added.forEach(([id, name, src]) => {
+  item('new-' + id, name, [['Play', src]]);
+});
+
+songs.forEach(([group, rows]) => {
+  heading(group);
+  rows.forEach(([id, name, src]) => item(id, name, [['Play', src]]));
+});
+
+function notesText() {
+  const lines = ['Cadence listening notes', ''];
+  let group = '';
+  items.forEach(({ id, title }) => {
+    const next = id.startsWith('pair-') ? 'Before and after'
+      : id.startsWith('new-') ? 'New instruments'
+      : id.startsWith('orbit-') ? 'Orbit'
+      : id.startsWith('yew-') ? 'Yew'
+      : id.startsWith('kaizen-') ? 'Kaizen'
+      : 'Bass jams';
+    if (next !== group) {
+      if (group) lines.push('');
+      lines.push(next);
+      group = next;
+    }
+    lines.push('- ' + title + ': ' + (choices[id] || 'not marked'));
+  });
+  return lines.join('\n') + '\n';
+}
+
+document.getElementById('copy').addEventListener('click', async () => {
+  const text = notesText();
+  const box = document.getElementById('notes');
+  const state = document.getElementById('copyState');
+  box.hidden = false;
+  box.value = text;
+  try {
+    await navigator.clipboard.writeText(text);
+    state.textContent = 'Copied.';
+  } catch (err) {
+    box.focus();
+    box.select();
+    const ok = document.execCommand('copy');
+    state.textContent = ok ? 'Copied.' : 'Notes are in the box below. Copy them from there.';
+  }
+});
+</script>
+</body>
+</html>
