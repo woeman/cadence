@@ -47,7 +47,7 @@ The Rhodes sounds (`s/rhodes`, `s/rhodes2`, `s/rhodes5`) are from jRhodes3d by J
 
 ## Attribution for epic-choir (CC BY 4.0)
 
-The choir samples (`s/choiraah`, `s/voiceooh`) are from epic-choir, https://github.com/thepok/epic-choir, licensed under the Creative Commons Attribution 4.0 International licence, https://creativecommons.org/licenses/by/4.0/. They are derived from VocalSet (Wilkins, Seetharaman, Wahl and Pardo, 2018), https://doi.org/10.5281/zenodo.1442513. Changes: the section samples were mixed into one choir, trimmed, given a crossfaded loop, level-matched and encoded as MP3. No endorsement by the VocalSet authors or by the epic-choir author is implied.
+The choir samples (`s/choiraah`, `s/voiceooh`) are from epic-choir, https://github.com/thepok/epic-choir, licensed under the Creative Commons Attribution 4.0 International licence, https://creativecommons.org/licenses/by/4.0/. They are derived from VocalSet (Wilkins, Seetharaman, Wahl and Pardo, 2018), https://doi.org/10.5281/zenodo.1442513. Changes: the section samples were mixed into one choir, trimmed, given a crossfaded loop, level-matched and encoded as MP3. Notes 40, 82 and 88 in those folders are the earlier GeneralUser GS renders, levelled to the new choir and looped, because the singers were not recorded that low or that high. No endorsement by the VocalSet authors or by the epic-choir author is implied.
 
 ## Attribution for Greg Sullivan's E-Pianos (CC BY 3.0)
 

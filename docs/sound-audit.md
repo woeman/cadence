@@ -51,7 +51,7 @@ Upgraded, same id, so saved songs still open:
 - `gmcello`: bigcat cello, three dynamics, two takes, looped.
 - `faststr`: VSCO section spiccato, soft and loud, two takes.
 - `contrabass`: VSCO bowed double bass, soft and loud, looped. It is one bass, not a section.
-- `choiraah`, `voiceooh`: epic-choir, soft, medium and loud, looped. CC BY 4.0, credited in CREDITS.md.
+- `choiraah`, `voiceooh`: epic-choir, soft, medium and loud, looped. CC BY 4.0, credited in CREDITS.md. Notes the new singers did not record, 40, 82 and 88, use the old GeneralUser recordings, levelled and looped, so the edges are not stretched. Layers that sat off pitch were retuned; notes that only moved with vibrato were left alone.
 - `nylon`: FreePats Spanish classical guitar. The library recorded one dynamic.
 
 Restored, because the new recording changed the character. The old id plays its previous recording again, and the new recording sits beside it:
@@ -257,9 +257,9 @@ Added beside the old ids: `accordbtn`, `bassvi`, `flatbass`, `darkbass`, `archto
 | `mystery` | Mystery pad | Pads and textures | GeneralUser GS render | 13 | 1 | 1 |  |
 | `nightvision` | Night vision | Pads and textures | GeneralUser GS render | 11 | 1 | 1 |  |
 | `harpsipad` | Harpsichord pad | Pads and textures | GeneralUser GS render | 11 | 1 | 1 |  |
-| `choiraah` | Choir, aah | Voices and choirs | epic-choir from VocalSet, CC BY 4.0 | 9 | 3 | 1 | yes |
+| `choiraah` | Choir, aah | Voices and choirs | epic-choir from VocalSet, CC BY 4.0 | 12 | 3 | 1 | yes |
 | `choiraahmono` | Choir, aah, close | Voices and choirs | GeneralUser GS render | 9 | 1 | 1 |  |
-| `voiceooh` | Voices, ooh | Voices and choirs | epic-choir from VocalSet, CC BY 4.0 | 9 | 3 | 1 | yes |
+| `voiceooh` | Voices, ooh | Voices and choirs | epic-choir from VocalSet, CC BY 4.0 | 12 | 3 | 1 | yes |
 | `spacevoice` | Space voice | Voices and choirs | GeneralUser GS render | 10 | 1 | 1 |  |
 | `synbass1` | Synth bass, sampled | Synth bass | GeneralUser GS render | 11 | 1 | 1 |  |
 | `synbass2` | Synth bass, warm | Synth bass | GeneralUser GS render | 11 | 1 | 1 |  |
