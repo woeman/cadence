@@ -1,6 +1,6 @@
 # Sound audit
 
-Every instrument in Cadence, with where its sound comes from, how many notes are recorded, and how many loudness layers and takes those recordings have. Counted from `sounds.js` and the files in `s/` on 22 December 2026.
+Every instrument in Cadence, with where its sound comes from, how many notes are recorded, and how many loudness layers and takes those recordings have. The 30 weakest were chosen from the library before this pass. The table at the end is the library as it stands now, counted from `sounds.js` and the files in `s/` on 22 December 2026.
 
 A GeneralUser GS render is one recording per note, mixed to mono, with no second take and no softer or louder layer. The deep-sampled sets keep stereo where the library recorded it, several layers and, where the library has them, several takes.
 
@@ -38,6 +38,41 @@ These are the one-layer GeneralUser sounds in the parts people actually write: e
 28. `contrabass` Contrabass, bowed. Bowed contrabass is a one-layer GeneralUser render.
 29. `slap1` Slap bass. Slap bass is a one-layer GeneralUser render.
 30. `fullorch` Full orchestra. Full orchestra is a one-layer GeneralUser render.
+
+## What changed
+
+Upgraded, same id, so saved songs still open:
+
+- `cleangtr`, `odgtr`, `chorusgtr2`: FreePats clean solid-body, quiet and loud, two takes. The library recorded two dynamics, not three. Overdrive and chorus play that guitar through the existing drive and detune.
+- `distgtr`: FreePats distorted solid-body, quiet and loud, two takes.
+- `cleangtr2`: Karoryfer Shinyguitar electric side, three touches, two takes. This is an archtop, brighter than the solid-body clean guitar.
+- `funkgtr`: the Black and Green muted guitar already in the library.
+- `fingerbass`: Karoryfer Fashionbass, three dynamics, two takes.
+- `brasssec`, `brasssec2`, `brasssec3`: VSCO trumpet, horn and trombone summed, three dynamics, looped. The bright and soft ids play that section through a filter.
+- `barigm`: Bear Sax looped sustains, soft and loud. The library's sustained notes are two dynamics.
+- `gmviolin`: VSCO solo violin, soft and loud, looped.
+- `gmcello`: bigcat cello, three dynamics, two takes, looped.
+- `faststr`: VSCO section spiccato, soft and loud, two takes.
+- `slowstr2`: the existing VSCO string section, with a slower start.
+- `contrabass`: VSCO bowed double bass, soft and loud, looped. It is one bass, not a section.
+- `trumpet2`, `trombone2`: the existing VSCO trumpet and trombone.
+- `choiraah`, `voiceooh`: epic-choir, soft, medium and loud, looped. CC BY 4.0, credited in CREDITS.md.
+- `nylon`: FreePats Spanish classical guitar. The library recorded one dynamic.
+- `churchorg`: the existing VSCO pipe organ, quiet and loud.
+- `gmclav`: the existing VCSL clavinet. No free clavinet with three layers was found; this recording already beat the GeneralUser render.
+
+Left as they were, because no free recording beat them:
+
+- `drawbar`, `percorg`: no freely licensed Hammond recording. The played tonewheel organs in the library are the better organ sounds.
+- `fretless`: the only CC0 fretless set found has a few C notes, not a playable range.
+- `pickbass`: the CC0 picked bass found is one sample per pitch class, one dynamic.
+- `slap1`: no free slap-bass multisample with a usable licence.
+- `steelgtr`: the steel-string bank found is GPL, which this library does not use. The CC0 acoustic found is an archtop, added separately as `archtopmic`.
+- `fullorch`: no free orchestra recording.
+
+Added beside the old ids: `accordbtn`, `bassvi`, `flatbass`, `darkbass`, `archtopmic`.
+
+`tapechoir` and `dustynylon` play the choir and nylon sets, so they now use those recordings too.
 
 ## Every instrument
 
@@ -170,7 +205,7 @@ These are the one-layer GeneralUser sounds in the parts people actually write: e
 | `dxep` | FM piano, 80s | Electric pianos | GeneralUser GS render | 18 | 1 | 1 |  |
 | `tinefm` | Tine and FM layer | Electric pianos | GeneralUser GS render | 18 | 1 | 1 |  |
 | `belltine` | Bell tine piano | Electric pianos | GeneralUser GS render | 18 | 1 | 1 |  |
-| `gmclav` | Clavinet | Electric pianos | GeneralUser GS render | 16 | 1 | 1 | yes |
+| `gmclav` | Clavinet | Electric pianos | VCSL, CC0 | 17 | 1 | 1 | yes |
 | `wurli` | Wurlitzer | Electric pianos | Greg Sullivan E-Pianos, CC BY 3.0 | 13 | 1 | 1 |  |
 | `cp80` | CP-80 electric grand | Electric pianos | Greg Sullivan E-Pianos, CC BY 3.0 | 17 | 1 | 1 |  |
 | `pianett` | Pianet | Electric pianos | Greg Sullivan E-Pianos, CC BY 3.0 | 16 | 1 | 1 |  |
@@ -178,8 +213,8 @@ These are the one-layer GeneralUser sounds in the parts people actually write: e
 | `tapepiano` | Tape piano | Lo-fi and tape | VCSL, CC0 | 13 | 1 | 1 |  |
 | `tapeflute` | Tape flute | Lo-fi and tape | VSCO 2 CE, CC0 | 10 | 1 | 1 |  |
 | `tapestrings` | Tape strings | Lo-fi and tape | VSCO 2 CE, CC0 | 18 | 2 | 1 |  |
-| `tapechoir` | Tape choir | Lo-fi and tape | GeneralUser GS render | 9 | 1 | 1 |  |
-| `dustynylon` | Dusty nylon | Lo-fi and tape | GeneralUser GS render | 13 | 1 | 1 |  |
+| `tapechoir` | Tape choir | Lo-fi and tape | epic-choir from VocalSet, CC BY 4.0 | 9 | 3 | 1 |  |
+| `dustynylon` | Dusty nylon | Lo-fi and tape | FreePats Spanish classical guitar, CC0 | 18 | 1 | 1 |  |
 | `warblywurli` | Warbly Wurly | Lo-fi and tape | Greg Sullivan E-Pianos, CC BY 3.0 | 13 | 1 | 1 |  |
 | `oldvibes` | Old vibes record | Lo-fi and tape | VCSL, CC0 | 11 | 2 | 1 |  |
 | `dustyharp` | Dusty harp | Lo-fi and tape | VSCO 2 CE, CC0 | 23 | 1 | 1 |  |
@@ -192,11 +227,12 @@ These are the one-layer GeneralUser sounds in the parts people actually write: e
 | `percorg` | Percussive organ | Organs and reeds | GeneralUser GS render | 11 | 1 | 1 | yes |
 | `rockorg2` | Rock organ, sampled | Organs and reeds | GeneralUser GS render | 11 | 1 | 1 |  |
 | `detorg` | Detuned organ | Organs and reeds | GeneralUser GS render | 11 | 1 | 1 |  |
-| `churchorg` | Church organ | Organs and reeds | GeneralUser GS render | 13 | 1 | 1 | yes |
+| `churchorg` | Church organ | Organs and reeds | VSCO 2 CE, CC0 | 20 / 18 | 2 | 1 | yes |
 | `reedorg` | Reed organ | Organs and reeds | GeneralUser GS render | 11 | 1 | 1 |  |
 | `gmaccord` | Accordion, French | Organs and reeds | GeneralUser GS render | 10 | 1 | 1 |  |
 | `italaccord` | Accordion, Italian | Organs and reeds | GeneralUser GS render | 10 | 1 | 1 |  |
 | `bandoneon` | Bandoneon | Organs and reeds | GeneralUser GS render | 10 | 1 | 1 |  |
+| `accordbtn` | Button accordion | Organs and reeds | FreePats button accordion, CC0 | 10 | 1 | 1 |  |
 | `bluesharp` | Blues harp | Organs and reeds | VCSL, CC0 | 8 | 1 | 1 |  |
 | `sawstab` | Saw stab | Synth keys and leads | GeneralUser GS render | 11 | 1 | 1 |  |
 | `sawstack` | Bright saw stack | Synth keys and leads | GeneralUser GS render | 11 | 1 | 1 |  |
@@ -214,9 +250,9 @@ These are the one-layer GeneralUser sounds in the parts people actually write: e
 | `mystery` | Mystery pad | Pads and textures | GeneralUser GS render | 13 | 1 | 1 |  |
 | `nightvision` | Night vision | Pads and textures | GeneralUser GS render | 11 | 1 | 1 |  |
 | `harpsipad` | Harpsichord pad | Pads and textures | GeneralUser GS render | 11 | 1 | 1 |  |
-| `choiraah` | Choir, aah | Voices and choirs | GeneralUser GS render | 9 | 1 | 1 | yes |
+| `choiraah` | Choir, aah | Voices and choirs | epic-choir from VocalSet, CC BY 4.0 | 9 | 3 | 1 | yes |
 | `choiraahmono` | Choir, aah, close | Voices and choirs | GeneralUser GS render | 9 | 1 | 1 |  |
-| `voiceooh` | Voices, ooh | Voices and choirs | GeneralUser GS render | 9 | 1 | 1 | yes |
+| `voiceooh` | Voices, ooh | Voices and choirs | epic-choir from VocalSet, CC BY 4.0 | 9 | 3 | 1 | yes |
 | `spacevoice` | Space voice | Voices and choirs | GeneralUser GS render | 10 | 1 | 1 |  |
 | `synbass1` | Synth bass, sampled | Synth bass | GeneralUser GS render | 11 | 1 | 1 |  |
 | `synbass2` | Synth bass, warm | Synth bass | GeneralUser GS render | 11 | 1 | 1 |  |
@@ -230,40 +266,44 @@ These are the one-layer GeneralUser sounds in the parts people actually write: e
 | `fretless` | Fretless bass | Bass | GeneralUser GS render | 11 | 1 | 1 | yes |
 | `slap1` | Slap bass | Bass | GeneralUser GS render | 11 | 1 | 1 | yes |
 | `slap2` | Slap bass, bright | Bass | GeneralUser GS render | 11 | 1 | 1 |  |
-| `fingerbass` | Finger bass, clean | Bass | GeneralUser GS render | 11 | 1 | 1 | yes |
+| `fingerbass` | Finger bass, clean | Bass | Karoryfer Fashionbass, CC0 | 18 | 3 | 2 | yes |
 | `acbass` | Acoustic bass | Bass | GeneralUser GS render | 11 | 1 | 1 |  |
 | `ergo` | Electric upright bass | Bass | Karoryfer Ergo, CC0 | 10 | 1 | 1 |  |
-| `nylon` | Nylon guitar | Guitars | GeneralUser GS render | 13 | 1 | 1 | yes |
+| `bassvi` | Bass VI | Bass | Karoryfer Pastabass, CC0 | 17 | 3 | 2 |  |
+| `flatbass` | Flatwound bass | Bass | Karoryfer Swagbass, CC0 | 17 | 3 | 2 |  |
+| `darkbass` | Dark bass | Bass | Karoryfer Black and Blue, CC0 | 15 | 3 | 2 |  |
+| `nylon` | Nylon guitar | Guitars | FreePats Spanish classical guitar, CC0 | 18 | 1 | 1 | yes |
 | `steelgtr` | Acoustic guitar | Guitars | GeneralUser GS render | 13 | 1 | 1 | yes |
 | `twelvestr` | 12-string guitar | Guitars | GeneralUser GS render | 13 | 1 | 1 |  |
 | `ukulele` | Ukulele | Guitars | GeneralUser GS render | 9 | 1 | 1 |  |
 | `mandolin` | Mandolin | Guitars | GeneralUser GS render | 12 | 1 | 1 |  |
 | `banjo` | Banjo | Guitars | GeneralUser GS render | 11 | 1 | 1 |  |
-| `cleangtr` | Clean electric guitar | Guitars | GeneralUser GS render | 13 | 1 | 1 | yes |
-| `cleangtr2` | Clean electric, bright | Guitars | GeneralUser GS render | 13 | 1 | 1 | yes |
-| `chorusgtr2` | Chorus electric guitar | Guitars | GeneralUser GS render | 13 | 1 | 1 | yes |
-| `funkgtr` | Funk guitar | Guitars | GeneralUser GS render | 13 | 1 | 1 | yes |
-| `odgtr` | Overdrive guitar | Guitars | GeneralUser GS render | 13 | 1 | 1 | yes |
-| `distgtr` | Distortion guitar | Guitars | GeneralUser GS render | 13 | 1 | 1 | yes |
+| `cleangtr` | Clean electric guitar | Guitars | FreePats clean solid-body, CC0 | 14 | 2 | 2 | yes |
+| `cleangtr2` | Clean electric, bright | Guitars | Karoryfer Shinyguitar, CC0 | 16 | 3 | 2 | yes |
+| `chorusgtr2` | Chorus electric guitar | Guitars | FreePats clean solid-body, CC0, with chorus | 14 | 2 | 2 | yes |
+| `funkgtr` | Funk guitar | Guitars | Karoryfer Black and Green, CC0 | 16 | 1 | 4 | yes |
+| `odgtr` | Overdrive guitar | Guitars | FreePats clean solid-body, CC0, with drive | 14 | 2 | 2 | yes |
+| `distgtr` | Distortion guitar | Guitars | FreePats distorted solid-body, CC0 | 14 | 2 | 2 | yes |
 | `feedback` | Feedback guitar | Guitars | GeneralUser GS render | 13 | 1 | 1 |  |
 | `harmonics` | Guitar harmonics | Guitars | GeneralUser GS render | 13 | 1 | 1 |  |
 | `steelslide` | Hawaiian guitar | Guitars | GeneralUser GS render | 13 | 1 | 1 |  |
-| `barigm` | Baritone sax, bright | Sax and winds | GeneralUser GS render | 10 | 1 | 1 | yes |
+| `archtopmic` | Archtop, microphone | Guitars | Karoryfer Shinyguitar, CC0 | 16 | 3 | 2 |  |
+| `barigm` | Baritone sax, bright | Sax and winds | Karoryfer Bear Sax, CC0 | 12 | 2 | 1 | yes |
 | `englishhorn` | English horn | Sax and winds | GeneralUser GS render | 9 | 1 | 1 |  |
 | `piccolo` | Piccolo | Sax and winds | GeneralUser GS render | 9 | 1 | 1 |  |
 | `woodchoir` | Woodwind choir | Sax and winds | GeneralUser GS render | 13 | 1 | 1 |  |
 | `barisax` | Baritone sax | Sax and winds | Karoryfer Bear Sax, CC0 | 11 | 1 | 1 |  |
-| `brasssec` | Brass section | Brass | GeneralUser GS render | 13 | 1 | 1 | yes |
-| `brasssec2` | Brass section, bright | Brass | GeneralUser GS render | 13 | 1 | 1 | yes |
-| `brasssec3` | Brass section, soft | Brass | GeneralUser GS render | 13 | 1 | 1 | yes |
+| `brasssec` | Brass section | Brass | VSCO 2 CE, CC0 | 15 | 3 | 1 | yes |
+| `brasssec2` | Brass section, bright | Brass | VSCO 2 CE, CC0 | 15 | 3 | 1 | yes |
+| `brasssec3` | Brass section, soft | Brass | VSCO 2 CE, CC0 | 15 | 3 | 1 | yes |
 | `solohorn` | French horn, solo | Brass | GeneralUser GS render | 12 | 1 | 1 |  |
-| `trumpet2` | Trumpet, bright | Brass | GeneralUser GS render | 10 | 1 | 1 | yes |
-| `trombone2` | Trombone, warm | Brass | GeneralUser GS render | 11 | 1 | 1 | yes |
-| `gmviolin` | Violin, expressive | Strings and orchestra | GeneralUser GS render | 12 | 1 | 1 | yes |
-| `gmcello` | Cello, expressive | Strings and orchestra | GeneralUser GS render | 12 | 1 | 1 | yes |
-| `contrabass` | Contrabass, bowed | Strings and orchestra | GeneralUser GS render | 10 | 1 | 1 | yes |
-| `faststr` | Strings, fast | Strings and orchestra | GeneralUser GS render | 16 | 1 | 1 | yes |
-| `slowstr2` | Strings, lush | Strings and orchestra | GeneralUser GS render | 16 | 1 | 1 | yes |
+| `trumpet2` | Trumpet, bright | Brass | VSCO 2 CE, CC0 | 10 | 2 | 1 | yes |
+| `trombone2` | Trombone, warm | Brass | VSCO 2 CE, CC0 | 11 | 2 | 1 | yes |
+| `gmviolin` | Violin, expressive | Strings and orchestra | VSCO 2 CE, CC0 | 11 | 2 | 1 | yes |
+| `gmcello` | Cello, expressive | Strings and orchestra | Karoryfer bigcat cello, CC0 | 17 | 3 | 2 | yes |
+| `contrabass` | Contrabass, bowed | Strings and orchestra | VSCO 2 CE, CC0 | 9 | 2 | 1 | yes |
+| `faststr` | Strings, fast | Strings and orchestra | VSCO 2 CE, CC0 | 15 | 2 | 2 | yes |
+| `slowstr2` | Strings, lush | Strings and orchestra | VSCO 2 CE, CC0 | 18 | 2 | 1 | yes |
 | `fullorch` | Full orchestra | Strings and orchestra | GeneralUser GS render | 16 | 1 | 1 | yes |
 | `timpani` | Timpani | Strings and orchestra | GeneralUser GS render | 9 | 1 | 1 |  |
 | `sitar` | Sitar | World and folk | GeneralUser GS render | 10 | 1 | 1 |  |
@@ -290,4 +330,4 @@ These are the one-layer GeneralUser sounds in the parts people actually write: e
 | `steeldrum` | Steel drums | Mallets and bells | GeneralUser GS render | 11 | 1 | 1 |  |
 | `handchime` | Hand chimes | Mallets and bells | VCSL, CC0 | 17 | 1 | 1 |  |
 
-246 instruments. 30 marked weak.
+251 instruments. The Weak column still marks the 30 chosen before the upgrades.
