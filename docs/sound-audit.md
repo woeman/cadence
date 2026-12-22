@@ -45,7 +45,6 @@ Upgraded, same id, so saved songs still open:
 
 - `cleangtr`: FreePats clean solid-body, quiet and loud, two takes. The library recorded two dynamics, not three.
 - `distgtr`: FreePats distorted solid-body, quiet and loud, two takes.
-- `fingerbass`: Karoryfer Fashionbass, three dynamics, two takes.
 - `brasssec`, `brasssec2`, `brasssec3`: VSCO trumpet, horn and trombone summed, three dynamics, looped. The bright and soft ids play that section through a filter.
 - `barigm`: Bear Sax looped sustains, soft and loud. The library's sustained notes are two dynamics.
 - `gmviolin`: VSCO solo violin, soft and loud, looped.
@@ -66,6 +65,7 @@ Restored, because the new recording changed the character. The old id plays its 
 - `slowstr2` restored. The slower string section is `lushstr`.
 - `churchorg` restored. The layered VSCO pipe organ is `pipefull`.
 - `gmclav` restored. The VCSL clavinet was already `clav`.
+- `fingerbass` restored. The Fashionbass recording stayed spiky after a gentle attack tame and even note levels, so it sits beside the old id as `fingerbass2`.
 
 Left as they were, because no free recording beat them:
 
@@ -273,7 +273,8 @@ Added beside the old ids: `accordbtn`, `bassvi`, `flatbass`, `darkbass`, `archto
 | `fretless` | Fretless bass | Bass | GeneralUser GS render | 11 | 1 | 1 | yes |
 | `slap1` | Slap bass | Bass | GeneralUser GS render | 11 | 1 | 1 | yes |
 | `slap2` | Slap bass, bright | Bass | GeneralUser GS render | 11 | 1 | 1 |  |
-| `fingerbass` | Finger bass, clean | Bass | Karoryfer Fashionbass, CC0 | 18 | 3 | 2 | yes |
+| `fingerbass` | Finger bass, clean | Bass | GeneralUser GS render | 11 | 1 | 1 | yes |
+| `fingerbass2` | Finger bass, recorded | Bass | Karoryfer Fashionbass, CC0 | 18 | 3 | 2 |  |
 | `acbass` | Acoustic bass | Bass | GeneralUser GS render | 11 | 1 | 1 |  |
 | `ergo` | Electric upright bass | Bass | Karoryfer Ergo, CC0 | 10 | 1 | 1 |  |
 | `bassvi` | Bass VI | Bass | Karoryfer Pastabass, CC0 | 17 | 3 | 2 |  |
@@ -343,4 +344,4 @@ Added beside the old ids: `accordbtn`, `bassvi`, `flatbass`, `darkbass`, `archto
 | `steeldrum` | Steel drums | Mallets and bells | GeneralUser GS render | 11 | 1 | 1 |  |
 | `handchime` | Hand chimes | Mallets and bells | VCSL, CC0 | 17 | 1 | 1 |  |
 
-258 instruments. The Weak column still marks the 30 chosen before the upgrades.
+259 instruments. The Weak column still marks the 30 chosen before the upgrades.

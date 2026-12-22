@@ -333,7 +333,7 @@ For anything longer than a loop, use sections.
 
 <!-- sound lists: written by tools/song-format.mjs, do not edit by hand -->
 
-### Instruments (258)
+### Instruments (259)
 
 Use the id in backticks as a track's "inst". Any instrument can go on any of the three tracks.
 
@@ -512,7 +512,8 @@ Use the id in backticks as a track's "inst". Any instrument can go on any of the
 - `fretless` Fretless bass: Fretless electric bass, smooth and singing
 - `slap1` Slap bass: Slapped and popped funk bass
 - `slap2` Slap bass, bright: Brighter slap bass
-- `fingerbass` Finger bass, clean: Fingerstyle electric bass, soft to hard, two takes a note
+- `fingerbass` Finger bass, clean: Clean fingerstyle electric bass
+- `fingerbass2` Finger bass, recorded: Fingerstyle electric bass, soft to hard, two takes a note
 - `acbass` Acoustic bass: Plucked acoustic bass
 - `ergo` Electric upright bass: Ergo stick bass with a piezo pickup, deep and modern
 - `bassvi` Bass VI: Six-string bass, picked and a little muted, three touches
