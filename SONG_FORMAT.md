@@ -473,7 +473,7 @@ Use the id in backticks as a track's "inst". Any instrument can go on any of the
 
 - `choiraah` Choir, aah: Real singers on aah, soft, medium and loud
 - `choiraahmono` Choir, aah, close: A smaller, closer choir
-- `voiceooh` Voices, ooh: Soft ooh voices, for backing
+- `voiceooh` Voices, ooh: Real singers on ooh, soft, medium and loud
 - `spacevoice` Space voice: Floating choir pad from space
 
 **Synth bass**
@@ -523,14 +523,14 @@ Use the id in backticks as a track's "inst". Any instrument can go on any of the
 - `gtrchorus` Clean chorus guitar: Archtop through a chorus pedal
 - `gtrtrem` Surf tremolo guitar: Club guitar with amp tremolo
 - `gtrdrive` Overdriven guitar: Hollowbody into a pushed amp
-- `nylon` Nylon guitar: Classical guitar, warm, for bossa and ballads
+- `nylon` Nylon guitar: Spanish classical guitar, warm, for bossa and ballads
 - `steelgtr` Acoustic guitar: Steel-string acoustic, bright folk and pop
 - `twelvestr` 12-string guitar: Shimmering 12-string acoustic
 - `ukulele` Ukulele: Little four-string ukulele
 - `mandolin` Mandolin: Bright paired-string mandolin
 - `banjo` Banjo: Five-string banjo, twangy
 - `cleangtr` Clean electric guitar: Clean solid-body electric, quiet and loud, two takes a note
-- `cleangtr2` Clean electric, bright: Brighter clean electric guitar
+- `cleangtr2` Clean electric, bright: Bright archtop electric, three touches and two takes a note
 - `chorusgtr2` Chorus electric guitar: Clean electric with chorus, 80s pop
 - `funkgtr` Funk guitar: Scratchy funk rhythm guitar
 - `odgtr` Overdrive guitar: Crunchy overdriven guitar
@@ -551,7 +551,7 @@ Use the id in backticks as a track's "inst". Any instrument can go on any of the
 - `clarinet` Clarinet: Clarinet, warm and woody
 - `oboe` Oboe: Oboe, reedy and singing
 - `bassoon` Bassoon: Bassoon, low and nimble
-- `barigm` Baritone sax, bright: Baritone sax for low riffs
+- `barigm` Baritone sax, bright: 1926 Conn baritone, soft and loud, for low riffs
 - `englishhorn` English horn: Cor anglais, dark and plaintive
 - `piccolo` Piccolo: Tiny, very high flute
 - `woodchoir` Woodwind choir: Flutes, oboes and clarinets together
@@ -582,7 +582,7 @@ Use the id in backticks as a track's "inst". Any instrument can go on any of the
 - `cello` Cello: Solo cello
 - `harp` Harp: Concert harp, plucked
 - `gmviolin` Violin, expressive: Solo violin with vibrato
-- `gmcello` Cello, expressive: Solo cello with vibrato
+- `gmcello` Cello, expressive: Solo cello, soft to loud, two takes a note
 - `contrabass` Contrabass, bowed: Orchestral double bass section
 - `faststr` Strings, fast: String section with a quick attack, for rhythm
 - `slowstr2` Strings, lush: Big lush string section
