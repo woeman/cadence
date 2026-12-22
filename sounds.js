@@ -177,7 +177,12 @@ const SETS={
  handchime:[[60,62,64,66,68,70,72,74,76,78,80,84,86,88,90,92,94],{60:13,62:12,64:-3,66:10,70:3,76:3,78:5,86:-4,88:5,92:5,94:4}],
  folkharp:[[36,92,4],{36:12,40:10,68:5,76:-6}],
  bluesharp:[[60,64,72,76,79,84,88,91],{91:5}],
- dantranh:[[47,51,54,56,59,63,66,68,71,73,75,78,80,83],{51:45,54:28,56:34,59:35,63:27,66:7,71:12,73:4,75:8,78:-4,83:-8}]};
+ dantranh:[[47,51,54,56,59,63,66,68,71,73,75,78,80,83],{51:45,54:28,56:34,59:35,63:27,66:7,71:12,73:4,75:8,78:-4,83:-8}],
+ accordbtn:[[47,50,54,57,60,64,67,71,74,79],{47:14,50:22,54:4,57:20,60:15,64:15,67:16,71:14,74:14,79:5},{v:[0],lp:[0.35,1.85]}],
+ bassvi:[[25,28,31,34,37,40,43,46,49,52,55,58,61,64,67,70,73],{25:13,28:8,31:11,37:-4,49:3,52:-3,73:9},{v:[0,64,100],rr:2}],
+ flatbass:[[21,24,27,30,33,36,39,42,45,48,51,54,57,60,63,66,69],{24:22,27:7,33:13,36:9,39:11,45:8,48:5,51:7,54:7,57:6,60:3,63:3,69:4},{v:[0,64,100],rr:2}],
+ darkbass:[[23,26,29,32,35,38,41,44,47,50,53,56,59,62,64],{29:6,35:6,41:-3,44:3,50:-4,53:-6,56:-9,59:-15,62:-19,64:-21},{v:[0,64,100],rr:2}],
+ archtopmic:[[37,40,45,48,51,54,57,60,63,66,69,72,75,78,81,84],{37:6,40:-3,48:-7,57:-3,66:7,75:4},{v:[0,64,100],rr:2}]};
 
 // families, in the order the picker shows them; a is the label art (art/<a>.png)
 const FAMS=[['piano','Pianos','labels/piano'],['ep','Electric pianos','labels/piano'],['lofi','Lo-fi and tape',''],['organ','Organs and reeds',''],['synth','Synth keys and leads',''],
@@ -367,6 +372,7 @@ const I={
  gmaccord:{n:'Accordion, French',f:'organ',d:'Musette accordion, sampled',s:'gmaccord',g:0.59,r:0.1,v:0.25},
  italaccord:{n:'Accordion, Italian',f:'organ',d:'Italian accordion, bright and wide',s:'italaccord',g:0.51,r:0.1,v:0.25},
  bandoneon:{n:'Bandoneon',f:'organ',d:'Tango bandoneon, dark and reedy',s:'bandoneon',g:0.45,r:0.1,v:0.25},
+ accordbtn:{n:'Button accordion',f:'organ',d:'Hohner button accordion, one reed bank, recorded close',s:'accordbtn',g:0.44,r:0.12,v:0.25},
  bluesharp:{n:'Blues harp',f:'organ',d:'Ten-hole diatonic harmonica, for blues and folk',s:'bluesharp',g:0.77,r:0.12,v:0.25},
  // more synth keys and leads
  sawstab:{n:'Saw stab',f:'synth',d:'Short sawtooth stab for chords and riffs',s:'sawstab',g:1.02,r:0.1,v:0.25},
@@ -408,6 +414,9 @@ const I={
  fingerbass:{n:'Finger bass, clean',f:'bass',d:'Fingerstyle electric bass, soft to hard, two takes a note',s:'fingerbass',g:0.74,r:0.08,v:0.04},
  acbass:{n:'Acoustic bass',f:'bass',d:'Plucked acoustic bass',s:'acbass',g:0.75,r:0.08,v:0.06},
  ergo:{n:'Electric upright bass',f:'bass',d:'Ergo stick bass with a piezo pickup, deep and modern',s:'ergo',g:2.41,r:0.08,v:0.05},
+ bassvi:{n:'Bass VI',f:'bass',d:'Six-string bass, picked and a little muted, three touches',s:'bassvi',g:1.07,r:0.1,v:0.05},
+ flatbass:{n:'Flatwound bass',f:'bass',d:'Flatwound electric bass, round and dead, three touches',s:'flatbass',g:0.88,r:0.08,v:0.04},
+ darkbass:{n:'Dark bass',f:'bass',d:'Dark electric bass, soft to loud, two takes a note',s:'darkbass',g:0.93,r:0.08,v:0.04},
  // more guitars
  nylon:{n:'Nylon guitar',f:'guitar',d:'Spanish classical guitar, warm, for bossa and ballads',s:'nylon',g:0.58,r:0.3,v:0.25},
  steelgtr:{n:'Acoustic guitar',f:'guitar',d:'Steel-string acoustic, bright folk and pop',s:'steelgtr',g:0.58,r:0.3,v:0.25},
@@ -424,6 +433,7 @@ const I={
  feedback:{n:'Feedback guitar',f:'guitar',d:'Distorted guitar that blooms into feedback',s:'feedback',g:0.51,r:0.2,v:0.2},
  harmonics:{n:'Guitar harmonics',f:'guitar',d:'Bell-like harmonics on a guitar',s:'harmonics',g:0.34,r:0.3,v:0.3},
  steelslide:{n:'Hawaiian guitar',f:'guitar',d:'Lap steel, sliding and sweet',s:'steelslide',g:0.31,r:0.25,v:0.25},
+ archtopmic:{n:'Archtop, microphone',f:'guitar',d:'Archtop guitar on the microphone, woody, three touches',s:'archtopmic',g:1.48,r:0.25,v:0.22},
  // more sax and winds
  barigm:{n:'Baritone sax, bright',f:'winds',d:'1926 Conn baritone, soft and loud, for low riffs',s:'barigm',g:0.47,r:0.12,v:0.25},
  englishhorn:{n:'English horn',f:'winds',d:'Cor anglais, dark and plaintive',s:'englishhorn',g:0.43,r:0.12,v:0.32},

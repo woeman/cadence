@@ -33,6 +33,11 @@ Every recorded sound in Cadence comes from a freely licensed sample library. The
 | [Bear Sax](https://github.com/sfzinstruments/karoryfer.bear-sax), looped sustains | Karoryfer Lecolds | CC0 1.0 | deep-sampled: `barigm` (soft and loud, looped). `barisax` stays the shorter earlier mapping |
 | [bigcat cello](https://github.com/sfzinstruments/karoryfer-bigcat.cello) | Karoryfer Lecolds and bigcat instruments | CC0 1.0 | deep-sampled: `gmcello` (three dynamics, two takes, looped) |
 | [Spanish classical guitar](https://github.com/freepats/spanish-classical-guitar) | FreePats (roberto) | CC0 1.0 | `nylon` (one dynamic; the library recorded one) |
+| [Button Accordion HN](https://github.com/freepats/button-accordion-HN) | FreePats, recorded by Jeff Stauffer | CC0 1.0 | `accordbtn` (one dynamic, looped) |
+| [Pastabass](https://github.com/sfzinstruments/karoryfer.pastabass) | Karoryfer Samples (Squier Bass VI) | CC0 1.0 | deep-sampled: `bassvi` (three dynamics, two takes) |
+| [Swagbass](https://github.com/sfzinstruments/karoryfer.swagbass) | Karoryfer Lecolds | CC0 1.0 | deep-sampled: `flatbass` (three dynamics, two takes) |
+| [Black and Blue Basses](https://github.com/sfzinstruments/karoryfer.black-and-blue-basses) | Karoryfer Lecolds | CC0 1.0 | deep-sampled: `darkbass` (three dynamics, two takes) |
+| [Shinyguitar](https://github.com/sfzinstruments/karoryfer.shinyguitar), microphone | Karoryfer Lecolds | CC0 1.0 | deep-sampled: `archtopmic` (three dynamics, two takes) |
 
 Made in Cadence: the 808, 909, House and Trap kit sounds, the Rhythm box (`cr_*`) sounds, the lo-fi and tape instruments (which play recorded sets through filters and tape wobble), the textures and effects (`tx_*`, `fx_*`) in `s/dr`, and every synth, organ, pad and synth bass instrument, which are played by code rather than samples.
 

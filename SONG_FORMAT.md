@@ -333,7 +333,7 @@ For anything longer than a loop, use sections.
 
 <!-- sound lists: written by tools/song-format.mjs, do not edit by hand -->
 
-### Instruments (246)
+### Instruments (251)
 
 Use the id in backticks as a track's "inst". Any instrument can go on any of the three tracks.
 
@@ -425,6 +425,7 @@ Use the id in backticks as a track's "inst". Any instrument can go on any of the
 - `gmaccord` Accordion, French: Musette accordion, sampled
 - `italaccord` Accordion, Italian: Italian accordion, bright and wide
 - `bandoneon` Bandoneon: Tango bandoneon, dark and reedy
+- `accordbtn` Button accordion: Hohner button accordion, one reed bank, recorded close
 - `bluesharp` Blues harp: Ten-hole diatonic harmonica, for blues and folk
 
 **Synth keys and leads**
@@ -513,6 +514,9 @@ Use the id in backticks as a track's "inst". Any instrument can go on any of the
 - `fingerbass` Finger bass, clean: Fingerstyle electric bass, soft to hard, two takes a note
 - `acbass` Acoustic bass: Plucked acoustic bass
 - `ergo` Electric upright bass: Ergo stick bass with a piezo pickup, deep and modern
+- `bassvi` Bass VI: Six-string bass, picked and a little muted, three touches
+- `flatbass` Flatwound bass: Flatwound electric bass, round and dead, three touches
+- `darkbass` Dark bass: Dark electric bass, soft to loud, two takes a note
 
 **Guitars**
 
@@ -538,6 +542,7 @@ Use the id in backticks as a track's "inst". Any instrument can go on any of the
 - `feedback` Feedback guitar: Distorted guitar that blooms into feedback
 - `harmonics` Guitar harmonics: Bell-like harmonics on a guitar
 - `steelslide` Hawaiian guitar: Lap steel, sliding and sweet
+- `archtopmic` Archtop, microphone: Archtop guitar on the microphone, woody, three touches
 
 **Sax and winds**
 
