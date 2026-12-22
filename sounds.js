@@ -354,7 +354,7 @@ const I={
  tapepiano:{n:'Tape piano',f:'lofi',d:'Upright piano on old tape, for lo-fi beats',s:'upright',g:1.15,r:.3,v:.3,fx:{lp:1600,vib:[0.5, 10]}},
  tapeflute:{n:'Tape flute',f:'lofi',d:'Flute on tape loops, like a Mellotron',s:'flute',g:0.5,r:.3,v:.3,fx:{lp:3000,vib:[0.7, 14]}},
  tapestrings:{n:'Tape strings',f:'lofi',d:'String section on tape loops, Mellotron style',s:'strings',g:0.339,r:.3,v:.3,fx:{lp:2500,vib:[0.6, 12]}},
- tapechoir:{n:'Tape choir',f:'lofi',d:'Choir on tape loops, haunting',s:'choiraah',g:0.673,r:.3,v:.3,fx:{lp:2200,vib:[0.6, 12]}},
+ tapechoir:{n:'Tape choir',f:'lofi',d:'Choir on tape loops, haunting',s:'choiraah',g:0.709,r:.3,v:.3,fx:{lp:2200,vib:[0.6, 12]}},
  dustynylon:{n:'Dusty nylon',f:'lofi',d:'Nylon guitar sampled off a record',s:'nylon',g:0.68,r:.3,v:.3,fx:{lp:1500,vib:[0.5, 8]}},
  warblywurli:{n:'Warbly Wurly',f:'lofi',d:'Wurlitzer on a stretched tape',s:'wurli',g:0.48,r:.3,v:.3,fx:{lp:2000,vib:[0.5, 12]}},
  oldvibes:{n:'Old vibes record',f:'lofi',d:'Soft vibes, dusty and wobbling',s:'vibsoft',g:0.552,r:.3,v:.3,fx:{lp:2500,vib:[0.45, 12]}},
@@ -375,7 +375,7 @@ const I={
  gmaccord:{n:'Accordion, French',f:'organ',d:'Musette accordion, sampled',s:'gmaccord',g:0.59,r:0.1,v:0.25},
  italaccord:{n:'Accordion, Italian',f:'organ',d:'Italian accordion, bright and wide',s:'italaccord',g:0.51,r:0.1,v:0.25},
  bandoneon:{n:'Bandoneon',f:'organ',d:'Tango bandoneon, dark and reedy',s:'bandoneon',g:0.45,r:0.1,v:0.25},
- accordbtn:{n:'Button accordion',f:'organ',d:'Hohner button accordion, one reed bank, recorded close',s:'accordbtn',g:0.493,r:0.12,v:0.25},
+ accordbtn:{n:'Button accordion',f:'organ',d:'Hohner button accordion, one reed bank, recorded close',s:'accordbtn',g:0.522,r:0.12,v:0.25},
  bluesharp:{n:'Blues harp',f:'organ',d:'Ten-hole diatonic harmonica, for blues and folk',s:'bluesharp',g:0.77,r:0.12,v:0.25},
  // more synth keys and leads
  sawstab:{n:'Saw stab',f:'synth',d:'Short sawtooth stab for chords and riffs',s:'sawstab',g:1.02,r:0.1,v:0.25},
@@ -396,9 +396,9 @@ const I={
  nightvision:{n:'Night vision',f:'pad',d:'Hazy, glowing pad',s:'nightvision',g:0.49,r:0.9,v:0.5},
  harpsipad:{n:'Harpsichord pad',f:'pad',d:'Plucked harpsichord fading into a pad',s:'harpsipad',g:0.54,r:0.8,v:0.45},
  // more voices and choirs
- choiraah:{n:'Choir, aah',f:'voice',d:'Real singers on aah, soft, medium and loud',s:'choiraah',g:0.393,r:0.5,v:0.5},
+ choiraah:{n:'Choir, aah',f:'voice',d:'Real singers on aah, soft, medium and loud',s:'choiraah',g:0.414,r:0.5,v:0.5},
  choiraahmono:{n:'Choir, aah, close',f:'voice',d:'A smaller, closer choir',s:'choiraahmono',g:0.48,r:0.5,v:0.45},
- voiceooh:{n:'Voices, ooh',f:'voice',d:'Real singers on ooh, soft, medium and loud',s:'voiceooh',g:0.472,r:0.5,v:0.5},
+ voiceooh:{n:'Voices, ooh',f:'voice',d:'Real singers on ooh, soft, medium and loud',s:'voiceooh',g:0.497,r:0.5,v:0.5},
  spacevoice:{n:'Space voice',f:'voice',d:'Floating choir pad from space',s:'spacevoice',g:0.55,r:0.8,v:0.5},
  // more synth bass
  synbass1:{n:'Synth bass, sampled',f:'sbass',d:'Classic analog synth bass',s:'synbass1',g:0.52,r:0.08,v:0.05},
