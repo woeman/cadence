@@ -1,0 +1,52 @@
+{
+  "title": "Orbit: No Reply",
+  "source": "defeat.json",
+  "sections": null,
+  "made": "Cadence tools/render.mjs",
+  "bpm": 48,
+  "meter": "4/4",
+  "sampleRate": 48000,
+  "frames": 1631805,
+  "seconds": 33.996,
+  "loop": null,
+  "songSeconds": 30,
+  "beats": 24,
+  "sounds": {
+    "piano": "darkdrone",
+    "bass": "sub",
+    "lead": "gmcello",
+    "drums": [
+      "or_susp",
+      "or_gong",
+      "or_bd2"
+    ]
+  },
+  "sectionSounds": {
+    "C": {
+      "lead": "bowedglass"
+    }
+  },
+  "sectionLevels": {
+    "B": {
+      "lead": 0.7,
+      "drums": 0.6
+    },
+    "C": {
+      "piano": 0.6,
+      "bass": 0.55,
+      "lead": 0.6,
+      "drums": 0.4
+    }
+  },
+  "vintage": null,
+  "loudness": {
+    "targetLUFS": -16,
+    "measuredLUFS": -17.1,
+    "gainDb": 1.1,
+    "heldBackByPeak": false
+  },
+  "files": [
+    "defeat.mp3"
+  ],
+  "stems": []
+}

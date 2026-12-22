@@ -1,0 +1,48 @@
+{
+  "title": "Jam: Heavy blues rock in E",
+  "source": "01-heavy-blues-rock.json",
+  "sections": null,
+  "made": "Cadence tools/render.mjs",
+  "bpm": 108,
+  "meter": "4/4",
+  "sampleRate": 48000,
+  "frames": 2560000,
+  "seconds": 53.333,
+  "loop": {
+    "seamless": true,
+    "startFrame": 0,
+    "endFrame": 2560000,
+    "startSeconds": 0,
+    "endSeconds": 53.333333
+  },
+  "songSeconds": 53.333,
+  "beats": 96,
+  "sounds": {
+    "piano": "distgtr",
+    "bass": "ebassdrive",
+    "lead": "odgtr",
+    "drums": [
+      "pw_kick",
+      "pw_snare",
+      "pw_chh",
+      "pw_ohh"
+    ]
+  },
+  "sectionLevels": {
+    "D": {
+      "piano": 0.7,
+      "drums": 0.55
+    }
+  },
+  "vintage": null,
+  "loudness": {
+    "targetLUFS": -16,
+    "measuredLUFS": -12.6,
+    "gainDb": -3.4,
+    "heldBackByPeak": false
+  },
+  "files": [
+    "01-heavy-blues-rock.mp3"
+  ],
+  "stems": []
+}

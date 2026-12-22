@@ -1,0 +1,48 @@
+{
+  "title": "Jam: Slow blues in G",
+  "source": "04-slow-blues.json",
+  "sections": null,
+  "made": "Cadence tools/render.mjs",
+  "bpm": 68,
+  "meter": "4/4",
+  "sampleRate": 48000,
+  "frames": 4065882,
+  "seconds": 84.706,
+  "loop": {
+    "seamless": true,
+    "startFrame": 0,
+    "endFrame": 4065882,
+    "startSeconds": 0,
+    "endSeconds": 84.705875
+  },
+  "songSeconds": 84.706,
+  "beats": 96,
+  "sounds": {
+    "piano": "soulorg",
+    "bass": "dbpizz",
+    "lead": "bluesharp",
+    "drums": [
+      "br_kick",
+      "br_snare",
+      "br_ride",
+      "br_swirl"
+    ]
+  },
+  "sectionLevels": {
+    "D": {
+      "piano": 0.7,
+      "drums": 0.55
+    }
+  },
+  "vintage": null,
+  "loudness": {
+    "targetLUFS": -16,
+    "measuredLUFS": -17.3,
+    "gainDb": -0.76,
+    "heldBackByPeak": true
+  },
+  "files": [
+    "04-slow-blues.mp3"
+  ],
+  "stems": []
+}

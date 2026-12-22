@@ -1,0 +1,67 @@
+{
+  "title": "Orbit: The Ring Still Turns",
+  "source": "title.json",
+  "sections": null,
+  "made": "Cadence tools/render.mjs",
+  "bpm": 40,
+  "meter": "4/4",
+  "sampleRate": 48000,
+  "frames": 4608000,
+  "seconds": 96,
+  "loop": {
+    "seamless": true,
+    "startFrame": 0,
+    "endFrame": 4608000,
+    "startSeconds": 0,
+    "endSeconds": 96
+  },
+  "songSeconds": 96,
+  "beats": 64,
+  "sounds": {
+    "piano": "darkdrone",
+    "bass": "sub",
+    "lead": "gmcello",
+    "drums": [
+      "or_susp",
+      "tx_air",
+      "or_bd2",
+      "or_gong",
+      "or_fingercym",
+      "or_windchime"
+    ]
+  },
+  "sectionSounds": {
+    "C": {
+      "lead": "spacevoice"
+    },
+    "D": {
+      "piano": "darkdrone",
+      "lead": "bowedglass"
+    }
+  },
+  "sectionLevels": {
+    "A": {
+      "lead": 0.85,
+      "drums": 0.55
+    },
+    "C": {
+      "piano": 0.9,
+      "lead": 0.7
+    },
+    "D": {
+      "lead": 0.8,
+      "drums": 0.4
+    }
+  },
+  "vintage": null,
+  "loudness": {
+    "targetLUFS": -16,
+    "measuredLUFS": -15,
+    "gainDb": -1,
+    "heldBackByPeak": false
+  },
+  "files": [
+    "title.mp3"
+  ],
+  "stems": []
+}

@@ -1,0 +1,47 @@
+{
+  "title": "Jam: Desert rock in 5/4",
+  "source": "06-desert-five.json",
+  "sections": null,
+  "made": "Cadence tools/render.mjs",
+  "bpm": 96,
+  "meter": "5/4",
+  "sampleRate": 48000,
+  "frames": 3600000,
+  "seconds": 75,
+  "loop": {
+    "seamless": true,
+    "startFrame": 0,
+    "endFrame": 3600000,
+    "startSeconds": 0,
+    "endSeconds": 75
+  },
+  "songSeconds": 75,
+  "beats": 120,
+  "sounds": {
+    "piano": "odgtr",
+    "bass": "pickbass",
+    "lead": "steelslide",
+    "drums": [
+      "pw_kick",
+      "pw_snare",
+      "pw_ride"
+    ]
+  },
+  "sectionLevels": {
+    "D": {
+      "piano": 0.7,
+      "drums": 0.55
+    }
+  },
+  "vintage": null,
+  "loudness": {
+    "targetLUFS": -16,
+    "measuredLUFS": -15.6,
+    "gainDb": -1.09,
+    "heldBackByPeak": true
+  },
+  "files": [
+    "06-desert-five.mp3"
+  ],
+  "stems": []
+}

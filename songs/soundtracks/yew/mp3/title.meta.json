@@ -1,0 +1,64 @@
+{
+  "title": "Yew: Mud and Rain",
+  "source": "title.json",
+  "sections": null,
+  "made": "Cadence tools/render.mjs",
+  "bpm": 56,
+  "meter": "4/4",
+  "sampleRate": 48000,
+  "frames": 3291429,
+  "seconds": 68.571,
+  "loop": {
+    "seamless": true,
+    "startFrame": 0,
+    "endFrame": 3291429,
+    "startSeconds": 0,
+    "endSeconds": 68.571438
+  },
+  "songSeconds": 68.571,
+  "beats": 64,
+  "sounds": {
+    "piano": "folkharp",
+    "bass": "dbarco",
+    "lead": "englishhorn",
+    "drums": [
+      "tx_rain",
+      "or_bd2",
+      "wd_frame",
+      "or_snare"
+    ]
+  },
+  "sectionSounds": {
+    "B": {
+      "lead": "tinwhistle"
+    },
+    "C": {
+      "piano": "folkharp",
+      "lead": "englishhorn"
+    },
+    "D": {
+      "lead": "tinwhistle"
+    }
+  },
+  "sectionLevels": {
+    "A": {
+      "lead": 0.85,
+      "drums": 0.6
+    },
+    "D": {
+      "lead": 0.8,
+      "drums": 0.5
+    }
+  },
+  "vintage": null,
+  "loudness": {
+    "targetLUFS": -16,
+    "measuredLUFS": -19.2,
+    "gainDb": 3.2,
+    "heldBackByPeak": false
+  },
+  "files": [
+    "title.mp3"
+  ],
+  "stems": []
+}

@@ -1,0 +1,68 @@
+{
+  "title": "Orbit: Under the Ice",
+  "source": "entity.json",
+  "sections": null,
+  "made": "Cadence tools/render.mjs",
+  "bpm": 99,
+  "meter": "11/8",
+  "sampleRate": 48000,
+  "frames": 3840000,
+  "seconds": 80,
+  "loop": {
+    "seamless": true,
+    "startFrame": 0,
+    "endFrame": 3840000,
+    "startSeconds": 0,
+    "endSeconds": 80
+  },
+  "songSeconds": 80,
+  "beats": 132,
+  "sounds": {
+    "piano": "darkdrone",
+    "bass": "sub",
+    "lead": "dbarco",
+    "drums": [
+      "or_bd",
+      "or_timplo",
+      "or_bd2",
+      "el_rim",
+      "or_gong"
+    ]
+  },
+  "sectionSounds": {
+    "B": {
+      "lead": "bassoon"
+    },
+    "C": {
+      "piano": "mystery",
+      "lead": "contrabass"
+    },
+    "D": {
+      "lead": "dbarco"
+    }
+  },
+  "sectionLevels": {
+    "A": {
+      "lead": 0.75,
+      "drums": 0.7
+    },
+    "C": {
+      "bass": 1.05
+    },
+    "D": {
+      "lead": 0.8,
+      "drums": 0.65
+    }
+  },
+  "vintage": null,
+  "loudness": {
+    "targetLUFS": -16,
+    "measuredLUFS": -14.8,
+    "gainDb": -1.2,
+    "heldBackByPeak": false
+  },
+  "files": [
+    "entity.mp3"
+  ],
+  "stems": []
+}

@@ -1,0 +1,66 @@
+{
+  "title": "Kaizen: Synergy Offsite",
+  "source": "battle.json",
+  "sections": null,
+  "made": "Cadence tools/render.mjs",
+  "bpm": 154,
+  "meter": "7/8",
+  "sampleRate": 48000,
+  "frames": 4189091,
+  "seconds": 87.273,
+  "loop": {
+    "seamless": true,
+    "startFrame": 0,
+    "endFrame": 4189091,
+    "startSeconds": 0,
+    "endSeconds": 87.272729
+  },
+  "songSeconds": 87.273,
+  "beats": 224,
+  "sounds": {
+    "piano": "rhodes",
+    "bass": "ebass",
+    "lead": "harmon",
+    "drums": [
+      "st_kick",
+      "st_snare",
+      "st_chh",
+      "st_ohh",
+      "st_crash",
+      "st_tomhi"
+    ]
+  },
+  "sectionSounds": {
+    "B": {
+      "lead": "saxsoft"
+    },
+    "C": {
+      "piano": "rhodesbark",
+      "lead": "harmon"
+    }
+  },
+  "sectionLevels": {
+    "A": {
+      "drums": 0.75
+    },
+    "C": {
+      "bass": 1.05,
+      "drums": 1.15
+    },
+    "D": {
+      "lead": 1.05,
+      "drums": 1.2
+    }
+  },
+  "vintage": null,
+  "loudness": {
+    "targetLUFS": -16,
+    "measuredLUFS": -13.8,
+    "gainDb": -2.2,
+    "heldBackByPeak": false
+  },
+  "files": [
+    "battle.mp3"
+  ],
+  "stems": []
+}

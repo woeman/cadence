@@ -1,0 +1,77 @@
+{
+  "title": "Orbit: Guard Pattern",
+  "source": "battle.json",
+  "sections": null,
+  "made": "Cadence tools/render.mjs",
+  "bpm": 168,
+  "meter": "7/8",
+  "sampleRate": 48000,
+  "frames": 3840000,
+  "seconds": 80,
+  "loop": {
+    "seamless": true,
+    "startFrame": 0,
+    "endFrame": 3840000,
+    "startSeconds": 0,
+    "endSeconds": 80
+  },
+  "songSeconds": 80,
+  "beats": 224,
+  "sounds": {
+    "piano": "darkdrone",
+    "bass": "sub",
+    "lead": "gmcello",
+    "drums": [
+      "el_kick",
+      "el_rim",
+      "el_chh",
+      "or_cast",
+      "el_snare",
+      "el_ohh",
+      "el_crash",
+      "el_tomlo",
+      "or_bd"
+    ]
+  },
+  "sectionSounds": {
+    "B": {
+      "lead": "spacevoice"
+    },
+    "C": {
+      "piano": "trem",
+      "lead": "gmcello"
+    },
+    "D": {
+      "piano": "mystery"
+    }
+  },
+  "sectionLevels": {
+    "A": {
+      "lead": 0.85,
+      "drums": 0.7
+    },
+    "B": {
+      "lead": 0.65,
+      "drums": 0.6
+    },
+    "C": {
+      "bass": 1.05,
+      "drums": 1.15
+    },
+    "D": {
+      "lead": 1.05,
+      "drums": 1.2
+    }
+  },
+  "vintage": null,
+  "loudness": {
+    "targetLUFS": -16,
+    "measuredLUFS": -9.9,
+    "gainDb": -6.1,
+    "heldBackByPeak": false
+  },
+  "files": [
+    "battle.mp3"
+  ],
+  "stems": []
+}

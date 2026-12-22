@@ -1,0 +1,73 @@
+{
+  "title": "Yew: The French Come On",
+  "source": "wave.json",
+  "sections": null,
+  "made": "Cadence tools/render.mjs",
+  "bpm": 84,
+  "meter": "4/4",
+  "sampleRate": 48000,
+  "frames": 4388571,
+  "seconds": 91.429,
+  "loop": {
+    "seamless": true,
+    "startFrame": 0,
+    "endFrame": 4388571,
+    "startSeconds": 0,
+    "endSeconds": 91.428562
+  },
+  "songSeconds": 91.429,
+  "beats": 128,
+  "sounds": {
+    "piano": "folkharp",
+    "bass": "dbarco",
+    "lead": "tinwhistle",
+    "drums": [
+      "or_bd2",
+      "wd_frame",
+      "tx_rain",
+      "or_snare",
+      "or_bd",
+      "or_cym"
+    ]
+  },
+  "sectionSounds": {
+    "A": {
+      "lead": "tinwhistle"
+    },
+    "B": {
+      "piano": "folkharp",
+      "lead": "englishhorn"
+    },
+    "C": {
+      "piano": "trem",
+      "lead": "fiddle"
+    },
+    "D": {
+      "lead": "fiddle"
+    }
+  },
+  "sectionLevels": {
+    "A": {
+      "drums": 0.65
+    },
+    "C": {
+      "bass": 1.05,
+      "drums": 1.15
+    },
+    "D": {
+      "lead": 1.05,
+      "drums": 1.2
+    }
+  },
+  "vintage": null,
+  "loudness": {
+    "targetLUFS": -16,
+    "measuredLUFS": -14.5,
+    "gainDb": -1.5,
+    "heldBackByPeak": false
+  },
+  "files": [
+    "wave.mp3"
+  ],
+  "stems": []
+}

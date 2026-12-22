@@ -1,0 +1,48 @@
+{
+  "title": "Jam: Funk pocket in E minor",
+  "source": "03-funk.json",
+  "sections": null,
+  "made": "Cadence tools/render.mjs",
+  "bpm": 104,
+  "meter": "4/4",
+  "sampleRate": 48000,
+  "frames": 2658462,
+  "seconds": 55.385,
+  "loop": {
+    "seamless": true,
+    "startFrame": 0,
+    "endFrame": 2658462,
+    "startSeconds": 0,
+    "endSeconds": 55.384625
+  },
+  "songSeconds": 55.385,
+  "beats": 96,
+  "sounds": {
+    "piano": "funkclav",
+    "bass": "slap1",
+    "lead": "tenorsh",
+    "drums": [
+      "st_kick",
+      "st_snare",
+      "st_chh",
+      "st_ohh"
+    ]
+  },
+  "sectionLevels": {
+    "D": {
+      "piano": 0.7,
+      "drums": 0.55
+    }
+  },
+  "vintage": null,
+  "loudness": {
+    "targetLUFS": -16,
+    "measuredLUFS": -14.4,
+    "gainDb": -1.6,
+    "heldBackByPeak": false
+  },
+  "files": [
+    "03-funk.mp3"
+  ],
+  "stems": []
+}

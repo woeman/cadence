@@ -1,0 +1,47 @@
+{
+  "title": "Jam: Krautrock in 11/8",
+  "source": "11-kraut-eleven.json",
+  "sections": null,
+  "made": "Cadence tools/render.mjs",
+  "bpm": 176,
+  "meter": "11/8",
+  "sampleRate": 48000,
+  "frames": 4320000,
+  "seconds": 90,
+  "loop": {
+    "seamless": true,
+    "startFrame": 0,
+    "endFrame": 4320000,
+    "startSeconds": 0,
+    "endSeconds": 90
+  },
+  "songSeconds": 90,
+  "beats": 264,
+  "sounds": {
+    "piano": "polysynth",
+    "bass": "moogbass",
+    "lead": "sawlead2",
+    "drums": [
+      "el_kick",
+      "el_snare",
+      "el_chh"
+    ]
+  },
+  "sectionLevels": {
+    "D": {
+      "piano": 0.7,
+      "drums": 0.55
+    }
+  },
+  "vintage": null,
+  "loudness": {
+    "targetLUFS": -16,
+    "measuredLUFS": -17,
+    "gainDb": -0.75,
+    "heldBackByPeak": true
+  },
+  "files": [
+    "11-kraut-eleven.mp3"
+  ],
+  "stems": []
+}

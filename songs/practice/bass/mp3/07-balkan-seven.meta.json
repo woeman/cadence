@@ -1,0 +1,48 @@
+{
+  "title": "Jam: Balkan seven",
+  "source": "07-balkan-seven.json",
+  "sections": null,
+  "made": "Cadence tools/render.mjs",
+  "bpm": 168,
+  "meter": "7/8",
+  "sampleRate": 48000,
+  "frames": 2880000,
+  "seconds": 60,
+  "loop": {
+    "seamless": true,
+    "startFrame": 0,
+    "endFrame": 2880000,
+    "startSeconds": 0,
+    "endSeconds": 60
+  },
+  "songSeconds": 60,
+  "beats": 168,
+  "sounds": {
+    "piano": "accordion",
+    "bass": "ebass",
+    "lead": "clarinet",
+    "drums": [
+      "rm_kick",
+      "rm_snare",
+      "rm_chh",
+      "tamb"
+    ]
+  },
+  "sectionLevels": {
+    "D": {
+      "piano": 0.7,
+      "drums": 0.55
+    }
+  },
+  "vintage": null,
+  "loudness": {
+    "targetLUFS": -16,
+    "measuredLUFS": -15.7,
+    "gainDb": -1.29,
+    "heldBackByPeak": true
+  },
+  "files": [
+    "07-balkan-seven.mp3"
+  ],
+  "stems": []
+}

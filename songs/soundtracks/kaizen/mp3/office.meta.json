@@ -1,0 +1,66 @@
+{
+  "title": "Kaizen: The Floor at Night",
+  "source": "office.json",
+  "sections": null,
+  "made": "Cadence tools/render.mjs",
+  "bpm": 84,
+  "meter": "4/4",
+  "sampleRate": 48000,
+  "frames": 3840000,
+  "seconds": 80,
+  "loop": {
+    "seamless": true,
+    "startFrame": 0,
+    "endFrame": 3840000,
+    "startSeconds": 0,
+    "endSeconds": 80
+  },
+  "songSeconds": 80,
+  "beats": 112,
+  "sounds": {
+    "piano": "rhodesdark",
+    "bass": "ebassdark",
+    "lead": "vibsoft",
+    "drums": [
+      "lf_kick",
+      "lf_xstick",
+      "lf_chh",
+      "lf_snare"
+    ]
+  },
+  "sectionSounds": {
+    "A": {
+      "lead": "vibsoft"
+    },
+    "B": {
+      "piano": "rhodessoft",
+      "lead": "saxsoft"
+    },
+    "C": {
+      "piano": "rhodesdark"
+    },
+    "D": {
+      "lead": "harmon"
+    }
+  },
+  "sectionLevels": {
+    "A": {
+      "drums": 0.7
+    },
+    "C": {
+      "lead": 0.7,
+      "drums": 0.55
+    }
+  },
+  "vintage": null,
+  "loudness": {
+    "targetLUFS": -16,
+    "measuredLUFS": -21.1,
+    "gainDb": -0.72,
+    "heldBackByPeak": true
+  },
+  "files": [
+    "office.mp3"
+  ],
+  "stems": []
+}

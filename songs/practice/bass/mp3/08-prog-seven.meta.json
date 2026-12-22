@@ -1,0 +1,48 @@
+{
+  "title": "Jam: Prog seven",
+  "source": "08-prog-seven.json",
+  "sections": null,
+  "made": "Cadence tools/render.mjs",
+  "bpm": 154,
+  "meter": "7/8",
+  "sampleRate": 48000,
+  "frames": 3141818,
+  "seconds": 65.455,
+  "loop": {
+    "seamless": true,
+    "startFrame": 0,
+    "endFrame": 3141818,
+    "startSeconds": 0,
+    "endSeconds": 65.454542
+  },
+  "songSeconds": 65.455,
+  "beats": 168,
+  "sounds": {
+    "piano": "rhodes",
+    "bass": "fingerbass",
+    "lead": "sax",
+    "drums": [
+      "st_kick",
+      "st_snare",
+      "st_tomlo",
+      "st_ride"
+    ]
+  },
+  "sectionLevels": {
+    "D": {
+      "piano": 0.7,
+      "drums": 0.55
+    }
+  },
+  "vintage": null,
+  "loudness": {
+    "targetLUFS": -16,
+    "measuredLUFS": -15.3,
+    "gainDb": -0.95,
+    "heldBackByPeak": true
+  },
+  "files": [
+    "08-prog-seven.mp3"
+  ],
+  "stems": []
+}

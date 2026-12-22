@@ -1,0 +1,49 @@
+{
+  "title": "Jam: Afrobeat in 9/8",
+  "source": "10-afrobeat-nine.json",
+  "sections": null,
+  "made": "Cadence tools/render.mjs",
+  "bpm": 162,
+  "meter": "9/8",
+  "sampleRate": 48000,
+  "frames": 3840000,
+  "seconds": 80,
+  "loop": {
+    "seamless": true,
+    "startFrame": 0,
+    "endFrame": 3840000,
+    "startSeconds": 0,
+    "endSeconds": 80
+  },
+  "songSeconds": 80,
+  "beats": 216,
+  "sounds": {
+    "piano": "jazzorg",
+    "bass": "ebass",
+    "lead": "tenor",
+    "drums": [
+      "st_kick",
+      "st_snare",
+      "shaker",
+      "conga",
+      "cowbell"
+    ]
+  },
+  "sectionLevels": {
+    "D": {
+      "piano": 0.7,
+      "drums": 0.55
+    }
+  },
+  "vintage": null,
+  "loudness": {
+    "targetLUFS": -16,
+    "measuredLUFS": -17.1,
+    "gainDb": -1.27,
+    "heldBackByPeak": true
+  },
+  "files": [
+    "10-afrobeat-nine.mp3"
+  ],
+  "stems": []
+}

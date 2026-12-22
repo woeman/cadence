@@ -1,0 +1,48 @@
+{
+  "title": "Jam: Post-rock in 13/8",
+  "source": "12-postrock-thirteen.json",
+  "sections": null,
+  "made": "Cadence tools/render.mjs",
+  "bpm": 138,
+  "meter": "13/8",
+  "sampleRate": 22050,
+  "frames": 2991130,
+  "seconds": 135.652,
+  "loop": {
+    "seamless": true,
+    "startFrame": 0,
+    "endFrame": 2991130,
+    "startSeconds": 0,
+    "endSeconds": 135.652154
+  },
+  "songSeconds": 135.652,
+  "beats": 312,
+  "sounds": {
+    "piano": "cleangtr",
+    "bass": "fretless",
+    "lead": "gmviolin",
+    "drums": [
+      "sw_kick",
+      "sw_snare",
+      "sw_chh",
+      "sw_crash"
+    ]
+  },
+  "sectionLevels": {
+    "D": {
+      "piano": 0.7,
+      "drums": 0.55
+    }
+  },
+  "vintage": null,
+  "loudness": {
+    "targetLUFS": -16,
+    "measuredLUFS": -18.9,
+    "gainDb": -0.64,
+    "heldBackByPeak": true
+  },
+  "files": [
+    "12-postrock-thirteen.mp3"
+  ],
+  "stems": []
+}

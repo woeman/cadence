@@ -1,0 +1,64 @@
+{
+  "title": "Kaizen: After Hours",
+  "source": "title.json",
+  "sections": null,
+  "made": "Cadence tools/render.mjs",
+  "bpm": 92,
+  "meter": "4/4",
+  "sampleRate": 48000,
+  "frames": 4006957,
+  "seconds": 83.478,
+  "loop": {
+    "seamless": true,
+    "startFrame": 0,
+    "endFrame": 4006957,
+    "startSeconds": 0,
+    "endSeconds": 83.478271
+  },
+  "songSeconds": 83.478,
+  "beats": 128,
+  "sounds": {
+    "piano": "rhodes",
+    "bass": "ebass",
+    "lead": "harmon",
+    "drums": [
+      "st_kick",
+      "st_snare",
+      "st_chh",
+      "st_ohh"
+    ]
+  },
+  "sectionSounds": {
+    "B": {
+      "lead": "harmon"
+    },
+    "C": {
+      "piano": "rhodesbark"
+    },
+    "D": {
+      "piano": "rhodesdark",
+      "lead": "vibsoft"
+    }
+  },
+  "sectionLevels": {
+    "A": {
+      "lead": 0.85,
+      "drums": 0.8
+    },
+    "D": {
+      "lead": 0.75,
+      "drums": 0.7
+    }
+  },
+  "vintage": null,
+  "loudness": {
+    "targetLUFS": -16,
+    "measuredLUFS": -16.2,
+    "gainDb": -1.18,
+    "heldBackByPeak": true
+  },
+  "files": [
+    "title.mp3"
+  ],
+  "stems": []
+}

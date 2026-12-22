@@ -1,0 +1,69 @@
+{
+  "title": "Orbit: Five Counts",
+  "source": "build.json",
+  "sections": null,
+  "made": "Cadence tools/render.mjs",
+  "bpm": 66,
+  "meter": "5/4",
+  "sampleRate": 48000,
+  "frames": 4363636,
+  "seconds": 90.909,
+  "loop": {
+    "seamless": true,
+    "startFrame": 0,
+    "endFrame": 4363636,
+    "startSeconds": 0,
+    "endSeconds": 90.909083
+  },
+  "songSeconds": 90.909,
+  "beats": 100,
+  "sounds": {
+    "piano": "spacebed",
+    "bass": "sub",
+    "lead": "gmcello",
+    "drums": [
+      "or_timplo",
+      "or_timpmid",
+      "or_cast",
+      "el_kick",
+      "el_rim",
+      "or_bd",
+      "or_susp",
+      "or_cym",
+      "or_gong"
+    ]
+  },
+  "sectionSounds": {
+    "B": {
+      "lead": "englishhorn"
+    },
+    "C": {
+      "piano": "mystery",
+      "lead": "englishhorn"
+    },
+    "D": {
+      "piano": "nightvision",
+      "lead": "spacevoice"
+    }
+  },
+  "sectionLevels": {
+    "A": {
+      "drums": 0.7
+    },
+    "D": {
+      "bass": 1.05,
+      "drums": 1.05
+    }
+  },
+  "vintage": null,
+  "loudness": {
+    "targetLUFS": -16,
+    "measuredLUFS": -14.6,
+    "gainDb": -1.4,
+    "heldBackByPeak": false
+  },
+  "files": [
+    "build.mp3"
+  ],
+  "stems": []
+}

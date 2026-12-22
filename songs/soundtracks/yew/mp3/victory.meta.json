@@ -1,0 +1,49 @@
+{
+  "title": "Yew: The Field Holds",
+  "source": "victory.json",
+  "sections": null,
+  "made": "Cadence tools/render.mjs",
+  "bpm": 60,
+  "meter": "4/4",
+  "sampleRate": 48000,
+  "frames": 1047223,
+  "seconds": 21.817,
+  "loop": null,
+  "songSeconds": 24,
+  "beats": 24,
+  "sounds": {
+    "piano": "folkharp",
+    "bass": "dbarco",
+    "lead": "englishhorn",
+    "drums": [
+      "or_bd2",
+      "tx_rain",
+      "wd_frame"
+    ]
+  },
+  "sectionSounds": {
+    "B": {
+      "lead": "tinwhistle"
+    },
+    "C": {
+      "lead": "englishhorn"
+    }
+  },
+  "sectionLevels": {
+    "C": {
+      "lead": 0.8,
+      "drums": 0.45
+    }
+  },
+  "vintage": null,
+  "loudness": {
+    "targetLUFS": -16,
+    "measuredLUFS": -19.4,
+    "gainDb": 3.4,
+    "heldBackByPeak": false
+  },
+  "files": [
+    "victory.mp3"
+  ],
+  "stems": []
+}

@@ -1,0 +1,49 @@
+{
+  "title": "Jam: Dub in 5/4",
+  "source": "05-dub-five.json",
+  "sections": null,
+  "made": "Cadence tools/render.mjs",
+  "bpm": 78,
+  "meter": "5/4",
+  "sampleRate": 48000,
+  "frames": 4430769,
+  "seconds": 92.308,
+  "loop": {
+    "seamless": true,
+    "startFrame": 0,
+    "endFrame": 4430769,
+    "startSeconds": 0,
+    "endSeconds": 92.307688
+  },
+  "songSeconds": 92.308,
+  "beats": 120,
+  "sounds": {
+    "piano": "rhodesdark",
+    "bass": "ebassdark",
+    "lead": "spacevoice",
+    "drums": [
+      "rm_kick",
+      "rm_snare",
+      "rm_chh",
+      "rm_ohh",
+      "rm_rim"
+    ]
+  },
+  "sectionLevels": {
+    "D": {
+      "piano": 0.7,
+      "drums": 0.55
+    }
+  },
+  "vintage": null,
+  "loudness": {
+    "targetLUFS": -16,
+    "measuredLUFS": -18.7,
+    "gainDb": -1.47,
+    "heldBackByPeak": true
+  },
+  "files": [
+    "05-dub-five.mp3"
+  ],
+  "stems": []
+}

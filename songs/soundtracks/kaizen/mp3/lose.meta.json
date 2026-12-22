@@ -1,0 +1,52 @@
+{
+  "title": "Kaizen: Parked",
+  "source": "lose.json",
+  "sections": null,
+  "made": "Cadence tools/render.mjs",
+  "bpm": 72,
+  "meter": "4/4",
+  "sampleRate": 48000,
+  "frames": 916175,
+  "seconds": 19.087,
+  "loop": null,
+  "songSeconds": 20,
+  "beats": 24,
+  "sounds": {
+    "piano": "rhodesdark",
+    "bass": "ebassdark",
+    "lead": "harmon",
+    "drums": [
+      "st_kick",
+      "st_xstick",
+      "st_ride"
+    ]
+  },
+  "sectionSounds": {
+    "B": {
+      "lead": "saxsoft"
+    }
+  },
+  "sectionLevels": {
+    "B": {
+      "lead": 0.65,
+      "drums": 0.45
+    },
+    "C": {
+      "piano": 0.55,
+      "bass": 0.5,
+      "lead": 0.5,
+      "drums": 0.3
+    }
+  },
+  "vintage": null,
+  "loudness": {
+    "targetLUFS": -16,
+    "measuredLUFS": -25.7,
+    "gainDb": 5.72,
+    "heldBackByPeak": true
+  },
+  "files": [
+    "lose.mp3"
+  ],
+  "stems": []
+}

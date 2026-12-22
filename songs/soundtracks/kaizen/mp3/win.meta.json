@@ -1,0 +1,43 @@
+{
+  "title": "Kaizen: Deliverable Accepted",
+  "source": "win.json",
+  "sections": null,
+  "made": "Cadence tools/render.mjs",
+  "bpm": 96,
+  "meter": "4/4",
+  "sampleRate": 48000,
+  "frames": 720217,
+  "seconds": 15.005,
+  "loop": null,
+  "songSeconds": 15,
+  "beats": 24,
+  "sounds": {
+    "piano": "rhodes",
+    "bass": "ebass",
+    "lead": "harmon",
+    "drums": [
+      "st_chh",
+      "st_kick",
+      "st_snare",
+      "st_crash",
+      "st_ride"
+    ]
+  },
+  "sectionLevels": {
+    "C": {
+      "lead": 0.75,
+      "drums": 0.5
+    }
+  },
+  "vintage": null,
+  "loudness": {
+    "targetLUFS": -16,
+    "measuredLUFS": -17.1,
+    "gainDb": -1.14,
+    "heldBackByPeak": true
+  },
+  "files": [
+    "win.mp3"
+  ],
+  "stems": []
+}

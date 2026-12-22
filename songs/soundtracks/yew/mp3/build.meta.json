@@ -1,0 +1,63 @@
+{
+  "title": "Yew: Plant the Stakes",
+  "source": "build.json",
+  "sections": null,
+  "made": "Cadence tools/render.mjs",
+  "bpm": 96,
+  "meter": "6/8",
+  "sampleRate": 48000,
+  "frames": 4320000,
+  "seconds": 90,
+  "loop": {
+    "seamless": true,
+    "startFrame": 0,
+    "endFrame": 4320000,
+    "startSeconds": 0,
+    "endSeconds": 90
+  },
+  "songSeconds": 90,
+  "beats": 144,
+  "sounds": {
+    "piano": "folkharp",
+    "bass": "dbarco",
+    "lead": "englishhorn",
+    "drums": [
+      "or_bd",
+      "or_snare",
+      "tx_rain",
+      "wd_frame"
+    ]
+  },
+  "sectionSounds": {
+    "B": {
+      "piano": "dulcimer",
+      "lead": "pizz"
+    },
+    "C": {
+      "lead": "fiddle"
+    },
+    "D": {
+      "lead": "tinwhistle"
+    }
+  },
+  "sectionLevels": {
+    "A": {
+      "drums": 0.7
+    },
+    "D": {
+      "lead": 0.9,
+      "drums": 0.55
+    }
+  },
+  "vintage": null,
+  "loudness": {
+    "targetLUFS": -16,
+    "measuredLUFS": -17.2,
+    "gainDb": 0.61,
+    "heldBackByPeak": true
+  },
+  "files": [
+    "build.mp3"
+  ],
+  "stems": []
+}

@@ -1,0 +1,51 @@
+{
+  "title": "Yew: Left in the Mud",
+  "source": "defeat.json",
+  "sections": null,
+  "made": "Cadence tools/render.mjs",
+  "bpm": 52,
+  "meter": "4/4",
+  "sampleRate": 48000,
+  "frames": 1296047,
+  "seconds": 27.001,
+  "loop": null,
+  "songSeconds": 27.692,
+  "beats": 24,
+  "sounds": {
+    "piano": "folkharp",
+    "bass": "dbarco",
+    "lead": "tinwhistle",
+    "drums": [
+      "tx_rain",
+      "or_bd2"
+    ]
+  },
+  "sectionSounds": {
+    "B": {
+      "lead": "englishhorn"
+    }
+  },
+  "sectionLevels": {
+    "B": {
+      "lead": 0.7,
+      "drums": 0.45
+    },
+    "C": {
+      "piano": 0.55,
+      "bass": 0.5,
+      "lead": 0.55,
+      "drums": 0.35
+    }
+  },
+  "vintage": null,
+  "loudness": {
+    "targetLUFS": -16,
+    "measuredLUFS": -24,
+    "gainDb": 8,
+    "heldBackByPeak": false
+  },
+  "files": [
+    "defeat.mp3"
+  ],
+  "stems": []
+}

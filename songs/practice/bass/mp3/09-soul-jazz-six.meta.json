@@ -1,0 +1,48 @@
+{
+  "title": "Jam: Soul jazz in 6/8",
+  "source": "09-soul-jazz-six.json",
+  "sections": null,
+  "made": "Cadence tools/render.mjs",
+  "bpm": 108,
+  "meter": "6/8",
+  "sampleRate": 48000,
+  "frames": 3840000,
+  "seconds": 80,
+  "loop": {
+    "seamless": true,
+    "startFrame": 0,
+    "endFrame": 3840000,
+    "startSeconds": 0,
+    "endSeconds": 80
+  },
+  "songSeconds": 80,
+  "beats": 144,
+  "sounds": {
+    "piano": "rhodes",
+    "bass": "dbpizz",
+    "lead": "saxsoft",
+    "drums": [
+      "br_kick",
+      "br_snare",
+      "br_ride",
+      "br_swirl"
+    ]
+  },
+  "sectionLevels": {
+    "D": {
+      "piano": 0.7,
+      "drums": 0.55
+    }
+  },
+  "vintage": null,
+  "loudness": {
+    "targetLUFS": -16,
+    "measuredLUFS": -18.9,
+    "gainDb": -0.84,
+    "heldBackByPeak": true
+  },
+  "files": [
+    "09-soul-jazz-six.mp3"
+  ],
+  "stems": []
+}
