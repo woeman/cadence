@@ -706,7 +706,7 @@ try {
   tb = await saved();
   check(!(await page.isVisible('#modal')) && (await page.textContent('#meterTxt')) === '5/4' && tb.group.join() === '3,2' && (await page.textContent('#undoT span')).includes('swapped out'), 'a Brubeck tribute in 5/4 replaces the beat without asking and offers Undo');
 
-  // Remix maker: 18 public-domain tunes in 3 styles each, filters, practice part, Spin again
+  // Remix maker: 30 public-domain tunes in 3 styles each, filters, practice part, Spin again
   await page.click('#homeBtn');
   await page.waitForSelector('#home', { state: 'visible' });
   check((await page.$$eval('#makers [data-go]', b => b.map(x => x.dataset.go).join())) === 'groove,tribute,remix,aisong', 'Make one for me has one Remix maker button beside the other makers, then Song from an AI');
@@ -715,11 +715,11 @@ try {
     for (const t of R.TUNES) { if (t.styles.length < 3) bad.push(t.id + ' has under 3 styles');
       R.parseMel(t.mel, 0).forEach((b, i) => { const s = b.reduce((a, e) => a + e.d, 0); if (Math.abs(s - R.barLen(t)) > 1e-3) bad.push(t.id + ' bar ' + (i + 1) + ' is ' + s + ' beats'); }); }
     return { tunes: R.TUNES.length, cards: document.querySelectorAll('#remix .rmx-tune:not(.rmx-work .rmx-tune)').length, chips: document.querySelectorAll('#remix [data-t]').length, odd: [...document.querySelectorAll('#remix .rmx-odd')].every(r => r.querySelectorAll('[data-s]').length == 3), bad }; });
-  check(rl.tunes === 18 && rl.cards === 18 && rl.chips >= 108 && rl.odd && !rl.bad.length, `the remix maker lists 18 tunes with three styles each plus 5/4, 7/8 and 9/8, and every bar adds up` + (rl.bad.length ? ': ' + rl.bad.join('; ') : ''));
+  check(rl.tunes === 30 && rl.cards === 30 && rl.chips >= 180 && rl.odd && !rl.bad.length, `the remix maker lists 30 tunes with three styles each plus 5/4, 7/8 and 9/8, and every bar adds up` + (rl.bad.length ? ': ' + rl.bad.join('; ') : ''));
   await page.click('#remix [data-mood="dark"]');
   await page.click('#remix [data-genre="dnb"]');
   const rf = await page.$$eval('#remix .rmx-tune:not(.rmx-work .rmx-tune) h3', h => h.map(x => x.textContent));
-  check(rf.length > 0 && rf.length < 18 && rf.includes('In the Hall of the Mountain King') && !rf.includes('Ode to Joy'), 'mood and style filters cut the list down');
+  check(rf.length > 0 && rf.length < 30 && rf.includes('In the Hall of the Mountain King') && !rf.includes('Ode to Joy'), 'mood and style filters cut the list down');
   await page.click('#remix [data-mood="all"]');
   await page.click('#remix [data-genre="all"]');
   check(await page.isVisible('#remix [data-w="mk78"]'), 'the remix maker shows the hand-arranged worked versions');
@@ -807,7 +807,7 @@ try {
       if (S.bpm * 4 / S.den / g.fit.mt < Math.min(t.bpm * 1.1, S.bpm * 4 / S.den) - 1) out.push(t.id + '/' + sid + ' tune slower than it needs to be');
       const want = g.melody.length, got = S.sec.reduce((a, x) => a + x.notes[g.s.mel.on == 'bass' ? 'bass' : 'lead'].length, 0); if (got < want) out.push(t.id + '/' + sid + ' lost tune notes'); }
     return [...new Set(out)]; });
-  check(rt.length === 0, 'all 108 remixes, odd time ones included, build on the grid at a brisk pace on real recorded sounds (no sax, synth leads or browser organs), mix the bass under the band with chords and tune panned apart, keep every tune note, and keep the bass in the scale' + (rt.length ? ': ' + rt.join('; ') : ''));
+  check(rt.length === 0, 'all 180 remixes, odd time ones included, build on the grid at a brisk pace on real recorded sounds (no sax, synth leads or browser organs), mix the bass under the band with chords and tune panned apart, keep every tune note, and keep the bass in the scale' + (rt.length ? ': ' + rt.join('; ') : ''));
 
   // Title page modes: new beat in 7/8, meter practice, the guide, and Reset everything
   await page.click('#homeBtn');
