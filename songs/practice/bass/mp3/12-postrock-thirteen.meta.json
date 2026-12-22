@@ -37,7 +37,7 @@
   "vintage": null,
   "loudness": {
     "targetLUFS": -16,
-    "measuredLUFS": -18.9,
+    "measuredLUFS": -19.3,
     "gainDb": -0.64,
     "heldBackByPeak": true
   },

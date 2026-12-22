@@ -57,8 +57,8 @@
   "vintage": null,
   "loudness": {
     "targetLUFS": -16,
-    "measuredLUFS": -14.8,
-    "gainDb": -1.2,
+    "measuredLUFS": -15,
+    "gainDb": -1,
     "heldBackByPeak": false
   },
   "files": [

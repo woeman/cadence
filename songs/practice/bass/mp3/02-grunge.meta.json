@@ -37,9 +37,9 @@
   "vintage": null,
   "loudness": {
     "targetLUFS": -16,
-    "measuredLUFS": -13.6,
-    "gainDb": -2.4,
-    "heldBackByPeak": false
+    "measuredLUFS": -14.9,
+    "gainDb": -1.17,
+    "heldBackByPeak": true
   },
   "files": [
     "02-grunge.mp3"
