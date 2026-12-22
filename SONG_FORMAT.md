@@ -471,7 +471,7 @@ Use the id in backticks as a track's "inst". Any instrument can go on any of the
 
 **Voices and choirs**
 
-- `choiraah` Choir, aah: Concert choir singing aah
+- `choiraah` Choir, aah: Real singers on aah, soft, medium and loud
 - `choiraahmono` Choir, aah, close: A smaller, closer choir
 - `voiceooh` Voices, ooh: Soft ooh voices, for backing
 - `spacevoice` Space voice: Floating choir pad from space
@@ -510,7 +510,7 @@ Use the id in backticks as a track's "inst". Any instrument can go on any of the
 - `fretless` Fretless bass: Fretless electric bass, smooth and singing
 - `slap1` Slap bass: Slapped and popped funk bass
 - `slap2` Slap bass, bright: Brighter slap bass
-- `fingerbass` Finger bass, clean: Clean fingerstyle electric bass
+- `fingerbass` Finger bass, clean: Fingerstyle electric bass, soft to hard, two takes a note
 - `acbass` Acoustic bass: Plucked acoustic bass
 - `ergo` Electric upright bass: Ergo stick bass with a piezo pickup, deep and modern
 
@@ -529,12 +529,12 @@ Use the id in backticks as a track's "inst". Any instrument can go on any of the
 - `ukulele` Ukulele: Little four-string ukulele
 - `mandolin` Mandolin: Bright paired-string mandolin
 - `banjo` Banjo: Five-string banjo, twangy
-- `cleangtr` Clean electric guitar: Clean solid-body electric
+- `cleangtr` Clean electric guitar: Clean solid-body electric, quiet and loud, two takes a note
 - `cleangtr2` Clean electric, bright: Brighter clean electric guitar
 - `chorusgtr2` Chorus electric guitar: Clean electric with chorus, 80s pop
 - `funkgtr` Funk guitar: Scratchy funk rhythm guitar
 - `odgtr` Overdrive guitar: Crunchy overdriven guitar
-- `distgtr` Distortion guitar: Heavy distorted guitar for rock
+- `distgtr` Distortion guitar: Distorted solid-body electric, quiet and loud, two takes a note
 - `feedback` Feedback guitar: Distorted guitar that blooms into feedback
 - `harmonics` Guitar harmonics: Bell-like harmonics on a guitar
 - `steelslide` Hawaiian guitar: Lap steel, sliding and sweet
@@ -564,7 +564,7 @@ Use the id in backticks as a track's "inst". Any instrument can go on any of the
 - `trpstab` Trumpet stabs: Short punchy trumpet hits
 - `trombone` Trombone: Tenor trombone
 - `horn` French horn: French horn, round and noble
-- `brasssec` Brass section: Trumpets and trombones together, big band
+- `brasssec` Brass section: Trumpets, horns and trombones together, soft to loud
 - `brasssec2` Brass section, bright: A second, brighter brass section
 - `brasssec3` Brass section, soft: Mellow brass section
 - `solohorn` French horn, solo: One horn, warm and round

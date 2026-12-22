@@ -6,7 +6,8 @@
 // (a list, or [first, last, step]) and how many cents sharp a recorded note is, so playback
 // can pull it back into tune. A third entry marks a deep-sampled set, recorded in stereo at several strengths and
 // often several takes per note: {v:[lowest velocity of each layer], rr:takes, f:folder it shares, l:[layers it uses]},
-// with files s/<folder>/<midi>_<layer>_<take>.mp3. Rebuild them with the scripts in tools/samples.
+// with files s/<folder>/<midi>_<layer>_<take>.mp3. lp:[start, end] in seconds loops a held note between those points.
+// Rebuild them with the scripts in tools/samples.
 // A stereo set's gain is 3 dB under a mono one's: a mono sound loses 3 dB in its track's panner and a stereo one does not.
 // Synth sounds are made in the browser from the recipe in y.
 // Where each recording comes from and its licence: CREDITS.md.
@@ -112,7 +113,7 @@ const SETS={
  fretless:[[24,64,4],{}],
  slap1:[[24,64,4],{}],
  slap2:[[24,64,4],{}],
- fingerbass:[[24,64,4],{}],
+ fingerbass:[[18,21,24,29,32,35,38,41,44,47,50,53,56,59,62,65,68,69],{35:13,38:15,41:12,44:6,47:6,53:5,69:-8},{v:[0,64,100],rr:2}],
  acbass:[[24,64,4],{}],
  nylon:[[40,88,4],{}],
  steelgtr:[[40,88,4],{}],
@@ -120,12 +121,12 @@ const SETS={
  ukulele:[[55,87,4],{}],
  mandolin:[[52,96,4],{}],
  banjo:[[48,88,4],{}],
- cleangtr:[[40,88,4],{}],
+ cleangtr:[[36,40,45,48,52,55,59,64,67,71,74,77,80,85],{36:-7,45:25,52:9,74:5},{v:[0,84],rr:2}],
  cleangtr2:[[40,88,4],{}],
  chorusgtr2:[[40,88,4],{}],
  funkgtr:[[40,88,4],{}],
  odgtr:[[40,88,4],{}],
- distgtr:[[40,88,4],{}],
+ distgtr:[[36,40,45,48,52,55,59,64,67,71,74,77,80,85],{36:9,40:3,45:11,52:5,74:3},{v:[0,84],rr:2}],
  feedback:[[40,88,4],{}],
  harmonics:[[40,88,4],{}],
  steelslide:[[40,88,4],{}],
@@ -133,7 +134,7 @@ const SETS={
  englishhorn:[[52,84,4],{}],
  piccolo:[[72,104,4],{}],
  woodchoir:[[48,96,4],{}],
- brasssec:[[40,88,4],{}],
+ brasssec:[[40,43,46,49,52,55,58,61,64,67,70,73,76,79,82],{40:-8,46:-3,49:-9,58:-5,67:6,73:4,79:7,82:8},{v:[0,64,100],lp:[0.55,3.35]}],
  brasssec2:[[40,88,4],{}],
  brasssec3:[[40,88,4],{}],
  solohorn:[[36,80,4],{}],
@@ -162,7 +163,7 @@ const SETS={
  shakuhachi:[[55,91,4],{}],
  tinwhistle:[[62,98,4],{}],
  dulcimer:[[48,96,4],{}],
- choiraah:[[40,88,6],{}],
+ choiraah:[[46,50,54,58,62,66,70,74,78],{},{v:[0,64,100],lp:[1,4]}],
  choiraahmono:[[40,88,6],{}],
  voiceooh:[[40,88,6],{}],
  spacevoice:[[40,94,6],{}],
@@ -386,7 +387,7 @@ const I={
  nightvision:{n:'Night vision',f:'pad',d:'Hazy, glowing pad',s:'nightvision',g:0.49,r:0.9,v:0.5},
  harpsipad:{n:'Harpsichord pad',f:'pad',d:'Plucked harpsichord fading into a pad',s:'harpsipad',g:0.54,r:0.8,v:0.45},
  // more voices and choirs
- choiraah:{n:'Choir, aah',f:'voice',d:'Concert choir singing aah',s:'choiraah',g:0.5,r:0.5,v:0.5},
+ choiraah:{n:'Choir, aah',f:'voice',d:'Real singers on aah, soft, medium and loud',s:'choiraah',g:0.35,r:0.5,v:0.5},
  choiraahmono:{n:'Choir, aah, close',f:'voice',d:'A smaller, closer choir',s:'choiraahmono',g:0.48,r:0.5,v:0.45},
  voiceooh:{n:'Voices, ooh',f:'voice',d:'Soft ooh voices, for backing',s:'voiceooh',g:0.6,r:0.5,v:0.5},
  spacevoice:{n:'Space voice',f:'voice',d:'Floating choir pad from space',s:'spacevoice',g:0.55,r:0.8,v:0.5},
@@ -404,7 +405,7 @@ const I={
  fretless:{n:'Fretless bass',f:'bass',d:'Fretless electric bass, smooth and singing',s:'fretless',g:0.42,r:0.1,v:0.06},
  slap1:{n:'Slap bass',f:'bass',d:'Slapped and popped funk bass',s:'slap1',g:0.91,r:0.07,v:0.04},
  slap2:{n:'Slap bass, bright',f:'bass',d:'Brighter slap bass',s:'slap2',g:1.33,r:0.07,v:0.04},
- fingerbass:{n:'Finger bass, clean',f:'bass',d:'Clean fingerstyle electric bass',s:'fingerbass',g:0.74,r:0.08,v:0.04},
+ fingerbass:{n:'Finger bass, clean',f:'bass',d:'Fingerstyle electric bass, soft to hard, two takes a note',s:'fingerbass',g:0.74,r:0.08,v:0.04},
  acbass:{n:'Acoustic bass',f:'bass',d:'Plucked acoustic bass',s:'acbass',g:0.75,r:0.08,v:0.06},
  ergo:{n:'Electric upright bass',f:'bass',d:'Ergo stick bass with a piezo pickup, deep and modern',s:'ergo',g:2.41,r:0.08,v:0.05},
  // more guitars
@@ -414,12 +415,12 @@ const I={
  ukulele:{n:'Ukulele',f:'guitar',d:'Little four-string ukulele',s:'ukulele',g:0.58,r:0.2,v:0.2},
  mandolin:{n:'Mandolin',f:'guitar',d:'Bright paired-string mandolin',s:'mandolin',g:0.79,r:0.2,v:0.25},
  banjo:{n:'Banjo',f:'guitar',d:'Five-string banjo, twangy',s:'banjo',g:1.04,r:0.2,v:0.2},
- cleangtr:{n:'Clean electric guitar',f:'guitar',d:'Clean solid-body electric',s:'cleangtr',g:0.9,r:0.25,v:0.2},
+ cleangtr:{n:'Clean electric guitar',f:'guitar',d:'Clean solid-body electric, quiet and loud, two takes a note',s:'cleangtr',g:0.64,r:0.25,v:0.2},
  cleangtr2:{n:'Clean electric, bright',f:'guitar',d:'Brighter clean electric guitar',s:'cleangtr2',g:0.77,r:0.25,v:0.2},
  chorusgtr2:{n:'Chorus electric guitar',f:'guitar',d:'Clean electric with chorus, 80s pop',s:'chorusgtr2',g:0.96,r:0.25,v:0.25},
  funkgtr:{n:'Funk guitar',f:'guitar',d:'Scratchy funk rhythm guitar',s:'funkgtr',g:0.83,r:0.08,v:0.12},
  odgtr:{n:'Overdrive guitar',f:'guitar',d:'Crunchy overdriven guitar',s:'odgtr',g:0.46,r:0.2,v:0.2},
- distgtr:{n:'Distortion guitar',f:'guitar',d:'Heavy distorted guitar for rock',s:'distgtr',g:0.51,r:0.2,v:0.2},
+ distgtr:{n:'Distortion guitar',f:'guitar',d:'Distorted solid-body electric, quiet and loud, two takes a note',s:'distgtr',g:0.36,r:0.2,v:0.2},
  feedback:{n:'Feedback guitar',f:'guitar',d:'Distorted guitar that blooms into feedback',s:'feedback',g:0.51,r:0.2,v:0.2},
  harmonics:{n:'Guitar harmonics',f:'guitar',d:'Bell-like harmonics on a guitar',s:'harmonics',g:0.34,r:0.3,v:0.3},
  steelslide:{n:'Hawaiian guitar',f:'guitar',d:'Lap steel, sliding and sweet',s:'steelslide',g:0.31,r:0.25,v:0.25},
@@ -430,7 +431,7 @@ const I={
  woodchoir:{n:'Woodwind choir',f:'winds',d:'Flutes, oboes and clarinets together',s:'woodchoir',g:0.52,r:0.3,v:0.4},
  barisax:{n:'Baritone sax',f:'winds',d:'A 1926 Conn baritone sax, deep and gruff',s:'barisax',g:1.68,r:0.12,v:0.25},
  // more brass
- brasssec:{n:'Brass section',f:'brass',d:'Trumpets and trombones together, big band',s:'brasssec',g:0.73,r:0.15,v:0.3},
+ brasssec:{n:'Brass section',f:'brass',d:'Trumpets, horns and trombones together, soft to loud',s:'brasssec',g:0.52,r:0.18,v:0.3},
  brasssec2:{n:'Brass section, bright',f:'brass',d:'A second, brighter brass section',s:'brasssec2',g:0.66,r:0.15,v:0.3},
  brasssec3:{n:'Brass section, soft',f:'brass',d:'Mellow brass section',s:'brasssec3',g:0.7,r:0.15,v:0.3},
  solohorn:{n:'French horn, solo',f:'brass',d:'One horn, warm and round',s:'solohorn',g:0.32,r:0.2,v:0.4},
