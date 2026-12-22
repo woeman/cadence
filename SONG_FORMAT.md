@@ -531,9 +531,9 @@ Use the id in backticks as a track's "inst". Any instrument can go on any of the
 - `banjo` Banjo: Five-string banjo, twangy
 - `cleangtr` Clean electric guitar: Clean solid-body electric, quiet and loud, two takes a note
 - `cleangtr2` Clean electric, bright: Bright archtop electric, three touches and two takes a note
-- `chorusgtr2` Chorus electric guitar: Clean electric with chorus, 80s pop
+- `chorusgtr2` Chorus electric guitar: Clean solid-body electric with a widened chorus
 - `funkgtr` Funk guitar: Scratchy funk rhythm guitar
-- `odgtr` Overdrive guitar: Crunchy overdriven guitar
+- `odgtr` Overdrive guitar: Clean solid-body electric pushed into a crunchy amp
 - `distgtr` Distortion guitar: Distorted solid-body electric, quiet and loud, two takes a note
 - `feedback` Feedback guitar: Distorted guitar that blooms into feedback
 - `harmonics` Guitar harmonics: Bell-like harmonics on a guitar
@@ -581,10 +581,10 @@ Use the id in backticks as a track's "inst". Any instrument can go on any of the
 - `viola` Viola: Solo viola
 - `cello` Cello: Solo cello
 - `harp` Harp: Concert harp, plucked
-- `gmviolin` Violin, expressive: Solo violin with vibrato
+- `gmviolin` Violin, expressive: Solo violin with vibrato, soft and loud
 - `gmcello` Cello, expressive: Solo cello, soft to loud, two takes a note
-- `contrabass` Contrabass, bowed: Orchestral double bass section
-- `faststr` Strings, fast: String section with a quick attack, for rhythm
+- `contrabass` Contrabass, bowed: Bowed double bass, soft and loud
+- `faststr` Strings, fast: String section spiccato, soft and loud, two takes
 - `slowstr2` Strings, lush: Big lush string section
 - `fullorch` Full orchestra: Strings, winds and brass at once
 - `timpani` Timpani: Tuned orchestral kettle drums
