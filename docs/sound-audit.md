@@ -43,23 +43,29 @@ These are the one-layer GeneralUser sounds in the parts people actually write: e
 
 Upgraded, same id, so saved songs still open:
 
-- `cleangtr`, `odgtr`, `chorusgtr2`: FreePats clean solid-body, quiet and loud, two takes. The library recorded two dynamics, not three. Overdrive and chorus play that guitar through the existing drive and detune.
+- `cleangtr`: FreePats clean solid-body, quiet and loud, two takes. The library recorded two dynamics, not three.
 - `distgtr`: FreePats distorted solid-body, quiet and loud, two takes.
-- `cleangtr2`: Karoryfer Shinyguitar electric side, three touches, two takes. This is an archtop, brighter than the solid-body clean guitar.
-- `funkgtr`: the Black and Green muted guitar already in the library.
 - `fingerbass`: Karoryfer Fashionbass, three dynamics, two takes.
 - `brasssec`, `brasssec2`, `brasssec3`: VSCO trumpet, horn and trombone summed, three dynamics, looped. The bright and soft ids play that section through a filter.
 - `barigm`: Bear Sax looped sustains, soft and loud. The library's sustained notes are two dynamics.
 - `gmviolin`: VSCO solo violin, soft and loud, looped.
 - `gmcello`: bigcat cello, three dynamics, two takes, looped.
 - `faststr`: VSCO section spiccato, soft and loud, two takes.
-- `slowstr2`: the existing VSCO string section, with a slower start.
 - `contrabass`: VSCO bowed double bass, soft and loud, looped. It is one bass, not a section.
-- `trumpet2`, `trombone2`: the existing VSCO trumpet and trombone.
 - `choiraah`, `voiceooh`: epic-choir, soft, medium and loud, looped. CC BY 4.0, credited in CREDITS.md.
 - `nylon`: FreePats Spanish classical guitar. The library recorded one dynamic.
-- `churchorg`: the existing VSCO pipe organ, quiet and loud.
-- `gmclav`: the existing VCSL clavinet. No free clavinet with three layers was found; this recording already beat the GeneralUser render.
+
+Restored, because the new recording changed the character. The old id plays its previous recording again, and the new recording sits beside it:
+
+- `cleangtr2` restored. The bright archtop is `archgtre`.
+- `funkgtr` restored. The muted guitar was already `gtrmute`.
+- `odgtr` restored. The driven clean guitar is `cleandrive`.
+- `chorusgtr2` restored. The chorused clean guitar is `cleanchorus`.
+- `trumpet2` restored. The brighter VSCO trumpet is `trumpetb`.
+- `trombone2` restored. The rolled-off VSCO trombone is `trombwarm`.
+- `slowstr2` restored. The slower string section is `lushstr`.
+- `churchorg` restored. The layered VSCO pipe organ is `pipefull`.
+- `gmclav` restored. The VCSL clavinet was already `clav`.
 
 Left as they were, because no free recording beat them:
 
@@ -205,7 +211,7 @@ Added beside the old ids: `accordbtn`, `bassvi`, `flatbass`, `darkbass`, `archto
 | `dxep` | FM piano, 80s | Electric pianos | GeneralUser GS render | 18 | 1 | 1 |  |
 | `tinefm` | Tine and FM layer | Electric pianos | GeneralUser GS render | 18 | 1 | 1 |  |
 | `belltine` | Bell tine piano | Electric pianos | GeneralUser GS render | 18 | 1 | 1 |  |
-| `gmclav` | Clavinet | Electric pianos | VCSL, CC0 | 17 | 1 | 1 | yes |
+| `gmclav` | Clavinet | Electric pianos | GeneralUser GS render | 16 | 1 | 1 | yes |
 | `wurli` | Wurlitzer | Electric pianos | Greg Sullivan E-Pianos, CC BY 3.0 | 13 | 1 | 1 |  |
 | `cp80` | CP-80 electric grand | Electric pianos | Greg Sullivan E-Pianos, CC BY 3.0 | 17 | 1 | 1 |  |
 | `pianett` | Pianet | Electric pianos | Greg Sullivan E-Pianos, CC BY 3.0 | 16 | 1 | 1 |  |
@@ -227,7 +233,8 @@ Added beside the old ids: `accordbtn`, `bassvi`, `flatbass`, `darkbass`, `archto
 | `percorg` | Percussive organ | Organs and reeds | GeneralUser GS render | 11 | 1 | 1 | yes |
 | `rockorg2` | Rock organ, sampled | Organs and reeds | GeneralUser GS render | 11 | 1 | 1 |  |
 | `detorg` | Detuned organ | Organs and reeds | GeneralUser GS render | 11 | 1 | 1 |  |
-| `churchorg` | Church organ | Organs and reeds | VSCO 2 CE, CC0 | 20 / 18 | 2 | 1 | yes |
+| `churchorg` | Church organ | Organs and reeds | GeneralUser GS render | 13 | 1 | 1 | yes |
+| `pipefull` | Pipe organ, layered | Organs and reeds | VSCO 2 CE, CC0 | 20 / 18 | 2 | 1 |  |
 | `reedorg` | Reed organ | Organs and reeds | GeneralUser GS render | 11 | 1 | 1 |  |
 | `gmaccord` | Accordion, French | Organs and reeds | GeneralUser GS render | 10 | 1 | 1 |  |
 | `italaccord` | Accordion, Italian | Organs and reeds | GeneralUser GS render | 10 | 1 | 1 |  |
@@ -279,10 +286,13 @@ Added beside the old ids: `accordbtn`, `bassvi`, `flatbass`, `darkbass`, `archto
 | `mandolin` | Mandolin | Guitars | GeneralUser GS render | 12 | 1 | 1 |  |
 | `banjo` | Banjo | Guitars | GeneralUser GS render | 11 | 1 | 1 |  |
 | `cleangtr` | Clean electric guitar | Guitars | FreePats clean solid-body, CC0 | 14 | 2 | 2 | yes |
-| `cleangtr2` | Clean electric, bright | Guitars | Karoryfer Shinyguitar, CC0 | 16 | 3 | 2 | yes |
-| `chorusgtr2` | Chorus electric guitar | Guitars | FreePats clean solid-body, CC0, with chorus | 14 | 2 | 2 | yes |
-| `funkgtr` | Funk guitar | Guitars | Karoryfer Black and Green, CC0 | 16 | 1 | 4 | yes |
-| `odgtr` | Overdrive guitar | Guitars | FreePats clean solid-body, CC0, with drive | 14 | 2 | 2 | yes |
+| `cleangtr2` | Clean electric, bright | Guitars | GeneralUser GS render | 13 | 1 | 1 | yes |
+| `archgtre` | Archtop electric, bright | Guitars | Karoryfer Shinyguitar, CC0 | 16 | 3 | 2 |  |
+| `chorusgtr2` | Chorus electric guitar | Guitars | GeneralUser GS render | 13 | 1 | 1 | yes |
+| `cleanchorus` | Clean guitar, chorus | Guitars | FreePats clean solid-body, CC0, with chorus | 14 | 2 | 2 |  |
+| `funkgtr` | Funk guitar | Guitars | GeneralUser GS render | 13 | 1 | 1 | yes |
+| `odgtr` | Overdrive guitar | Guitars | GeneralUser GS render | 13 | 1 | 1 | yes |
+| `cleandrive` | Clean guitar, driven | Guitars | FreePats clean solid-body, CC0, with drive | 14 | 2 | 2 |  |
 | `distgtr` | Distortion guitar | Guitars | FreePats distorted solid-body, CC0 | 14 | 2 | 2 | yes |
 | `feedback` | Feedback guitar | Guitars | GeneralUser GS render | 13 | 1 | 1 |  |
 | `harmonics` | Guitar harmonics | Guitars | GeneralUser GS render | 13 | 1 | 1 |  |
@@ -297,13 +307,16 @@ Added beside the old ids: `accordbtn`, `bassvi`, `flatbass`, `darkbass`, `archto
 | `brasssec2` | Brass section, bright | Brass | VSCO 2 CE, CC0 | 15 | 3 | 1 | yes |
 | `brasssec3` | Brass section, soft | Brass | VSCO 2 CE, CC0 | 15 | 3 | 1 | yes |
 | `solohorn` | French horn, solo | Brass | GeneralUser GS render | 12 | 1 | 1 |  |
-| `trumpet2` | Trumpet, bright | Brass | VSCO 2 CE, CC0 | 10 | 2 | 1 | yes |
-| `trombone2` | Trombone, warm | Brass | VSCO 2 CE, CC0 | 11 | 2 | 1 | yes |
+| `trumpet2` | Trumpet, bright | Brass | GeneralUser GS render | 10 | 1 | 1 | yes |
+| `trumpetb` | Trumpet, open bright | Brass | VSCO 2 CE, CC0 | 10 | 2 | 1 |  |
+| `trombone2` | Trombone, warm | Brass | GeneralUser GS render | 11 | 1 | 1 | yes |
+| `trombwarm` | Trombone, rolled off | Brass | VSCO 2 CE, CC0 | 11 | 2 | 1 |  |
 | `gmviolin` | Violin, expressive | Strings and orchestra | VSCO 2 CE, CC0 | 11 | 2 | 1 | yes |
 | `gmcello` | Cello, expressive | Strings and orchestra | Karoryfer bigcat cello, CC0 | 17 | 3 | 2 | yes |
 | `contrabass` | Contrabass, bowed | Strings and orchestra | VSCO 2 CE, CC0 | 9 | 2 | 1 | yes |
 | `faststr` | Strings, fast | Strings and orchestra | VSCO 2 CE, CC0 | 15 | 2 | 2 | yes |
-| `slowstr2` | Strings, lush | Strings and orchestra | VSCO 2 CE, CC0 | 18 | 2 | 1 | yes |
+| `slowstr2` | Strings, lush | Strings and orchestra | GeneralUser GS render | 16 | 1 | 1 | yes |
+| `lushstr` | Strings, slow start | Strings and orchestra | VSCO 2 CE, CC0 | 18 | 2 | 1 |  |
 | `fullorch` | Full orchestra | Strings and orchestra | GeneralUser GS render | 16 | 1 | 1 | yes |
 | `timpani` | Timpani | Strings and orchestra | GeneralUser GS render | 9 | 1 | 1 |  |
 | `sitar` | Sitar | World and folk | GeneralUser GS render | 10 | 1 | 1 |  |
@@ -330,4 +343,4 @@ Added beside the old ids: `accordbtn`, `bassvi`, `flatbass`, `darkbass`, `archto
 | `steeldrum` | Steel drums | Mallets and bells | GeneralUser GS render | 11 | 1 | 1 |  |
 | `handchime` | Hand chimes | Mallets and bells | VCSL, CC0 | 17 | 1 | 1 |  |
 
-251 instruments. The Weak column still marks the 30 chosen before the upgrades.
+258 instruments. The Weak column still marks the 30 chosen before the upgrades.

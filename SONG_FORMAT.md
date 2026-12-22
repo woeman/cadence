@@ -333,7 +333,7 @@ For anything longer than a loop, use sections.
 
 <!-- sound lists: written by tools/song-format.mjs, do not edit by hand -->
 
-### Instruments (251)
+### Instruments (258)
 
 Use the id in backticks as a track's "inst". Any instrument can go on any of the three tracks.
 
@@ -376,7 +376,7 @@ Use the id in backticks as a track's "inst". Any instrument can go on any of the
 - `dxep` FM piano, 80s: The classic glassy FM ballad piano
 - `tinefm` Tine and FM layer: A tine piano and an FM piano stacked
 - `belltine` Bell tine piano: Tine piano with a bell layer, sparkly
-- `gmclav` Clavinet: Recorded clavinet, sharp and funky
+- `gmclav` Clavinet: Funky clavinet with a sharp attack
 - `wurli` Wurlitzer: A real Wurlitzer 200, reedy with a bark when pushed
 - `cp80` CP-80 electric grand: Real Yamaha CP-80 electric grand, bright and twangy
 - `pianett` Pianet: Real Hohner Pianet, short and woody, 60s pop
@@ -420,7 +420,8 @@ Use the id in backticks as a track's "inst". Any instrument can go on any of the
 - `percorg` Percussive organ: Tonewheel organ with the percussion click on
 - `rockorg2` Rock organ, sampled: Driven organ for rock riffs
 - `detorg` Detuned organ: Tonewheel organ with a chorus shimmer
-- `churchorg` Church organ: Pipe organ, quiet stops up to the full principals
+- `churchorg` Church organ: Full pipe organ with all the stops
+- `pipefull` Pipe organ, layered: Pipe organ, quiet stops up to the full principals
 - `reedorg` Reed organ: Pump reed organ, homely and warm
 - `gmaccord` Accordion, French: Musette accordion, sampled
 - `italaccord` Accordion, Italian: Italian accordion, bright and wide
@@ -534,10 +535,13 @@ Use the id in backticks as a track's "inst". Any instrument can go on any of the
 - `mandolin` Mandolin: Bright paired-string mandolin
 - `banjo` Banjo: Five-string banjo, twangy
 - `cleangtr` Clean electric guitar: Clean solid-body electric, quiet and loud, two takes a note
-- `cleangtr2` Clean electric, bright: Bright archtop electric, three touches and two takes a note
-- `chorusgtr2` Chorus electric guitar: Clean solid-body electric with a widened chorus
-- `funkgtr` Funk guitar: Palm-muted rhythm guitar, tight and scratchy
-- `odgtr` Overdrive guitar: Clean solid-body electric pushed into a crunchy amp
+- `cleangtr2` Clean electric, bright: Brighter clean electric guitar
+- `archgtre` Archtop electric, bright: Bright archtop electric, three touches and two takes a note
+- `chorusgtr2` Chorus electric guitar: Clean electric with chorus, 80s pop
+- `cleanchorus` Clean guitar, chorus: Clean solid-body electric with a widened chorus
+- `funkgtr` Funk guitar: Scratchy funk rhythm guitar
+- `odgtr` Overdrive guitar: Crunchy overdriven guitar
+- `cleandrive` Clean guitar, driven: Clean solid-body electric pushed into a crunchy amp
 - `distgtr` Distortion guitar: Distorted solid-body electric, quiet and loud, two takes a note
 - `feedback` Feedback guitar: Distorted guitar that blooms into feedback
 - `harmonics` Guitar harmonics: Bell-like harmonics on a guitar
@@ -573,8 +577,10 @@ Use the id in backticks as a track's "inst". Any instrument can go on any of the
 - `brasssec2` Brass section, bright: The brass section with the top left open
 - `brasssec3` Brass section, soft: The brass section played softly, darker
 - `solohorn` French horn, solo: One horn, warm and round
-- `trumpet2` Trumpet, bright: The open trumpet with a brighter edge
-- `trombone2` Trombone, warm: Tenor trombone with the tone rolled off
+- `trumpet2` Trumpet, bright: A brighter solo trumpet
+- `trumpetb` Trumpet, open bright: The open trumpet with a brighter edge
+- `trombone2` Trombone, warm: Warm solo trombone
+- `trombwarm` Trombone, rolled off: Tenor trombone with the tone rolled off
 
 **Strings and orchestra**
 
@@ -590,7 +596,8 @@ Use the id in backticks as a track's "inst". Any instrument can go on any of the
 - `gmcello` Cello, expressive: Solo cello, soft to loud, two takes a note
 - `contrabass` Contrabass, bowed: Bowed double bass, soft and loud
 - `faststr` Strings, fast: String section spiccato, soft and loud, two takes
-- `slowstr2` Strings, lush: The string section with a slower start
+- `slowstr2` Strings, lush: Big lush string section
+- `lushstr` Strings, slow start: The string section with a slower start
 - `fullorch` Full orchestra: Strings, winds and brass at once
 - `timpani` Timpani: Tuned orchestral kettle drums
 
