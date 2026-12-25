@@ -101,7 +101,7 @@ function mkGrid(host,rows,rh,draw,hit,ed){
  const keys=document.createElement('div');keys.className='keys';
  rows.forEach(rw=>{const b=document.createElement('button');b.textContent=rw.label;if(rw.ico){const im=document.createElement('img');im.src=rw.ico;im.alt='';im.className='rico';im.onerror=()=>im.remove();b.prepend(im)}b.style.height=rh+'px';b.style.width=rw.w||'84px';if(rw.blk)b.className='blk';b.onclick=()=>{unlock();rw.aud()};keys.append(b)});
  const sc=document.createElement('div');sc.className='scroll';const inner=document.createElement('div');inner.className='inner';
- const c=document.createElement('canvas'),W=total()*S.spb*cw,H=rows.length*rh,dpr=Math.min(2,devicePixelRatio||1);
+ const c=document.createElement('canvas'),W=total()*S.spb*cw,H=rows.length*rh,dpr=Math.min(2,devicePixelRatio||1,Math.sqrt(16777216/(W*H)));
  c.width=W*dpr;c.height=H*dpr;c.style.width=W+'px';c.style.height=H+'px';
  const head=document.createElement('div');head.className='head';head.style.transform='translateX(-10px)';
  inner.append(c,head);sc.append(inner);box.append(keys,sc);host.append(box);

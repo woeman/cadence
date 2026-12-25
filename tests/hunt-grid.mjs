@@ -76,6 +76,9 @@ const heard = await p.evaluate(() => { const real = playNote; let n = 0, now = c
 check(heard === 4, 'a loose, slow bass line plays all four notes: ' + heard);
 await beat('drums', [{ t: 28, k: 'chh', v: 90 }], { bars: 8 }); await p.click('#selBtn'); await p.click('#selB [data-b="7"]');
 check(await p.evaluate(() => { const b = document.querySelector('#selB .on').getBoundingClientRect(), s = document.querySelector('#selB').getBoundingClientRect(); return b.left < s.right && b.right > s.left + 10; }), 'the bar you pick stays in sight in the list');
+await beat('piano', [], { num: 11, den: 8, group: [3, 3, 3, 2], spb: 4, bars: 8 });
+const big = await p.evaluate(() => { const g = grids[0].c; return [g.width * g.height, g.getBoundingClientRect().width]; });
+check(big[0] <= 16777216 && big[1] === 11 * 4 * 8 * 24, 'a long grid stays within the canvas size iPhones can draw: ' + big);
 // CHECKS
 
 check(!errors.length, 'no page errors' + (errors.length ? ': ' + errors.join(' | ') : ''));
