@@ -380,9 +380,9 @@ function soloView() {
   $('#soKey').onchange = e => { PF.solo.key = +e.target.value; PF.solo.kl = L.id; save(); soloView(); };
   $('#soBpm').oninput = e => { const v = +e.target.value; PF.solo.bpm = v; PF.solo.kl = L.id; $('#soBpmO').textContent = v; SO.B.bpm = v; setTempo(v); };
   $('#soBpm').onchange = save;
-  $('#soPlay').onclick = () => { if (PL.on) stopPlay(); else { SO.gb = -1; SO.lastEval = -1; SO.taps = []; SO.heard = []; play(soloSrc()); $('#soPlay').textContent = 'Stop'; } };
+  $('#soPlay').onclick = () => { if (PL.on) stopPlay(); else { SO.gb = -1; SO.lastEval = -1; SO.taps = []; SO.heard = []; SO.phrases.clear(); play(soloSrc()); $('#soPlay').textContent = 'Stop'; } };
   $('#soCR').onclick = () => { PF.solo.cr = !PF.solo.cr; save(); SO.phrases.clear(); SO.score = 0; SO.tries = 0; soloView(); };
-  $('#soKeep').onclick = () => { SO.keep = SO.keep ? null : SO.lastPhrase || null; $('#soKeep').classList.toggle('on', !!SO.keep); $('#soKeep').setAttribute('aria-pressed', !!SO.keep); };
+  $('#soKeep').onclick = () => { SO.keep = SO.keep ? null : SO.phrases.get(SO.gb - mod(SO.gb, 2)) || null; for (const g of [...SO.phrases.keys()]) if (g * SO.B.num > beatPos() + 1) SO.phrases.delete(g); $('#soKeep').classList.toggle('on', !!SO.keep); $('#soKeep').setAttribute('aria-pressed', !!SO.keep); };
   $('#soMic').onclick = async () => { if (MIC.on) { micStop(); } else await micStart(soloMicNote, $('#soFeed')); $('#soMic').classList.toggle('on', MIC.on); $('#soMic').setAttribute('aria-pressed', MIC.on); };
   $('#soCRrow').hidden = $('#soCRbox').hidden = !PF.solo.cr; SO.chord = null; SO.keep = null;
   if (PF.solo.cr) soloScoreText();
@@ -422,7 +422,7 @@ function soloSrc() {
   return { bpm: B.bpm, len: B.len, swing: B.swing, fs: B.L && LFEEL[B.L.id], drumVol: .8, events: k => {
     if (!PF.solo.cr) return bev;
     const ev = bev.slice();
-    for (let b = 0; b < B.bars; b += 2) { const gb = k * B.bars + b; let ph = SO.phrases.get(gb); if (!ph) { ph = phrase(B, gb); SO.phrases.set(gb, ph); SO.lastPhrase = ph; }
+    for (let b = 0; b < B.bars; b += 2) { const gb = k * B.bars + b; let ph = SO.phrases.get(gb); if (!ph) { ph = phrase(B, gb); SO.phrases.set(gb, ph); }
       if (SO.phrases.size > 24) for (const g of [...SO.phrases.keys()]) if (g < gb - 8) SO.phrases.delete(g);
       for (const n of ph) ev.push({ t: b * B.num + n.t, f: 'n', i: li, p: n.p, d: n.d, v: 96 }); }
     return ev;
