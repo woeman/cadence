@@ -74,6 +74,8 @@ await beat('bass', [0, 1, 2, 3].map(t => ({ t, d: .5, p: 40, v: 80, o: .12 })), 
 const heard = await p.evaluate(() => { const real = playNote; let n = 0, now = ctx.currentTime; playNote = () => { n++; }; Object.defineProperty(ctx, 'currentTime', { configurable: true, get: () => now });
   try { playing = true; t0 = cursor = now + .08; const end = t0 + plen() * spBeat(); while (cursor < end - .01) { tick_(); now += .02; } } finally { playing = false; delete ctx.currentTime; playNote = real; } return n; });
 check(heard === 4, 'a loose, slow bass line plays all four notes: ' + heard);
+await beat('drums', [{ t: 28, k: 'chh', v: 90 }], { bars: 8 }); await p.click('#selBtn'); await p.click('#selB [data-b="7"]');
+check(await p.evaluate(() => { const b = document.querySelector('#selB .on').getBoundingClientRect(), s = document.querySelector('#selB').getBoundingClientRect(); return b.left < s.right && b.right > s.left + 10; }), 'the bar you pick stays in sight in the list');
 // CHECKS
 
 check(!errors.length, 'no page errors' + (errors.length ? ': ' + errors.join(' | ') : ''));

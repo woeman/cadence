@@ -44,8 +44,10 @@ function showBar(b){const g=grids[0];if(g){lastTouch=Date.now();g.sc.scrollLeft=
 const selChip=()=>`<button class="chip${SEL.on?' on':''}" id="selBtn" aria-pressed="${SEL.on}">Select</button>`;
 function selBar(){const el=$('#selbar');if(!el)return;el.hidden=!SEL.on;const nb=$('#nbar');if(nb)nb.hidden=SEL.on;$('#selBtn').classList.toggle('on',SEL.on);$('#selBtn').setAttribute('aria-pressed',SEL.on);if(!SEL.on)return;
  const E=edNow(),n=selItems().length,bars=Array.from({length:S.bars},(_,i)=>i),paste=CLIP&&E&&CLIP.kind==(E.stretch?'notes':'hits'),all=SEL.bars&&SEL.bars.size==S.bars,w=E&&E.stretch?'note':'hit';
+ const sx=['#selB','#selP'].map(q=>[q,$(q)?$(q).scrollLeft:0]);
  el.innerHTML=`<div class="selr"><span class="lab">Bar</span><span class="seg" id="selB" role="group" aria-label="Select whole bars">${bars.map(b=>`<button data-b="${b}" class="${SEL.bars&&SEL.bars.has(b)?'on':''}" aria-pressed="${!!(SEL.bars&&SEL.bars.has(b))}" aria-label="Bar ${b+1}">${b+1}</button>`).join('')}<button data-b="all" class="${all?'on':''}" aria-pressed="${!!all}">All</button></span><button class="chip" id="selDone">Done</button></div>
  <div class="selr"><button class="chip" id="selCopy"${n?'':' disabled'}>Copy</button><button class="chip" id="selDel"${n?'':' disabled'}>Delete</button>${paste?`<span class="lab">Paste to</span><span class="seg" id="selP" role="group" aria-label="Paste to a bar">${bars.map(b=>`<button data-b="${b}" aria-label="Paste to bar ${b+1}">${b+1}</button>`).join('')}</span>`:`<small role="status">${n?`${n} ${w}${n==1?'':'s'} selected. Drag one to move ${n==1?'it':'them'}.`:`Tap ${w}s, or hold and drag a box.`}</small>`}</div>`;
+ for(const[q,l]of sx)if($(q))$(q).scrollLeft=l;
  for(const b of $('#selB').children)b.onclick=()=>{const cur=SEL.bars?[...SEL.bars]:[];if(b.dataset.b=='all'){selBars(all?[]:bars);return}const x=+b.dataset.b,on=cur.includes(x);selBars(on?cur.filter(y=>y!=x):cur.concat(x));if(!on)showBar(x)};
  if($('#selP'))for(const b of $('#selP').children)b.onclick=()=>selPaste(+b.dataset.b);
  $('#selDone').onclick=()=>selMode(false);$('#selCopy').onclick=selCopy;$('#selDel').onclick=selDel}
