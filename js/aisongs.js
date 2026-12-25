@@ -31,7 +31,7 @@ function aiShow(r){const o=$('#aiOut'),li=a=>'<ul class="ailist">'+a.map(x=>'<li
 // put the checked song into the studio (once per check), with Undo, and keep it in Saved songs
 async function aiOpen(play){if(!aiSong)return false;
  if(aiLoaded!==aiSong){if(playing)stop();recStop();await replaceBeat(()=>{S=songify(dup(aiSong.S))});const x=addSong(aiSong.title||'Song from an AI',S);if(x){curSong=x.id;saveCur()}aiLoaded=aiSong}
- if(play){tab='drums';go('studio');start()}return true}
+ if(play){tab='drums';go('studio');playGo()}return true}
 async function aiSave(fmt){if(bouncing||saving||!aiSong)return;await aiOpen(false);bOut={msg:'#aiBmsg',link:'#aiBlink'};
  const keep=[bFmt,bLoops];bFmt=fmt;bLoops=S.songPlay?1:2;try{await bounce()}finally{[bFmt,bLoops]=keep}}
 // ---------- AI songs shelf on the title page: songs a chatbot saved in songs/ai/ (see SONG_FORMAT.md), one tap to play.

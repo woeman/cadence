@@ -77,7 +77,7 @@ function songView(P){const me=S.sec[S.cur],beats=S.order.reduce((a,id)=>{const i
 function sync(){bgLoad();$('#bpm').value=S.bpm;$('#meterTxt').textContent=S.num+'/'+S.den;$('#click').classList.toggle('on',S.click);$('#click').setAttribute('aria-pressed',S.click);secbar();view()}
 $('#play').onclick=()=>playing?stop():playGo();
 // start once this song's sounds have loaded (most are already here; a new sound may take a moment)
-async function playGo(){unlock();if(!isReady()){$('#play').setAttribute('aria-busy','true');note('Loading sounds…');await ready();$('#play').removeAttribute('aria-busy')}if(!playing)start()}
+async function playGo(){unlock();if(!isReady()){$('#play').setAttribute('aria-busy','true');note('Loading sounds…');await ready();$('#play').removeAttribute('aria-busy');if(view_!='studio')return}if(!playing)start()}
 $('#bpm').onchange=e=>{const v=Math.max(30,Math.min(320,+e.target.value||S.bpm));retime(()=>S.bpm=v);e.target.value=v;changed()};
 $('#tdn').onclick=()=>{retime(()=>S.bpm=Math.max(30,S.bpm-2));$('#bpm').value=S.bpm;changed()};
 $('#tup').onclick=()=>{retime(()=>S.bpm=Math.min(320,S.bpm+2));$('#bpm').value=S.bpm;changed()};
