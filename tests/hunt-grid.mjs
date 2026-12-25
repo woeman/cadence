@@ -42,6 +42,8 @@ await beat('drums', [{ t: .25, k: 'chh', v: 90 }]); await tap(.35, 0);
 check(same(await hits(), []), 'tapping a hit that sits between the steps removes it');
 await beat('lead', [{ t: 1.13, d: .7, p: 77, v: 80 }]); await p.touchscreen.tap(...await p.evaluate(() => { const g = grids[0], R = g.c.getBoundingClientRect(); return [R.left + 1.3 * 68, R.top + 11.5 * 26]; }));
 check(same(await lane('lead'), []), 'tapping a freely recorded note removes it');
+await beat('piano'); await tap(.2, 4);
+check((await lane('piano')).length === 1 && !(await p.$('.empty')), 'the "Nothing here yet" hint goes once there is a note');
 // CHECKS
 
 check(!errors.length, 'no page errors' + (errors.length ? ': ' + errors.join(' | ') : ''));

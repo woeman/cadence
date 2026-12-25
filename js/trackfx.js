@@ -69,7 +69,7 @@ function laneView(P,k){const L=S.lanes[k],D=LANES[k];
  $('#octd').onclick=()=>{snap();L.notes.forEach(n=>n.p=Math.max(21,n.p-12));changed();view()};
  const pitches=[];for(let p=D.hi;p>=D.lo;p--)pitches.push(p);
  const rows=pitches.map(p=>({label:nname(p),blk:[1,3,6,8,10].includes(p%12),aud:()=>{unlock();playNote(secInst(k),p,ctx.currentTime+.01,.5,90,bus[k])},w:'58px'}));
- const g=mkGrid($('#g'),rows,26,(x,g)=>{const K=keyOf();if(K){x.fillStyle='rgba(242,200,104,.09)';const sc=SCALES[K.sc][1];pitches.forEach((p,i)=>{const d=(p-K.r+120)%12;if(sc.includes(d)){x.fillStyle=d?'rgba(242,200,104,.08)':'rgba(242,200,104,.17)';x.fillRect(0,i*26,g.c.width,26)}})}
+ const g=mkGrid($('#g'),rows,26,(x,g)=>{const em=L.notes.length&&g.sc.parentNode.querySelector('.empty');if(em)em.remove();const K=keyOf();if(K){x.fillStyle='rgba(242,200,104,.09)';const sc=SCALES[K.sc][1];pitches.forEach((p,i)=>{const d=(p-K.r+120)%12;if(sc.includes(d)){x.fillStyle=d?'rgba(242,200,104,.08)':'rgba(242,200,104,.17)';x.fillRect(0,i*26,g.c.width,26)}})}
   for(const n of L.notes){const i=D.hi-n.p;if(i<0||i>=pitches.length||n.t>=total())continue;
    const X=n.t*S.spb*g.cw,Wd=Math.max(6,n.d*S.spb*g.cw-2);x.globalAlpha=(.55+.45*n.v/100)*(n.c?.45+.4*n.c:1);x.fillStyle=D.col;x.strokeStyle='#011f1d';x.lineWidth=1.5;
    x.beginPath();x.roundRect(X+1,i*26+3,Wd,20,4);x.fill();x.stroke();x.globalAlpha=1;if(n.c)chanceMark(x,X+Math.min(Wd/2,14),i*26+13,n.c)}},
