@@ -17,7 +17,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   webkit:
-    runs-on: ${{ inputs.mac && 'macos-latest' || 'ubuntu-latest' }}
+    runs-on: ${{ inputs.mac && 'macos-latest' || 'ubuntu-24.04' }}
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
