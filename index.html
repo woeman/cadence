@@ -217,6 +217,8 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none}
 .del svg{width:34px;height:34px;stroke:#f08a6c;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .del:active{transform:scale(.97);box-shadow:inset 0 0 0 3px #e86a4c}.del[hidden]{display:none}
 .toast.undo{padding:8px 8px 8px 14px;z-index:55}.toast.undo span{flex:1}.toast.undo .btn{min-height:40px;flex:none}
+.upl{display:inline-flex;align-items:center;cursor:pointer}.safe{margin-top:22px;text-align:center}.safe .tools{justify-content:center}.safe small{display:block;margin-top:6px;color:var(--ash);font-size:14px}
+#savewarn{position:sticky;top:max(6px,env(safe-area-inset-top));z-index:30;display:flex;gap:10px;align-items:center;margin-bottom:8px;padding:10px 12px;border-radius:8px;border:2px solid #e86a4c;background:#3a1712;font-size:15px;line-height:1.3}#savewarn span{flex:1}#savewarn .btn{flex:none}
 .more{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
 .more.one{grid-template-columns:1fr}
 .why{margin:0 0 10px;border:1.5px dashed rgba(217,162,59,.45);border-radius:8px;background:rgba(0,0,0,.2)}.why summary{min-height:44px;display:flex;align-items:center;gap:8px;padding:0 12px;color:var(--fl);font-weight:700;font-size:15px;letter-spacing:.04em;cursor:pointer;list-style:none}.why summary::-webkit-details-marker{display:none}.why summary::after{content:'▾';margin-left:auto;transition:transform .15s}.why[open] summary::after{transform:rotate(180deg)}.why p{margin:0;padding:0 12px;font-size:15px;line-height:1.45}.why .linkbtn{display:block;margin:2px 4px 4px auto;min-height:40px}
@@ -312,6 +314,7 @@ details.fine{margin:6px 0}details.fine summary{min-height:44px;display:flex;alig
   <button class="row2" data-go="guide"><i class="gl" aria-hidden="true">?</i>How to use</button>
  </div>
  <div class="msg" id="homeMsg" role="status"></div>
+ <div class="safe"><div class="tools"><button class="btn" data-bak>Back up everything</button><label class="btn upl">Restore a backup<input type="file" accept="application/json,.json" data-restore hidden></label></div><small class="bakWhen"></small></div>
  <button class="linkbtn" id="resetAll">Reset everything</button>
 </section>
 
@@ -457,6 +460,7 @@ details.fine{margin:6px 0}details.fine summary{min-height:44px;display:flex;alig
  <button class="btn" data-show="setup">Show me setup</button></details>
  <details><summary>9. Saving, sharing and starting over</summary>
  <p>Your beat saves by itself. To keep a copy, use <b>Saved songs</b> in Setup. <b>Copy share link</b> makes a link that opens your beat on anyone's phone. <b>Save as audio</b> records it as a sound file.</p>
+ <p><b>Back up everything</b>, at the bottom of the title page and in Setup, saves one file with your beat, saved songs and recorded sounds. <b>Restore a backup</b> adds them back, on this phone or a new one, and never replaces what is already there. If the phone runs out of room, a red bar tells you your work is not being saved.</p>
  <p>To throw your beat away, tap <b>Delete</b> beside Carry on. To start a fresh one in another time signature, tap <b>New beat</b>. To wipe everything, saved songs and sounds included, tap <b>Reset everything</b> at the bottom of the title page. That one asks first, because it can't be undone.</p></details>
  <details><summary>10. Groove maker</summary>
  <p><b>Groove maker</b> on the title page spawns a groove to practise with. First pick what you're practising: <b>Bass</b>, <b>Keys</b>, <b>Guitar</b>, <b>Drums</b>, <b>Melody</b>, or <b>Just the band</b>. Your part comes out front, with a band that suits the style behind it: a jazzy style gets grand piano, double bass and the jazz kit, funk gets Wurlitzer, muted guitar, electric bass and the punchy studio kit. <b>Just the band</b> gives the same band with nobody out front and, if you like, a short tune on vibes. Every sound is a real recorded instrument, panned left and right like a band on a stage. Pick a time signature, a style (funk, jazz-funk, Latin, swing, soul, Afrobeat, neo-soul or Surprise me), a feel and a length, then tap <b>Spawn a groove</b>. <b>Bass</b> writes a bass line to copy (see 11).</p>
@@ -578,7 +582,16 @@ const redoH=[],redoSong=[];
 function snap(){hist.push(JSON.stringify(S));histSong.push(curSong);if(hist.length>60){hist.shift();histSong.shift()}redoH.length=redoSong.length=0;histUI()}
 function unsnap(){hist.pop();histSong.pop();histUI()}
 function histUI(){const u=$('#undo'),r=$('#redo');if(u){u.setAttribute('aria-disabled',!hist.length);r.setAttribute('aria-disabled',!redoH.length)}}
-function changed(){if(S.sec)stash();if(typeof fxApply=='function')fxApply();bgLoad();clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem('cadence.v1',JSON.stringify(S))}catch(e){}},300)}
+function changed(){if(S.sec)stash();if(typeof fxApply=='function')fxApply();bgLoad();clearTimeout(saveT);saveT=setTimeout(saveNow,300)}
+function saveNow(){clearTimeout(saveT);saveT=0;try{localStorage.setItem('cadence.v1',JSON.stringify(S));saveBad('beat',false);return true}catch(e){saveBad('beat',true);return false}}
+// a save that fails says so, in a bar that stays until a save works again
+const BADSAVE={beat:false,sound:false};
+function saveBad(k,bad){if(BADSAVE[k]===bad)return;BADSAVE[k]=bad;let w=$('#savewarn');if(!BADSAVE.beat&&!BADSAVE.sound){if(w)w.remove();return}
+ if(!w){w=document.createElement('div');w.id='savewarn';w.setAttribute('role','alert');$('.wrap').prepend(w)}
+ w.innerHTML=`<span><b>${BADSAVE.beat?'Your beat is not being saved.':'Your new sound is not saved.'}</b> This device has no room left for Cadence, so it will be gone when you close the app. Back up now, then delete saved songs or sounds you don't need.</span><button class="btn mus" data-bak>Back up</button>`}
+// ask the browser not to clear Cadence's storage when the phone runs low
+let askedKeep=false;function keepStore(){if(askedKeep)return;askedKeep=true;try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist().catch(()=>{})}catch(e){}}
+addEventListener('pagehide',()=>{if(saveT)saveNow()});
 
 // ---------- audio
 const AC=window.AudioContext||window.webkitAudioContext;const ctx=new AC();
@@ -1586,8 +1599,10 @@ function wave(){const c=$('#wave');if(!c)return;const W=c.clientWidth,H=c.client
  if(trimB-trimA>.001){x.fillStyle='rgba(224,100,74,.9)';for(const[a] of slices().slice(1)){const X=px(a/raw.length);if(X>pa+2&&X<pb-2)x.fillRect(X-.5,0,1.5,H)}}}
 // keep uploaded sounds on this device
 const dbp=new Promise(res=>{try{const q=indexedDB.open('cadence',1);q.onupgradeneeded=()=>q.result.createObjectStore('samples',{keyPath:'id'});q.onsuccess=()=>res(q.result);q.onerror=()=>res(null)}catch(e){res(null)}});
-async function saveSamp(id){const db=await dbp,u=USER[id];if(!db||!u)return;const b=u.buf,ch=[];for(let c=0;c<b.numberOfChannels;c++)ch.push(b.getChannelData(c).slice());try{db.transaction('samples','readwrite').objectStore('samples').put({id,name:u.name,root:u.root,sr:b.sampleRate,ch,cuts:u.cuts||null})}catch(e){}}
-async function delSamp(id){const db=await dbp;if(!db)return;try{db.transaction('samples','readwrite').objectStore('samples').delete(id)}catch(e){}}
+async function saveSamp(id){const db=await dbp,u=USER[id];if(!u)return false;if(!db){saveBad('sound',true);return false}keepStore();const b=u.buf,ch=[];for(let c=0;c<b.numberOfChannels;c++)ch.push(b.getChannelData(c).slice());return new Promise(res=>{const end=ok=>{saveBad('sound',!ok);res(ok)};try{const t=db.transaction('samples','readwrite');t.oncomplete=()=>end(true);t.onabort=t.onerror=()=>end(false);t.objectStore('samples').put({id,name:u.name,root:u.root,sr:b.sampleRate,ch,cuts:u.cuts||null})}catch(e){end(false)}})}
+async function delSamp(id){const db=await dbp;if(!db)return;try{db.transaction('samples','readwrite').objectStore('samples').delete(id)}catch(e){}
+ // that made room: try again with whatever didn't fit before
+ if(BADSAVE.sound)for(const k in USER)await saveSamp(k)}
 async function loadSamps(){const db=await dbp;if(!db)return;const all=await new Promise(res=>{try{const q=db.transaction('samples').objectStore('samples').getAll();q.onsuccess=()=>res(q.result||[]);q.onerror=()=>res([])}catch(e){res([])}});
  for(const r of all){if(!r.ch||!r.ch.length)continue;const b=ctx.createBuffer(r.ch.length,r.ch[0].length,r.sr);r.ch.forEach((d,c)=>b.getChannelData(c).set(d));USER[r.id]={name:r.name,buf:b,root:r.root};if(Array.isArray(r.cuts)&&r.cuts.length)USER[r.id].cuts=r.cuts;OFF.set(b,0);uid=Math.max(uid,+String(r.id).slice(1)||0)}
  if(all.length&&tab!='sampler')view()}
@@ -1613,6 +1628,8 @@ function setupView(P){
  <div class="row"><input class="field" id="songName" placeholder="Song name" maxlength="40" aria-label="Song name" style="flex:1 1 160px"><button class="btn mus" id="songSave">Save as new song</button></div>
  <div class="msg" id="songMsg" role="status"></div>
  <ul class="list songs" id="songs"></ul>
+ <h2 style="margin-top:18px">Back up</h2><p class="hint">One file with your beat, every saved song and every sound you recorded or uploaded. Keep it in your Drive or email it to yourself; Restore adds it back on this phone or another. <span class="bakWhen"></span></p>
+ <div class="tools"><button class="btn" data-bak>Back up everything</button><label class="btn upl">Restore a backup<input type="file" accept="application/json,.json" data-restore hidden></label></div>
  <h2 style="margin-top:18px">AI songs</h2><p class="hint" id="aiVerHint"></p>
  <div class="row"><input class="field" id="aiWho" placeholder="Your name" maxlength="20" aria-label="Your name, shown on your version" style="flex:1 1 120px"><button class="btn red" id="aiVerSave">Save my version</button></div>
  <div class="msg" id="aiVerMsg" role="status"></div>
@@ -1663,7 +1680,7 @@ function setupView(P){
   x.S=dup(S);x.saved=Date.now();if(!putSongs(a)){sm('Could not save. This device may be out of space.');return}renderSongs();sm('Saved changes to '+x.name+'.')};
  renderSongs();
  // bounce to audio
- for(const b of $('#bLoops').children)b.onclick=()=>{bLoops=+b.dataset.n;for(const x of $('#bLoops').children)x.classList.toggle('on',x==b)};
+ bakWhen();for(const b of $('#bLoops').children)b.onclick=()=>{bLoops=+b.dataset.n;for(const x of $('#bLoops').children)x.classList.toggle('on',x==b)};
  for(const b of $('#bFmt').children)b.onclick=()=>{bFmt=b.dataset.f;for(const x of $('#bFmt').children){x.classList.toggle('on',x==b);x.setAttribute('aria-pressed',x==b)}bounceUI()};
  if(navigator.share)$('#share').insertAdjacentHTML('afterend','<button class="btn mus" id="sendLink">Send link…</button>');
  if($('#sendLink'))$('#sendLink').onclick=async()=>{let u;try{u=location.origin+location.pathname+'#p='+await packPat(dup(S))}catch(e){m('Could not make a link for this pattern.');return}
@@ -1965,9 +1982,9 @@ async function checkHash(){if(!location.hash.startsWith('#p='))return;let pat;
 // ---------- saved songs: localStorage 'cadence.songs' = [{id,name,saved,S}]
 const SK='cadence.songs';let renaming=null,armed=null,armT;
 function songs(){try{const a=JSON.parse(localStorage.getItem(SK));return Array.isArray(a)?a.filter(x=>x&&typeof x=='object'&&x.id&&x.S&&typeof x.S=='object'):[]}catch(e){return[]}}
-function putSongs(a){try{localStorage.setItem(SK,JSON.stringify(a));return true}catch(e){return false}}
+function putSongs(a){try{localStorage.setItem(SK,JSON.stringify(a));if(BADSAVE.beat)saveNow();return true}catch(e){return false}}
 function saveCur(){try{curSong?localStorage.setItem('cadence.song',curSong):localStorage.removeItem('cadence.song')}catch(e){}}
-function addSong(name,s){const a=songs(),x={id:'s'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),name:String(name).slice(0,40),saved:Date.now(),S:dup(s)};a.unshift(x);return putSongs(a)?x:null}
+function addSong(name,s){keepStore();const a=songs(),x={id:'s'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),name:String(name).slice(0,40),saved:Date.now(),S:dup(s)};a.unshift(x);return putSongs(a)?x:null}
 const shortDate=t=>{try{return new Date(t).toLocaleDateString(undefined,{day:'numeric',month:'short'})}catch(e){return''}};
 const songSay=t=>{const e=$('#songMsg');if(e)e.textContent=t};
 function renderSongs(){const ul=$('#songs');if(!ul)return;const a=songs(),cur=a.find(x=>x.id==curSong);
@@ -1990,6 +2007,65 @@ function renderSongs(){const ul=$('#songs');if(!ul)return;const a=songs(),cur=a.
 function loadSong(id){const x=songs().find(s=>s.id==id);if(!x)return;let p;
  try{p=clean(dup(x.S))}catch(e){songSay('That song could not be opened.');return}
  renaming=null;armed=null;snap();retime(()=>{S=p});curSong=id;saveCur();setBus();changed();sync();songSay('Loaded '+x.name+'. Undo brings back what you had.')}
+
+// ---------- backup: one file with the beat, saved songs, recorded and uploaded sounds, badges and settings.
+// Keys and the library's listener id stay on the device. Sounds are kept as 16-bit audio.
+const NOBAK=new Set(['cadence.ghkey','cadence.libme','cadence.libadmin']);
+const bakSay=t=>{note(t)};
+function bakWhen(){let t=0;try{t=+localStorage.getItem('cadence.backup')||0}catch(e){}for(const e of document.querySelectorAll('.bakWhen'))e.textContent=t?'Last backup: '+shortDate(t)+'.':'Not backed up yet.'}
+function bakSounds(){return Object.keys(USER).map(id=>{const u=USER[id],b=u.buf,ch=[];let pk=1;for(let c=0;c<b.numberOfChannels;c++)for(const v of b.getChannelData(c)){const a=Math.abs(v);if(a>pk)pk=a}
+ for(let c=0;c<b.numberOfChannels;c++){const d=b.getChannelData(c),o=new Int16Array(d.length);for(let i=0;i<d.length;i++)o[i]=Math.round(d[i]/pk*32767);ch.push(b64e(new Uint8Array(o.buffer)))}
+ return{id,name:u.name,root:u.root,sr:b.sampleRate,pk,ch,cuts:u.cuts||null}})}
+async function backup(){recStop();stash();bakSay('Making your backup…');await new Promise(z=>setTimeout(z,60));try{
+ await sampsIn;const keep={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith('cadence.')&&!NOBAK.has(k))keep[k]=localStorage.getItem(k)}
+ keep['cadence.v1']=JSON.stringify(S);
+ // one blob part per sound, so a big library never has to fit in a single string
+ const parts=['{"app":"cadence-backup","v":1,"made":'+Date.now()+',"keep":'+JSON.stringify(keep)+',"sounds":['],sn=bakSounds();sn.forEach((x,i)=>parts.push((i?',':'')+JSON.stringify(x)));parts.push(']}');
+ const blob=new Blob(parts,{type:'application/json'}),d=new Date(),url=URL.createObjectURL(blob),a=document.createElement('a');
+ a.href=url;a.download=`cadence-backup-${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}.json`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),6e4);
+ try{localStorage.setItem('cadence.backup',Date.now())}catch(e){}bakWhen();const n=songs().length;
+ bakSay(`Backup saved to your downloads: your beat, ${n} saved song${n==1?'':'s'} and ${sn.length} sound${sn.length==1?'':'s'}.`)}catch(e){console.warn(e);bakSay('The backup could not be made. Free some space, then try again.')}}
+// give a song the new ids of the sounds it uses
+function reId(s,map){if(!s||typeof s!='object')return s;const m=k=>typeof k=='string'&&own(map,k)?map[k]:k,hk=a=>{if(Array.isArray(a))for(const h of a)if(h)h.k=m(h.k)};
+ for(const k in s.lanes||{})if(s.lanes[k])s.lanes[k].inst=m(s.lanes[k].inst);if(Array.isArray(s.drumRows))s.drumRows=s.drumRows.map(m);hk(s.hits);
+ if(s.poly&&typeof s.poly=='object'){const p={};for(const k in s.poly)p[m(k)]=s.poly[k];s.poly=p}
+ if(Array.isArray(s.sec))for(const x of s.sec)if(x){hk(x.hits);if(x.inst&&typeof x.inst=='object')for(const k in x.inst)x.inst[k]=m(x.inst[k])}return s}
+// restoring only ever adds: nothing already on this device is replaced
+async function restore(file){let B;try{B=JSON.parse(await file.text())}catch(e){}
+ if(!B||B.app!='cadence-backup'||!B.keep||typeof B.keep!='object'){bakSay('That file is not a Cadence backup.');return}
+ bakSay('Restoring…');if(playing)stop();recStop();stash();await sampsIn;
+ const map={};let nSounds=0,nSongs=0,lost=0,full=false;
+ for(const x of Array.isArray(B.sounds)?B.sounds:[]){try{if(!/^u\d+$/.test(x.id)||!x.ch.length||x.ch.length>2||!(x.sr>=8000&&x.sr<=192000))throw 0;
+  const pk=clamp(x.pk,1,100,1),ch=x.ch.map(t=>{const u=b64d(t),i=new Int16Array(u.buffer,0,u.length>>1),f=new Float32Array(i.length);for(let j=0;j<i.length;j++)f[j]=i[j]/32767*pk;return f});if(!ch[0].length||ch.some(c=>c.length!=ch[0].length))throw 0;
+  const name=String(x.name||'Sample').slice(0,40),root=Math.round(clamp(x.root,0,127,60)),old=USER[x.id];
+  const same=u=>{if(!u||u.name!=name||u.buf.length!=ch[0].length)return false;const d=u.buf.getChannelData(0),st=Math.max(1,d.length>>11);for(let i=0;i<d.length;i+=st)if(Math.abs(d[i]-ch[0][i])>.002)return false;return true};
+  if(same(old))continue; // already here
+  const twin=Object.keys(USER).find(k=>same(USER[k]));if(twin){map[x.id]=twin;continue}
+  let id=x.id;if(old){id='u'+(uid+1);map[x.id]=id}uid=Math.max(uid,+id.slice(1));
+  const b=ctx.createBuffer(ch.length,ch[0].length,x.sr);ch.forEach((d,c)=>b.getChannelData(c).set(d));USER[id]={name,buf:b,root};OFF.set(b,0);
+  if(Array.isArray(x.cuts)&&x.cuts.length&&x.cuts.every(c=>Array.isArray(c)&&c.length==2&&c.every(fin)))USER[id].cuts=x.cuts;
+  if(await saveSamp(id))nSounds++;else full=true}catch(e){lost++}}
+ const K=k=>{try{return JSON.parse(B.keep[k])}catch(e){return null}},look=s=>{try{return JSON.stringify(clean(dup(s)))}catch(e){return null}};
+ const mine=songs(),seen=new Set(mine.map(x=>x.name+look(x.S)));
+ for(const x of Array.isArray(K('cadence.songs'))?K('cadence.songs'):[]){let c;try{c=clean(reId(x.S,map))}catch(e){lost++;continue}
+  const name=String(x.name||'Song').slice(0,40),key=name+JSON.stringify(c);if(seen.has(key)||seen.has(name+look(c)))continue;seen.add(key);
+  mine.push({id:!mine.some(y=>y.id===x.id)&&/^s[a-z0-9]+$/.test(x.id)?x.id:'s'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),name,saved:fin(x.saved)?x.saved:Date.now(),S:c});nSongs++}
+ let beat=null;try{beat=clean(reId(K('cadence.v1'),map))}catch(e){}
+ const empty=b=>!(b.sec||[]).some(x=>x.hits.length||Object.values(x.notes).some(n=>n.length))&&!b.hits.length&&!Object.values(b.lanes).some(l=>l.notes.length);
+ if(beat&&!empty(beat)&&JSON.stringify(beat)!==look(S)){if(isEmpty()){snap();S=beat;const c=B.keep['cadence.song'];curSong=mine.some(x=>x.id===c)?c:null;saveCur()}
+  else if(!mine.some(x=>look(x.S)===JSON.stringify(beat))){mine.push({id:'s'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),name:'Beat from backup, '+shortDate(fin(B.made)?B.made:Date.now()),saved:Date.now(),S:beat});nSongs++}}
+ if(nSongs&&!putSongs(mine)){full=true;nSongs=0}
+ // badges add up; practice stats come over when the backup has more of them; other settings only fill gaps
+ try{const g=K('cadence.badges')||{};for(const a of AWARDS)if(fin(g[a[0]])&&!GOT[a[0]])GOT[a[0]]=g[a[0]];localStorage.setItem('cadence.badges',JSON.stringify(GOT));
+  const t=K('cadence.stats');if(t&&fin(t.sessions)&&t.sessions>ST.sessions)localStorage.setItem('cadence.stats',JSON.stringify(t));
+  for(const k in B.keep)if(own(B.keep,k)&&/^cadence\.[a-zA-Z0-9.]+$/.test(k)&&!NOBAK.has(k)&&k!='cadence.song'&&typeof B.keep[k]=='string'&&localStorage.getItem(k)==null)localStorage.setItem(k,B.keep[k])}catch(e){full=true}
+ const pl=(n,w)=>n+' '+w+(n==1?'':'s');
+ const say=(nSongs||nSounds?`Restored ${pl(nSongs,'song')} and ${pl(nSounds,'sound')}. Songs are in Saved songs.`:'Everything in that backup is already here.')+(lost?` ${pl(lost,'item')} could not be read.`:'');
+ if(full||!saveNow()){bakSay('This device ran out of space before everything was restored. '+say);sync();return}
+ // start afresh so every screen reads what came back
+ try{sessionStorage.setItem('cadence.restored',say)}catch(e){}location.reload()}
+document.addEventListener('click',e=>{if(e.target.closest('[data-bak]'))backup()});
+document.addEventListener('change',e=>{const i=e.target;if(i.matches&&i.matches('[data-restore]')){const f=i.files[0];i.value='';if(f)restore(f)}});
 
 // ---------- bounce to audio: everything runs master > comp > ctx.destination, and comp also feeds rec
 let bLoops=2,bLast=null,bFmt='wav';
@@ -2188,11 +2264,11 @@ document.addEventListener('keydown',e=>{if($('#studio').hidden||/INPUT|TEXTAREA|
  else if(SEL.on&&(k=='delete'||k=='backspace')){e.preventDefault();selDel()}
  else if(SEL.on&&k=='escape')selMode(false)});
 document.addEventListener('keydown',e=>{if(e.key=='Escape'&&!$('#modal').hidden){$('#mNo').click();return}if(e.code=='Space'&&!$('#studio').hidden&&!/INPUT|TEXTAREA|SELECT|BUTTON/.test(e.target.tagName)){e.preventDefault();playing?stop():playGo()}});
-document.addEventListener('visibilitychange',()=>{if(document.hidden){if(playing)stop();pStop()}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(playing)stop();pStop();if(saveT)saveNow()}});
 {let r=7;const rnd=()=>(r=(r*16807)%2147483647)/2147483647;let d='';for(let i=0;i<70;i++){const x=rnd()*400,y=rnd()*400,l=8+rnd()*60,an=(-.5+rnd()*.35)*Math.PI;d+=`<path d='M${x.toFixed(1)} ${y.toFixed(1)}l${(Math.cos(an)*l).toFixed(1)} ${(Math.sin(an)*l).toFixed(1)}' stroke='%23${rnd()<.6?'f5dbae':'000000'}' stroke-opacity='${(.05+rnd()*.12).toFixed(2)}' stroke-width='${(.4+rnd()*.9).toFixed(1)}'/>`}
  document.documentElement.style.setProperty('--scr',`url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='400' height='400' fill='none' stroke-linecap='round'>${d}</svg>")`)}
 let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(tab=='sampler')wave()},150)});
-tabs();sync();loadSamps();
+tabs();sync();const sampsIn=loadSamps();
 // ---------- title page, modes and guide
 function blank(num,den,bpm){return songify({v:1,bpm,num,den,group:defGroup(num),spb:2,swing:.5,bars:2,rev:.2,click:true,k808:Object.assign({},DEF808),
  lanes:{piano:{inst:'piano',vol:.8,mute:false,notes:[]},bass:{inst:'bass',vol:.9,mute:false,notes:[]},lead:{inst:'sax',vol:.8,mute:false,notes:[]}},
@@ -2203,7 +2279,7 @@ const VIEWS=['home','studio','newbeat','groove','tribute','remix','aisong','aiso
 function show(v){document.body.classList.toggle('instudio',v=='studio');if(v=='licks'){GO.part='bass';saveGO();v='groove'} // the bass lick maker is now the groove maker's Bass part
  if(!VIEWS.includes(v))v='home';view_=v;for(const id of VIEWS)$('#'+id).hidden=id!=v;
  if(v!='studio'&&playing)stop();if(v!='practice')pStop();
- if(v=='home'){const e=isEmpty();$('#mainTxt').textContent=e?'Start a beat':'Carry on';$('#contTxt').textContent=e?'Tap squares, then tap play':'Your beat in '+S.num+'/'+S.den;$('#delBeat').hidden=e;$('#homeTop').classList.toggle('two',!e);aiShelf();libBase().then(u=>{$('#libBtn').hidden=!u})}
+ if(v=='home'){bakWhen();const e=isEmpty();$('#mainTxt').textContent=e?'Start a beat':'Carry on';$('#contTxt').textContent=e?'Tap squares, then tap play':'Your beat in '+S.num+'/'+S.den;$('#delBeat').hidden=e;$('#homeTop').classList.toggle('two',!e);aiShelf();libBase().then(u=>{$('#libBtn').hidden=!u})}
  else $('#homeMsg').textContent='';
  if(v=='studio'){tabs();sync()}if(v=='newbeat')nbInit();if(v=='groove'){gM=null;grInit()}if(v=='practice')pInit();if(v=='aisong')aiInit();if(v=='aisongs')aiShelf(true);if(v=='library')libShow();if(window.cadenceLessons)cadenceLessons.show(v);if(window.cadenceTribute)cadenceTribute.show(v);if(window.cadenceRemix)cadenceRemix.show(v);if(window.cadencePrompt)cadencePrompt.show(v);scrollTo(0,0)}
 // views live in history state, not the hash, because #p= is the share link
@@ -2782,6 +2858,7 @@ window.cadenceRender={offline:typeof OfflineAudioContext!='undefined'&&ctx insta
  end(){if(playing)stop();playUntil=Infinity}};
 try{history.replaceState({v:'home'},'')}catch(e){}show('home');
 checkHash();addEventListener('hashchange',checkHash);
+try{const t=sessionStorage.getItem('cadence.restored');if(t){sessionStorage.removeItem('cadence.restored');note(t)}}catch(e){}
 }
 </script>
 <script src="lessons.js"></script>

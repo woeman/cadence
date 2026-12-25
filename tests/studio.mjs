@@ -125,6 +125,47 @@ const sections = {
     await m.mouse.click(...at); check((await notes()).length === 0, 'mouse: clicking a note removes it');
     await mc.close();
   },
+  async safety() {
+    const [p, c] = await open({ permissions: ['microphone'], acceptDownloads: true });
+    await p.click('[data-go="demo"]');
+    // a full phone: every save fails until there is room again
+    await p.evaluate(() => { window._set = Storage.prototype.setItem; Storage.prototype.setItem = function () { throw new DOMException('full', 'QuotaExceededError'); }; });
+    await p.click('#tup'); await p.waitForSelector('#savewarn');
+    check((await p.textContent('#savewarn')).includes('not being saved') && await p.isVisible('#savewarn [data-bak]'), 'a failed save shows a warning with a Back up button');
+    await p.evaluate(() => { Storage.prototype.setItem = window._set; });
+    await p.click('#tup'); await p.waitForSelector('#savewarn', { state: 'detached' });
+    check(true, 'the warning goes once saving works again');
+    // record a sound, use it in the beat, save a song, back up
+    await p.click('#tabs [data-t="sampler"]'); await p.click('#recBtn'); await p.waitForTimeout(900); await p.click('#recBtn');
+    await p.waitForFunction(() => !document.querySelector('#len').textContent.startsWith('0.00') && document.querySelector('#len').textContent);
+    await p.fill('#sname', 'Spoon'); await p.click('#asDrum');
+    await p.evaluate(() => { const s = cadenceCore.song(), k = s.drumRows.find(x => /^u\d/.test(x)); s.hits.push({ t: 0, k, v: 90 }); });
+    await p.click('#tabs [data-t="setup"]'); await p.fill('#songName', 'Kitchen'); await p.click('#songSave');
+    await p.evaluate(() => { localStorage.setItem('cadence.ghkey', 'secret-one'); localStorage.setItem('cadence.libadmin', 'secret-two'); });
+    await p.click('#homeBtn');
+    const [dl] = await Promise.all([p.waitForEvent('download'), p.click('#home [data-bak]')]);
+    const text = await readFile(await dl.path(), 'utf8'), B = JSON.parse(text), file = { name: 'backup.json', mimeType: 'application/json', buffer: Buffer.from(text) };
+    check(/^cadence-backup-\d{4}-\d\d-\d\d\.json$/.test(dl.suggestedFilename()) && B.sounds.length === 1 && B.sounds[0].name === 'Spoon' && JSON.parse(B.keep['cadence.songs'])[0].name === 'Kitchen', 'one tap backs up the songs and the recorded sound');
+    check(!/secret-one|secret-two/.test(text), 'keys are left out of the backup');
+    check((await p.textContent('#home .bakWhen')).startsWith('Last backup'), 'the title page says when you last backed up');
+    await c.close();
+    // a new phone that already has its own u1: nothing is replaced, and the song still finds its sound
+    const [n, nc] = await open();
+    await n.evaluate(async () => { const db = await new Promise(r => { const q = indexedDB.open('cadence', 1); q.onsuccess = () => r(q.result); }); await new Promise(r => { const t = db.transaction('samples', 'readwrite'); t.oncomplete = r; t.objectStore('samples').put({ id: 'u1', name: 'Mine', root: 60, sr: 44100, ch: [new Float32Array(500).fill(.2)], cuts: null }); }); });
+    await n.reload(); await n.waitForFunction(() => window.cadenceCore && !document.querySelector('#load'));
+    const back = async () => { await Promise.all([n.waitForNavigation(), n.setInputFiles('#home [data-restore]', file)]); await n.waitForFunction(() => window.cadenceCore && !document.querySelector('#load')); await n.waitForTimeout(400); };
+    await back();
+    const st = await n.evaluate(async () => { const s = cadenceCore.song(), k = s.drumRows.find(x => /^u\d/.test(x)), db = await new Promise(r => { const q = indexedDB.open('cadence', 1); q.onsuccess = () => r(q.result); }), all = await new Promise(r => { const q = db.transaction('samples').objectStore('samples').getAll(); q.onsuccess = () => r(q.result); });
+      return { k, hit: s.hits.some(h => h.k === k), names: all.map(x => x.id + x.name).sort(), len: (all.find(x => x.name === 'Spoon') || { ch: [[]] }).ch[0].length, songs: JSON.parse(localStorage.getItem('cadence.songs')).map(x => x.name), note: document.querySelector('#note').textContent }; });
+    check(st.k === 'u2' && st.hit && st.names.join() === 'u1Mine,u2Spoon' && st.len > 1000, 'restoring adds the sound under a free id and the beat still plays it: ' + st.names);
+    check(st.songs.join() === 'Kitchen' && st.note.startsWith('Restored 1 song and 1 sound'), 'restoring brings the song back and says so: ' + st.note);
+    await back();
+    check((await n.textContent('#note')).startsWith('Everything in that backup is already here') && await n.evaluate(() => JSON.parse(localStorage.getItem('cadence.songs')).length) === 1, 'restoring twice adds nothing twice');
+    await n.setInputFiles('#home [data-restore]', { name: 'x.json', mimeType: 'application/json', buffer: Buffer.from('{"app":"other"}') });
+    await n.waitForFunction(() => /not a Cadence backup/.test(document.querySelector('#note').textContent));
+    check(true, 'another file is turned away');
+    await nc.close();
+  },
 };
 const only = process.argv[2];
 try { for (const k in sections) if (!only || only === k) await sections[k](); check(!errors.length, 'no errors in the page' + (errors.length ? ': ' + errors.join('; ') : '')); }

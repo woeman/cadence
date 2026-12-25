@@ -29,6 +29,7 @@ A pocket music studio for the phone that runs in the browser: a drum step sequen
 - Song mode: build up to eight sections (A, B, C…), each its own pattern with its own length, and chain them in a form such as A A B A. Pick a section on the strip to edit it, Loop it on its own or Play song to hear the whole form
 - Patterns are saved in the browser; copy and paste a pattern to share it
 - Saved songs: keep a library of named patterns on the device, with load, rename, delete and save changes
+- Back up everything: one tap saves a file with the beat, saved songs, recorded sounds and badges, and Restore adds them back on any phone without replacing what is there. If the device runs out of room, a red bar says your work is not being saved
 - Share links: Copy share link puts the whole pattern in a compressed link; opening it offers to load the pattern and keeps yours in Saved songs first
 - Export audio or video: record the full mix from bar 1 for 1, 2 or 4 loops and download it as WAV, MP3, a small audio file, or a 1280×720 video (MP4 or WebM, depending on the browser) where the notes scroll past a playhead
 
