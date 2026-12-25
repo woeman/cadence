@@ -51,10 +51,11 @@ try {
   check((await page.textContent('#mainTxt')) === 'Start a beat', 'a fresh start offers "Start a beat"');
   const home = await page.evaluate(() => ({
     groups: [...document.querySelectorAll('#home .hgrp')].map(h => h.textContent),
+    top: [...document.querySelectorAll('#home .top [data-go]')].map(b => b.dataset.go),
     fit: [...document.querySelectorAll('#home button')].filter(b => !b.hidden).every(b => { const r = b.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth && r.height >= 44; }),
     wide: document.documentElement.scrollWidth <= innerWidth,
   }));
-  check(home.groups.join('|') === 'Your beats|Make one for me|Practise and explore', 'the title page groups its buttons: Your beats, Make one for me, Practise and explore');
+  check(home.groups.join('|') === 'Your beats|Practise and explore' && home.top.join() === 'sampler,makers', 'the title page puts the Sampler and Make one for me first, then groups Your beats, Practise and explore');
   check(home.fit && home.wide, 'every title page button fits the phone screen and is big enough to tap');
   await page.click('[data-go="demo"]');
   await page.waitForSelector('#studio', { state: 'visible' });
@@ -237,7 +238,7 @@ try {
   // Groove maker: spawn a funky 7/8 groove on vibes, double bass and drums, respawn it, and check many meters and styles
   await page.click('#homeBtn');
   await page.waitForSelector('#home', { state: 'visible' });
-  await page.click('#home [data-go="groove"]');
+  await page.click('#home [data-go="makers"]'); await page.click('#makers [data-go="groove"]');
   await page.click('#gMeters [data-n="7"][data-d="8"]');
   await page.click('#gStyles [data-s="funk"]');
   await page.click('#gGo');
@@ -282,7 +283,7 @@ try {
 
   // Practice-first: pick a part, it comes out front with a band that fits the style, and one tap mutes it
   await page.click('#homeBtn');
-  await page.click('#home [data-go="groove"]');
+  await page.click('#home [data-go="makers"]'); await page.click('#makers [data-go="groove"]');
   check((await page.$$('#gPart [data-p]')).length === 6 && await page.isVisible('#gPart [data-p="none"][aria-pressed="true"]'), 'the groove maker asks what you are practising first, with Just the band picked');
   await page.click('#gPart [data-p="keys"]');
   const kfit = await page.evaluate(() => [...document.querySelectorAll('#groove button, #groove select')].filter(b => b.offsetParent).every(b => { const r = b.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth + 1; }) && document.documentElement.scrollWidth <= innerWidth);
@@ -370,7 +371,7 @@ try {
         return !(gap <= Math.max(.26, (m.t - n.t) * .3) && step >= 1 && step <= 7 && m.t - n.t <= 2) || m.lg === 1; }); }), 'Melody over Latin: a flute tune out front, slurred wherever its notes run into each other'],
   ]) {
     await page.click('#homeBtn');
-    await page.click('#home [data-go="groove"]');
+    await page.click('#home [data-go="makers"]'); await page.click('#makers [data-go="groove"]');
     await page.click(`#gPart [data-p="${part}"]`);
     await page.click('#gMeters [data-n="4"][data-d="4"]');
     await page.click(`#gStyles [data-s="${style}"]`);
@@ -382,7 +383,7 @@ try {
     check(ps.part === part && ok(ps) && await page.evaluate(() => document.querySelector('#tabs [aria-selected="true"]')?.dataset.t) === tabWant, what);
   }
   await page.click('#homeBtn');
-  await page.click('#home [data-go="groove"]');
+  await page.click('#home [data-go="makers"]'); await page.click('#makers [data-go="groove"]');
   await page.click('#gPart [data-p="drums"]');
   await page.click('#gGo');
   if (await page.isVisible('#modal')) await page.click('#mOk');
@@ -398,7 +399,7 @@ try {
   const pfit = await page.evaluate(() => [...document.querySelectorAll('#studio .strike > *')].filter(b => b.offsetParent).every(b => { const r = b.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth + 1; }) && document.documentElement.scrollWidth <= innerWidth);
   check(pfit, 'the studio bar with Mute my drums fits a 390 px phone');
   await page.click('#homeBtn');
-  await page.click('#home [data-go="groove"]');
+  await page.click('#home [data-go="makers"]'); await page.click('#makers [data-go="groove"]');
   await page.click('#gPart [data-p="none"]');
   await page.click('#gGo');
   if (await page.isVisible('#modal')) await page.click('#mOk');
@@ -409,7 +410,7 @@ try {
   // with a closed "Why it works" dropdown, and respawn from the chip
   await page.click('#homeBtn');
   check(!(await page.$('#home [data-go="licks"]')) && (await page.$$('#makers [data-go]')).length >= 1, 'the title page has no separate bass lick button');
-  await page.click('#home [data-go="groove"]');
+  await page.click('#home [data-go="makers"]'); await page.click('#makers [data-go="groove"]');
   await page.click('#gPart [data-p="bass"]');
   await page.waitForSelector('#gLick', { state: 'visible' });
   check(!(await page.isVisible('#gBand')) && (await page.textContent('#gGo')).includes('bass'), 'Bass swaps the groove choices for the bass line choices');
@@ -680,7 +681,7 @@ try {
   check((await page.textContent('#mainTxt')) === 'Carry on' && (await saved()).hits.length === hitsBefore && hitsBefore > 0, 'Undo brings the deleted beat back');
 
   // Tribute maker: liquid drum and bass in the style of LTJ Bukem, and every artist keeps its notes in key
-  await page.click('#home [data-go="tribute"]');
+  await page.click('#home [data-go="makers"]'); await page.click('#makers [data-go="tribute"]');
   const tl = await page.evaluate(() => ({ n: document.querySelectorAll('#trbList [data-a]').length, fits: document.documentElement.scrollWidth <= innerWidth }));
   check(tl.n >= 8 && tl.fits, `the tribute maker lists ${tl.n} artists and fits the phone`);
   await page.click('#trbList [data-a="bukem"]');
@@ -701,7 +702,7 @@ try {
   check(tr.length === 0, 'every tribute keeps bass and lead in the scale, with chord tones on the strong beats' + (tr.length ? ': ' + tr.join('; ') : ''));
   await page.click('#homeBtn');
   await page.waitForSelector('#home', { state: 'visible' });
-  await page.click('#home [data-go="tribute"]');
+  await page.click('#home [data-go="makers"]'); await page.click('#makers [data-go="tribute"]');
   await page.click('#trbList [data-a="brubeck"]');
   await page.click('#trbGo');
   await page.waitForSelector('#studio', { state: 'visible' });
@@ -712,8 +713,8 @@ try {
   // Remix maker: 18 public-domain tunes in 3 styles each, filters, practice part, Spin again
   await page.click('#homeBtn');
   await page.waitForSelector('#home', { state: 'visible' });
-  check((await page.$$eval('#makers [data-go]', b => b.map(x => x.dataset.go).join())) === 'groove,tribute,remix,aisong', 'Make one for me has one Remix maker button beside the other makers, then Song from an AI');
-  await page.click('#home [data-go="remix"]');
+  check((await page.$$eval('#makers [data-go]', b => b.map(x => x.dataset.go).join())) === 'groove,tribute,remix,aisong,home', 'Make one for me has one Remix maker button beside the other makers, then Song from an AI');
+  await page.click('#home [data-go="makers"]'); await page.click('#makers [data-go="remix"]');
   const rl = await page.evaluate(() => { const R = window.cadenceRemix, bad = [];
     for (const t of R.TUNES) { if (t.styles.length < 3) bad.push(t.id + ' has under 3 styles');
       R.parseMel(t.mel, 0).forEach((b, i) => { const s = b.reduce((a, e) => a + e.d, 0); if (Math.abs(s - R.barLen(t)) > 1e-3) bad.push(t.id + ' bar ' + (i + 1) + ' is ' + s + ' beats'); }); }
@@ -762,7 +763,7 @@ try {
       const k = JSON.parse(localStorage.getItem('cadence.v1') || '{}'); return k.sec ? k.sec[1].notes.lead.filter(n => n.lg === 1).length : -1; });
     check(lg > 40, `slurred clarinet notes keep their slur when the song is saved (${lg})`); }
   await page.click('#homeBtn'); await page.waitForSelector('#home', { state: 'visible' });
-  await page.click('#home [data-go="remix"]');
+  await page.click('#home [data-go="makers"]'); await page.click('#makers [data-go="remix"]');
   await page.click('#remix [data-part="bass"]');
   await page.click('#remix [data-w="sf54"]');
   await page.waitForSelector('#studio', { state: 'visible' });
@@ -771,10 +772,10 @@ try {
   await page.click('#partBtn'); await page.waitForTimeout(400);
   { const wk = await saved(); check(wk.lanes.bass.mute === true, 'Mute my bass mutes the worked version\'s bass'); }
   await page.click('#homeBtn'); await page.waitForSelector('#home', { state: 'visible' });
-  await page.click('#home [data-go="remix"]');
+  await page.click('#home [data-go="makers"]'); await page.click('#makers [data-go="remix"]');
   await page.click('#remix [data-part="listen"]');
   await page.$eval('#homeBtn', b => b.click()); await page.waitForSelector('#home', { state: 'visible' });
-  await page.click('#home [data-go="remix"]');
+  await page.click('#home [data-go="makers"]'); await page.click('#makers [data-go="remix"]');
   for (const w of [360, 390]) { await page.setViewportSize({ width: w, height: 800 });
     const rfit = await page.evaluate(() => [...document.querySelectorAll('#remix .rmx-tune, #remix .rmx-sty .chip, #remix .tools button')].every(b => { const r = b.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth + 1 && b.scrollWidth <= b.clientWidth + 1; }) && document.documentElement.scrollWidth <= innerWidth);
     check(rfit, `the remix maker fits a ${w} px phone with nothing cut off`); }
@@ -1118,7 +1119,7 @@ try {
       for (const id in L.GONE.drum) { if (L.DR[id]) bad.push('still has ' + id); if (!L.DR[L.GONE.drum[id]]) bad.push(id + ' maps to missing ' + L.GONE.drum[id]); }
       return { bad, n: Object.keys(L.GONE.inst).length, d: Object.keys(L.GONE.drum).length }; });
     check(gone.bad.length === 0 && gone.n >= 40 && gone.d >= 20, `the ${gone.n} removed instruments and ${gone.d} removed drum sounds are gone and each has a stand-in` + (gone.bad.length ? ': ' + gone.bad.slice(0, 6).join('; ') : ''));
-    await s.click('[data-go="aisong"]'); await s.waitForSelector('#aisong', { state: 'visible' });
+    await s.click('#home [data-go="makers"]'); await s.click('#makers [data-go="aisong"]'); await s.waitForSelector('#aisong', { state: 'visible' });
     check(await s.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'the Song from an AI screen fits the phone screen');
     await s.click('#aiCopy'); await s.waitForFunction(() => window.__clip.length > 1000, null, { timeout: 10000 }).catch(() => {});
     const clip = await s.evaluate(() => window.__clip);

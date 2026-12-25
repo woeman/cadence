@@ -220,7 +220,7 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none}
 .upl{display:inline-flex;align-items:center;cursor:pointer}.safe{margin-top:22px;text-align:center}.safe .tools{justify-content:center}.safe small{display:block;margin-top:6px;color:var(--ash);font-size:14px}
 #savewarn{position:sticky;top:max(6px,env(safe-area-inset-top));z-index:30;display:flex;gap:10px;align-items:center;margin-bottom:8px;padding:10px 12px;border-radius:8px;border:2px solid #e86a4c;background:#3a1712;font-size:15px;line-height:1.3}#savewarn span{flex:1}#savewarn .btn{flex:none}
 .more{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
-.more.one{grid-template-columns:1fr}
+.more.one{grid-template-columns:1fr}.row2.mic{min-height:72px;border-color:#e0644a;background-image:linear-gradient(100deg,rgba(192,64,43,.55),rgba(192,64,43,.12)),url("art/textures/worn-paper-dark.webp");font-size:19px}.row2.mic .gl{width:44px;height:44px;border:2px solid #011f1d;background:radial-gradient(circle at 40% 35%,#e0644a,var(--red))}.row2.mic svg{width:24px;height:24px;fill:none;stroke:var(--bone);stroke-width:2.2;stroke-linecap:round}.row2.mic small{color:var(--bone)}
 .why{margin:0 0 10px;border:1.5px dashed rgba(217,162,59,.45);border-radius:8px;background:rgba(0,0,0,.2)}.why summary{min-height:44px;display:flex;align-items:center;gap:8px;padding:0 12px;color:var(--fl);font-weight:700;font-size:15px;letter-spacing:.04em;cursor:pointer;list-style:none}.why summary::-webkit-details-marker{display:none}.why summary::after{content:'▾';margin-left:auto;transition:transform .15s}.why[open] summary::after{transform:rotate(180deg)}.why p{margin:0;padding:0 12px;font-size:15px;line-height:1.45}.why .linkbtn{display:block;margin:2px 4px 4px auto;min-height:40px}
 .hgrp{margin:20px 2px 0;font:700 13px/1 "Archivo Narrow",sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--emb);display:flex;align-items:center;gap:10px}
 .hgrp::after{content:"";flex:1;border-top:1.5px dashed rgba(245,219,174,.25)}
@@ -239,7 +239,7 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none}
 .songlabel{margin:-4px 0 8px;color:var(--ash);font-size:14px;font-weight:700}
 .trackhead{display:flex;align-items:center;justify-content:space-between;gap:8px 12px;flex-wrap:wrap;margin:0 0 8px}.trackhead h2{margin:0}
 .btn.wipe{display:inline-flex;align-items:center;gap:6px;border-width:2px;font-size:15px}.btn.wipe svg{width:18px;height:18px;flex:none}
-#newbeat,#practice,#guide{margin-top:14px}
+#newbeat,#makers,#practice,#guide{margin-top:14px}
 #presets .chip,#pPresets .chip{min-height:52px;padding:0 16px}
 details.fine{margin:6px 0}details.fine summary{min-height:44px;display:flex;align-items:center;color:var(--ash);font-weight:700;cursor:pointer}
 .guide details{border-top:1px solid var(--line);padding:2px 0}
@@ -287,19 +287,16 @@ details.fine{margin:6px 0}details.fine summary{min-height:44px;display:flex;alig
   <button class="go" id="mainGo" data-go="studio"><b id="mainTxt">Start a beat</b><span id="contTxt">Tap squares, then tap play</span></button>
   <button class="del" id="delBeat" hidden aria-label="Delete this beat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13M10 11v6M14 11v6"/></svg>Delete</button>
  </div>
+ <div class="more one top">
+  <button class="row2 mic" data-go="sampler"><i class="gl" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></svg></i><span>Sampler<small>Record any sound with your phone and play it</small></span></button>
+  <button class="row2" data-go="makers"><i class="gl" aria-hidden="true">✦</i><span>Make one for me<small>Grooves, tributes, remixes, or a song from an AI</small></span></button>
+ </div>
  <h2 class="hgrp">Your beats</h2>
  <div class="more">
   <button class="row2" data-go="newbeat"><i class="gl" aria-hidden="true">+</i>New beat</button>
   <button class="row2" data-go="songs"><img src="art/batch-4/icon-history.png" alt="" width="28" height="28">Saved songs</button>
   <button class="row2 wide" data-go="library" id="libBtn" hidden><i class="gl" aria-hidden="true">♫</i><span>Library<small>Songs everyone shared, and the top songs</small></span></button>
   <button class="row2 wide" data-go="aisongs"><i class="gl" aria-hidden="true">▶</i><span>AI songs<small id="aiCount">Songs Grok and other AIs wrote for you</small></span></button>
- </div>
- <h2 class="hgrp">Make one for me</h2>
- <div class="more one" id="makers">
-  <button class="row2" data-go="groove"><i class="gl" aria-hidden="true">✦</i><span>Groove maker<small>Pick your part, mute it and play along with the band</small></span></button>
-  <button class="row2" data-go="tribute"><i class="gl" aria-hidden="true">★</i><span>Tribute maker<small>A new beat in the style of an artist you pick</small></span></button>
-  <button class="row2" data-go="remix"><i class="gl" aria-hidden="true">♪</i><span>Remix maker<small>Old public-domain tunes in new styles</small></span></button>
-  <button class="row2" data-go="aisong"><i class="gl" aria-hidden="true">⇄</i><span>Song from an AI<small>Have a chatbot write a song, then play it and save it</small></span></button>
  </div>
  <h2 class="hgrp">Practise and explore</h2>
  <div class="more one" id="lessons">
@@ -309,13 +306,23 @@ details.fine{margin:6px 0}details.fine summary{min-height:44px;display:flex;alig
  </div>
  <div class="more">
   <button class="row2" data-go="practice"><img src="art/batch-4/icon-practice.png" alt="" width="28" height="28">Meter practice</button>
-  <button class="row2" data-go="sampler"><img src="art/icons/sounds.webp" alt="" width="28" height="28">Sampler</button>
   <button class="row2" data-go="demo"><i class="gl" aria-hidden="true">♪</i>Jazz demo</button>
-  <button class="row2" data-go="guide"><i class="gl" aria-hidden="true">?</i>How to use</button>
+  <button class="row2 wide" data-go="guide"><i class="gl" aria-hidden="true">?</i>How to use</button>
  </div>
  <div class="msg" id="homeMsg" role="status"></div>
  <div class="safe"><button class="btn mus" id="instGo" hidden>Install Cadence on this phone</button><div class="tools"><button class="btn" data-bak>Back up everything</button><label class="btn upl">Restore a backup<input type="file" accept="application/json,.json" data-restore hidden></label></div><small class="bakWhen"></small></div>
  <button class="linkbtn" id="resetAll">Reset everything</button>
+</section>
+
+<section id="makers" class="label panel" hidden>
+ <h2>Make one for me</h2><p class="hint">Pick a maker and it writes a beat for you, ready to play and change in the Studio.</p>
+ <div class="more one">
+  <button class="row2" data-go="groove"><i class="gl" aria-hidden="true">✦</i><span>Groove maker<small>Pick your part, mute it and play along with the band</small></span></button>
+  <button class="row2" data-go="tribute"><i class="gl" aria-hidden="true">★</i><span>Tribute maker<small>A new beat in the style of an artist you pick</small></span></button>
+  <button class="row2" data-go="remix"><i class="gl" aria-hidden="true">♪</i><span>Remix maker<small>Old public-domain tunes in new styles</small></span></button>
+  <button class="row2" data-go="aisong"><i class="gl" aria-hidden="true">⇄</i><span>Song from an AI<small>Have a chatbot write a song, then play it and save it</small></span></button>
+ </div>
+ <div class="tools"><button class="btn" data-go="home">Back to the title page</button></div>
 </section>
 
 <section id="newbeat" class="label panel" hidden>
@@ -431,7 +438,7 @@ details.fine{margin:6px 0}details.fine summary{min-height:44px;display:flex;alig
  <p class="hint">Tap a heading to open it. Everything you make saves on this phone as you go.</p>
  <details open><summary>1. Start here</summary>
  <p>The big button opens the <b>Studio</b>, where you make your beat. It says <b>Start a beat</b> when the Studio is empty and <b>Carry on</b> once you've made something. Beside it, <b>Delete</b> throws the beat away at once, with no question. An <b>Undo</b> note shows for a few seconds in case you change your mind, and a copy in Saved songs stays there. Nothing in Cadence asks "are you sure" any more, apart from Reset everything: things just go, and Undo brings them back.</p>
- <p>Under it the title page has three groups. <b>Your beats</b>: <b>New beat</b> starts fresh in any time signature, and <b>Saved songs</b> keeps the beats you've kept. <b>Make one for me</b>: the makers write a part for you in any time signature, and it lands in the Studio ready to edit. <b>Practise and explore</b>: <b>Style lessons</b>, <b>Soloing practice</b> and <b>Ear training</b> teach you as you play, <b>Meter practice</b> is a counting click for odd meters, <b>Sampler</b> turns your own sounds into instruments, and <b>Jazz demo</b> loads a finished 5/4 groove to play with.</p></details>
+ <p>Under it, <b>Sampler</b> turns your own sounds into instruments, and <b>Make one for me</b> opens the makers, which write a part for you in any time signature, ready to edit in the Studio. <b>Your beats</b> has <b>New beat</b>, to start fresh in any time signature, and <b>Saved songs</b>. In <b>Practise and explore</b>, <b>Style lessons</b>, <b>Soloing practice</b> and <b>Ear training</b> teach you as you play, <b>Meter practice</b> is a counting click for odd meters, and <b>Jazz demo</b> loads a finished 5/4 groove to play with.</p></details>
  <details><summary>2. Play and stop</summary>
  <p>In the Studio, the round match button at the bottom plays and stops, and it stays under your thumb on every tab. <b>−</b> and <b>+</b> change the tempo. The time signature button, like <b>4/4</b>, opens Setup. <b>Click</b> turns the counting click on and off. The curved arrows are <b>Undo</b> and <b>Redo</b>. <b>Home</b>, at the top, brings you back to the title page.</p></details>
  <details><summary>3. Drums</summary>
@@ -464,11 +471,11 @@ details.fine{margin:6px 0}details.fine summary{min-height:44px;display:flex;alig
  <p>Cadence opens with no connection too, with the sounds you have already used. <b>Download all sounds</b> in Setup fetches the rest. The screen stays on while music plays.</p>
  <p>To throw your beat away, tap <b>Delete</b> beside Carry on. To start a fresh one in another time signature, tap <b>New beat</b>. To wipe everything, saved songs and sounds included, tap <b>Reset everything</b> at the bottom of the title page. That one asks first, because it can't be undone.</p></details>
  <details><summary>10. Groove maker</summary>
- <p><b>Groove maker</b> on the title page spawns a groove to practise with. First pick what you're practising: <b>Bass</b>, <b>Keys</b>, <b>Guitar</b>, <b>Drums</b>, <b>Melody</b>, or <b>Just the band</b>. Your part comes out front, with a band that suits the style behind it: a jazzy style gets grand piano, double bass and the jazz kit, funk gets Wurlitzer, muted guitar, electric bass and the punchy studio kit. <b>Just the band</b> gives the same band with nobody out front and, if you like, a short tune on vibes. Every sound is a real recorded instrument, panned left and right like a band on a stage. Pick a time signature, a style (funk, jazz-funk, Latin, swing, soul, Afrobeat, neo-soul or Surprise me), a feel and a length, then tap <b>Spawn a groove</b>. <b>Bass</b> writes a bass line to copy (see 11).</p>
+ <p><b>Groove maker</b>, under Make one for me, spawns a groove to practise with. First pick what you're practising: <b>Bass</b>, <b>Keys</b>, <b>Guitar</b>, <b>Drums</b>, <b>Melody</b>, or <b>Just the band</b>. Your part comes out front, with a band that suits the style behind it: a jazzy style gets grand piano, double bass and the jazz kit, funk gets Wurlitzer, muted guitar, electric bass and the punchy studio kit. <b>Just the band</b> gives the same band with nobody out front and, if you like, a short tune on vibes. Every sound is a real recorded instrument, panned left and right like a band on a stage. Pick a time signature, a style (funk, jazz-funk, Latin, swing, soul, Afrobeat, neo-soul or Surprise me), a feel and a length, then tap <b>Spawn a groove</b>. <b>Bass</b> writes a bass line to copy (see 11).</p>
  <p>In the Studio, tap <b>Mute my keys</b> (or bass, guitar, drums, melody) to silence your part and play it yourself over the band; tap it again to hear it. <b>✦ Groove</b> spawns another one in the same time signature and groups. <b>A A B A</b> makes a song with a bridge. Everything it makes can be edited, and <b>Undo</b> brings back what you had.</p>
  <button class="btn" data-go="groove">Open the groove maker</button></details>
  <details><summary>11. Bass lines to copy</summary>
- <p>Open <b>Groove maker</b> and tap <b>Bass</b>. It writes a bass line for you on electric bass (double bass for a jazz walk), out front of drums and chords, every note in the chord's scale and a chord tone on each strong beat. Pick a key and a chord (m7, 7 or maj7), one, two or four chords, a groove (funk, jam rock, soul, reggae, Latin or a jazz walk), a time signature with its groups, a length and how busy it is, then tap <b>Spawn a bass line</b>.</p>
+ <p>Open <b>Make one for me</b>, then <b>Groove maker</b>, and tap <b>Bass</b>. It writes a bass line for you on electric bass (double bass for a jazz walk), out front of drums and chords, every note in the chord's scale and a chord tone on each strong beat. Pick a key and a chord (m7, 7 or maj7), one, two or four chords, a groove (funk, jam rock, soul, reggae, Latin or a jazz walk), a time signature with its groups, a length and how busy it is, then tap <b>Spawn a bass line</b>.</p>
  <p>It opens on the <b>Bass</b> track. Tap <b>Why it works</b> under the notes to read which chord tones it lands on, where the approach notes and ghost notes are, and how it sits on the groups of the bar. <b>Drums to lock to</b> adds a beat whose kick follows the bass, and <b>Chords on keys</b> holds the chords quietly underneath. Tap <b>Mute my bass</b> and play the line yourself. In the Studio, <b>✦ Lick</b> spawns another with the same choices in the same time signature. Everything can be edited, and <b>Undo</b> brings back what you had.</p>
  <button class="btn" data-go="licks">Practise a bass line</button></details>
  <details><summary>12. Style lessons</summary>
@@ -2284,7 +2291,7 @@ function blank(num,den,bpm){return songify({v:1,bpm,num,den,group:defGroup(num),
  drumRows:['chh','ohh','snare','kick','k808'],hits:[]})}
 function isEmpty(){const has=x=>x&&(x.hits&&x.hits.length||Object.values(x.notes||{}).some(n=>n&&n.length));
  return !S.hits.length&&!Object.values(S.lanes).some(l=>l.notes.length)&&!(S.sec||[]).some(has)}
-const VIEWS=['home','studio','newbeat','groove','tribute','remix','aisong','aisongs','aiprompt','library','practice','styles','solo','ear','guide'];let view_='home';
+const VIEWS=['home','studio','makers','newbeat','groove','tribute','remix','aisong','aisongs','aiprompt','library','practice','styles','solo','ear','guide'];let view_='home';
 function show(v){document.body.classList.toggle('instudio',v=='studio');if(v=='licks'){GO.part='bass';saveGO();v='groove'} // the bass lick maker is now the groove maker's Bass part
  if(!VIEWS.includes(v))v='home';view_=v;for(const id of VIEWS)$('#'+id).hidden=id!=v;
  if(v!='studio'&&playing)stop();if(v!='practice')pStop();
