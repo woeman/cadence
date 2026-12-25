@@ -70,6 +70,13 @@ const sections = {
     const back = await p.evaluate(() => bus.piano.gain.value);
     check(quiet < .05 && Math.abs(back - .8) < .01, `taking a volume lane away while playing gives the track its volume back: ${back.toFixed(2)}`);
     await p.click('#play');
+    await load(p, song({ order: [...'ABABABABAB'], bars: 2, auto: [{ k: 'piano', x: 'vol', pts: [[0, 1]] }] })); await tab(p, 'song');
+    const [x, y] = await p.evaluate(() => { const e = document.querySelector('.alane'); e.scrollIntoView({ block: 'center' }); const r = e.getBoundingClientRect(); return [r.left + 200, r.top + 28]; });
+    const touch = (type, at) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: at ? [{ x: at, y, id: 1 }] : [] });
+    await touch('touchStart', x); for (let i = 1; i <= 8; i++) { await touch('touchMove', x - i * 15); await p.waitForTimeout(16); } await touch('touchEnd'); await p.waitForTimeout(150);
+    const swiped = [await auto(), await p.evaluate(() => document.querySelector('#arr').scrollLeft > 60)];
+    await p.touchscreen.tap(x, y); await p.waitForTimeout(60);
+    check(same(swiped, [1, true]) && await auto() === 2, `swiping a lane scrolls the song without adding a point, and a tap adds one: ${swiped}`);
     await c.close();
   },
 };
