@@ -43,7 +43,7 @@ function recUI(){const b=$('#lrec');if(!b)return;const on=REC.on&&REC.k==tab,cnt
 function recStart(k){unlock();REC.k=k;REC.added=0;snap();REC.snap=hist[hist.length-1];REC.on=true;
  if(!playing){const sb=spBeat(),n=REC.count?S.num:0,c0=ctx.currentTime+.12;
   if(n){const gs=new Set();let a=0;for(const g of S.group){gs.add(a);a+=g}
-   for(let i=0;i<n;i++){clickAt(c0+i*sb,i==0?2:gs.has(i)?1:0);REC.tm.push(setTimeout(()=>{const st=$('#lstat');if(st&&REC.on)st.textContent='Count-in: '+(n-i)},(c0+i*sb-ctx.currentTime)*1000))}
+   for(let i=0;i<n;i++){AHD_=true;clickAt(c0+i*sb,i==0?2:gs.has(i)?1:0);AHD_=false;REC.tm.push(setTimeout(()=>{const st=$('#lstat');if(st&&REC.on)st.textContent='Count-in: '+(n-i)},(c0+i*sb-ctx.currentTime)*1000))}
    REC.tm.push(setTimeout(recUI,(c0+n*sb-ctx.currentTime)*1000+20))}
   start(c0+n*sb-ctx.currentTime-.08)}
  recUI()}
