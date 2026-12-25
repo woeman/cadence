@@ -322,7 +322,7 @@ async function make() {
   const g = build(PF.a, { key: PF.key, texture: PF.tex });
   if (!g) return;
   b.disabled = true; $('#trbMsg').textContent = 'Loading sounds…';
-  try { await C.load(Object.values(g.S.lanes).map(l => l.inst), g.S.drumRows); } catch (e) { }
+  try { await C.loadSong(g.S); } catch (e) { }
   if (!b.isConnected || $('#tribute').hidden) { b.disabled = false; return; } // left, or picked again, while it loaded
   b.disabled = false; $('#trbMsg').textContent = '';
   await C.openBeat(g.S, 'bass');

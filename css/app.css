@@ -294,6 +294,13 @@ details.fine{margin:6px 0}details.fine summary{list-style:none;min-height:44px;d
 .fams.dim{opacity:.45}.snds .none{color:var(--ash);padding:10px 4px}
 /* sound packs */
 .packsay{margin:0 0 4px;font-size:16px}.packsnd .chip{min-height:44px}#packs .row2:disabled{opacity:.6}
+/* iPhones: Safari zooms the page in when a text box smaller than 16px is tapped, and leaves it zoomed */
+@supports (-webkit-touch-callout:none){textarea{font-size:16px}}
+/* a finger held on the grid picks notes up; it must not select the names beside it. And quick taps on a button are taps, not a zoom */
+.gridbox{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+button{touch-action:manipulation}
+/* Safari before 15.4 has no svh: without these the piano keys are a thin line and the roll runs off the page */
+@supports not (height:1svh){.kb{height:110px}#panel{--roll:max(164px,min(calc(100vh - 620px),560px))}}
 /* ===== labels, packs, challenges, play-along ===== */
 /* what follows a badge starts under it, not squeezed in beside it; the title, the intro and the week of matches may sit alongside */
 .panel:not(#panel)>.badge~:is(h3,div:not(.chweek),details,ul,ol){clear:right}

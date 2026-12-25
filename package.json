@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node tests/library.mjs && node tests/challenges.mjs && node tests/playalong.mjs && node tests/humtrack.mjs && node tests/hum.mjs && node tests/render.mjs && node tests/studio.mjs && node tests/hunt-sampler.mjs && node tests/hunt-grid.mjs && node tests/hunt-song.mjs && node tests/hunt-lessons.mjs && node tests/hunt-share.mjs && node tests/hunt-makers.mjs && node tests/smoke.mjs",
+    "test": "node tests/library.mjs && node tests/challenges.mjs && node tests/playalong.mjs && node tests/humtrack.mjs && node tests/hum.mjs && node tests/render.mjs && node tests/studio.mjs && node tests/hunt-sampler.mjs && node tests/hunt-grid.mjs && node tests/hunt-song.mjs && node tests/hunt-lessons.mjs && node tests/hunt-share.mjs && node tests/hunt-makers.mjs && node tests/phone-loading.mjs && node tests/phone-playback.mjs && node tests/hunt-new.mjs && node tests/smoke.mjs",
     "render": "node tools/render.mjs"
   },
   "devDependencies": {

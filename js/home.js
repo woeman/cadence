@@ -12,7 +12,7 @@ function show(v){document.body.classList.toggle('instudio',v=='studio');if(v=='l
  if(v=='studio'){tabs();sync()}if(v=='newbeat')nbInit();if(v=='groove'){gM=null;grInit()}if(v=='practice')pInit();if(v=='aisong')aiInit();if(v=='aisongs')aiShelf(true);if(v=='library')libShow();if(window.cadenceLessons)cadenceLessons.show(v);if(window.cadencePlayalong)cadencePlayalong.show(v);if(window.cadenceChallenge)cadenceChallenge.show(v);if(window.cadencePacks)cadencePacks.show(v);if(window.cadenceTribute)cadenceTribute.show(v);if(window.cadenceRemix)cadenceRemix.show(v);if(window.cadencePrompt)cadencePrompt.show(v);scrollTo(0,0)}
 // views live in history state, not the hash, because #p= is the share link
 function go(v){if(v!=view_){try{history.pushState({v},'')}catch(e){}}show(v)}
-addEventListener('popstate',e=>{const x=$('#modal').hidden?$('#shDone'):$('#mNo');if(!x)show(e.state&&e.state.v||'home');else{x.click();try{history.pushState({v:view_},'')}catch(x){}}});
+addEventListener('popstate',e=>{const x=$('#modal').hidden?$('#shDone')||$('#chShut'):$('#mNo');if(!x)show(e.state&&e.state.v||'home');else{x.click();try{history.pushState({v:view_},'')}catch(x){}}});
 function modal(text,ok){return new Promise(res=>{$('#mText').textContent=text;$('#mOk').textContent=ok;$('#modal').hidden=false;$('#mOk').focus();
  const end=v=>{$('#modal').hidden=true;res(v)};$('#mOk').onclick=()=>end(true);$('#mNo').onclick=()=>end(false)})}
 // no "are you sure": swap it straight away and offer Undo for a few seconds
@@ -65,7 +65,7 @@ function pInit(){$('#pMsg').textContent='';$('#pNum').innerHTML=Array.from({leng
  $('#pBpm').oninput=e=>{pT=+e.target.value;$('#pBpmO').textContent=pT+' bpm'};pDraw()}
 function pDraw(){let i=0;$('#pBeats').innerHTML=pG.map(g=>'<span class="grp">'+Array.from({length:g},(_,j)=>`<i data-b="${i++}" class="${j==0?'g':''}${i==1?' b1':''}">${j+1}</i>`).join('')+'</span>').join('');$('#pCount').textContent=''}
 const pStarts=()=>{const s=new Set;let a=0;for(const g of pG){s.add(a);a+=g}return s};
-function pTick(){const st=pStarts();while(late(pNext)){pNext+=60/pT;pBeat=(pBeat+1)%pN}AHD_=document.hidden;while(pNext<ctx.currentTime+look()){clickAt(pNext,pBeat==0?2:st.has(pBeat)?1:0);pQ.push([pNext,pBeat]);pNext+=60/pT;pBeat=(pBeat+1)%pN}AHD_=false}
+function pTick(){const st=pStarts();while(late(pNext)){pNext+=60/pT;pBeat=(pBeat+1)%pN}AHD_=document.hidden;while(pNext<ctx.currentTime+(document.hidden?AHEAD:PROMPT)){clickAt(pNext,pBeat==0?2:st.has(pBeat)?1:0);pQ.push([pNext,pBeat]);pNext+=60/pT;pBeat=(pBeat+1)%pN}AHD_=false}
 function pAnim(){if(!pPlay)return;let b=null;while(pQ.length&&pQ[0][0]<=ctx.currentTime)b=pQ.shift()[1];
  if(b!=null){for(const el of $('#pBeats').querySelectorAll('i'))el.classList.toggle('on',+el.dataset.b==b);const el=$('#pBeats').querySelector(`i[data-b="${b}"]`);$('#pCount').textContent=el?el.textContent:''}
  requestAnimationFrame(pAnim)}

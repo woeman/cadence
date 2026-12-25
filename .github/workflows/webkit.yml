@@ -1,0 +1,48 @@
+# Safari's engine (WebKit), as an iPhone 13: walks every screen, plays, records and saves (tests/webkit.mjs).
+# Kept apart from the smoke test because it needs WebKit, which most computers don't have.
+name: Safari (WebKit)
+on:
+  pull_request:
+    paths: ['**.js', '**.css', '**.html', 'tests/webkit.mjs', '.github/workflows/webkit.yml']
+  workflow_dispatch:
+    inputs:
+      mac:
+        description: 'Run on a Mac, closest to real Safari (can wait a long time for a free one)'
+        type: boolean
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: webkit-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  webkit:
+    runs-on: ${{ inputs.mac && 'macos-latest' || 'ubuntu-24.04' }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-audit --no-fund
+      # Linux: the WebKit that GNOME's browser uses, because Playwright's Linux build can't record sound. Mac: Playwright's
+      - name: Get WebKit (Linux)
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y webkit2gtk-driver xvfb pulseaudio gstreamer1.0-libav gstreamer1.0-plugins-good gstreamer1.0-plugins-bad gstreamer1.0-plugins-ugly
+      - name: Get WebKit (Mac)
+        if: runner.os == 'macOS'
+        run: npx playwright-core install webkit
+      # the runner doesn't allow WebKit's own sandbox; the only pages it opens here are this app's
+      - run: node tests/webkit.mjs
+        env:
+          WEBKIT_DRIVER: ${{ runner.os == 'Linux' && 'webdriver' || 'playwright' }}
+          WEBKIT_DISABLE_SANDBOX_THIS_IS_DANGEROUS: 1
+          WEBKIT_SHOTS: shots
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: screens
+          path: shots
+          if-no-files-found: ignore

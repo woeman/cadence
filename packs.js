@@ -8,7 +8,7 @@ const IDS = ['dub', 'flamenco', 'brushes', 'kitchen'];
 const C = window.cadenceCore, L = window.CadenceSoundLib, $ = q => document.querySelector(q);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const KEY = 'cadence.pack';
-let PACKS = null, cur = IDS[0], wait = null;
+let PACKS = null, cur = IDS[0], wait = null, ask = 0, askSnd = 0, dry = false; // ask, askSnd: the beat and the sound tapped last, so a slower one before it stays quiet
 try { const k = localStorage.getItem(KEY); if (IDS.includes(k)) cur = k; } catch (e) { /* private window: start on the first pack */ }
 
 function load() {
@@ -35,19 +35,27 @@ function render() {
     : '<p class="hint" id="packWait">Loading the packs…</p><div class="tools"><button class="btn" data-go="home">Home</button></div>')
     + '<div class="msg" id="packMsg" role="status"></div>';
   if (!p) return;
-  for (const b of box.querySelectorAll('[data-pack]')) b.onclick = () => { cur = b.dataset.pack; try { localStorage.setItem(KEY, cur); } catch (e) { /* fine without it */ } render(); $(`#packs [data-pack="${cur}"]`).focus(); C.load([], drums(cur)); };
-  for (const b of box.querySelectorAll('[data-snd]')) b.onclick = () => window.cadenceSounds.hit(b.dataset.snd);
+  for (const b of box.querySelectorAll('[data-pack]')) b.onclick = () => { ask++; askSnd++; cur = b.dataset.pack; try { localStorage.setItem(KEY, cur); } catch (e) { /* fine without it */ } render(); $(`#packs [data-pack="${cur}"]`).focus(); C.load([], drums(cur)); };
+  for (const b of box.querySelectorAll('[data-snd]')) b.onclick = () => hear(b.dataset.snd);
   for (const b of box.querySelectorAll('[data-beat]')) b.onclick = () => play(p, p.beats[+b.dataset.beat], b);
   $('#packNew').onclick = () => fresh(p);
 }
 
+async function hear(k) {
+  C.unlock(); const me = ++askSnd, bad = await window.cadenceSounds.loadDrum(k); if (me != askSnd) return;
+  if (bad) say('That sound couldn\'t be loaded. Check you\'re online and try again.'); else window.cadenceSounds.hit(k);
+}
+
 async function play(p, b, btn) {
-  C.unlock(); btn.disabled = true; say('Loading sounds…');
+  const me = ++ask; C.unlock(); btn.disabled = true; say('Loading sounds…');
   try {
-    const S = JSON.parse(JSON.stringify(b)); S.label = S.title; delete S.title; delete S.tag;
-    await C.load(Object.values(S.lanes).filter(l => l.notes.length).map(l => l.inst), S.hits.map(h => h.k));
+    // a beat file may leave out the version and the plain grouping; the Studio needs both to draw the beat and to open it again
+    const S = Object.assign({ v: 1, group: C.blank(b.num, b.den, b.bpm).group }, JSON.parse(JSON.stringify(b))); S.label = S.title; delete S.title; delete S.tag;
+    const bad = await C.loadSong(S);
+    if (me != ask) return; // left the screen, or picked another, while it loaded
+    if (bad) throw 0;
     if (await C.openBeat(S)) { C.start(); C.note(`${b.title}, from the ${p.name} pack. Change anything you like.`); }
-  } catch (e) { say('That beat couldn\'t be loaded. Check you\'re online and try again.'); } finally { btn.disabled = false; }
+  } catch (e) { if (me == ask) say('That beat couldn\'t be loaded. Check you\'re online and try again.'); } finally { btn.disabled = false; }
 }
 
 async function fresh(p) {
@@ -57,7 +65,9 @@ async function fresh(p) {
 }
 
 function show(v) {
-  if (v != 'packs') return;
+  ask++; askSnd++;
+  if (v != 'packs') { if (dry) { dry = false; C.setBus(); } return; }
+  dry = true; C.bus.drums.gain.value = 1; C.fxFlat(); // the sounds are heard as they are, even when the beat's drums are muted
   render();
   load().then(() => { if (!$('#packs').hidden) { render(); C.load([], drums(cur)); } }, () => { const w = $('#packWait'); if (w) w.textContent = 'The packs couldn\'t be loaded. Check you\'re online, then come back to this page.'; });
 }
