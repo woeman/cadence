@@ -39,13 +39,13 @@ function setupView(P){
  <div class="msg" id="bmsg" role="status"></div><div id="blink"></div>`;
  const re=()=>{changed();$('#meterTxt').textContent=S.num+'/'+S.den},m=t=>{const e=$('#smsg');if(e)e.textContent=t};
  $('#num').onchange=e=>{snap();retime(()=>{S.num=+e.target.value;S.group=defGroup(S.num)});re();view()};
- $('#den').onchange=e=>{S.den=+e.target.value;re()};
- $('#grp').onchange=e=>{const g=e.target.value.split(/[^0-9]+/).map(Number).filter(Boolean);if(g.reduce((a,b)=>a+b,0)==S.num){S.group=g;re();$('#gmsg').textContent='Groups set to '+g.join('+')}else $('#gmsg').textContent='The groups need to add up to '+S.num+'.'};
- for(const b of $('#spb').children)b.onclick=()=>{S.spb=+b.dataset.v;re();view()};
- $('#sw').oninput=e=>{S.swing=+e.target.value;$('#swv').textContent=Math.round(S.swing*100)+'%';re()};
+ $('#den').onchange=e=>{snap();S.den=+e.target.value;re()};
+ $('#grp').onchange=e=>{const g=e.target.value.split(/[^0-9]+/).map(Number).filter(Boolean);if(g.reduce((a,b)=>a+b,0)==S.num){if(g.join()!=S.group.join())snap();S.group=g;re();$('#gmsg').textContent='Groups set to '+g.join('+')}else $('#gmsg').textContent='The groups need to add up to '+S.num+'.'};
+ for(const b of $('#spb').children)b.onclick=()=>{if(S.spb==+b.dataset.v)return;snap();S.spb=+b.dataset.v;re();view()};
+ $('#sw').oninput=e=>{snapRun('sw');S.swing=+e.target.value;$('#swv').textContent=Math.round(S.swing*100)+'%';re()};
  let fd=0;$('#feel').oninput=e=>{if(!fd){snap();fd=1}S.feel=+e.target.value;if(!S.fs)S.fs='straight';$('#feelv').textContent=FEELNAME(S.feel);re()};$('#feel').onchange=()=>{fd=0};
  $('#bars').onchange=e=>{snap();retime(()=>S.bars=+e.target.value);re()};
- $('#rev').oninput=e=>{S.rev=+e.target.value;setBus();re()};
+ $('#rev').oninput=e=>{snapRun('rev');S.rev=+e.target.value;setBus();re()};
  $('#copy').onclick=()=>{const t=JSON.stringify(S);$('#pat').value=t;navigator.clipboard?.writeText(t).then(()=>m('Copied.'),()=>m('Copy the text in the box below.'))||m('Copy the text in the box below.')};
  $('#share').onclick=async()=>{const lp=packPat(dup(S)).then(d=>location.origin+location.pathname+'#p='+d);let ok=false;
   // Safari only allows a clipboard write inside the tap, so hand it the link as a promise first

@@ -45,7 +45,7 @@ const notes = (...a) => a.map(([t, p, d = .4]) => ({ t, p, d, v: 90 }));
 const beat = (o = {}) => ({ v: 1, bpm: 240, num: 4, den: 4, spb: 2, swing: .5, bars: 1, click: false, hits: [], drumRows: ['chh', 'snare', 'kick'], lanes: { piano: { inst: 'piano', vol: .8, notes: notes([0, 60], [1, 61], [2, 62], [3, 63]) }, bass: { inst: 'bass', vol: .8, notes: [] }, lead: { inst: 'sax', vol: .8, notes: [] } }, ...o });
 const song = (o = {}) => { const A = beat(); return { ...A, sec: [{ id: 'A', bars: 1, notes: {}, hits: [] }, { id: 'B', bars: 1, notes: { piano: notes([0, 70], [2, 72]) }, hits: [] }], cur: 0, order: ['A', 'B'], songPlay: true, ...o }; };
 const load = (p, s) => p.evaluate(s => _load(s), s), tab = (p, t) => p.evaluate(t => { scrollTo(0, 0); document.querySelector(`#tabs [data-t="${t}"]`).click(); }, t);
-const tap = async (p, q) => { const at = await p.evaluate(q => { const e = document.querySelector(q); if (!e.closest('.dock')) e.scrollIntoView({ block: 'center' }); const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }, q); await p.touchscreen.tap(...at); await p.waitForTimeout(60); };
+const tap = async (p, q) => { const at = await p.evaluate(q => { const e = document.querySelector(q); if (!e.closest('.dock')) e.scrollIntoView({ block: 'center' }); const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }, q); await p.waitForTimeout(60); await p.touchscreen.tap(...at); await p.waitForTimeout(60); };
 
 const sections = {
   async scheduler() {
@@ -90,6 +90,18 @@ const sections = {
     check(same(await sec(), ['A:Verse', 'B:Bridge']) && same(said, ['B', 'AVerse×BBridge×', 'AVerseBBridge+']), `naming one section, then another, then tapping Edit all work: ${await sec()} ${said}`);
     await load(p, song({ order: Array(32).fill('A') })); await tab(p, 'song'); await tap(p, '#secCopy'); const full = await p.textContent('#sgmsg');
     check(full.includes('not in the song yet'), `a new section says when the form has no room for it: ${full}`);
+    await c.close();
+  },
+  async undo() {
+    const [p, c] = await open(), now = () => p.evaluate(() => [S.bpm, S.omute[0], S.den, S.group.join('+'), S.spb]);
+    await load(p, song()); await tab(p, 'song'); await tap(p, '[data-clip="0"]');
+    for (let i = 0; i < 3; i++) await tap(p, '#tdn');
+    await tap(p, '#undo'); const one = await now(); await tap(p, '#undo'); const two = await now();
+    check(same(one.slice(0, 2), [240, 'd']) && same(two.slice(0, 2), [240, '']), `Undo takes back a run of tempo taps, and only then the edit before it: ${one[0]} ${one[1]}, ${two[0]} ${two[1] || '-'}`);
+    await tap(p, '#redo'); await tap(p, '#redo'); check((await now())[0] === 234, 'Redo brings the tempo back');
+    await tab(p, 'setup'); await p.selectOption('#den', '8'); await p.fill('#grp', '1+3'); await tap(p, '#spb [data-v="4"]');
+    const steps = [await now()]; for (let i = 0; i < 3; i++) { await tap(p, '#undo'); steps.push(await now()); }
+    check(same(steps.map(s => s.slice(2).join(' ')), ['8 1+3 4', '8 1+3 2', '8 2+2 2', '4 2+2 2']), 'Undo takes back the grid, the grouping and the beat note one at a time: ' + steps.map(s => s.slice(2).join(' ')).join(', '));
     await c.close();
   },
 };

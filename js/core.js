@@ -85,6 +85,9 @@ const hist=[],histSong=[];let saveT;
 let curSong=null;try{curSong=localStorage.getItem('cadence.song')}catch(e){}
 const redoH=[],redoSong=[];
 function snap(){hist.push(JSON.stringify(S));histSong.push(curSong);if(hist.length>60){hist.shift();histSong.shift()}redoH.length=redoSong.length=0;histUI()}
+// one undo step for a run of the same small change, such as tempo taps or a slider being dragged (k: which control)
+let runK='',runT=0,runH=null;
+function snapRun(k){const now=Date.now();if(runK!==k||now-runT>1500||redoH.length||hist[hist.length-1]!==runH)snap();runK=k;runT=now;runH=hist[hist.length-1]}
 function unsnap(){hist.pop();histSong.pop();histUI()}
 function histUI(){const u=$('#undo'),r=$('#redo');if(u){u.setAttribute('aria-disabled',!hist.length);r.setAttribute('aria-disabled',!redoH.length)}}
 function changed(){if(S.sec)stash();if(typeof fxApply=='function')fxApply();bgLoad();clearTimeout(saveT);saveT=setTimeout(saveNow,300)}

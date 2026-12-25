@@ -86,9 +86,10 @@ function sync(){bgLoad();$('#bpm').value=S.bpm;$('#meterTxt').textContent=S.num+
 $('#play').onclick=()=>playing?stop():playGo();
 // start once this song's sounds have loaded (most are already here; a new sound may take a moment)
 async function playGo(){unlock();if(!isReady()){$('#play').setAttribute('aria-busy','true');note('Loading sounds…');await ready();$('#play').removeAttribute('aria-busy')}if(!playing)start()}
-$('#bpm').onchange=e=>{const v=Math.max(30,Math.min(320,+e.target.value||S.bpm));retime(()=>S.bpm=v);e.target.value=v;changed()};
-$('#tdn').onclick=()=>{retime(()=>S.bpm=Math.max(30,S.bpm-2));$('#bpm').value=S.bpm;changed()};
-$('#tup').onclick=()=>{retime(()=>S.bpm=Math.min(320,S.bpm+2));$('#bpm').value=S.bpm;changed()};
+const setBpm=v=>{v=Math.max(30,Math.min(320,v||S.bpm));if(v!=S.bpm){snapRun('bpm');retime(()=>S.bpm=v);changed()}$('#bpm').value=v};
+$('#bpm').onchange=e=>setBpm(+e.target.value);
+$('#tdn').onclick=()=>setBpm(S.bpm-2);
+$('#tup').onclick=()=>setBpm(S.bpm+2);
 $('#meterBtn').onclick=()=>{tab='setup';tabs();view();$('#panel').scrollIntoView({behavior:'smooth',block:'start'})};
 $('#click').onclick=()=>{S.click=!S.click;changed();sync()};
 function stepHist(from,fromS,to,toS){recStop();const h=from.pop();if(!h)return;stash();to.push(JSON.stringify(S));toS.push(curSong);curSong=fromS.pop()??null;saveCur();retime(()=>S=JSON.parse(h));setBus();changed();sync();histUI()}
