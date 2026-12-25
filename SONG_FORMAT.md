@@ -628,7 +628,7 @@ Use the id in backticks as a track's "inst". Any instrument can go on any of the
 - `steeldrum` Steel drums: Caribbean steel pan, sampled
 - `handchime` Hand chimes: Hand-held tuned chimes, pure and bell-like
 
-### Drum kits (18)
+### Drum kits (19)
 
 Each kit is a set of drum ids that sound good together. The first list is what each id is for; "rows" are the drums a new beat with that kit starts with.
 
@@ -648,10 +648,11 @@ Each kit is a set of drum ids that sound good together. The first list is what e
 - **Electronic kit**: kick `el_kick`, snare `el_snare`, ghost snare `el_rim`, clap `el_clap`, rim or side stick `el_rim`, closed hi-hat `el_chh`, open hi-hat `el_ohh`, hi-hat foot `el_pedal`, ride `el_ride`, ride bell `el_bell`, crash `el_crash`, tom `el_tom`, high tom `el_tomhi`, low tom `el_tomlo`. Rows: `el_chh`, `el_ohh`, `el_snare`, `el_clap`, `el_kick`, `el_tomhi`, `el_tomlo`
 - **Dance kit**: kick `dn_kick`, snare `dn_snare`, ghost snare `dn_rim`, clap `dn_clap`, rim or side stick `dn_rim`, closed hi-hat `dn_chh`, open hi-hat `dn_ohh`, hi-hat foot `dn_pedal`, ride `dn_ride`, ride bell `dn_bell`, crash `dn_crash`, tom `dn_tom`, high tom `dn_tomhi`, low tom `dn_tomlo`. Rows: `dn_chh`, `dn_ohh`, `dn_clap`, `dn_snare`, `dn_kick`
 - **Rhythm box**: kick `cr_kick`, snare `cr_snare`, ghost snare `cr_rim`, clap `cr_snare`, rim or side stick `cr_rim`, closed hi-hat `cr_chh`, open hi-hat `cr_ohh`, hi-hat foot `cr_maracas`, ride `cr_cym`, ride bell `cr_cowbell`, crash `cr_cym`, tom `cr_conga`, high tom `cr_bongohi`, low tom `cr_bongolo`, percussion `cr_guiro`. Rows: `cr_chh`, `cr_tamb`, `cr_guiro`, `cr_snare`, `cr_rim`, `cr_kick`
+- **Dub kit**: kick `du_kick`, snare `du_snare`, ghost snare `du_snare`, rim or side stick `du_xstick`, closed hi-hat `du_chh`, open hi-hat `du_ohh`, hi-hat foot `du_pedal`, ride `du_chh`, ride bell `du_wood`, crash `du_crash`, tom `du_timb`, high tom `du_timb`, low tom `du_tomlo`, percussion `du_shaker`. Rows: `du_chh`, `du_ohh`, `du_xstick`, `du_snare`, `du_timb`, `du_kick`
 - **Orchestral kit**: kick `or_bd`, snare `or_snare`, ghost snare `or_roll`, rim or side stick `or_cast`, closed hi-hat `or_sleigh`, open hi-hat `or_susp`, hi-hat foot `or_cast`, ride `or_susp`, ride bell `or_fingercym`, crash `or_cym`, tom `or_timpmid`, high tom `or_timphi`, low tom `or_timplo`, percussion `or_temple3`. Rows: `or_cym`, `or_susp`, `or_snare`, `or_roll`, `or_timphi`, `or_timplo`, `or_bd`
 - **World percussion**: kick `wd_bobass`, snare `wd_boslap`, ghost snare `wd_framemute`, rim or side stick `wd_slithi`, clap `clap`, closed hi-hat `shaker`, open hi-hat `tamb`, hi-hat foot `cabasa`, ride `agogo`, ride bell `agogo`, crash `or_gong`, tom `wd_djembe`, high tom `wd_darbuka`, low tom `wd_botenor`, percussion `wd_frame`. Rows: `shaker`, `wd_darbuka`, `wd_djembe`, `wd_botreble`, `wd_botenor`, `wd_bobass`
 
-### Every drum and percussion sound (264)
+### Every drum and percussion sound (276)
 
 Use the id in backticks as a hit's "k". You can mix sounds from different groups in one song.
 
@@ -663,6 +664,7 @@ Use the id in backticks as a hit's "k". You can mix sounds from different groups
 - **Big 80s kit**: `rb_kick` Kick, 24 inch, `rb_snare` Snare, `rb_rim` Rimshot, `rb_xstick` Side stick, `rb_chh` Hat closed, `rb_pedal` Hat foot, `rb_ohh` Hat open, `rb_ride` Ride, `rb_bell` Ride bell, `rb_crash` Crash, `rb_tomhi` Tom 14, `rb_tom` Tom 18, `rb_tomlo` Tom 22
 - **Brush kit**: `br_kick` Kick, `br_snare` Snare, `br_rim` Side stick, `br_chh` Hat closed, `br_pedal` Hat foot, `br_ohh` Hat open, `br_tomhi` Tom high, `br_tom` Tom mid, `br_tomlo` Tom low, `br_crash` Crash, `br_ride` Ride, `br_bell` Ride bell, `br_swirl` Brush swirl
 - **Indie brush kit**: `sw_kick` Kick, `sw_snare` Brush snare, `sw_rim` Snare edge, `sw_stir` Brush stir, `sw_chh` Hat closed, `sw_tight` Hat tight, `sw_pedal` Hat foot, `sw_ohh` Hat open, `sw_ride` Ride, `sw_crash` Crash, `sw_tomhi` Tom high, `sw_tomlo` Tom floor, `sw_cowbell` Cowbell, brushed, `sw_brushroll` Brush roll
+- **Dub kit**: `du_kick` Kick, damped, `du_snare` Snare, tight, `du_xstick` Cross-stick, `du_chh` Hat closed, tight, `du_ohh` Hat open, short, `du_pedal` Hat foot, `du_crash` Crash, dark, `du_timb` Timbale, `du_tomlo` Floor tom, damped, `du_wood` Woodblock, dry, `du_shaker` Shaker, big, `du_conga` Hand drum
 - **808**: `808_boom` 808 boom, long sub, `808_long` 808 extra long boom, `808_kick` 808 kick, short, `808_punch` 808 punchy kick, `808_snare` 808 snare, `808_clap` 808 clap, `808_rim` 808 rim, `808_clave` 808 clave, `808_cowbell` 808 cowbell, `808_chh` 808 hat closed, `808_ohh` 808 hat open, `808_cym` 808 cymbal, `808_tomlo` 808 tom low, `808_tommid` 808 tom mid, `808_tomhi` 808 tom high, `808_conga` 808 conga, `k808` 808 kick (shape it yourself)
 - **909**: `909_kick` 909 kick, `909_hard` 909 kick, hard, `909_snare` 909 snare, `909_clap` 909 clap, `909_rim` 909 rim, `909_chh` 909 hat closed, `909_ohh` 909 hat open, `909_ride` 909 ride, `909_crash` 909 crash, `909_tomlo` 909 tom low, `909_tomhi` 909 tom high
 - **House and club**: `house_kick` House kick (909 with 808 sub), `deep_kick` Deep house kick, `trap_snare` Trap snare, `shaker_syn` Electronic shaker, `sub_drop` Sub drop

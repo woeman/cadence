@@ -740,8 +740,20 @@ const DR={
  "cr_bongolo":["Rhythm box bongo low", 0.31, "perc", "cr"],
  "cr_conga":["Rhythm box conga", 0.29, "perc", "cr"],
  "cr_clave":["Rhythm box clave", 0.41, "perc", "cr"],
+ "du_kick":["Kick, damped",0.550,'kick','dub',{v:[0,60,90,112],rr:4,st:1}],
+ "du_snare":["Snare, tight",0.484,'snare','dub',{v:[0,48,80,108],rr:4,st:1}],
+ "du_xstick":["Cross-stick",0.479,'rim','dub',{v:[0,60,100],rr:3,st:1}],
+ "du_chh":["Hat closed, tight",0.467,'chh','dub',{v:[0,60,88,110],rr:4,st:1}],
+ "du_ohh":["Hat open, short",0.302,'ohh','dub',{v:[0,70,105],rr:3,st:1}],
+ "du_pedal":["Hat foot",0.309,'pedal','dub',{v:[0,60,95],rr:3,st:1}],
+ "du_crash":["Crash, dark",0.621,'crash','dub',{v:[0,90],rr:3,st:1}],
+ "du_timb":["Timbale",0.591,'tomhi','dub',{v:[0,60,90,112],rr:4,st:1}],
+ "du_tomlo":["Floor tom, damped",0.605,'tomlo','dub',{v:[0,70,105],rr:3,st:1}],
+ "du_wood":["Woodblock, dry",0.811,'perc','dub',{v:[0,60,100],rr:3,st:1}],
+ "du_shaker":["Shaker, big",0.373,'perc','dub',{v:[0],rr:6,st:1}],
+ "du_conga":["Hand drum",0.241,'perc','dub',{v:[0,60,100],rr:4,st:1}],
  k808:['808 kick (shape it yourself)',1,'boom','808']};
-const DGRP=[['jazz',"Jazz kit"],['st',"Studio kit"],['rm',"Room kit"],['lf',"Lo-fi kit"],['pw',"Rock kit"],['rb',"Big 80s kit"],['br',"Brush kit"],['sw',"Indie brush kit"],
+const DGRP=[['jazz',"Jazz kit"],['st',"Studio kit"],['rm',"Room kit"],['lf',"Lo-fi kit"],['pw',"Rock kit"],['rb',"Big 80s kit"],['br',"Brush kit"],['sw',"Indie brush kit"],['dub',"Dub kit"],
  ['808',"808"],['909',"909"],['club',"House and club"],['el',"Electronic kit"],['dn',"Dance kit"],['cr',"Rhythm box"],
  ['perc',"Percussion"],['world',"World percussion"],['orch',"Orchestral percussion"],['tex',"Textures and effects"]];
 
@@ -767,6 +779,8 @@ const KITS=[
  K('electro','Electronic kit',gm('el'),['el_chh','el_ohh','el_snare','el_clap','el_kick','el_tomhi','el_tomlo']),
  K('dance','Dance kit',gm('dn'),['dn_chh','dn_ohh','dn_clap','dn_snare','dn_kick']),
  K('rhythmbox','Rhythm box',{kick:'cr_kick',snare:'cr_snare',ghost:'cr_rim',clap:'cr_snare',rim:'cr_rim',chh:'cr_chh',ohh:'cr_ohh',pedal:'cr_maracas',ride:'cr_cym',bell:'cr_cowbell',crash:'cr_cym',tom:'cr_conga',tomhi:'cr_bongohi',tomlo:'cr_bongolo',perc:'cr_guiro'},['cr_chh','cr_tamb','cr_guiro','cr_snare','cr_rim','cr_kick']),
+ // dry 1970s Kingston style kit; no ride of its own, so ride rows go to the closed hat
+ K('dub','Dub kit',{kick:'du_kick',snare:'du_snare',ghost:'du_snare',rim:'du_xstick',chh:'du_chh',ohh:'du_ohh',pedal:'du_pedal',ride:'du_chh',bell:'du_wood',crash:'du_crash',tom:'du_timb',tomhi:'du_timb',tomlo:'du_tomlo',perc:'du_shaker'},['du_chh','du_ohh','du_xstick','du_snare','du_timb','du_kick']),
  K('orch','Orchestral kit',{kick:'or_bd',snare:'or_snare',ghost:'or_roll',rim:'or_cast',chh:'or_sleigh',ohh:'or_susp',pedal:'or_cast',ride:'or_susp',bell:'or_fingercym',crash:'or_cym',tom:'or_timpmid',tomhi:'or_timphi',tomlo:'or_timplo',perc:'or_temple3'},['or_cym','or_susp','or_snare','or_roll','or_timphi','or_timplo','or_bd']),
  K('world','World percussion',{kick:'wd_bobass',snare:'wd_boslap',ghost:'wd_framemute',rim:'wd_slithi',clap:'clap',chh:'shaker',ohh:'tamb',pedal:'cabasa',ride:'agogo',bell:'agogo',crash:'or_gong',tom:'wd_djembe',tomhi:'wd_darbuka',tomlo:'wd_botenor',perc:'wd_frame'},['shaker','wd_darbuka','wd_djembe','wd_botreble','wd_botenor','wd_bobass'])];
 
