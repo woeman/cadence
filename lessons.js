@@ -8,6 +8,8 @@ const $ = s => document.querySelector(s);
 const ctx = C.ctx;
 const NN = ['C','C♯','D','E♭','E','F','F♯','G','A♭','A','B♭','B'];
 const KN = ['C','D♭','D','E♭','E','F','F♯','G','A♭','A','B♭','B']; // key names
+// a lesson's key name: the keys with few enough sharps to read, so C♯ minor and not D♭ minor
+const keyN = (L, k) => k == 1 && L.scales.includes('minp') ? 'C♯' : k == 8 && ['aeo', 'dor'].some(s => L.scales.includes(s)) ? 'G♯' : KN[k];
 const nname = p => NN[((p % 12) + 12) % 12] + (Math.floor(p / 12) - 1);
 const pcn = p => NN[((p % 12) + 12) % 12];
 const rnd = a => a[Math.floor(Math.random() * a.length)];
@@ -140,7 +142,7 @@ const LESSONS = [
                [[0, 0, 2, 94], [2, '3', 2, 84], [4, '5', 2, 88], [6, 9, 2, 82]], [[0, 12, 2, 92], [2, '7', 2, 84], [4, '5', 2, 86], [6, 'a', 2, 82]]] },
       { id: 'comp', name: 'Piano shells', lane: 'piano', c: SND.piano, lo: 52, shell: true, why: 'Just the 3rd and 7th of each chord, on 1 and the "and" of 2. That rhythm is called the Charleston.',
         comp: [[[0, 1, 80], [3, 1, 76]]] },
-      { id: 'guide', name: 'Guide tones', lane: 'lead', c: SND.vibes, base: 60, why: 'The 7th of each chord slides a half step down to the 3rd of the next: C to B, then F to E.',
+      { id: 'guide', name: 'Guide tones', lane: 'lead', c: SND.vibes, base: 60, why: 'The 7th of each chord slides a half step down to the 3rd of the next: {0} to {11}, then {5} to {4}.',
         mel: [[[0, 12, 8, 80]], [[0, 11, 4, 80], [4, 17, 4, 78]], [[0, 16, 8, 82]], [[0, 11, 8, 76]]] },
     ] },
   { id: 'odd', name: 'Funk in 7/8', blurb: 'Counted 2+2+3, odd but it grooves', key: 2, bpm: 216, num: 7, den: 8, group: [2, 2, 3], spb: 2, swing: .5, bars: 2,
@@ -152,7 +154,7 @@ const LESSONS = [
         bass: [[[0, 0, 3, 100], [4, 12, 1, 84], [6, 10, 2, 86], [8, 7, 2, 92], [11, 0, 1, 80], [12, '3', 2, 84]]] },
       { id: 'keys', name: 'Chords', lane: 'piano', c: SND.epiano, lo: 52, shell: true, why: 'Chords on the start of each group: short, short, long.',
         comp: [[[0, 1, 84], [4, 1, 78], [8, 4, 84]]] },
-      { id: 'hook', name: 'Sax hook', lane: 'lead', c: SND.sax, base: 60, why: 'The hook uses the Dorian 6th (B over D minor), the note that makes this mode sound bright.',
+      { id: 'hook', name: 'Sax hook', lane: 'lead', c: SND.sax, base: 60, why: 'The hook uses the Dorian 6th ({9} over {0} minor), the note that makes this mode sound bright.',
         mel: [[[0, 7, 2, 90], [2, 10, 1, 84], [3, 12, 2, 92], [8, 10, 2, 84], [10, 7, 3, 86]], [[0, 5, 2, 88], [2, 7, 1, 84], [3, 9, 2, 90], [8, 7, 4, 86]]] },
     ] },
 ];
@@ -162,10 +164,10 @@ const above = (pc, lo) => lo + mod(pc - lo, 12); // lowest pitch of this pitch c
 
 // turn a lesson into timed events in a key
 function build(L, key) {
-  key = key == null ? L.key : key;
+  key = key == null ? L.key : key; const kn = keyN(L, key);
   const sb = L.num * L.spb, T = L.bars * L.num, sp = L.spb;
   const ch = []; let t = 0;
-  while (t < T - 1e-9) for (const [d, q, b] of L.ch) { if (t >= T - 1e-9) break; const pc = mod(key + d, 12); ch.push({ t0: t, t1: Math.min(T, t + b), pc, q, name: KN[pc] + QN[q] }); t += b; }
+  while (t < T - 1e-9) for (const [d, q, b] of L.ch) { if (t >= T - 1e-9) break; const pc = mod(key + d, 12), rn = C.spell(pc, kn); ch.push({ t0: t, t1: Math.min(T, t + b), pc, q, rn, name: rn + QN[q] }); t += b; }
   const at = x => ch.find(c => x >= c.t0 - 1e-9 && x < c.t1 - 1e-9) || ch[ch.length - 1];
   const next = x => ch.find(c => c.t0 > x + 1e-9) || ch[0];
   const ivOf = (iv, c) => {
@@ -199,9 +201,9 @@ function build(L, key) {
       ev.push({ t: tt, f: 'n', i, p: fit(root + iv, LANE.lead), d: du / sp, v });
     });
     for (const e of ev) e.ln = ly.lane || 'drums';
-    return { id: ly.id, name: ly.name, why: ly.why, lane: ly.lane || 'drums', inst: i, ev };
+    return { id: ly.id, name: ly.name, why: ly.why.replace(/\{(\d+)\}/g, (_, n) => C.spell(key + +n, kn)), lane: ly.lane || 'drums', inst: i, ev };
   });
-  return { L, key, bpm: L.bpm, num: L.num, den: L.den, group: L.group, spb: sp, swing: L.swing, bars: L.bars, len: T, ch, at, layers };
+  return { L, key, kn, bpm: L.bpm, num: L.num, den: L.den, group: L.group, spb: sp, swing: L.swing, bars: L.bars, len: T, ch, at, layers };
 }
 function voicing(c, lo, shell) {
   let iv = QT[c.q];
@@ -272,7 +274,7 @@ function styleSrc() {
 }
 function styleLesson() {
   const B = ST.B, L = B.L, el = $('#styles'), n = B.layers.length, last = ST.step >= n - 1, cur = B.layers[ST.sel != null ? ST.sel : ST.step];
-  const keyName = KN[B.key] + (['m9', 'm7', 'm'].includes(B.ch[0].q) ? ' minor' : '');
+  const keyName = B.kn + (['m9', 'm7', 'm'].includes(B.ch[0].q) ? ' minor' : '');
   el.innerHTML = `<h2>${L.name}</h2><p class="hint">${L.blurb}. ${L.num}/${L.den}${L.num == 7 ? ' (2+2+3)' : ''} in ${keyName}.</p>
   <div class="lsn-bar"><button class="btn red" id="stPlay">${PL.on ? 'Stop' : 'Play'}</button><span class="lsn-lights" id="stLights" aria-hidden="true">${lightsHTML(B)}</span><span class="lsn-where" id="stWhere">${B.bars} bars · ${B.ch[0].name}</span></div>
   <div class="lsn-now" role="status"><small>Step ${ST.step + 1} of ${n}</small><b>${cur.name}</b>${cur.why}</div>
@@ -284,7 +286,7 @@ function styleLesson() {
   <div class="tools"><button class="btn" id="stBack"${ST.step ? '' : ' disabled'}>Back a step</button>${last ? '<span class="lsn-done">All layers in. Try muting one to hear what it was doing.</span>' : '<button class="btn red" id="stNext">Add the next layer</button>'}</div>
   <h3>Tempo and key</h3>
   <div class="row"><label>Tempo <input type="range" id="stBpm" min="${Math.round(L.bpm * .6)}" max="${Math.round(L.bpm * 1.25)}" value="${ST.bpm}"></label><output id="stBpmO">${ST.bpm} bpm</output></div>
-  <div class="row"><label>Key <select id="stKey">${KN.map((k, i) => `<option value="${i}"${i == B.key ? ' selected' : ''}>${k}</option>`).join('')}</select></label></div>
+  <div class="row"><label>Key <select id="stKey">${KN.map((k, i) => `<option value="${i}"${i == B.key ? ' selected' : ''}>${keyN(L, i)}</option>`).join('')}</select></label></div>
   <div class="tools"><button class="btn" id="stOpen">Open in the Studio</button><button class="btn" id="stAll">All styles</button></div>
   <div class="msg" id="stMsg" role="status"></div>`;
   $('#stPlay').onclick = () => { if (PL.on) { stopPlay(); } else { play(styleSrc()); $('#stPlay').textContent = 'Stop'; } };
@@ -347,9 +349,10 @@ function soloScale() { const L = soloL(); return L.scales.includes(PF.solo.s) ? 
 const LEADS = { sax: ['Sax', SND.sax, 57, 81], vibes: ['Vibes', SND.vibes, 60, 84], piano: ['Piano', SND.piano, 55, 79] }; // each range starts and ends on a white key
 function soloRange() { const l = LEADS[PF.solo.lead] || LEADS.sax; return [l[2], l[3]]; }
 function scaleSet(c) { const s = soloScale(), B = SO.B; if (s == 'chord') return new Set(QT[(c || B.ch[0]).q].map(x => mod((c || B.ch[0]).pc + x, 12))); return new Set(SC[s][1].map(x => mod(B.key + x, 12))); }
+const soloN = (p, c) => soloScale() == 'chord' ? C.spell(p, (c || SO.B.ch[0]).rn) : C.spell(p, SO.B.kn);
 function markFn(c) {
   const sc = scaleSet(c), root = soloScale() == 'chord' ? (c || SO.B.ch[0]).pc : SO.B.key, ct = c ? new Set(QT[c.q].map(x => mod(c.pc + x, 12))) : new Set();
-  return p => { const pc = mod(p, 12); if (!sc.has(pc)) return {}; return { c: 'sc' + (pc === root ? ' rt' : '') + (ct.has(pc) ? ' ct' : ''), l: pcn(p) }; };
+  return p => { const pc = mod(p, 12); if (!sc.has(pc)) return {}; return { c: 'sc' + (pc === root ? ' rt' : '') + (ct.has(pc) ? ' ct' : ''), l: soloN(p, c) }; };
 }
 function soloView() {
   stopPlay(); micStop();
@@ -358,8 +361,8 @@ function soloView() {
   const sk = soloScale(), el = $('#solo');
   el.innerHTML = `<h2>Soloing practice</h2><p class="hint">Pick a backing track and a scale, press Play, then play along on the keys or the neck. The lit notes all fit. Notes with a ring are in the chord playing now.</p>
   <h3>Backing track</h3><div class="row" id="soL">${LESSONS.map(x => `<button class="chip${x.id == L.id ? ' on' : ''}" data-l="${x.id}" aria-pressed="${x.id == L.id}">${x.name}</button>`).join('')}</div>
-  <div class="row"><label>Key <select id="soKey">${KN.map((k, i) => `<option value="${i}"${i == key ? ' selected' : ''}>${k}</option>`).join('')}</select></label><label>Tempo <input type="range" id="soBpm" min="${Math.round(L.bpm * .5)}" max="${Math.round(L.bpm * 1.2)}" value="${bpm}"></label><output id="soBpmO">${bpm}</output></div>
-  <h3>Scale</h3><div class="row" id="soS">${L.scales.map(s => `<button class="chip${s == sk ? ' on' : ''}" data-s="${s}" aria-pressed="${s == sk}">${s == 'chord' ? 'Chord tones' : KN[key] + ' ' + (s == 'dor' || s == 'mix' ? SC[s][0] : SC[s][0].toLowerCase())}</button>`).join('')}</div>
+  <div class="row"><label>Key <select id="soKey">${KN.map((k, i) => `<option value="${i}"${i == key ? ' selected' : ''}>${keyN(L, i)}</option>`).join('')}</select></label><label>Tempo <input type="range" id="soBpm" min="${Math.round(L.bpm * .5)}" max="${Math.round(L.bpm * 1.2)}" value="${bpm}"></label><output id="soBpmO">${bpm}</output></div>
+  <h3>Scale</h3><div class="row" id="soS">${L.scales.map(s => `<button class="chip${s == sk ? ' on' : ''}" data-s="${s}" aria-pressed="${s == sk}">${s == 'chord' ? 'Chord tones' : SO.B.kn + ' ' + (s == 'dor' || s == 'mix' ? SC[s][0] : SC[s][0].toLowerCase())}</button>`).join('')}</div>
   <p class="lsn-tip" id="soTip">${SC[sk][2]}</p>
   <div class="lsn-bar"><button class="btn red" id="soPlay">Play</button><span class="lsn-lights" id="soLights" aria-hidden="true">${lightsHTML(SO.B)}</span><span class="lsn-where" id="soWhere"><b>${SO.B.ch[0].name}</b></span></div>
   <div class="row"><span class="seg big" id="soView"><button data-v="keys">Keys</button><button data-v="bass">Bass neck</button><button data-v="gtr">Guitar neck</button></span></div>
@@ -446,10 +449,10 @@ function soloMark(rb) {
   if (!mine.length) { f.textContent = 'Nothing heard that time. Tap the notes or turn on the mic.'; return; }
   if (PF.solo.mode == 'echo') {
     const hit = lcs(ph.map(n => mod(n.p, 12)), mine.map(p => mod(p, 12))); const all = hit == ph.length, ok = all && mine.length <= ph.length + 1; SO.tries++; if (ok) SO.score++;
-    f.textContent = (ok ? 'Spot on. ' : all ? 'All the notes, but with extra ones. ' : `${hit} of ${ph.length} notes in order. `) + 'It was ' + ph.map(n => pcn(n.p)).join(' ') + '.';
+    f.textContent = (ok ? 'Spot on. ' : all ? 'All the notes, but with extra ones. ' : `${hit} of ${ph.length} notes in order. `) + 'It was ' + ph.map(n => soloN(n.p, B.at(((rb - 1) % B.bars) * B.num))).join(' ') + '.';
   } else {
     const end = mod(mine[mine.length - 1], 12), ok = ct.includes(end); SO.tries++; if (ok) SO.score++;
-    f.textContent = `${mine.length} note${mine.length > 1 ? 's' : ''}. ` + (ok ? `You ended on ${NN[end]}, a chord tone. That's what makes a reply sound settled.` : `Try ending on a chord tone of ${c.name}: ${ct.map(x => NN[x]).join(', ')}.`);
+    f.textContent = `${mine.length} note${mine.length > 1 ? 's' : ''}. ` + (ok ? `You ended on ${C.spell(end, c.rn)}, a chord tone. That's what makes a reply sound settled.` : `Try ending on a chord tone of ${c.name}: ${ct.map(x => C.spell(x, c.rn)).join(', ')}.`);
   }
   soloScoreText();
 }

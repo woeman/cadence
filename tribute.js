@@ -27,12 +27,12 @@ const MAJ = [0, 2, 4, 5, 7, 9, 11], DOR = [0, 2, 3, 5, 7, 9, 10], MIX = [0, 2, 4
 // funk recipes keep to five-note scales: nothing that rubs
 const PENT = { maj: [0, 2, 4, 7, 9], min: [0, 3, 5, 7, 10], dom: [0, 2, 4, 7, 9, 10] };
 const kind = q => /^m(?!aj)/.test(q) ? 'min' : ['7', '9', '13', 'sus'].includes(q) ? 'dom' : 'maj';
-function chordOf(key, off, q, pent) {
+function chordOf(key, off, q, pent, kn) {
   const root = (key + off) % 12, k = kind(q);
   const tones = [...new Set(Q[q].map(i => i % 12))];
   let scale = pent ? PENT[k] : k == 'min' ? (q == 'm6' ? DOR : DOR) : k == 'dom' ? (q == 'sus' ? MIX : MIX) : MAJ;
   scale = [...new Set([...scale, ...tones])].sort((a, b) => a - b); // chord tones are always in
-  return { root, q, tones, scale, name: NN[root] + QN[q] };
+  return { root, q, tones, scale, name: C.spell(root, kn || NN[key]) + QN[q] };
 }
 const pcOk = (p, ch, set) => set.includes(((p - ch.root) % 12 + 12) % 12);
 const near = (p, ch, set, lo, hi) => { let best = null, bd = 99; for (let x = lo; x <= hi; x++) if (pcOk(x, ch, set)) { const d = Math.abs(x - p) + (x < p ? .1 : 0); if (d < bd) { bd = d; best = x; } } return best; };
@@ -201,8 +201,8 @@ function build(id, opts = {}) {
   const bpm = Math.round(r.bpm[0] + Math.random() * (r.bpm[1] - r.bpm[0]));
   const prog = rnd(r.progs), steps = r.num * r.spb, N = steps * r.bars, dt = 1 / r.spb;
   // chord for every step
-  const chAt = [], names = [];
-  for (const [off, q, b] of prog) { const ch = chordOf(key, off, q, r.pent); names.push(ch.name); for (let i = 0; i < b * steps; i++) chAt.push(ch); }
+  const chAt = [], names = [], kn = prog.some(([o, q]) => !o && kind(q) == 'min') && { 1: 'C♯', 8: 'G♯' }[key] || NN[key]; // C♯ minor, not D♭ minor
+  for (const [off, q, b] of prog) { const ch = chordOf(key, off, q, r.pent, kn); names.push(ch.name); for (let i = 0; i < b * steps; i++) chAt.push(ch); }
   while (chAt.length < N) chAt.push(chAt[chAt.length - 1]);
   // strong steps: bar start and each group start
   const strong = new Set(); { let s = 0; for (const g of r.group) { strong.add(s); s += g * r.spb; } }
@@ -285,7 +285,7 @@ function build(id, opts = {}) {
   const leadName = C.instName(lanes.lead.inst).toLowerCase();
   const why = r.why.replace('{bpm}', bpm).replace('{chords}', chordsTxt).replace('{lead}', (L.pad ? 'a ' : 'a ') + leadName) + ' Inspired by their sound, made fresh: no melody, riff or sample is copied from any record.';
   const S = { v: 1, bpm, num: r.num, den: r.den, group: r.group.slice(), spb: r.spb, swing: r.swing, bars: r.bars, rev: .25, click: false, drumVol: 1, lanes, drumRows: rows.length ? rows : ['kick'], hits, why, feel: .5, fs: FEEL[r.id] || 'straight' };
-  return { S, r, key, chords: uniq, info: `${r.style} in the style of ${r.name}: ${NN[key]} at ${bpm} bpm` };
+  return { S, r, key, chords: uniq, info: `${r.style} in the style of ${r.name}: ${kn} at ${bpm} bpm` };
 }
 
 // how each artist's band sits on the beat (the studio's FEELS): J Dilla's drums and bass lean well behind
