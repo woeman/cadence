@@ -1,0 +1,32 @@
+# Safari's engine on a Mac, as an iPhone 13: walks every screen, plays, records and saves (tests/webkit.mjs).
+# Kept apart from the smoke test because it needs WebKit, which is only ever installed here on the runner.
+name: Safari (WebKit)
+on:
+  pull_request:
+    paths: ['**.js', '**.css', '**.html', 'tests/webkit.mjs', '.github/workflows/webkit.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  webkit:
+    runs-on: macos-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-audit --no-fund
+      - run: npx playwright-core install webkit
+      - run: node tests/webkit.mjs
+        env:
+          WEBKIT_DRIVER: playwright
+          WEBKIT_SHOTS: shots
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: screens
+          path: shots
+          if-no-files-found: ignore
