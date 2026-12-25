@@ -84,7 +84,7 @@ const hist=[],histSong=[];let saveT;
 // which saved song is loaded right now (kept alongside undo so Undo puts it back too)
 let curSong=null;try{curSong=localStorage.getItem('cadence.song')}catch(e){}
 const redoH=[],redoSong=[];
-function snap(){hist.push(JSON.stringify(S));histSong.push(curSong);if(hist.length>60){hist.shift();histSong.shift()}redoH.length=redoSong.length=0;histUI()}
+function snap(){hist.push(JSON.stringify(S));histSong.push(curSong);if(hist.length>60){hist.shift();histSong.shift()}redoH.length=redoSong.length=0;histUI();undoStale()}
 function unsnap(){hist.pop();histSong.pop();histUI()}
 function histUI(){const u=$('#undo'),r=$('#redo');if(u){u.setAttribute('aria-disabled',!hist.length);r.setAttribute('aria-disabled',!redoH.length)}}
 function changed(){if(S.sec)stash();if(typeof fxApply=='function')fxApply();bgLoad();clearTimeout(saveT);saveT=setTimeout(saveNow,300)}

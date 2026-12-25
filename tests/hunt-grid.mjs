@@ -48,6 +48,10 @@ await beat('piano', [], { num: 7, den: 8, group: [2, 2, 3], bars: 1 }); await pr
 check((await lane('piano')).map(n => n[0] + n[1]).join() === '7', 'a long note added near the end stops at the end of the bar');
 await beat('bass', [{ t: 0, d: 1, p: 40, v: 80 }], { why: 'It walks.' }); await press('#clrTrack');
 check(!(await p.$('#why')), 'Clear track takes the bass line\'s "Why it works" note with it');
+await beat('bass', [{ t: 0, d: 1, p: 40, v: 80 }]); await press('#clrTrack'); await p.waitForSelector('#undoT.on'); await tap(1.2, 3);
+check(!(await p.$('#undoT.on')), 'the Undo note goes after another edit, so it cannot undo the wrong thing');
+await beat('bass', [{ t: 0, d: 1, p: 40, v: 80 }]); await press('#clrTrack'); await p.waitForSelector('#undoT.on'); await press('#undoT button');
+check((await lane('bass')).length === 1 && !(await p.$('#undoT.on')), 'and on its own it still brings the track back');
 // CHECKS
 
 check(!errors.length, 'no page errors' + (errors.length ? ': ' + errors.join(' | ') : ''));

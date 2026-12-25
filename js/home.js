@@ -19,9 +19,11 @@ function modal(text,ok){return new Promise(res=>{$('#mText').textContent=text;$(
 async function replaceBeat(fn){const had=!isEmpty();snap();retime(fn);curSong=null;saveCur();setBus();changed();
  if(had)undoToast('Your old beat is swapped out.',undoLast);return true}
 function undoLast(){$('#undo').click();if(view_=='home')show('home')}
+// once there is another edit or undo, the note's Undo would take back the wrong thing, so it goes
+function undoStale(){const t=$('#undoT');if(t&&t._u){t._u=false;clearTimeout(t._t);t.classList.remove('on');t.lastChild.onclick=null}}
 function undoToast(text,fn){const n=$('#note');if(n)n.classList.remove('on');
  let t=$('#undoT');if(!t){t=document.createElement('div');t.id='undoT';t.className='toast undo';t.setAttribute('role','status');t.innerHTML='<span></span><button class="btn red">Undo</button>';document.body.append(t)}
- t.firstChild.textContent=text;clearTimeout(t._t);const b=t.lastChild;
+ t.firstChild.textContent=text;t._u=fn===undoLast;clearTimeout(t._t);const b=t.lastChild;
  b.onclick=()=>{clearTimeout(t._t);t.classList.remove('on');b.onclick=null;fn()};
  requestAnimationFrame(()=>requestAnimationFrame(()=>t.classList.add('on')));t._t=setTimeout(()=>{t.classList.remove('on');b.onclick=null},6000)}
 // the big Delete on the title page: clears the beat at once; a saved copy in Saved songs stays
