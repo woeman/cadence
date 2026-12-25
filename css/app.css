@@ -157,6 +157,8 @@ textarea{width:100%;min-height:90px;border:1.5px solid rgba(245,219,174,.35);bor
 a.btn{display:inline-flex;align-items:center;text-decoration:none}
 .seg.big button{min-height:44px;min-width:48px}
 .songs li{flex-wrap:wrap}
+/* a long name with no spaces breaks onto the next line; without this it made the page wider than the phone */
+.songs .sname,#songCur span,.msg,.toast span,.row2 span,.songlabel,#aiOut{overflow-wrap:anywhere}
 .songs .sname{flex:1 1 150px;display:flex;flex-direction:column}
 .songs .sname small{font-weight:500;color:var(--ash)}
 .songs .sbtns{display:flex;flex-wrap:wrap;gap:6px}

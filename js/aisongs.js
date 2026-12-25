@@ -31,8 +31,8 @@ function aiShow(r){const o=$('#aiOut'),li=a=>'<ul class="ailist">'+a.map(x=>'<li
 // put the checked song into the studio (once per check), with Undo, and keep it in Saved songs
 async function aiOpen(play){if(!aiSong)return false;
  if(aiLoaded!==aiSong){if(playing)stop();recStop();await replaceBeat(()=>{S=songify(dup(aiSong.S))});const x=addSong(aiSong.title||'Song from an AI',S);if(x){curSong=x.id;saveCur()}aiLoaded=aiSong}
- if(play){tab='drums';go('studio');start()}return true}
-async function aiSave(fmt){if(bouncing||!aiSong)return;await aiOpen(false);bOut={msg:'#aiBmsg',link:'#aiBlink'};
+ if(play){tab='drums';go('studio');playGo()}return true}
+async function aiSave(fmt){if(bouncing||saving||!aiSong)return;await aiOpen(false);bOut={msg:'#aiBmsg',link:'#aiBlink'};
  const keep=[bFmt,bLoops];bFmt=fmt;bLoops=S.songPlay?1:2;try{await bounce()}finally{[bFmt,bLoops]=keep}}
 // ---------- AI songs shelf on the title page: songs a chatbot saved in songs/ai/ (see SONG_FORMAT.md), one tap to play.
 // A song can have versions (Grok's, then yours, then Grok's again): one card per song, its newest version first, older ones as chips.
@@ -58,9 +58,11 @@ async function aiShelf(force){const box=$('#aiShelf');if(!box)return;if(!force&&
   return `<button class="row2${x.error?' bad':''}" data-ai="${at(x)}"><i class="gl" aria-hidden="true">${x.error?'!':'▶'}</i><span>${esc(String(x.title||x.file).slice(0,80))}<small>${esc(sub)}</small></span></button>`
    +(g.v.length>1?`<div class="aivers" aria-label="Older versions">${g.v.slice(1).map(y=>`<button class="chip${y.error?' bad':''}" data-ai="${at(y)}">v${y.ver}${y.by?' '+esc(String(y.by).slice(0,16)):''}</button>`).join('')}</div>`:'')}).join('');
  for(const b of box.querySelectorAll('[data-ai]'))b.onclick=()=>aiShelfPlay(aiShelfList[+b.dataset.ai],b)}
+let opening=0; // the song being opened from the shelf or the Library: a second tap takes over from the first
 // fetch the file and check it as Song from an AI does; a song that won't play says why and leaves the beat alone
-async function aiShelfPlay(x,b){if(!x)return;unlock();const say=t=>{$('#aiShelfMsg').textContent=t};say('Opening '+(x.title||'the song')+'…');
- let text;try{const r=await fetch('songs/ai/'+x.file,{cache:'no-cache'});if(!r.ok)throw 0;text=await r.text()}catch(e){say('That song couldn\'t be loaded. Check you\'re online and try again.');return}
+async function aiShelfPlay(x,b){if(!x)return;unlock();const me=++opening,at=view_;const say=t=>{$('#aiShelfMsg').textContent=t};say('Opening '+(x.title||'the song')+'…');
+ let text;try{const r=await fetch('songs/ai/'+x.file,{cache:'no-cache'});if(!r.ok)throw 0;text=await r.text()}catch(e){if(me==opening)say('That song couldn\'t be loaded. Check you\'re online and try again.');return}
+ if(me!=opening)return;if(view_!=at){say('');return} // they went somewhere else meanwhile
  const r=window.cadenceSongFile.read(text,LIB,{feels:Object.keys(FEELS),scales:Object.keys(SCALES)});let n=null;
  if(!r.errors.length){try{n=dup(r.song);if(r.title&&!n.label)n.label=r.title;n=clean(n)}catch(e){n=null;r.errors.push('Cadence couldn\'t open it.')}}
  if(!n){say('"'+(x.title||x.file)+'" won\'t play: '+r.errors[0]);if(b){b.classList.add('bad');const s=b.querySelector('small');if(s)s.textContent='Won\'t play: '+r.errors[0]}return}
@@ -72,15 +74,15 @@ async function aiShelfPlay(x,b){if(!x)return;unlock();const say=t=>{$('#aiShelfM
 // GitHub's API with a key that only this device keeps. Every save is a new version file, so nothing is overwritten.
 const AITOK='cadence.ghkey',AIWHO='cadence.aiwho';
 const lsGet=k=>{try{return localStorage.getItem(k)||''}catch(e){return''}},lsSet=(k,v)=>{try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch(e){}};
-function aiVerView(){const src=aiSrc(curSong),h=$('#aiVerHint');if(!h)return;
+function aiVerView(){const src=aiSrc(curSong),h=$('#aiVerHint'),nm=(songs().find(x=>x.id==curSong)||{}).name||S.label;if(!h)return;
  h.textContent=src?`This came from the AI songs shelf: ${src.title}, version ${src.ver}${src.by?' by '+src.by:''}. Save my version adds yours as the next version beside it, so nothing is overwritten. Then ask Grok to open your version and carry on.`
-  :`Save my version puts this beat on the AI songs shelf as a new song, named after the song name above${S.label?' (or "'+S.label+'")':''}, so Grok can open it and carry on.`;
+  :`Save my version puts this beat on the AI songs shelf as a new song, named after the song name above${nm?' (or "'+nm+'")':''}, so Grok can open it and carry on.`;
  $('#aiWho').value=lsGet(AIWHO);$('#aiTokBox').open=!lsGet(AITOK);$('#aiTokState').textContent=lsGet(AITOK)?'A GitHub key is saved on this device.':'No GitHub key on this device yet.'}
 const b64=t=>{const u=new TextEncoder().encode(t);let s='';for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s)};
 async function aiVerSave(){const m=t=>{$('#aiVerMsg').textContent=t},key=lsGet(AITOK),who=$('#aiWho').value.trim().slice(0,20);
  if(!who){m('Type your name first, so Grok knows whose version it is.');$('#aiWho').focus();return}lsSet(AIWHO,who);
  if(!key){$('#aiTokBox').open=true;m('Connect GitHub first: the steps are just below.');return}
- if(S.sec)stash();const src=aiSrc(curSong),title=(src&&src.title)||$('#songName').value.trim()||S.label||(curSong&&(songs().find(x=>x.id==curSong)||{}).name)||'';
+ if(S.sec)stash();const src=aiSrc(curSong),nm=(songs().find(x=>x.id==curSong)||{}).name,title=(src&&src.title)||$('#songName').value.trim()||nm||S.label||'';
  if(!title){m('Give the song a name in the Song name box above first.');$('#songName').focus();return}
  const body=JSON.parse(JSON.stringify(S));delete body.label;body.title=title;body.by=who;if(src)body.basedOn=src.file;
  // in a song with sections every note lives in sec; the top-level tracks are only the section being edited, so leave them empty

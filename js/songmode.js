@@ -9,7 +9,7 @@ const SIDS='ABCDEFGH'; // songify() runs before this line (from demo()), so it s
 // a note's own lean off the grid, kept small
 function lean(o,x){if(x.lg===1)o.lg=1;if(fin(x.o)&&x.o)o.o=Math.round(clamp(x.o,-.12,.12,0)*1000)/1000;if(fin(x.c)&&x.c<1)o.c=Math.round(clamp(x.c,.05,1,1)*100)/100;return o}
 function songClean(o,n){
- const notes=a=>(Array.isArray(a)?a:[]).filter(x=>x&&fin(x.t)&&fin(x.d)&&fin(x.p)&&x.t>=0&&x.d>0).map(x=>lean({t:x.t,d:x.d,p:Math.round(clamp(x.p,0,127,60)),v:Math.round(clamp(x.v,1,127,85))},x));
+ const notes=a=>(Array.isArray(a)?a:[]).filter(x=>x&&fin(x.t)&&fin(x.d)&&fin(x.p)&&x.t>=0&&x.d>0).map(x=>lean({t:x.t,d:Math.min(x.d,240),p:Math.round(clamp(x.p,0,127,60)),v:Math.round(clamp(x.v,1,127,85))},x));
  if(Array.isArray(n.sec)){o.sec=n.sec.slice(0,8).filter(x=>x&&typeof x=='object').map(x=>{const nt={};for(const k in LANES)nt[k]=notes(x.notes&&x.notes[k]);
   const si={};if(x.inst&&typeof x.inst=='object')for(const k in LANES)if(okInst(x.inst[k]))si[k]=x.inst[k];
   const sv={};if(x.vol&&typeof x.vol=='object')for(const k of ['piano','bass','lead','drums'])if(fin(x.vol[k]))sv[k]=clamp(x.vol[k],0,2,1);
@@ -44,7 +44,7 @@ function delSec(id){const i=secIx(id);if(i<0||S.sec.length<2)return;stash();snap
 // o: the new form; om: which tracks sit out in each slot (left out, slots keep theirs by position and new ones play everything)
 function setOrder(o,om){const was=omPad();snap();retime(()=>{S.order=o.slice(0,32);if(!S.order.length)S.order=[S.sec[S.cur].id];S.omute=S.order.map((_,i)=>(om?om[i]:was[i])||'')});changed();if(tab=='song')view();secbar()}
 function setPlayMode(on){if(!!S.songPlay==on)return;if(!on&&autoOn){autoOn=false;setBus()}retime(()=>S.songPlay=on);changed();secbar()}
-const mmss=s=>Math.floor(s/60)+':'+String(Math.round(s%60)).padStart(2,'0');
+const mmss=s=>Math.floor(Math.round(s)/60)+':'+String(Math.round(s)%60).padStart(2,'0');
 // the strip stays where you had scrolled it, moved only as far as it takes to show the section being edited
 function secSee(at){const s=$('#secbar .secs'),b=s&&s.querySelector('.on');if(!b)return;s.scrollLeft=at;const r=s.getBoundingClientRect(),q=b.getBoundingClientRect();
  if(q.left<r.left+2)s.scrollLeft+=q.left-r.left-2;else if(q.right>r.right-2)s.scrollLeft+=q.right-r.right+2}
@@ -89,7 +89,7 @@ function songView(P){const me=S.sec[S.cur],beats=S.order.reduce((a,id)=>{const i
 function sync(){bgLoad();$('#bpm').value=S.bpm;$('#meterTxt').textContent=S.num+'/'+S.den;$('#click').classList.toggle('on',S.click);$('#click').setAttribute('aria-pressed',S.click);secbar();view()}
 $('#play').onclick=()=>playing?stop():playGo();
 // start once this song's sounds have loaded (most are already here; a new sound may take a moment)
-async function playGo(){unlock();if(!isReady()){$('#play').setAttribute('aria-busy','true');note('Loading sounds…');await ready();$('#play').removeAttribute('aria-busy')}if(!playing)start()}
+async function playGo(){unlock();if(!isReady()){$('#play').setAttribute('aria-busy','true');note('Loading sounds…');await ready();$('#play').removeAttribute('aria-busy');if(view_!='studio')return}if(!playing)start()}
 const setBpm=v=>{v=Math.max(30,Math.min(320,v||S.bpm));if(v!=S.bpm){snapRun('bpm');retime(()=>S.bpm=v);changed()}$('#bpm').value=v};
 $('#bpm').onchange=e=>setBpm(+e.target.value);
 $('#tdn').onclick=()=>setBpm(S.bpm-2);
