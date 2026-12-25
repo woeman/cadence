@@ -138,7 +138,7 @@ const STYLES = [
     bass: { snd: ['sub', 'bass808'], pats: [['R---------R-----', '----------5---a-'], ['R-------------R-', '------5---R---a-'], ['R---------R-----', 'O-----5---R-----']], vol: 1 },
     harm: { snd: ['rhodessoft', 'rhodes'], mode: 'pad', color: '9th', vol: .45 },
     mel: { snd: ['vibsoft', 'vibhard'], lo: 62, hi: 86, vol: .7 }, tex: { id: ['tx_rain', 'tx_air'], every: 8, v: .4 }, riser: 'fx_riser4', rev: .35,
-    why: 'Liquid drum and bass at {bpm} bpm: a rolling two-step break with soft ghost snares, a deep sub on the roots and airy pads holding the chords. The tune floats over it at half speed on Rhodes, so the drums feel fast while the melody stays calm.' },
+    why: 'Liquid drum and bass at {bpm} bpm: a rolling two-step break with soft ghost snares, a deep sub on the roots and airy pads holding the chords. The tune floats over it on soft-mallet vibes, so the drums feel fast while the melody stays calm.' },
   { id: 'ambientdnb', name: 'Ambient drum and bass', short: 'Ambient DnB', genre: 'dnb', bpm: [166, 172], num: 4, den: 4, group: [2, 2], spb: 4, swing: .5, kit: KIT.studio, half: true,
     drums: [{ kick: 'X.........X.....', snare: '....X.......X...', hat: '..o...o...o...o.' },
       { kick: 'X.......X.X.....', snare: '....X.......X...', ride: 'x...x...x...x...', ghost: '.........g......' },
@@ -147,7 +147,7 @@ const STYLES = [
     bass: { snd: ['sub', 'bass808'], pats: [['R---------------', '--------5-------'], ['R-------R-------', 'R-------5-------']], vol: .95 },
     harm: { snd: ['strings', 'rhodessoft'], mode: 'pad', color: '9th', vol: .4 },
     mel: { snd: ['vibsoft', 'rhodessoft'], lo: 64, hi: 88, vol: .65 }, tex: { id: ['tx_ocean', 'tx_air'], every: 8, v: .45 }, riser: 'fx_swell', rev: .5,
-    why: 'Ambient drum and bass at {bpm} bpm: a light, airy break, a sub that barely moves and a wide pad bed, with the tune on bells at half speed. Most of it is space, so the melody can breathe.' },
+    why: 'Ambient drum and bass at {bpm} bpm: a light, airy break, a sub that barely moves and a wide pad bed, with the tune on soft-mallet vibes. Most of it is space, so the melody can breathe.' },
   { id: 'jungle', name: 'Jungle', short: 'Jungle', genre: 'dnb', bpm: [168, 176], num: 4, den: 4, group: [2, 2], spb: 4, swing: .5, kit: KIT.studio,
     drums: [{ kick: 'X.X.......XX....', snare: '....X..X.X..X..X', ghost: '.......g......g.', hat: 'x.x.x.x.x.x.x.x.' },
       { kick: 'X.X.......X.....', snare: '....X.g..g..X.g.', ghost: '..g....g....g..g', ride: 'x.x.x.x.x.x.x.x.' },
@@ -598,7 +598,8 @@ function build(tid, sid, opt) {
         for (const p of vc) lanes.piano.notes.push({ t: r4(ev.i * dt), d: r4(d), p, v: jit(short ? .7 : .75, .05) }); }
       // chords that change where the pattern has no hit still sound
       for (const sg of segs) if (sg.i >= introBars * spBar && !lanes.piano.notes.some(n => Math.abs(n.t - sg.i * dt) < 1e-6) && !str.slice(sg.i, Math.min(sg.z, sg.i + s.spb)).replace(/[.\-]/g, '').length) {
-        const vc = voice(sg, center); for (const p of vc) lanes.piano.notes.push({ t: r4(sg.i * dt), d: r4(Math.min(sg.z - sg.i, 2 * s.spb) * dt * .8), p, v: jit(.6, .04) }); }
+        const vc = voice(sg, center), nx = str.slice(sg.i).search(/[^.\-]/), room = Math.min(sg.z - sg.i, 2 * s.spb) * .8; // stop where the pattern plays again
+        for (const p of vc) lanes.piano.notes.push({ t: r4(sg.i * dt), d: r4((nx < 0 ? room : Math.min(room, nx)) * dt), p, v: jit(.6, .04) }); }
     }
   }
   // stabs on the lead lane (when the tune is on the bass)
@@ -626,20 +627,23 @@ function build(tid, sid, opt) {
     sec, cur: 0, order: sec.map(x => x.id), songPlay: true, fx };
   for (const k in lanes) lanes[k].notes = sec[0].notes[k];
   // the part being practised goes out front
-  const part = opt.part && opt.part != 'listen' ? partOf(s, opt.part) : null;
+  const part = opt.part && opt.part != 'listen' ? partOf(s, opt.part, lanes.piano.inst) : null;
   if (part) { for (const k in lanes) lanes[k].vol = +(lanes[k].vol * .8).toFixed(2); S.drumVol = .75; if (part == 'drums') S.drumVol = 1; else lanes[PL[part]].vol = 1; S.part = part; }
-  const why = (`Remix of ${t.name}, public domain. ${t.by}: ${t.src}. ` + s.why.replace('{bpm}', bpm) + (F.mt > 1 ? ' ' : ' ') + 'Tap Spin again for new drums, chords and fills over the same tune.').slice(0, 900);
+  // the note describes the style's first-choice sounds, so say when this take uses others
+  const other = [['bass', s.bass], ['piano', s.harm]].filter(([k, x]) => x && lanes[k].inst != x.snd.find(okI)).map(([k]) => `${C.instName(lanes[k].inst)} on the ${k == 'bass' ? 'bass line' : 'chords'}`);
+  const swap = other.length ? `This take has ${other.join(' and ')} instead. ` : '';
+  const why = (`Remix of ${t.name}, public domain. ${t.by}: ${t.src}. ` + s.why.replace('{bpm}', bpm) + ' ' + swap + 'Tap Spin again for new drums, chords and fills over the same tune.').slice(0, 900);
   S.why = why; S.label = `Remix of ${t.name}, public domain`; S.remix = { tune: t.id, style: s.id, seed };
   return { S, t, s, fit: F, chords: [...new Set(segs.map(x => x.ch.name))], melody: melN, chAt, segs, o, spb: s.spb, N };
 }
 // which track a practised part plays on, in this style
 const PL = { bass: 'bass', keys: 'piano', gtr: 'piano', lead: 'lead', drums: 'drums' }, PW = { bass: 'bass', keys: 'keys', gtr: 'guitar', lead: 'melody', drums: 'drums' };
 const GTR = ['jazzgtr', 'gtrchorus', 'gtrmute', 'gtrtrem', 'gtrdrive', 'hofner', 'gretsch'];
-function partOf(s, p) {
+function partOf(s, p, chords) { // chords: the sound this take puts on the chords
   if (p == 'drums') return 'drums';
   if (p == 'melody') return s.mel.on == 'bass' ? 'bass' : 'lead';
   if (p == 'bass') return 'bass';
-  if (p == 'chords') return s.harm && GTR.includes(s.harm.snd[0]) ? 'gtr' : 'keys';
+  if (p == 'chords') return GTR.includes(chords) ? 'gtr' : 'keys';
   return null;
 }
 
@@ -692,11 +696,15 @@ function render() {
   for (const row of el.querySelectorAll('.fams')) { const on = row.querySelector('.on'); if (on && on.scrollIntoView) try { on.scrollIntoView({ inline: 'center', block: 'nearest' }); } catch (e) { } }
 }
 const newSeed = () => (Math.floor(Math.random() * 4294967295) >>> 0) || 1;
+let turn = 0;
 async function open(g, tab, keep) {
   if (keep) { // a spin keeps what you muted
     const old = C.song && C.song(); if (old) { for (const k in g.S.lanes) if (old.lanes[k]) g.S.lanes[k].mute = !!old.lanes[k].mute; if (old.drumMute) g.S.drumMute = true; }
   }
+  // the sounds can take a while: if you left this screen or tapped another tune meanwhile, leave your beat alone
+  const scr = $(keep ? '#studio' : '#remix'), here = !scr.hidden, my = ++turn;
   try { await C.load(Object.values(g.S.lanes).map(l => l.inst), g.S.drumRows); } catch (e) { }
+  if (my != turn || here && scr.hidden) return false;
   return C.openBeat(g.S, tab);
 }
 // worked versions: whole remixes arranged by hand (worked.js), shown above the generated ones

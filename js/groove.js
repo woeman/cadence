@@ -136,7 +136,7 @@ function groove(o){
   else{roll=spb==4;rh.push([0,N,72]);if(chance(.6)){const c=steps.filter(s=>lvl(s)==0&&s>N/2);if(c.length)rh.push([pick(c),2,66])}}
   if(!rh.length)rh.push([0,2,84]);
   const seen=new Set;rh=rh.filter(([s])=>s>=0&&s<N&&!seen.has(s)&&seen.add(s)).sort((a,b)=>a[0]-b[0]);
-  for(let b=0;b<bars;b++)rh.forEach(([s,d,v],i)=>{const abs=b*N+s,nx=nextChange(ch,abs),nh=i<rh.length-1?b*N+rh[i+1][0]:T+1e9;
+  for(let b=0;b<bars;b++)rh.forEach(([s,d,v],i)=>{const abs=b*N+s,nx=nextChange(ch,abs),nh=i<rh.length-1?b*N+rh[i+1][0]:(b+1)*N+rh[0][0];
    let c=chordAt(ch,abs),dd=Math.min(d,nh-abs,T-abs);
    if(nx-abs<=eighth&&nx<T+1&&chance(st.ant+.25))c=chordAt(ch,nx);else dd=Math.min(dd,nx-abs);
    if(dd<1)return;const ps=vo.get(c)||gVoice(c,66);
