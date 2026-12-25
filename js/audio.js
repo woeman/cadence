@@ -214,7 +214,11 @@ function legato(notes,inst){const I=INST[inst];if(!I||!SLURF[I.f]||!Array.isArra
  for(let i=0;i<a.length-1;i++){const n=a[i],m=a[i+1],gap=m.t-(n.t+n.d),step=Math.abs(m.p-n.p);
   if(gap<=Math.max(.26,(m.t-n.t)*.3)&&step>=1&&step<=7&&m.t-n.t<=2){n.d=Math.round((m.t-n.t+.04)*1e4)/1e4;m.lg=1}}
  return a}
-function playNote(inst,p,when,dur,v,dest,lg){const st=startVoice(inst,p,when,v,dest,lg);if(st)st(when+dur)}
+// the studio's own notes are kept in RING until they end, so Stop can let go of a long one instead of leaving it to ring on
+let RING=[];
+function playNote(inst,p,when,dur,v,dest,lg){const st=startVoice(inst,p,when,v,dest,lg);if(!st)return;st(when+dur);if(AHD_){if(RING.length>200)RING=RING.filter(x=>x[1]>ctx.currentTime);RING.push([st,when+dur,when])}}
+function letGo(){const now=ctx.currentTime;for(const[st,end,w] of RING)if(w<=now&&end>now)st(now);RING=[];
+ for(const d of DRN.values())if(d.fade>now){d.g.gain.cancelScheduledValues(now);d.g.gain.setTargetAtTime(0,now,.08);for(const o of d.os)try{o.stop(now+.8)}catch(e){}}DRN.clear()}
 // each drum sits where it would on a real kit, seen from the audience: hats to the right, ride and floor tom to the left
 const DPAN={chh:.32,ohh:.32,pedal:.28,hat:.32,ride:-.34,bell:-.34,crash:-.3,tomhi:.22,tom:-.12,tomlo:-.3,perc:.4,rim:.06,clap:.08},DPN={};
 function dpan(r){const x=DPAN[r];if(!x||!ctx.createStereoPanner)return bus.drums;if(!DPN[r]){const p=DPN[r]=ctx.createStereoPanner();p.pan.value=x;p.connect(bus.drums)}return DPN[r]}

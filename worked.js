@@ -410,7 +410,7 @@ function ode(){
   {const S=sec('Hey!',1);hit(S,0,'kick',100);hit(S,0,'crash',110);hit(S,0,'darb',100);hit(S,2,'snare',90);hit(S,2,'kick',90);
     S.notes.lead.push({t:0,d:.2,p:74,v:96},{t:.25,d:.2,p:75,v:88},{t:.5,d:1.2,p:74,v:100},{t:2,d:4,p:86,v:100});
     V.D.forEach(n=>S.notes.piano.push({t:2,d:4,p:n,v:92}));S.notes.bass.push({t:0,d:.8,p:38,v:100},{t:2,d:3,p:26,v:104});secs.push(S);}
-  return finish(secs,{bpm:340,num:9,den:8,group:[2,2,2,3],spb:2,swing:.5,rev:.22,drumVol:.6,feel:.25,fs:'straight',
+  return finish(secs,{bpm:320,num:9,den:8,group:[2,2,2,3],spb:2,swing:.5,rev:.22,drumVol:.6,feel:.25,fs:'straight',
     lanes:{piano:{inst:'gmaccord',vol:.6},bass:{inst:'dbpizz',vol:.2},lead:{inst:'clarinet',vol:.95}},
     fx:{drums:{cmp:.45,rev:.15},bass:{flt:-.2},piano:{rev:.2},lead:{rev:.28,dly:.08,dt:.75,fb:.12,cmp:.4}},
     label:'Ode to Joy, 9/8 Balkan, public domain',worked:'oj98'});
@@ -798,7 +798,7 @@ const LIST = [{ id: 'mk78', tune: 'In the Hall of the Mountain King', by: 'Edvar
   { id: 'gs74', tune: 'Greensleeves', by: 'Traditional English tune, 1500s', style: '7/4 modal jazz', make: greensleeves,
   why: 'Arranged by hand: an archtop guitar plays the tune in octaves over ride cymbal, walking double bass and Rhodes comping, then the Rhodes takes a solo over a Dorian vamp. Two bars of the tune fill each 7/4 bar, counted 3+4, the second held a beat longer. 152 a minute, swung.' },
   { id: 'oj98', tune: 'Ode to Joy', by: 'Ludwig van Beethoven, 1824', style: '9/8 Balkan', make: ode,
-  why: 'Arranged by hand in D Hijaz, so every E of the tune becomes E flat: the clarinet sings the tune legato over darbuka, frame drum and tambourine, an accordion oom-pah and double bass, then takes off into a sixteenth-note solo of runs, arpeggios and a trill, and a hey! to finish. 9/8 counted 2+2+2+3 at 340 eighths a minute.' },
+  why: 'Arranged by hand in D Hijaz, so every E of the tune becomes E flat: the clarinet sings the tune legato over darbuka, frame drum and tambourine, an accordion oom-pah and double bass, then takes off into a sixteenth-note solo of runs, arpeggios and a trill, and a hey! to finish. 9/8 counted 2+2+2+3 at 320 eighths a minute.' },
   { id: 'bb118', tune: 'Flight of the Bumblebee', by: 'Nikolai Rimsky-Korsakov, 1900', style: '11/8 drum and bass', make: bumblebee,
   why: 'Arranged by hand: the buzzing line on a slurred violin, each bar followed by a three-eighth trill so the bee hovers, over a lo-fi break, a sub bass and dark Rhodes pads, with a halftime breakdown before the last drop. 11/8 counted 3+3+3+2 at 320 eighths a minute, drum and bass speed.' },
   { id: 'hb78', tune: 'Habanera from Carmen', by: 'Georges Bizet, 1875', style: '7/8 tango-funk', make: habanera,
@@ -813,5 +813,8 @@ const LIST = [{ id: 'mk78', tune: 'In the Hall of the Mountain King', by: 'Edvar
   why: 'Arranged by hand, turned to G minor: hard-mallet vibes play Mozart\'s opening call over the concert grand, a skipping double bass and a tight studio kit, each bar squeezed to seven eighths (2+2+3). The grand takes a solo, the vibes answer with theirs, and the call comes back an octave up. 240 eighths a minute.' },
   { id: 'di108', tune: 'Dies Irae', by: 'Gregorian chant, 1200s', style: '10/8 dark jazz-funk', make: diesirae,
   why: 'Arranged by hand in D minor: toms and the chant down low, then the concert grand hammers it in octaves over a dark Rhodes and a bass that stalks the 3+3+2+2. A grand solo over a falling bass line, and the chant returns up high to end on a held D minor. 250 eighths a minute.' }];
-window.cadenceWorked = { LIST, make: id => { const w = LIST.find(x => x.id == id); if (!w) return null; const S = w.make(); S.why = w.why; return { w, S }; } };
+window.cadenceWorked = { LIST, make: id => { const w = LIST.find(x => x.id == id); if (!w) return null; const S = w.make(); S.why = w.why;
+  // the same drum written twice on one step (a ghost under a backbeat) is one hit, the louder
+  for (const x of S.sec) { const at = {}; for (const h of x.hits) { const q = h.k + '@' + h.t; if (!at[q] || h.v > at[q].v) at[q] = h; } x.hits = x.hits.filter(h => at[h.k + '@' + h.t] == h); }
+  S.hits = S.sec[0].hits; return { w, S }; } };
 })();

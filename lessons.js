@@ -8,6 +8,8 @@ const $ = s => document.querySelector(s);
 const ctx = C.ctx;
 const NN = ['C','C♯','D','E♭','E','F','F♯','G','A♭','A','B♭','B'];
 const KN = ['C','D♭','D','E♭','E','F','F♯','G','A♭','A','B♭','B']; // key names
+// a lesson's key name: the keys with few enough sharps to read, so C♯ minor and not D♭ minor
+const keyN = (L, k) => k == 1 && L.scales.includes('minp') ? 'C♯' : k == 8 && ['aeo', 'dor'].some(s => L.scales.includes(s)) ? 'G♯' : KN[k];
 const nname = p => NN[((p % 12) + 12) % 12] + (Math.floor(p / 12) - 1);
 const pcn = p => NN[((p % 12) + 12) % 12];
 const rnd = a => a[Math.floor(Math.random() * a.length)];
@@ -140,7 +142,7 @@ const LESSONS = [
                [[0, 0, 2, 94], [2, '3', 2, 84], [4, '5', 2, 88], [6, 9, 2, 82]], [[0, 12, 2, 92], [2, '7', 2, 84], [4, '5', 2, 86], [6, 'a', 2, 82]]] },
       { id: 'comp', name: 'Piano shells', lane: 'piano', c: SND.piano, lo: 52, shell: true, why: 'Just the 3rd and 7th of each chord, on 1 and the "and" of 2. That rhythm is called the Charleston.',
         comp: [[[0, 1, 80], [3, 1, 76]]] },
-      { id: 'guide', name: 'Guide tones', lane: 'lead', c: SND.vibes, base: 60, why: 'The 7th of each chord slides a half step down to the 3rd of the next: C to B, then F to E.',
+      { id: 'guide', name: 'Guide tones', lane: 'lead', c: SND.vibes, base: 60, why: 'The 7th of each chord slides a half step down to the 3rd of the next: {0} to {11}, then {5} to {4}.',
         mel: [[[0, 12, 8, 80]], [[0, 11, 4, 80], [4, 17, 4, 78]], [[0, 16, 8, 82]], [[0, 11, 8, 76]]] },
     ] },
   { id: 'odd', name: 'Funk in 7/8', blurb: 'Counted 2+2+3, odd but it grooves', key: 2, bpm: 216, num: 7, den: 8, group: [2, 2, 3], spb: 2, swing: .5, bars: 2,
@@ -152,7 +154,7 @@ const LESSONS = [
         bass: [[[0, 0, 3, 100], [4, 12, 1, 84], [6, 10, 2, 86], [8, 7, 2, 92], [11, 0, 1, 80], [12, '3', 2, 84]]] },
       { id: 'keys', name: 'Chords', lane: 'piano', c: SND.epiano, lo: 52, shell: true, why: 'Chords on the start of each group: short, short, long.',
         comp: [[[0, 1, 84], [4, 1, 78], [8, 4, 84]]] },
-      { id: 'hook', name: 'Sax hook', lane: 'lead', c: SND.sax, base: 60, why: 'The hook uses the Dorian 6th (B over D minor), the note that makes this mode sound bright.',
+      { id: 'hook', name: 'Sax hook', lane: 'lead', c: SND.sax, base: 60, why: 'The hook uses the Dorian 6th ({9} over {0} minor), the note that makes this mode sound bright.',
         mel: [[[0, 7, 2, 90], [2, 10, 1, 84], [3, 12, 2, 92], [8, 10, 2, 84], [10, 7, 3, 86]], [[0, 5, 2, 88], [2, 7, 1, 84], [3, 9, 2, 90], [8, 7, 4, 86]]] },
     ] },
 ];
@@ -162,10 +164,10 @@ const above = (pc, lo) => lo + mod(pc - lo, 12); // lowest pitch of this pitch c
 
 // turn a lesson into timed events in a key
 function build(L, key) {
-  key = key == null ? L.key : key;
+  key = key == null ? L.key : key; const kn = keyN(L, key);
   const sb = L.num * L.spb, T = L.bars * L.num, sp = L.spb;
   const ch = []; let t = 0;
-  while (t < T - 1e-9) for (const [d, q, b] of L.ch) { if (t >= T - 1e-9) break; const pc = mod(key + d, 12); ch.push({ t0: t, t1: Math.min(T, t + b), pc, q, name: KN[pc] + QN[q] }); t += b; }
+  while (t < T - 1e-9) for (const [d, q, b] of L.ch) { if (t >= T - 1e-9) break; const pc = mod(key + d, 12), rn = C.spell(pc, kn); ch.push({ t0: t, t1: Math.min(T, t + b), pc, q, rn, name: rn + QN[q] }); t += b; }
   const at = x => ch.find(c => x >= c.t0 - 1e-9 && x < c.t1 - 1e-9) || ch[ch.length - 1];
   const next = x => ch.find(c => c.t0 > x + 1e-9) || ch[0];
   const ivOf = (iv, c) => {
@@ -199,9 +201,9 @@ function build(L, key) {
       ev.push({ t: tt, f: 'n', i, p: fit(root + iv, LANE.lead), d: du / sp, v });
     });
     for (const e of ev) e.ln = ly.lane || 'drums';
-    return { id: ly.id, name: ly.name, why: ly.why, lane: ly.lane || 'drums', inst: i, ev };
+    return { id: ly.id, name: ly.name, why: ly.why.replace(/\{(\d+)\}/g, (_, n) => C.spell(key + +n, kn)), lane: ly.lane || 'drums', inst: i, ev };
   });
-  return { L, key, bpm: L.bpm, num: L.num, den: L.den, group: L.group, spb: sp, swing: L.swing, bars: L.bars, len: T, ch, at, layers };
+  return { L, key, kn, bpm: L.bpm, num: L.num, den: L.den, group: L.group, spb: sp, swing: L.swing, bars: L.bars, len: T, ch, at, layers };
 }
 function voicing(c, lo, shell) {
   let iv = QT[c.q];
@@ -212,7 +214,7 @@ function voicing(c, lo, shell) {
 }
 
 // ---------- a small looping player of its own, so a lesson can solo and mute single layers
-const out = ctx.createGain(); out.gain.value = .9; out.connect(C.master);
+let out = C.channel(.9); const hush = () => { out.hush(); out = C.channel(.9); };
 const PL = { on: false, t0: 0, cur: 0, timer: 0, src: null, raf: 0 };
 // how each lesson's band sits on the beat (the studio's FEELS)
 const LFEEL = { house: 'house', funk: 'funk', blues: 'blues', rock: 'rock', reggae: 'reggae', dnb: 'dnb', jazz: 'swing', odd: 'funk' };
@@ -220,12 +222,12 @@ const warp = (t, sw) => { if (sw <= .5) return t; const b = Math.floor(t + 1e-9)
 // samples load per sound, so fetch what a lesson uses before it starts
 const preload = evs => C.load ? C.load([...new Set(evs.filter(e => e.f != 'd').map(e => e.i))], [...new Set(evs.filter(e => e.f == 'd').map(e => e.k))]) : Promise.resolve(0);
 function play(src) {
-  stopPlay(); C.unlock(); C.awake('lesson', true); PL.src = src; PL.on = true; PL.t0 = ctx.currentTime + .12; PL.cur = PL.t0;
+  stopPlay(); C.unlock(); C.awake('lesson', true); PL.src = src; PL.on = true; PL.timer = 0; PL.t0 = ctx.currentTime + .12; PL.cur = PL.t0;
   C.bus.drums.gain.value = src.drumVol || 1; if (C.fxFlat) C.fxFlat(); // lessons play dry, without the studio's track effects
   const go = () => { if (!PL.on || PL.src !== src) return; PL.t0 = ctx.currentTime + .12; PL.cur = PL.t0; tick(); PL.timer = setInterval(tick, 25); };
   preload(src.events(0)).then(go, go); frame();
 }
-function stopPlay() { if (!PL.on) return; PL.on = false; C.awake('lesson', false); clearInterval(PL.timer); cancelAnimationFrame(PL.raf); C.setBus(); if (PL.src && PL.src.onStop) PL.src.onStop(); }
+function stopPlay() { if (!PL.on) return; PL.on = false; hush(); C.awake('lesson', false); clearInterval(PL.timer); cancelAnimationFrame(PL.raf); C.setBus(); if (PL.src && PL.src.onStop) PL.src.onStop(); }
 function tick() {
   if (!PL.on) return; const s = PL.src, sb = 60 / s.bpm, L = s.len * sb, end = ctx.currentTime + .15;
   let k = Math.floor((PL.cur - PL.t0) / L);
@@ -243,10 +245,11 @@ function tick() {
   }
   PL.cur = end;
 }
-const beatPos = () => PL.on ? (ctx.currentTime - PL.t0) * PL.src.bpm / 60 : -1; // beats since the start
-function setTempo(bpm) { if (!PL.on) { if (PL.src) PL.src.bpm = bpm; return; } const p = beatPos(); PL.src.bpm = bpm; PL.t0 = ctx.currentTime - p * 60 / bpm; PL.cur = ctx.currentTime; }
-function frame() { if (!PL.on) return; if (PL.src.onFrame) PL.src.onFrame(beatPos()); PL.raf = requestAnimationFrame(frame); }
-document.addEventListener('visibilitychange', () => { if (document.hidden) { stopPlay(); micStop(); } });
+const beatPos = () => PL.on && PL.timer ? (ctx.currentTime - PL.t0) * PL.src.bpm / 60 : -1; // beats since the start
+function setTempo(bpm) { if (!PL.on || !PL.timer) { if (PL.src) PL.src.bpm = bpm; return; } const p = beatPos(), c = (PL.cur - PL.t0) * PL.src.bpm / 60; PL.src.bpm = bpm; PL.t0 = ctx.currentTime - p * 60 / bpm; PL.cur = PL.t0 + c * 60 / bpm; } // carry on after the notes already laid down
+function frame() { if (!PL.on) return; const p = beatPos(); if (p >= 0 && PL.src.onFrame) PL.src.onFrame(p); PL.raf = requestAnimationFrame(frame); }
+document.addEventListener('visibilitychange', () => { if (!document.hidden) return; stopPlay(); micStop(); const m = $('#soMic'); if (m) { m.classList.remove('on'); m.setAttribute('aria-pressed', false); }
+  if (EQ.q && EQ.q.d === 'sing') { earView(); $('#eaMsg').textContent = 'The mic went off when you left Cadence. Start a new round.'; } });
 
 // beat lights: one dot a beat, bigger at the start of each group
 function lightsHTML(B) { const gs = new Set(); let a = 0; for (const g of B.group) { gs.add(a); a += g; } return Array.from({ length: B.num }, (_, i) => `<i class="${i == 0 ? 'one' : gs.has(i) ? 'grp' : ''}"></i>`).join(''); }
@@ -271,7 +274,7 @@ function styleSrc() {
 }
 function styleLesson() {
   const B = ST.B, L = B.L, el = $('#styles'), n = B.layers.length, last = ST.step >= n - 1, cur = B.layers[ST.sel != null ? ST.sel : ST.step];
-  const keyName = KN[B.key] + (['m9', 'm7', 'm'].includes(B.ch[0].q) ? ' minor' : '');
+  const keyName = B.kn + (B.ch[0].pc === B.key && ['m9', 'm7', 'm'].includes(B.ch[0].q) ? ' minor' : '');
   el.innerHTML = `<h2>${L.name}</h2><p class="hint">${L.blurb}. ${L.num}/${L.den}${L.num == 7 ? ' (2+2+3)' : ''} in ${keyName}.</p>
   <div class="lsn-bar"><button class="btn red" id="stPlay">${PL.on ? 'Stop' : 'Play'}</button><span class="lsn-lights" id="stLights" aria-hidden="true">${lightsHTML(B)}</span><span class="lsn-where" id="stWhere">${B.bars} bars · ${B.ch[0].name}</span></div>
   <div class="lsn-now" role="status"><small>Step ${ST.step + 1} of ${n}</small><b>${cur.name}</b>${cur.why}</div>
@@ -283,7 +286,7 @@ function styleLesson() {
   <div class="tools"><button class="btn" id="stBack"${ST.step ? '' : ' disabled'}>Back a step</button>${last ? '<span class="lsn-done">All layers in. Try muting one to hear what it was doing.</span>' : '<button class="btn red" id="stNext">Add the next layer</button>'}</div>
   <h3>Tempo and key</h3>
   <div class="row"><label>Tempo <input type="range" id="stBpm" min="${Math.round(L.bpm * .6)}" max="${Math.round(L.bpm * 1.25)}" value="${ST.bpm}"></label><output id="stBpmO">${ST.bpm} bpm</output></div>
-  <div class="row"><label>Key <select id="stKey">${KN.map((k, i) => `<option value="${i}"${i == B.key ? ' selected' : ''}>${k}</option>`).join('')}</select></label></div>
+  <div class="row"><label>Key <select id="stKey">${KN.map((k, i) => `<option value="${i}"${i == B.key ? ' selected' : ''}>${keyN(L, i)}</option>`).join('')}</select></label></div>
   <div class="tools"><button class="btn" id="stOpen">Open in the Studio</button><button class="btn" id="stAll">All styles</button></div>
   <div class="msg" id="stMsg" role="status"></div>`;
   $('#stPlay').onclick = () => { if (PL.on) { stopPlay(); } else { play(styleSrc()); $('#stPlay').textContent = 'Stop'; } };
@@ -346,9 +349,10 @@ function soloScale() { const L = soloL(); return L.scales.includes(PF.solo.s) ? 
 const LEADS = { sax: ['Sax', SND.sax, 57, 81], vibes: ['Vibes', SND.vibes, 60, 84], piano: ['Piano', SND.piano, 55, 79] }; // each range starts and ends on a white key
 function soloRange() { const l = LEADS[PF.solo.lead] || LEADS.sax; return [l[2], l[3]]; }
 function scaleSet(c) { const s = soloScale(), B = SO.B; if (s == 'chord') return new Set(QT[(c || B.ch[0]).q].map(x => mod((c || B.ch[0]).pc + x, 12))); return new Set(SC[s][1].map(x => mod(B.key + x, 12))); }
+const soloN = (p, c) => soloScale() == 'chord' ? C.spell(p, (c || SO.B.ch[0]).rn) : C.spell(p, SO.B.kn);
 function markFn(c) {
   const sc = scaleSet(c), root = soloScale() == 'chord' ? (c || SO.B.ch[0]).pc : SO.B.key, ct = c ? new Set(QT[c.q].map(x => mod(c.pc + x, 12))) : new Set();
-  return p => { const pc = mod(p, 12); if (!sc.has(pc)) return {}; return { c: 'sc' + (pc === root ? ' rt' : '') + (ct.has(pc) ? ' ct' : ''), l: pcn(p) }; };
+  return p => { const pc = mod(p, 12); if (!sc.has(pc)) return {}; return { c: 'sc' + (pc === root ? ' rt' : '') + (ct.has(pc) ? ' ct' : ''), l: soloN(p, c) }; };
 }
 function soloView() {
   stopPlay(); micStop();
@@ -357,8 +361,8 @@ function soloView() {
   const sk = soloScale(), el = $('#solo');
   el.innerHTML = `<h2>Soloing practice</h2><p class="hint">Pick a backing track and a scale, press Play, then play along on the keys or the neck. The lit notes all fit. Notes with a ring are in the chord playing now.</p>
   <h3>Backing track</h3><div class="row" id="soL">${LESSONS.map(x => `<button class="chip${x.id == L.id ? ' on' : ''}" data-l="${x.id}" aria-pressed="${x.id == L.id}">${x.name}</button>`).join('')}</div>
-  <div class="row"><label>Key <select id="soKey">${KN.map((k, i) => `<option value="${i}"${i == key ? ' selected' : ''}>${k}</option>`).join('')}</select></label><label>Tempo <input type="range" id="soBpm" min="${Math.round(L.bpm * .5)}" max="${Math.round(L.bpm * 1.2)}" value="${bpm}"></label><output id="soBpmO">${bpm}</output></div>
-  <h3>Scale</h3><div class="row" id="soS">${L.scales.map(s => `<button class="chip${s == sk ? ' on' : ''}" data-s="${s}" aria-pressed="${s == sk}">${s == 'chord' ? 'Chord tones' : KN[key] + ' ' + (s == 'dor' || s == 'mix' ? SC[s][0] : SC[s][0].toLowerCase())}</button>`).join('')}</div>
+  <div class="row"><label>Key <select id="soKey">${KN.map((k, i) => `<option value="${i}"${i == key ? ' selected' : ''}>${keyN(L, i)}</option>`).join('')}</select></label><label>Tempo <input type="range" id="soBpm" min="${Math.round(L.bpm * .5)}" max="${Math.round(L.bpm * 1.2)}" value="${bpm}"></label><output id="soBpmO">${bpm}</output></div>
+  <h3>Scale</h3><div class="row" id="soS">${L.scales.map(s => `<button class="chip${s == sk ? ' on' : ''}" data-s="${s}" aria-pressed="${s == sk}">${s == 'chord' ? 'Chord tones' : SO.B.kn + ' ' + (s == 'dor' || s == 'mix' ? SC[s][0] : SC[s][0].toLowerCase())}</button>`).join('')}</div>
   <p class="lsn-tip" id="soTip">${SC[sk][2]}</p>
   <div class="lsn-bar"><button class="btn red" id="soPlay">Play</button><span class="lsn-lights" id="soLights" aria-hidden="true">${lightsHTML(SO.B)}</span><span class="lsn-where" id="soWhere"><b>${SO.B.ch[0].name}</b></span></div>
   <div class="row"><span class="seg big" id="soView"><button data-v="keys">Keys</button><button data-v="bass">Bass neck</button><button data-v="gtr">Guitar neck</button></span></div>
@@ -380,9 +384,9 @@ function soloView() {
   $('#soKey').onchange = e => { PF.solo.key = +e.target.value; PF.solo.kl = L.id; save(); soloView(); };
   $('#soBpm').oninput = e => { const v = +e.target.value; PF.solo.bpm = v; PF.solo.kl = L.id; $('#soBpmO').textContent = v; SO.B.bpm = v; setTempo(v); };
   $('#soBpm').onchange = save;
-  $('#soPlay').onclick = () => { if (PL.on) stopPlay(); else { SO.gb = -1; SO.lastEval = -1; SO.taps = []; SO.heard = []; play(soloSrc()); $('#soPlay').textContent = 'Stop'; } };
+  $('#soPlay').onclick = () => { if (PL.on) stopPlay(); else { SO.gb = -1; SO.lastEval = -1; SO.taps = []; SO.heard = []; SO.phrases.clear(); play(soloSrc()); $('#soPlay').textContent = 'Stop'; } };
   $('#soCR').onclick = () => { PF.solo.cr = !PF.solo.cr; save(); SO.phrases.clear(); SO.score = 0; SO.tries = 0; soloView(); };
-  $('#soKeep').onclick = () => { SO.keep = SO.keep ? null : SO.lastPhrase || null; $('#soKeep').classList.toggle('on', !!SO.keep); $('#soKeep').setAttribute('aria-pressed', !!SO.keep); };
+  $('#soKeep').onclick = () => { SO.keep = SO.keep ? null : SO.phrases.get(SO.gb - mod(SO.gb, 2)) || null; for (const g of [...SO.phrases.keys()]) if (g * SO.B.num > beatPos() + 1) SO.phrases.delete(g); $('#soKeep').classList.toggle('on', !!SO.keep); $('#soKeep').setAttribute('aria-pressed', !!SO.keep); };
   $('#soMic').onclick = async () => { if (MIC.on) { micStop(); } else await micStart(soloMicNote, $('#soFeed')); $('#soMic').classList.toggle('on', MIC.on); $('#soMic').setAttribute('aria-pressed', MIC.on); };
   $('#soCRrow').hidden = $('#soCRbox').hidden = !PF.solo.cr; SO.chord = null; SO.keep = null;
   if (PF.solo.cr) soloScoreText();
@@ -422,7 +426,7 @@ function soloSrc() {
   return { bpm: B.bpm, len: B.len, swing: B.swing, fs: B.L && LFEEL[B.L.id], drumVol: .8, events: k => {
     if (!PF.solo.cr) return bev;
     const ev = bev.slice();
-    for (let b = 0; b < B.bars; b += 2) { const gb = k * B.bars + b; let ph = SO.phrases.get(gb); if (!ph) { ph = phrase(B, gb); SO.phrases.set(gb, ph); SO.lastPhrase = ph; }
+    for (let b = 0; b < B.bars; b += 2) { const gb = k * B.bars + b; let ph = SO.phrases.get(gb); if (!ph) { ph = phrase(B, gb); SO.phrases.set(gb, ph); }
       if (SO.phrases.size > 24) for (const g of [...SO.phrases.keys()]) if (g < gb - 8) SO.phrases.delete(g);
       for (const n of ph) ev.push({ t: b * B.num + n.t, f: 'n', i: li, p: n.p, d: n.d, v: 96 }); }
     return ev;
@@ -444,11 +448,11 @@ function soloMark(rb) {
   const c = B.at(((rb) % B.bars) * B.num), ct = QT[c.q].map(x => mod(c.pc + x, 12));
   if (!mine.length) { f.textContent = 'Nothing heard that time. Tap the notes or turn on the mic.'; return; }
   if (PF.solo.mode == 'echo') {
-    const hit = lcs(ph.map(n => mod(n.p, 12)), mine.map(p => mod(p, 12))); SO.tries++; if (hit == ph.length && mine.length <= ph.length + 1) SO.score++;
-    f.textContent = (hit == ph.length ? 'Spot on. ' : `${hit} of ${ph.length} notes in order. `) + 'It was ' + ph.map(n => pcn(n.p)).join(' ') + '.';
+    const hit = lcs(ph.map(n => mod(n.p, 12)), mine.map(p => mod(p, 12))); const all = hit == ph.length, ok = all && mine.length <= ph.length + 1; SO.tries++; if (ok) SO.score++;
+    f.textContent = (ok ? 'Spot on. ' : all ? 'All the notes, but with extra ones. ' : `${hit} of ${ph.length} notes in order. `) + 'It was ' + ph.map(n => soloN(n.p, B.at(((rb - 1) % B.bars) * B.num))).join(' ') + '.';
   } else {
     const end = mod(mine[mine.length - 1], 12), ok = ct.includes(end); SO.tries++; if (ok) SO.score++;
-    f.textContent = `${mine.length} note${mine.length > 1 ? 's' : ''}. ` + (ok ? `You ended on ${NN[end]}, a chord tone. That's what makes a reply sound settled.` : `Try ending on a chord tone of ${c.name}: ${ct.map(x => NN[x]).join(', ')}.`);
+    f.textContent = `${mine.length} note${mine.length > 1 ? 's' : ''}. ` + (ok ? `You ended on ${C.spell(end, c.rn)}, a chord tone. That's what makes a reply sound settled.` : `Try ending on a chord tone of ${c.name}: ${ct.map(x => C.spell(x, c.rn)).join(', ')}.`);
   }
   soloScoreText();
 }
@@ -456,7 +460,7 @@ function soloScoreText() { const s = $('#soScore'); if (s) s.textContent = SO.tr
 function lcs(a, b) { const d = Array.from({ length: a.length + 1 }, () => new Array(b.length + 1).fill(0)); for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) d[i][j] = a[i - 1] === b[j - 1] ? d[i - 1][j - 1] + 1 : Math.max(d[i - 1][j], d[i][j - 1]); return d[a.length][b.length]; }
 
 // ---------- microphone pitch tracking (YIN on a half-rate copy of the signal, good from low E on a bass up to about 1 kHz)
-const MIC = { on: false, stream: null, src: null, an: null, buf: null, timer: 0, cb: null, hist: [], last: -1, since: 0 };
+const MIC = { on: false, ask: 0, wait: false, stream: null, src: null, an: null, buf: null, timer: 0, cb: null, hist: [], last: -1, since: 0 };
 function detect(raw, sr) {
   const n = raw.length >> 1, x = new Float32Array(n), fs = sr / 2; let r = 0;
   for (let i = 0; i < n; i++) { x[i] = (raw[2 * i] + raw[2 * i + 1]) * .5; r += x[i] * x[i]; }
@@ -472,12 +476,14 @@ function detect(raw, sr) {
 }
 const midiOf = f => 69 + 12 * Math.log2(f / 440);
 async function micStart(onNote, msgEl, onPitch) {
-  micStop(); C.unlock();
+  micStop(); C.unlock(); const ask = MIC.ask; // micStop moves this on, so a mic allowed after you left is let go
   try {
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error('none');
-    C.micMode(true);
-    MIC.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
-  } catch (e) { C.micMode(false); if (msgEl) msgEl.textContent = 'The microphone is blocked or missing. Allow it for this site in your browser settings, then try again.'; return false; }
+    C.micMode(true); MIC.wait = true;
+    const st = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
+    if (ask !== MIC.ask) { for (const t of st.getTracks()) t.stop(); return false; }
+    MIC.stream = st; MIC.wait = false;
+  } catch (e) { if (ask !== MIC.ask) return false; MIC.wait = false; C.micMode(false); if (msgEl) msgEl.textContent = 'The microphone is blocked or missing. Allow it for this site in your browser settings, then try again.'; return false; }
   MIC.src = ctx.createMediaStreamSource(MIC.stream); MIC.an = ctx.createAnalyser(); MIC.an.fftSize = 4096; MIC.src.connect(MIC.an);
   MIC.buf = new Float32Array(MIC.an.fftSize); MIC.on = true; C.awake('mic', true); MIC.hist = []; MIC.last = -1; MIC.since = 0;
   MIC.timer = setInterval(() => {
@@ -494,7 +500,7 @@ async function micStart(onNote, msgEl, onPitch) {
   if (msgEl) msgEl.textContent = 'Listening. Headphones help, so the mic hears you and not the backing.';
   return true;
 }
-function micStop() { if (!MIC.on) return; MIC.on = false; C.awake('mic', false); clearInterval(MIC.timer); try { MIC.src.disconnect(); } catch (e) {} for (const t of MIC.stream.getTracks()) t.stop(); MIC.stream = null; C.micMode(false); }
+function micStop() { MIC.ask++; if (MIC.wait) { MIC.wait = false; C.micMode(false); } if (!MIC.on) return; MIC.on = false; C.awake('mic', false); clearInterval(MIC.timer); try { MIC.src.disconnect(); } catch (e) {} for (const t of MIC.stream.getTracks()) t.stop(); MIC.stream = null; C.micMode(false); }
 
 // ---------- ear training
 const DRILLS = {
@@ -530,7 +536,7 @@ function earView() {
   if ($('#eaSnd')) $('#eaSnd').onchange = e => { PF.ear.snd = e.target.value; save(); };
   if ($('#eaDir')) for (const b of $('#eaDir').children) b.onclick = () => { PF.ear.dir = b.dataset.v; save(); for (const x of $('#eaDir').children) x.classList.toggle('on', x === b); };
   if ($('#eaRef')) $('#eaRef').onclick = () => { PF.ear.ref = !PF.ear.ref; save(); $('#eaRef').classList.toggle('on', PF.ear.ref); $('#eaRef').setAttribute('aria-pressed', PF.ear.ref); };
-  $('#eaGo').onclick = () => { C.unlock(); EQ.n = 0; EQ.score = 0; EQ.streak = 0; EQ.done = false; $('#eaGo').hidden = true; if (d == 'sing') { micStart(null, $('#eaMsg'), earPitch).then(ok => { if (ok) earNext(); else { $('#eaGo').hidden = false; } }); } else earNext(); };
+  $('#eaGo').onclick = () => { C.unlock(); EQ.n = 0; EQ.score = 0; EQ.streak = 0; EQ.done = false; $('#eaGo').hidden = true; if (d == 'sing') { micStart(null, $('#eaMsg'), earPitch).then(ok => { if (ok) earNext(); else if (!EQ.q) { $('#eaGo').hidden = false; } }); } else earNext(); };
   $('#eaAgain').onclick = () => earPlay();
   $('#eaNext').onclick = () => earNext();
 }
@@ -550,12 +556,12 @@ function earNext() {
   $('#eaProg').textContent = `Question ${EQ.n} of ${ROUND} · ${EQ.score} right${EQ.streak > 1 ? ' · ' + EQ.streak + ' in a row' : ''}`;
   if (d == 'sing') {
     $('#eaBig').textContent = (lv == 'mem' ? 'From memory: ' : 'Sing or play: ') + q.say; $('#eaAns').innerHTML = ''; $('#eaTun').hidden = false; EQ.hold = 0; EQ.t0 = Date.now();
-    if (lv == 'hear') earPlay();
+    if (lv == 'hear') { earPlay(); EQ.t0 += 1800; }
     EQ.timer = setInterval(() => { if (EQ.q !== q || EQ.answered) return; if (Date.now() - EQ.t0 > 12000) earSingDone(false); }, 200);
     EQ.answered = false; return;
   }
   $('#eaBig').textContent = d == 'note' ? 'Which note?' : d == 'int' ? 'Which interval?' : 'Which chord?';
-  $('#eaAns').innerHTML = `<div class="egrid${q.opts.length > 6 ? ' four' : ''}">${q.opts.map(([v, n]) => `<button class="btn" data-a="${v}">${n}</button>`).join('')}</div>`;
+  $('#eaAns').innerHTML = `<div class="egrid${q.opts.length > 6 && d != 'chord' ? ' four' : ''}">${q.opts.map(([v, n]) => `<button class="btn" data-a="${v}">${n}</button>`).join('')}</div>`;
   for (const b of $('#eaAns').querySelectorAll('[data-a]')) b.onclick = () => earAnswer(b);
   earPlay();
 }
@@ -564,7 +570,7 @@ function earPlay() {
   if (q.d == 'note') { if (PF.ear.ref) { C.playNote(inst(SND.piano), 60, t, .7, 80, out); t += 1.1; } C.playNote(q.i, q.p, t, 1.2, 92, out); }
   else if (q.d == 'int') { if (q.both) q.ps.forEach(p => C.playNote(q.i, p, t, 1.4, 88, out)); else { C.playNote(q.i, q.ps[0], t, .8, 90, out); C.playNote(q.i, q.ps[1], t + .85, 1.1, 90, out); } }
   else if (q.d == 'chord') { q.ps.forEach((p, k) => C.playNote(q.i, p, t + k * .015, 1.6, 84, out)); }
-  else C.playNote(q.i, q.p, t, 1.2, 90, out);
+  else { EQ.deaf = t + 1.8; C.playNote(q.i, q.p, t, 1.2, 90, out); } // don't let the phone's own note answer for you
 }
 function earAnswer(b) {
   const q = EQ.q; if (!q || b.disabled) return; const ok = b.dataset.a === q.ans;
@@ -575,7 +581,7 @@ function earAnswer(b) {
 }
 function earPitch(m) {
   const q = EQ.q, needle = $('#eaNeedle'), heard = $('#eaHeard'); if (!needle) return;
-  if (m == null) { heard.textContent = '…'; needle.style.left = '50%'; needle.className = ''; EQ.hold = 0; return; }
+  if (m == null || ctx.currentTime < EQ.deaf) { heard.textContent = '…'; needle.style.left = '50%'; needle.className = ''; EQ.hold = 0; return; }
   const r = Math.round(m), cents = Math.round((m - r) * 100); heard.textContent = `${nname(r)} ${cents > 0 ? '+' : ''}${cents}`;
   if (!q || q.d !== 'sing' || EQ.answered) return;
   const right = mod(r, 12) === q.pc, inTune = Math.abs(cents) <= 30;
@@ -663,7 +669,7 @@ function show(v) {
   if (v !== 'styles' && v !== 'solo') stopPlay();
   if (v !== 'solo' && v !== 'ear') micStop();
   if (v !== 'styles') ST.id = null;
-  if (v !== 'ear') { clearInterval(EQ.timer); clearTimeout(EQ.adv); EQ.q = null; }
+  if (v !== 'ear') { if (EQ.q) hush(); clearInterval(EQ.timer); clearTimeout(EQ.adv); EQ.q = null; }
   if (v === 'styles') stylesView(); else if (v === 'solo') soloView(); else if (v === 'ear') earView();
 }
 window.cadenceLessons = { show, LESSONS, build, toStudio, detect, lcs, phrase: (id, key, gb) => { SO.B = build(LBY[id], key); return phrase(SO.B, gb || 0); }, answer: () => EQ.q && EQ.q.ans, stop: () => { stopPlay(); micStop(); }, playing: () => PL.on,

@@ -28,7 +28,7 @@ function arrWire(P){if(!$('#arr'))return;const say=t=>{const e=$('#sgmsg');if(e)
   const on=!om[oi].includes(c);b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);b.setAttribute('aria-label',b.getAttribute('aria-label').replace(/playing|sitting out/,on?'playing':'sitting out'));if(!S.songPlay)say('Tap Play song to hear the arrangement.')};
  $('#autoAdd').onclick=()=>{const k=$('#autoK').value,x=$('#autoX').value;S.auto=S.auto||[];if(S.auto.some(A=>A.k==k&&A.x==x)){say('That lane is already there.');return}if(S.auto.length>=8){say('Eight automation lanes is the most.');return}
   snap();const F=fxOf(k),start=x=='vol'?1:x=='flt'?(F.flt+1)/2:x=='rev'?F.rev:F.dly;S.auto.push({k,x,pts:[[0,Math.round(start*100)/100]]});changed();view();if(!S.songPlay)say('Automation plays in Play song.')};
- for(const b of P.querySelectorAll('[data-rmauto]'))b.onclick=()=>{snap();S.auto.splice(+b.dataset.rmauto,1);if(!S.auto.length)delete S.auto;changed();if(!playing)setBus();view()};
+ for(const b of P.querySelectorAll('[data-rmauto]'))b.onclick=()=>{snap();S.auto.splice(+b.dataset.rmauto,1);if(!S.auto.length)delete S.auto;changed();setBus();view()};
  const tot=slotBeats().reduce((a,b)=>a+b,0);
  for(const c of P.querySelectorAll('.alane')){const A=S.auto[+c.dataset.ai],H=56;
   const draw=()=>{const x=c.getContext('2d'),W=c.width;x.clearRect(0,0,W,H);x.fillStyle='rgba(0,0,0,.25)';x.fillRect(0,0,W,H);
@@ -36,6 +36,6 @@ function arrWire(P){if(!$('#arr'))return;const say=t=>{const e=$('#sgmsg');if(e)
    const col=ATR.find(t=>t[0]==A.k)[3],Y=v=>H-4-v*(H-8);x.strokeStyle=col;x.lineWidth=2;x.beginPath();x.moveTo(0,Y(autoVal(A.pts,0)));for(const[b,v] of A.pts)x.lineTo(b*APX,Y(v));x.lineTo(W,Y(A.pts.length?A.pts[A.pts.length-1][1]:0));x.stroke();
    x.fillStyle=col;for(const[b,v] of A.pts){x.beginPath();x.arc(b*APX,Y(v),5,0,7);x.fill()}};
   draw();
-  c.onpointerdown=e=>{const r=c.getBoundingClientRect(),px=e.clientX-r.left,py=e.clientY-r.top,b=Math.max(0,Math.min(tot,Math.round(px/APX))),v=Math.round(Math.max(0,Math.min(1,(H-4-py)/(H-8)))*100)/100;
+  c.onclick=e=>{const r=c.getBoundingClientRect(),px=e.clientX-r.left,py=e.clientY-r.top,b=Math.max(0,Math.min(tot,Math.round(px/APX))),v=Math.round(Math.max(0,Math.min(1,(H-4-py)/(H-8)))*100)/100;
    snap();const i=A.pts.findIndex(([pb,pv])=>Math.abs(pb*APX-px)<12&&Math.abs(H-4-pv*(H-8)-py)<16);
    if(i>=0&&A.pts.length>1)A.pts.splice(i,1);else{A.pts=A.pts.filter(p=>p[0]!=b);A.pts.push([b,v]);A.pts.sort((p,q)=>p[0]-q[0])}changed();draw()}}}

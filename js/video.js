@@ -26,7 +26,7 @@ function vidDraw(g,V,p){const W=1280,H=720,num=S.num,ppb=(W-360)/(num*2),X=t=>30
 async function bounceVideo(){const say=t=>{const e=$(bOut.msg);if(e)e.textContent=t};
  if(!canVideo()){say('This browser cannot record video. Try Chrome, or save as MP3.');return}
  if(!isReady()){say('Loading sounds…');if(await ready()){say('Some sounds could not load. Check your connection, then try again.');return}}
- unlock();try{await ctx.resume()}catch(e){}if(playing)stop();
+ unlock();try{await ctx.resume()}catch(e){}if(playing)stop();await hush(say);
  const cv=document.createElement('canvas');cv.width=1280;cv.height=720;cv.className='vidprev';cv.setAttribute('aria-label','Video preview');const g=cv.getContext('2d');
  if(!g){say('This browser cannot record video. Try Chrome, or save as MP3.');return}
  const lk=$(bOut.link);if(lk){lk.innerHTML='';lk.append(cv)}
@@ -37,7 +37,7 @@ async function bounceVideo(){const say=t=>{const e=$(bOut.msg);if(e)e.textConten
  const vs=cv.captureStream(30),stream=new MediaStream([...vs.getVideoTracks(),...rec.stream.getAudioTracks()]);
  const type=['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'].find(t=>{try{return MediaRecorder.isTypeSupported(t)}catch(e){return false}});
  let r;try{r=new MediaRecorder(stream,Object.assign({videoBitsPerSecond:3e6},type?{mimeType:type}:{}))}catch(e){say('This browser cannot record video. Try Chrome, or save as MP3.');return}
- const ch=[],L=plen()*spBeat()*bLoops,base='cadence-'+(S.songPlay?'song-':'')+S.num+'-'+S.den+'-'+S.bpm+'bpm',B=bouncing={keepLink:true};
+ const ch=[],nl=bLoops,L=plen()*spBeat()*nl,base='cadence-'+(S.songPlay?'song-':'')+S.num+'-'+S.den+'-'+S.bpm+'bpm',B=bouncing={keepLink:true};
  r.ondataavailable=e=>{if(e.data&&e.data.size)ch.push(e.data)};
  const done=new Promise(res=>{r.onstop=()=>{clearInterval(B.iv);bouncing=null;playUntil=Infinity;for(const t of vs.getTracks())t.stop();
   if(B.cancel||!ch.length){bounceUI();say(B.cancel?'Stopped before the end, so nothing was saved.':'Nothing was recorded. Try again.');res();return}
@@ -46,10 +46,10 @@ async function bounceVideo(){const say=t=>{const e=$(bOut.msg);if(e)e.textConten
  r.onerror=()=>{B.cancel=true;try{r.stop()}catch(e){}};
  const started=new Promise(res=>{r.onstart=res;setTimeout(res,600)});
  try{r.start(1000)}catch(e){bouncing=null;say('This browser cannot record video. Try Chrome, or save as MP3.');return}
- bounceUI();say('Getting ready…');await started;
+ bounceUI();say('Getting ready…');await started;if(savLeft()){B.cancel=true;try{r.stop()}catch(e){}return}
  if(playing)stop();start();const pe=t0+L,endRec=pe+1.5;playUntil=pe;
  const step=()=>{if(B.stopping)return;const now=ctx.currentTime;vidDraw(g,V,(now-t0)/spBeat());
-  if(now<pe&&!playing){B.cancel=B.stopping=true;try{r.stop()}catch(e){}return}
+  if(now<pe&&cutOff(L,nl)){if(playing)stop();B.cancel=B.stopping=true;try{r.stop()}catch(e){}return}
   if(now>=pe&&playing&&playUntil===pe)stop();
   if(now>=endRec){B.stopping=true;try{r.stop()}catch(e){}return}
   say('Recording video… '+Math.ceil(endRec-now)+' s left. Keep this screen open.')};

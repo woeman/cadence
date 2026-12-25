@@ -13,7 +13,7 @@ function clean(n){oldIds(n);if(!n||typeof n!='object'||!n.lanes||typeof n.lanes!
  const DI={piano:'piano',bass:'bass',lead:'sax'};
  for(const k in LANES){const L=n.lanes[k]&&typeof n.lanes[k]=='object'?n.lanes[k]:{};
   o.lanes[k]={inst:okInst(L.inst)?L.inst:DI[k],vol:clamp(L.vol,0,1.2,.8),mute:!!L.mute,
-   notes:(Array.isArray(L.notes)?L.notes:[]).filter(x=>x&&fin(x.t)&&fin(x.d)&&fin(x.p)&&x.t>=0&&x.d>0).map(x=>lean({t:x.t,d:x.d,p:Math.round(clamp(x.p,0,127,60)),v:Math.round(clamp(x.v,1,127,85))},x))}}
+   notes:(Array.isArray(L.notes)?L.notes:[]).filter(x=>x&&fin(x.t)&&fin(x.d)&&fin(x.p)&&x.t>=0&&x.d>0).map(x=>lean({t:x.t,d:Math.min(x.d,240),p:Math.round(clamp(x.p,0,127,60)),v:Math.round(clamp(x.v,1,127,85))},x))}}
  o.drumRows=(Array.isArray(n.drumRows)?n.drumRows:[]).filter(okDrum);if(!o.drumRows.length)o.drumRows=d.drumRows.slice();
  o.hits=n.hits.filter(h=>h&&fin(h.t)&&h.t>=0&&okDrum(h.k)).map(h=>lean({t:h.t,k:h.k,v:Math.round(clamp(h.v,1,127,70))},h));
  if(fin(n.feel)&&n.feel>0)o.feel=Math.round(clamp(n.feel,0,1,0)*100)/100;if(own(FEELS,n.fs))o.fs=n.fs;
@@ -26,7 +26,7 @@ function clean(n){oldIds(n);if(!n||typeof n!='object'||!n.lanes||typeof n.lanes!
  if(n.poly&&typeof n.poly=='object'){const p={};for(const k in n.poly)if(own(n.poly,k)&&okDrum(k)&&Number.isInteger(n.poly[k])&&n.poly[k]>=2&&n.poly[k]<=12)p[k]=n.poly[k];if(Object.keys(p).length)o.poly=p}
  if(n.key&&typeof n.key=='object'&&Number.isInteger(n.key.r)&&n.key.r>=0&&n.key.r<12&&own(SCALES,n.key.sc))o.key={r:n.key.r,sc:n.key.sc};
  if(Array.isArray(n.auto)){const a=[];for(const L of n.auto.slice(0,8))if(L&&typeof L=='object'&&own(LANES,L.k)||L&&L.k=='drums'){if(!AUTOX.some(x=>x[0]==L.x)||!Array.isArray(L.pts))continue;
-   const pts=L.pts.filter(p=>Array.isArray(p)&&fin(p[0])&&fin(p[1])&&p[0]>=0).slice(0,64).map(p=>[Math.round(p[0]*4)/4,Math.round(clamp(p[1],0,1,1)*100)/100]).sort((a,b)=>a[0]-b[0]);
+   const pts=L.pts.filter(p=>Array.isArray(p)&&fin(p[0])&&fin(p[1])&&p[0]>=0&&p[0]<1e5).slice(0,64).map(p=>[Math.round(p[0]*4)/4,Math.round(clamp(p[1],0,1,1)*100)/100]).sort((a,b)=>a[0]-b[0]);
    if(!a.some(y=>y.k==L.k&&y.x==L.x))a.push({k:L.k,x:L.x,pts})}if(a.length)o.auto=a}
  if(n.fx&&typeof n.fx=='object'){const fx={};for(const k of ['piano','bass','lead','drums']){const F=n.fx[k];if(!F||typeof F!='object')continue;
    const f={flt:clamp(F.flt,-1,1,0),cmp:clamp(F.cmp,0,1,0),rev:clamp(F.rev,0,1,0),dly:clamp(F.dly,0,1,0),dt:DTIMES.some(d=>d[0]===F.dt)?F.dt:FXD.dt,fb:clamp(F.fb,0,.85,FXD.fb),sc:k=='drums'?0:clamp(F.sc,0,1,0),pan:clamp(F.pan,-1,1,0)};
@@ -59,7 +59,7 @@ async function checkHash(){if(!location.hash.startsWith('#p='))return;let pat;
  document.body.append(a);requestAnimationFrame(()=>requestAnimationFrame(()=>a.classList.add('on')));
  const close=()=>{clearHash();a.classList.remove('on');setTimeout(()=>a.remove(),450)};
  $('#askNo').onclick=close;
- $('#askYes').onclick=()=>{close();
+ $('#askYes').onclick=()=>{$('#askYes').onclick=null;close();
   if(!isEmpty()&&JSON.stringify(S)!==JSON.stringify(demo())&&!addSong('Before shared link ('+new Date().toLocaleString(undefined,{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})+')',S)){note('Your pattern could not be saved first, so the shared one was not loaded.');return}
   snap();retime(()=>{S=pat});curSong=null;saveCur();setBus();changed();sync();note('Shared pattern loaded. Undo or Saved songs bring yours back.');go('studio')}}
 
@@ -142,7 +142,7 @@ async function restore(file){let B;try{B=JSON.parse(await file.text())}catch(e){
  // badges add up; practice stats come over when the backup has more of them; other settings only fill gaps
  try{const g=K('cadence.badges')||{};for(const a of AWARDS)if(fin(g[a[0]])&&!GOT[a[0]])GOT[a[0]]=g[a[0]];localStorage.setItem('cadence.badges',JSON.stringify(GOT));
   const t=K('cadence.stats');if(t&&fin(t.sessions)&&t.sessions>ST.sessions)localStorage.setItem('cadence.stats',JSON.stringify(t));
-  for(const k in B.keep)if(own(B.keep,k)&&/^cadence\.[a-zA-Z0-9.]+$/.test(k)&&!NOBAK.has(k)&&k!='cadence.song'&&typeof B.keep[k]=='string'&&localStorage.getItem(k)==null)localStorage.setItem(k,B.keep[k])}catch(e){full=true}
+  for(const k in B.keep)if(own(B.keep,k)&&/^cadence\.[a-zA-Z0-9.]+$/.test(k)&&!NOBAK.has(k)&&!['cadence.song','cadence.songs','cadence.v1'].includes(k)&&typeof B.keep[k]=='string'&&localStorage.getItem(k)==null)localStorage.setItem(k,B.keep[k])}catch(e){full=true}
  const pl=(n,w)=>n+' '+w+(n==1?'':'s');
  const say=(nSongs||nSounds?`Restored ${pl(nSongs,'song')} and ${pl(nSounds,'sound')}. Songs are in Saved songs.`:'Everything in that backup is already here.')+(lost?` ${pl(lost,'item')} could not be read.`:'');
  if(full||!saveNow()){bakSay('This device ran out of space before everything was restored. '+say);sync();return}

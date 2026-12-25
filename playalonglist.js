@@ -14,7 +14,7 @@ globalThis.cadencePlayalongList = [
 { id: 'takefive', name: 'Cool jazz in five', blurb: 'A swung three and two, with a two-chord vamp', about: 'Inspired by Take Five, from the Dave Brubeck Quartet\'s 1959 album Time Out. Paul Desmond wrote the tune, with Joe Morello on drums. The chords here are our own. Every bar has five beats: a three, then a two.', num: 5, den: 4, group: [3, 2], spb: 2, swing: .62, bpm: 168, bars: 2, feel: 'swing',
  parts: {
   bass: { n: 'Bass', i: 'dbpizz', ln: 'bass', ev: [[0, 38, 5, 98], [6, 43, 3, 88], [10, 38, 5, 96], [16, 43, 2, 88], [18, 40, 2, 74]] },
-  piano: { n: 'Chords', i: 'salgrand', ln: 'piano', ev: [[0, [60, 64, 65, 62], 5, 72], [6, [59, 64, 65, 62], 3, 65], [10, [60, 64, 65, 62], 3, 70], [14, [60, 64, 65, 62], 1, 50], [16, [59, 64, 65, 62], 3, 68]] },
+  piano: { n: 'Chords', i: 'salgrand', ln: 'piano', ev: [[0, [60, 64, 65, 69], 5, 72], [6, [59, 64, 65, 69], 3, 65], [10, [60, 64, 65, 69], 3, 70], [14, [60, 64, 65, 69], 1, 50], [16, [59, 64, 65, 69], 3, 68]] },
   ride: { n: 'Ride', k: 'ride', p: 'x.ogo.xgo.' },
   hat: { n: 'Hat foot', k: 'hat', p: '..x...x...' },
   kick: { n: 'Kick', k: 'kick', p: 'o.........|o.....g...' },
@@ -29,7 +29,7 @@ globalThis.cadencePlayalongList = [
 { id: 'bossa', name: 'Bossa nova', blurb: 'Five light clicks over a soft, low heartbeat', about: 'Bossa nova grew up in Rio de Janeiro in the late 1950s. It is samba turned down to the size of a small room: the big surdo drum becomes a soft kick, and one guitar carries the rest.', num: 4, den: 4, group: [2, 2], spb: 2, swing: .5, bpm: 132, bars: 2, feel: 'latin',
  parts: { stick: { n: 'Side stick', k: 'rm_xstick', p: 'X..X..X.|..X..X..' }, kick: { n: 'Kick', k: 'rm_kick', p: 'o..gx..g' }, shaker: { n: 'Shaker', k: 'shaker', p: 'gggggggg' }, hat: { n: 'Hat foot', k: 'rm_pedal', p: '..o...o.' },
   bass: { n: 'Bass', i: 'dbpizz', ln: 'bass', ev: [[0, 33, 2.7, 80], [3, 40, .8, 64], [4, 40, 2.6, 92], [7, 38, .8, 68], [8, 38, 2.7, 80], [11, 45, .8, 62], [12, 45, 2.6, 88], [15, 33, .8, 68]] },
-  gtr: { n: 'Chords', i: 'nylon', ln: 'piano', ev: [[1, [55, 60, 64, 64], 1, 56], [3, [55, 60, 64, 64], 2, 68], [6, [55, 60, 64, 64], 1.6, 72], [10, [54, 60, 64, 64], 1.6, 70], [13, [54, 60, 64, 64], 1.4, 67], [15, [55, 60, 64, 64], .9, 74]] } },
+  gtr: { n: 'Chords', i: 'nylon', ln: 'piano', ev: [[1, [55, 60, 64, 71], 1, 56], [3, [55, 60, 64, 71], 2, 68], [6, [55, 60, 64, 71], 1.6, 72], [10, [54, 60, 64, 71], 1.6, 70], [13, [54, 60, 64, 71], 1.4, 67], [15, [55, 60, 64, 71], .9, 74]] } },
  steps: [{ t: 'The five clicks', say: 'Count 1 and 2 and 3 and 4 and with the shaker. In bar one, tap 1, the and of 2, and 4. In bar two, tap 2 and the and of 3. Keep every click small and dry. Feel the slightly longer wait from bar one into bar two.', play: ['stick'], band: ['shaker'], pace: .65 },
   { t: 'The soft kick', say: 'Tap 1, the and of 2, 3, and the and of 4. Both bars are the same. Think long, short, long, short: each short one leads into the next beat. Lean a little on 3, as a surdo player would, and keep the rest quiet.', play: ['kick'], band: ['shaker', 'hat'], pace: .7 },
   { t: 'Kick and stick together', say: 'One thumb each. In bar one they land together on 1 and on the and of 2, then the stick plays 4 alone. In bar two they never meet: the stick falls in the gaps. Let the kick run by itself and place the clicks on top.', play: ['stick', 'kick'], band: ['shaker'], pace: .65 },
@@ -42,7 +42,7 @@ globalThis.cadencePlayalongList = [
   soft: { n: 'Soft clap', k: 'clap2', p: '..g.o...g.o...o...o.....' },
   low: { n: 'Cajón low', k: 'cajon', p: 'X...........x..........g' },
   slap: { n: 'Cajón slap', k: 'cajonslap', p: '.....gX.........x..gX...' },
-  gtr: { n: 'Guitar', i: 'nylon', ln: 'piano', ev: [[0, [45, 52, 57, 61, 46], 6, 66], [6, [46, 53, 58, 62, 46], 6, 69], [12, [48, 55, 60, 46], 4, 60], [16, [46, 53, 58, 62, 46], 4, 63], [20, [45, 52, 57, 61, 46], 3, 71], [24, [50, 57, 62, 47], 6, 65], [30, [48, 55, 60, 46], 6, 68], [36, [46, 53, 58, 62, 46], 4, 60], [40, [46, 53, 58, 62, 46], 4, 65], [44, [45, 52, 57, 61, 46], 3, 72]] },
+  gtr: { n: 'Guitar', i: 'nylon', ln: 'piano', ev: [[0, [45, 52, 57, 61, 64], 6, 66], [6, [46, 53, 58, 62, 64], 6, 69], [12, [48, 55, 60, 64], 4, 60], [16, [46, 53, 58, 62, 64], 4, 63], [20, [45, 52, 57, 61, 64], 3, 71], [24, [50, 57, 62, 65], 6, 65], [30, [48, 55, 60, 64], 6, 68], [36, [46, 53, 58, 62, 64], 4, 60], [40, [46, 53, 58, 62, 64], 4, 65], [44, [45, 52, 57, 61, 64], 3, 72]] },
   tune: { n: 'Melody', i: 'nylon', ln: 'lead', ev: [[8, 74, 2, 94], [10, 77, 2, 105], [12, 76, 4, 114], [16, 74, 1, 105], [17, 72, 1, 94], [18, 70, 2, 99], [20, 69, 3, 114], [26, 69, 2, 91], [28, 74, 2, 99], [30, 76, 5, 114], [36, 77, 4, 111], [40, 74, 1, 105], [41, 72, 1, 94], [42, 70, 2, 99], [44, 73, 3, 116]] } },
  steps: [
   { t: 'Five strong claps', say: 'Count 12 1 2 3 and on up to 11, saying 12 as your first beat. Clap on 12, 3, 6, 8 and 10. The gaps are three beats, three, then two, two, two. Feel it stroll for the first half and hurry for the second.', play: ['loud'], band: ['soft'], pace: .65 },
@@ -60,7 +60,7 @@ globalThis.cadencePlayalongList = [
   maracas: { n: 'Maracas', k: 'gm_maracas', p: 'o.ogo.og' },
   bell: { n: 'Cowbell', k: 'cowbell', p: 'o...g...' },
   bass: { n: 'Bass', i: 'dbpizz', ln: 'bass', ev: [[3, 38, 2.5, 96], [6, 40, 2, 104], [11, 35, 2.5, 96], [14, 33, 2, 104]] },
-  piano: { n: 'Piano', i: 'salgrand', ln: 'piano', ev: [[0, [57, 57], 1.5, 80], [2, [60, 52], 1, 64], [3, [57, 57], 1.5, 77], [5, [62, 53], 1, 62], [7, [56, 56], 1.5, 79], [9, [62, 52], 1, 62], [11, [59, 58], 1.5, 80], [13, [62, 52], 1, 62], [15, [60, 59], 1, 77]] } },
+  piano: { n: 'Piano', i: 'salgrand', ln: 'piano', ev: [[0, [57, 69], 1.5, 80], [2, [60, 64], 1, 64], [3, [57, 69], 1.5, 77], [5, [62, 65], 1, 62], [7, [56, 68], 1.5, 79], [9, [62, 64], 1, 62], [11, [59, 71], 1.5, 80], [13, [62, 64], 1, 62], [15, [60, 72], 1, 77]] } },
  steps: [
   { t: 'The clave, two then three', say: 'Count 1 2 3 4. In the first bar tap 2 and 3. In the second bar tap 1, the and after 2, then 4. The first bar sits square on the beat and the second pulls against it. Say "two, three, one, and, four" until it feels like one phrase.', play: ['clave'], band: ['maracas'], pace: .65 },
   { t: 'The bass that skips beat one', say: 'Both bars are the same: tap the and after 2, then 4. Tap nothing on 1. The note on 4 already belongs to the next bar, so the harmony moves before the barline. Count the 1 in your head and let it go by.', play: ['bass'], band: ['clave', 'maracas'], pace: .7 },
@@ -93,7 +93,7 @@ globalThis.cadencePlayalongList = [
   stick: { n: 'Stick', k: 'st_xstick', p: '............x.' },
   darb: { n: 'Darbuka', k: 'wd_darbuka', p: '..g...o...g...|..g...o.......|..g...o...g...|..g...o...gg..' },
   bass: { n: 'Bass', i: 'dbpizz', ln: 'bass', ev: [[0, 38, 6, 83], [8, 45, 4, 75], [14, 43, 6, 82], [22, 38, 4, 73], [28, 36, 6, 82], [36, 39, 4, 76], [42, 38, 6, 83], [50, 45, 4, 71]] },
-  chords: { n: 'Mandolin', i: 'mandolin', ln: 'piano', ev: [[4, [57, 62, 59], 2, 52], [8, [57, 62, 59], 3, 63], [18, [58, 62, 60], 2, 52], [22, [58, 62, 60], 3, 63], [32, [60, 63, 60], 2, 52], [36, [60, 63, 60], 3, 65], [46, [57, 62, 59], 2, 52], [50, [57, 62, 59], 3, 61]] },
+  chords: { n: 'Mandolin', i: 'mandolin', ln: 'piano', ev: [[4, [57, 62, 66], 2, 52], [8, [57, 62, 66], 3, 63], [18, [58, 62, 67], 2, 52], [22, [58, 62, 67], 3, 63], [32, [60, 63, 67], 2, 52], [36, [60, 63, 67], 3, 65], [46, [57, 62, 66], 2, 52], [50, [57, 62, 66], 3, 61]] },
   tune: { n: 'Clarinet', i: 'clarinet', ln: 'lead', ev: [[0, 69, 4, 110], [4, 70, 2, 100], [6, 69, 2, 90], [8, 66, 4, 110], [12, 67, 2, 88], [14, 70, 4, 110], [18, 69, 2, 98], [20, 67, 2, 90], [22, 74, 5, 118], [28, 72, 4, 110], [32, 70, 2, 100], [34, 67, 2, 90], [36, 63, 4, 108], [40, 67, 2, 88], [42, 66, 4, 110], [46, 67, 1, 95], [47, 66, 1, 88], [48, 63, 2, 92], [50, 62, 4, 112]] },
  },
  steps: [
