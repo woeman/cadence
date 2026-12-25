@@ -2,7 +2,7 @@
 // One of the js/ files index.html loads in order; they share one scope (see README, "Where things are").
 // ---------- title page, modes and guide
 function isEmpty(){const has=x=>x&&(x.hits&&x.hits.length||Object.values(x.notes||{}).some(n=>n&&n.length));
- return !S.hits.length&&!Object.values(S.lanes).some(l=>l.notes.length)&&!(S.sec||[]).some(has)}
+ return !S.hits.length&&!S.poly&&!Object.values(S.lanes).some(l=>l.notes.length)&&!(S.sec||[]).some(has)}
 const VIEWS=['home','studio','makers','newbeat','groove','tribute','remix','aisong','aisongs','aiprompt','library','practice','styles','solo','ear','guide'];let view_='home';
 function show(v){document.body.classList.toggle('instudio',v=='studio');if(v=='licks'){GO.part='bass';saveGO();v='groove'} // the bass lick maker is now the groove maker's Bass part
  if(!VIEWS.includes(v))v='home';view_=v;for(const id of VIEWS)$('#'+id).hidden=id!=v;
