@@ -74,6 +74,17 @@ await p.goto(`http://127.0.0.1:${server.address().port}/`); await p.waitForFunct
   check(t.every(([q, e]) => e > q * 1.6 && e <= 320), `the prompt's speeds are as fast in 7/8 as in 4/4 (${t.map(x => x.join(' and ')).join(', ')})`);
 }
 
+{ // "Why it works" pointed at a kick with the drums off, and at roots that are not there
+  const bad = await p.evaluate(() => { const out = new Set; let seed = 1;
+    for (const [num, den] of [[4, 4], [3, 4], [7, 8]]) for (const style of ['funk', 'rock', 'soul', 'reggae', 'latin', 'walk']) for (const drums of [true, false]) for (const bars of [1, 2]) for (let i = 0; i < 8; i++) {
+      const g = window.cadenceLick({ num, den, style, drums, bars, changes: 'two', seed: seed++ }), sb = g.S.spb;
+      if (!drums && /kick|rim/.test(g.why)) out.add(style + ' names drums that are off');
+      if (/each chord starts on its root/.test(g.why) && g.harm.some((c, k) => { const n = g.notes.find(n => n.s >= c.t * sb - 1e-6 && n.role != 'ghost'); return !n || n.p % 12 != c.pc; })) out.add(style + ' names a root that is not played');
+      if (den == 8 && /One note a beat/.test(g.why)) out.add('one note a beat in 7/8'); }
+    return [...out]; });
+  check(!bad.length, 'Why it works on a bass line only says what the line and band do' + (bad.length ? ': ' + bad.join(', ') : ''));
+}
+
 check(errors.length === 0, 'no page errors' + (errors.length ? ': ' + errors.join('; ') : ''));
 await browser.close(); server.close();
 console.log(failures.length ? `\n${failures.length} failed` : '\nAll passed');
