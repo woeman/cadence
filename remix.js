@@ -678,7 +678,7 @@ function shown() {
 function render() {
   const el = $('#remix'); if (!el) return;
   const list = shown();
-  el.innerHTML = `<h2>Remix maker</h2><p class="hint">Old tunes in new styles. Tap a style under a tune and it opens in the Studio. Spin again there gives a fresh take on the same style.</p>
+  el.innerHTML = `<img class="badge" src="art/labels/remix.svg" alt=""><h2>Remix maker</h2><p class="hint">Old tunes in new styles. Tap a style under a tune and it opens in the Studio. Spin again there gives a fresh take on the same style.</p>
   <div class="fams" role="group" aria-label="Mood">${chips([['all', 'All moods'], ...MOODS], PF.mood, 'mood')}</div>
   <div class="fams" role="group" aria-label="Style family">${chips([['all', 'All styles'], ...GENRES], PF.genre, 'genre')}</div>
   <h3 id="rmxPartL">What are you practising?</h3>
