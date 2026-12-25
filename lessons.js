@@ -552,7 +552,7 @@ function earNext() {
   $('#eaProg').textContent = `Question ${EQ.n} of ${ROUND} · ${EQ.score} right${EQ.streak > 1 ? ' · ' + EQ.streak + ' in a row' : ''}`;
   if (d == 'sing') {
     $('#eaBig').textContent = (lv == 'mem' ? 'From memory: ' : 'Sing or play: ') + q.say; $('#eaAns').innerHTML = ''; $('#eaTun').hidden = false; EQ.hold = 0; EQ.t0 = Date.now();
-    if (lv == 'hear') earPlay();
+    if (lv == 'hear') { earPlay(); EQ.t0 += 1800; }
     EQ.timer = setInterval(() => { if (EQ.q !== q || EQ.answered) return; if (Date.now() - EQ.t0 > 12000) earSingDone(false); }, 200);
     EQ.answered = false; return;
   }
@@ -566,7 +566,7 @@ function earPlay() {
   if (q.d == 'note') { if (PF.ear.ref) { C.playNote(inst(SND.piano), 60, t, .7, 80, out); t += 1.1; } C.playNote(q.i, q.p, t, 1.2, 92, out); }
   else if (q.d == 'int') { if (q.both) q.ps.forEach(p => C.playNote(q.i, p, t, 1.4, 88, out)); else { C.playNote(q.i, q.ps[0], t, .8, 90, out); C.playNote(q.i, q.ps[1], t + .85, 1.1, 90, out); } }
   else if (q.d == 'chord') { q.ps.forEach((p, k) => C.playNote(q.i, p, t + k * .015, 1.6, 84, out)); }
-  else C.playNote(q.i, q.p, t, 1.2, 90, out);
+  else { EQ.deaf = t + 1.8; C.playNote(q.i, q.p, t, 1.2, 90, out); } // don't let the phone's own note answer for you
 }
 function earAnswer(b) {
   const q = EQ.q; if (!q || b.disabled) return; const ok = b.dataset.a === q.ans;
@@ -577,7 +577,7 @@ function earAnswer(b) {
 }
 function earPitch(m) {
   const q = EQ.q, needle = $('#eaNeedle'), heard = $('#eaHeard'); if (!needle) return;
-  if (m == null) { heard.textContent = '…'; needle.style.left = '50%'; needle.className = ''; EQ.hold = 0; return; }
+  if (m == null || ctx.currentTime < EQ.deaf) { heard.textContent = '…'; needle.style.left = '50%'; needle.className = ''; EQ.hold = 0; return; }
   const r = Math.round(m), cents = Math.round((m - r) * 100); heard.textContent = `${nname(r)} ${cents > 0 ? '+' : ''}${cents}`;
   if (!q || q.d !== 'sing' || EQ.answered) return;
   const right = mod(r, 12) === q.pc, inTune = Math.abs(cents) <= 30;
