@@ -35,6 +35,8 @@ A pocket music studio for the phone that runs in the browser: a drum step sequen
 
 ## Run it
 
+Cadence installs to the home screen and opens offline: `sw.js` keeps the app's files (network first, so a new version shows straight away) and every sound once it has been used, and Setup can download the rest. New app files loaded by `index.html` belong in its `FILES` list.
+
 It is a static site: open `index.html` through any web server, or turn on GitHub Pages for this repository (Settings > Pages > Deploy from a branch > `main` / root). The microphone needs an `https` address.
 
 ## Sounds

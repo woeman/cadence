@@ -1,0 +1,50 @@
+// Cadence offline. The app's own files come from the network first, so a new version shows straight away, and from the
+// cache when there is no signal. Sounds, art and fonts come from the cache first, so a song you have played before plays anywhere.
+const SHELL = 'cadence-shell-1', MEDIA = 'cadence-media-1';
+const FILES = ['./', 'sounds.js', 'songfile.js', 'lessons.js', 'tribute.js', 'worked.js', 'remix.js', 'prompt.js', 'library.json', 'songs/ai/index.json',
+  'manifest.webmanifest', 'vendor/lame.min.js', 'icons/icon-192.png', 'icons/icon-32.png', 'art/title.webp', 'art/splash/striker-spark.webp', 'art/textures/worn-paper-dark.webp'];
+const FONTS = /^https:\/\/fonts\.(googleapis|gstatic)\.com\//, STALE = 3 * 864e5;
+const here = new URL('./', self.location).href;
+const isMedia = u => FONTS.test(u) || (u.startsWith(here) && /^(s|art|icons)\//.test(u.slice(here.length)));
+const boxOf = u => isMedia(u) ? MEDIA : SHELL;
+
+self.addEventListener('install', e => e.waitUntil((async () => {
+  await Promise.all(FILES.map(f => { const u = new URL(f, here).href; return get(u).catch(() => {}); }));
+  await self.skipWaiting();
+})()));
+self.addEventListener('activate', e => e.waitUntil((async () => {
+  for (const k of await caches.keys()) if (k.startsWith('cadence-') && k !== SHELL && k !== MEDIA) await caches.delete(k);
+  await self.clients.claim();
+})()));
+
+async function get(u) { // fetch, and keep a good answer
+  const r = await fetch(u, { cache: 'no-cache', credentials: 'omit', mode: FONTS.test(u) ? 'cors' : 'same-origin' });
+  if (r.status === 200) { const copy = r.clone(); try { await (await caches.open(boxOf(u))).put(u, copy); } catch (e) { /* no room: play on without keeping it */ } }
+  return r;
+}
+async function appFile(u) {
+  const net = get(u), kept = await caches.match(u);
+  if (!kept) return net;
+  // a weak signal should not hold the app up: after four seconds, open the kept copy
+  return Promise.race([net.then(r => r.ok ? r : kept, () => kept), new Promise(res => setTimeout(() => res(kept), 4000))]);
+}
+async function media(u, e) {
+  const kept = await caches.match(u);
+  if (!kept) return get(u);
+  const age = Date.now() - Date.parse(kept.headers.get('date') || 0);
+  if (!(age < STALE)) e.waitUntil(get(u).catch(() => {}));
+  return kept;
+}
+self.addEventListener('fetch', e => {
+  const q = e.request;
+  if (q.method !== 'GET' || q.headers.has('range')) return;
+  let u = q.url.split('#')[0];
+  if (!u.startsWith(here) && !FONTS.test(u)) return; // the song library and GitHub always go straight out
+  if (q.mode === 'navigate') { const p = new URL(u).pathname; if (p !== new URL(here).pathname && !p.endsWith('/index.html')) return; u = here; }
+  e.respondWith(isMedia(u) ? media(u, e) : appFile(u));
+});
+// the page tells us what it loaded before we were running, so the first visit is enough to work offline
+self.addEventListener('message', e => {
+  if (!e.data || !Array.isArray(e.data.keep)) return;
+  e.waitUntil(Promise.all(e.data.keep.filter(u => typeof u === 'string' && (u.startsWith(here) || FONTS.test(u))).map(async u => { if (!(await caches.match(u))) await get(u).catch(() => {}); })));
+});

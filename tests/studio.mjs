@@ -166,6 +166,21 @@ const sections = {
     check(true, 'another file is turned away');
     await nc.close();
   },
+  async offline() { // last: it switches the server off
+    const [p, c] = await open();
+    await p.evaluate(() => { window._wl = []; Object.defineProperty(navigator, 'wakeLock', { configurable: true, value: { request: async () => { _wl.push('on'); return { addEventListener() {}, release: async () => { _wl.push('off'); } }; } } }); });
+    await p.click('[data-go="demo"]'); await p.click('#play'); await p.waitForFunction(() => _wl.join() === 'on'); await p.click('#play'); await p.waitForFunction(() => _wl.join() === 'on,off');
+    check(true, 'the screen stays on while music plays and may sleep again after');
+    await p.waitForFunction(async () => { if (!navigator.serviceWorker.controller) return false; const u = [...new Set(performance.getEntriesByType('resource').map(x => x.name).filter(x => x.startsWith(location.origin)))]; for (const x of u) if (!(await caches.match(x))) return false; return u.length > 20; }, null, { timeout: 30000, polling: 300 });
+    server.closeAllConnections(); await new Promise(r => { server.close(r); server.closeAllConnections(); });
+    const gone = await p.evaluate(() => fetch('nothing-here.txt').then(() => false, () => true));
+    await p.reload(); await p.waitForFunction(() => window.cadenceCore && !document.querySelector('#load'), null, { timeout: 15000 });
+    await p.click('#mainGo'); await p.click('#play'); await p.waitForTimeout(500);
+    check(gone && (await p.getAttribute('#play', 'aria-label')) === 'Stop' && (await p.textContent('#meterTxt')) === '5/4', 'with the server switched off, Cadence opens, loads its sounds and plays');
+    await p.click('#homeBtn'); await p.click('#home [data-go="styles"]');
+    check(await p.isVisible('#styles'), 'lessons open offline too');
+    await c.close();
+  },
 };
 const only = process.argv[2];
 try { for (const k in sections) if (!only || only === k) await sections[k](); check(!errors.length, 'no errors in the page' + (errors.length ? ': ' + errors.join('; ') : '')); }

@@ -314,7 +314,7 @@ details.fine{margin:6px 0}details.fine summary{min-height:44px;display:flex;alig
   <button class="row2" data-go="guide"><i class="gl" aria-hidden="true">?</i>How to use</button>
  </div>
  <div class="msg" id="homeMsg" role="status"></div>
- <div class="safe"><div class="tools"><button class="btn" data-bak>Back up everything</button><label class="btn upl">Restore a backup<input type="file" accept="application/json,.json" data-restore hidden></label></div><small class="bakWhen"></small></div>
+ <div class="safe"><button class="btn mus" id="instGo" hidden>Install Cadence on this phone</button><div class="tools"><button class="btn" data-bak>Back up everything</button><label class="btn upl">Restore a backup<input type="file" accept="application/json,.json" data-restore hidden></label></div><small class="bakWhen"></small></div>
  <button class="linkbtn" id="resetAll">Reset everything</button>
 </section>
 
@@ -461,6 +461,7 @@ details.fine{margin:6px 0}details.fine summary{min-height:44px;display:flex;alig
  <details><summary>9. Saving, sharing and starting over</summary>
  <p>Your beat saves by itself. To keep a copy, use <b>Saved songs</b> in Setup. <b>Copy share link</b> makes a link that opens your beat on anyone's phone. <b>Save as audio</b> records it as a sound file.</p>
  <p><b>Back up everything</b>, at the bottom of the title page and in Setup, saves one file with your beat, saved songs and recorded sounds. <b>Restore a backup</b> adds them back, on this phone or a new one, and never replaces what is already there. If the phone runs out of room, a red bar tells you your work is not being saved.</p>
+ <p>Cadence opens with no connection too, with the sounds you have already used. <b>Download all sounds</b> in Setup fetches the rest. The screen stays on while music plays.</p>
  <p>To throw your beat away, tap <b>Delete</b> beside Carry on. To start a fresh one in another time signature, tap <b>New beat</b>. To wipe everything, saved songs and sounds included, tap <b>Reset everything</b> at the bottom of the title page. That one asks first, because it can't be undone.</p></details>
  <details><summary>10. Groove maker</summary>
  <p><b>Groove maker</b> on the title page spawns a groove to practise with. First pick what you're practising: <b>Bass</b>, <b>Keys</b>, <b>Guitar</b>, <b>Drums</b>, <b>Melody</b>, or <b>Just the band</b>. Your part comes out front, with a band that suits the style behind it: a jazzy style gets grand piano, double bass and the jazz kit, funk gets Wurlitzer, muted guitar, electric bass and the punchy studio kit. <b>Just the band</b> gives the same band with nobody out front and, if you like, a short tune on vibes. Every sound is a real recorded instrument, panned left and right like a band on a stage. Pick a time signature, a style (funk, jazz-funk, Latin, swing, soul, Afrobeat, neo-soul or Surprise me), a feel and a length, then tap <b>Spawn a groove</b>. <b>Bass</b> writes a bass line to copy (see 11).</p>
@@ -930,8 +931,14 @@ function showToast(){const id=TQ[0];if(!id)return;const a=AWARDS.find(x=>x[0]==i
 function checkAwards(){award('first-spark');const h=new Date().getHours();if(h>=23||h<4)award('night-owl');
  if(S.num>=7&&S.num%2)award('odd-meter');if(S.bpm>=220)award('tempo-climber');if(passes>=10)award('ten-in-a-row');if(ST.days.length>=7)award('first-week');if(ST.sessions>=10)award('ten-sessions');if(ST.loops>=100)award('hundred-club');for(const n of [3,7,30,100])if(ST.streak>=n)award('streak-'+n);if(playing){ST.last=Date.now();saveST()}}
 function awardsHTML(){return `<div id="awards"><h2 style="margin-top:18px">Badges</h2><p class="hint">${AWARDS.filter(a=>GOT[a[0]]).length} of ${AWARDS.length} earned. Badges are kept on this device.</p><ul class="awards">${AWARDS.map(([k,n,d])=>`<li class="${GOT[k]?'got':''}"><img src="art/achievements/${k}.webp" alt="" onerror="this.remove()"><b>${n}</b>${d}</li>`).join('')}</ul></div>`}
-function start(delay){unlock();if(playing)return;if(!isReady())ready();playUntil=Infinity;playing=true;t0=ctx.currentTime+.08+(delay||0);cursor=t0;passes=0;lastP=0;tick();timer=setInterval(tick,25);setPlayIco();anim();startStats();checkAwards()}
-function stop(){recStop();playing=false;if(autoOn){autoOn=false;setBus()}clearInterval(timer);setPlayIco();$('#blaze').style.transform='';for(const h of document.querySelectorAll('.head'))h.style.transform='translateX(-10px)';markNow(-1)}
+// keep the screen on while something plays or records, so the phone doesn't sleep and cut the music off
+const AWAKE=new Set();let wakeL=null,wakeP=false;
+async function awake(k,on){on?AWAKE.add(k):AWAKE.delete(k);if(!navigator.wakeLock)return;
+ if(AWAKE.size&&!wakeL&&!wakeP&&!document.hidden){wakeP=true;try{const w=await navigator.wakeLock.request('screen');w.addEventListener('release',()=>{if(wakeL===w)wakeL=null});wakeL=w}catch(e){}wakeP=false}
+ if(!AWAKE.size&&wakeL){const w=wakeL;wakeL=null;w.release().catch(()=>{})}}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&AWAKE.size)awake([...AWAKE][0],true)});
+function start(delay){unlock();if(playing)return;if(!isReady())ready();playUntil=Infinity;playing=true;t0=ctx.currentTime+.08+(delay||0);cursor=t0;passes=0;lastP=0;tick();timer=setInterval(tick,25);setPlayIco();anim();startStats();checkAwards();awake('play',true)}
+function stop(){recStop();playing=false;awake('play',false);if(autoOn){autoOn=false;setBus()}clearInterval(timer);setPlayIco();$('#blaze').style.transform='';for(const h of document.querySelectorAll('.head'))h.style.transform='translateX(-10px)';markNow(-1)}
 function setPlayIco(){$('#playIco').innerHTML=playing?'<rect x="6" y="5" width="12" height="14" rx="1" fill="#012a28"/>':'<path d="M7 4l14 8-14 8z" fill="#012a28"/>';$('#play').setAttribute('aria-label',playing?'Stop':'Play')}
 function pos(){const L=plen()*spBeat();return(((ctx.currentTime-t0)%L)+L)%L/spBeat()}
 let lastTouch=0;const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -1630,6 +1637,8 @@ function setupView(P){
  <ul class="list songs" id="songs"></ul>
  <h2 style="margin-top:18px">Back up</h2><p class="hint">One file with your beat, every saved song and every sound you recorded or uploaded. Keep it in your Drive or email it to yourself; Restore adds it back on this phone or another. <span class="bakWhen"></span></p>
  <div class="tools"><button class="btn" data-bak>Back up everything</button><label class="btn upl">Restore a backup<input type="file" accept="application/json,.json" data-restore hidden></label></div>
+ <h2 style="margin-top:18px">Play offline</h2><p class="hint">Cadence opens without a connection, with every sound you have already used. To have all of them, download the rest while you are on wifi (about 130 MB).</p>
+ <div class="tools" style="margin-top:0"><button class="btn" id="offAll">Download all sounds</button></div><div class="msg" id="offMsg" role="status"></div>
  <h2 style="margin-top:18px">AI songs</h2><p class="hint" id="aiVerHint"></p>
  <div class="row"><input class="field" id="aiWho" placeholder="Your name" maxlength="20" aria-label="Your name, shown on your version" style="flex:1 1 120px"><button class="btn red" id="aiVerSave">Save my version</button></div>
  <div class="msg" id="aiVerMsg" role="status"></div>
@@ -1680,7 +1689,7 @@ function setupView(P){
   x.S=dup(S);x.saved=Date.now();if(!putSongs(a)){sm('Could not save. This device may be out of space.');return}renderSongs();sm('Saved changes to '+x.name+'.')};
  renderSongs();
  // bounce to audio
- bakWhen();for(const b of $('#bLoops').children)b.onclick=()=>{bLoops=+b.dataset.n;for(const x of $('#bLoops').children)x.classList.toggle('on',x==b)};
+ bakWhen();$('#offAll').onclick=allOffline;for(const b of $('#bLoops').children)b.onclick=()=>{bLoops=+b.dataset.n;for(const x of $('#bLoops').children)x.classList.toggle('on',x==b)};
  for(const b of $('#bFmt').children)b.onclick=()=>{bFmt=b.dataset.f;for(const x of $('#bFmt').children){x.classList.toggle('on',x==b);x.setAttribute('aria-pressed',x==b)}bounceUI()};
  if(navigator.share)$('#share').insertAdjacentHTML('afterend','<button class="btn mus" id="sendLink">Send link…</button>');
  if($('#sendLink'))$('#sendLink').onclick=async()=>{let u;try{u=location.origin+location.pathname+'#p='+await packPat(dup(S))}catch(e){m('Could not make a link for this pattern.');return}
@@ -2338,8 +2347,8 @@ function pTick(){const st=pStarts();while(pNext<ctx.currentTime+.12){clickAt(pNe
 function pAnim(){if(!pPlay)return;let b=null;while(pQ.length&&pQ[0][0]<=ctx.currentTime)b=pQ.shift()[1];
  if(b!=null){for(const el of $('#pBeats').querySelectorAll('i'))el.classList.toggle('on',+el.dataset.b==b);const el=$('#pBeats').querySelector(`i[data-b="${b}"]`);$('#pCount').textContent=el?el.textContent:''}
  requestAnimationFrame(pAnim)}
-function pStop(){pPlay=false;clearInterval(pTimer);pQ=[];if($('#pGo')){$('#pGo').textContent='Start';for(const el of $('#pBeats').querySelectorAll('i'))el.classList.remove('on');$('#pCount').textContent=''}}
-$('#pGo').onclick=()=>{unlock();if(pPlay){pStop();return}if(pG.reduce((a,b)=>a+b,0)!=pN)pG=defGroup(pN);pDraw();pPlay=true;pBeat=0;pNext=ctx.currentTime+.1;pTick();pTimer=setInterval(pTick,25);$('#pGo').textContent='Stop';pAnim()};
+function pStop(){pPlay=false;awake('practice',false);clearInterval(pTimer);pQ=[];if($('#pGo')){$('#pGo').textContent='Start';for(const el of $('#pBeats').querySelectorAll('i'))el.classList.remove('on');$('#pCount').textContent=''}}
+$('#pGo').onclick=()=>{unlock();if(pPlay){pStop();return}if(pG.reduce((a,b)=>a+b,0)!=pN)pG=defGroup(pN);pDraw();pPlay=true;awake('practice',true);pBeat=0;pNext=ctx.currentTime+.1;pTick();pTimer=setInterval(pTick,25);$('#pGo').textContent='Stop';pAnim()};
 // ---------- groove maker: spawns a funky groove on vibraphone, double bass and drums in any meter
 // chord kinds: rootless vibes voicing (semitones above the root) and the name shown
 // ---- the scale rule the makers share (groove, bass lick, tribute): which notes may sound over a chord, and where.
@@ -2827,7 +2836,7 @@ function lkInit(){ // the Bass only choices on the groove maker screen (time sig
  for(const[id,k]of[['#lDrums','drums'],['#lKeys','keys']]){$(id).classList.toggle('on',!!LO[k]);$(id).setAttribute('aria-pressed',!!LO[k]);$(id).onclick=()=>{LO[k]=!LO[k];saveLO();lkInit()}}}
 chipLbl();
 // lessons.js (style lessons, soloing practice, ear training) plays through these same sounds
-window.cadenceCore={ctx,master,bus,playNote,playDrum,unlock,setBus,note,noteBuf,drumBuf,drumFiles,instFiles,
+window.cadenceCore={awake,ctx,master,bus,playNote,playDrum,unlock,setBus,note,noteBuf,drumBuf,drumFiles,instFiles,
  hasDrum:k=>has(DR,k),hasInst:i=>has(INST,i),instName:iname,load:(ids,drums)=>ensure([...new Set([...(ids||[]).flatMap(instFiles),...(drums||[]).flatMap(drumFiles)])]),
  song:()=>S,tab:()=>tab,legato,events,skip,lastExport:()=>bLast,fx:FXN,fxFlat:()=>fxApply(true),
  // the studio's feel, for players of their own: a nudge in seconds and a loudness for one event. e: {f,k,t,v,o,ln}
@@ -2858,6 +2867,18 @@ window.cadenceRender={offline:typeof OfflineAudioContext!='undefined'&&ctx insta
  end(){if(playing)stop();playUntil=Infinity}};
 try{history.replaceState({v:'home'},'')}catch(e){}show('home');
 checkHash();addEventListener('hashchange',checkHash);
+// ---------- offline: sw.js keeps the app and every sound you have used
+if('serviceWorker' in navigator&&!cadenceRender.offline&&/^https?:$/.test(location.protocol))addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(async g=>{
+  await ready();const keep=[...new Set([...performance.getEntriesByType('resource').map(x=>x.name.split('#')[0]),...need().map(u=>new URL(u,location.href).href)])];g.active.postMessage({keep})}).catch(()=>{})});
+async function allOffline(){const b=$('#offAll'),say=t=>{const e=$('#offMsg');if(e)e.textContent=t};if(!window.caches){say('This browser cannot keep sounds offline.');return}
+ b.disabled=true;keepStore();try{const box=await caches.open('cadence-media-1'),us=[...new Set([...Object.keys(INST).flatMap(instFiles),...Object.keys(DR).flatMap(drumFiles)])].map(u=>new URL(u,location.href).href);
+  const have=new Set((await box.keys()).map(q=>q.url)),todo=us.filter(u=>!have.has(u));let done=0,bad=0,full=false,i=0;
+  await Promise.all(Array.from({length:6},async()=>{while(i<todo.length&&!full){const u=todo[i++];try{const q=await fetch(u);if(!q.ok)throw 0;await box.put(u,q)}catch(e){if(e&&e.name=='QuotaExceededError')full=true;else bad++}done++;say('Downloading sounds… '+Math.round(done/todo.length*100)+'%')}}));
+  say(full?'This device ran out of room. The sounds that fitted will work offline.':bad?bad+' sounds could not download. Check your connection and tap again.':'Every sound is on this device now.')}catch(e){say('The download stopped. Tap to try again.')}
+ b.disabled=false}
+// the phone's own install question, when the browser offers it
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();const b=$('#instGo');b.hidden=false;b.onclick=async()=>{b.hidden=true;try{await e.prompt()}catch(x){}}});
+addEventListener('appinstalled',()=>{$('#instGo').hidden=true});
 try{const t=sessionStorage.getItem('cadence.restored');if(t){sessionStorage.removeItem('cadence.restored');note(t)}}catch(e){}
 }
 </script>

@@ -220,12 +220,12 @@ const warp = (t, sw) => { if (sw <= .5) return t; const b = Math.floor(t + 1e-9)
 // samples load per sound, so fetch what a lesson uses before it starts
 const preload = evs => C.load ? C.load([...new Set(evs.filter(e => e.f != 'd').map(e => e.i))], [...new Set(evs.filter(e => e.f == 'd').map(e => e.k))]) : Promise.resolve(0);
 function play(src) {
-  stopPlay(); C.unlock(); PL.src = src; PL.on = true; PL.t0 = ctx.currentTime + .12; PL.cur = PL.t0;
+  stopPlay(); C.unlock(); C.awake('lesson', true); PL.src = src; PL.on = true; PL.t0 = ctx.currentTime + .12; PL.cur = PL.t0;
   C.bus.drums.gain.value = src.drumVol || 1; if (C.fxFlat) C.fxFlat(); // lessons play dry, without the studio's track effects
   const go = () => { if (!PL.on || PL.src !== src) return; PL.t0 = ctx.currentTime + .12; PL.cur = PL.t0; tick(); PL.timer = setInterval(tick, 25); };
   preload(src.events(0)).then(go, go); frame();
 }
-function stopPlay() { if (!PL.on) return; PL.on = false; clearInterval(PL.timer); cancelAnimationFrame(PL.raf); C.setBus(); if (PL.src && PL.src.onStop) PL.src.onStop(); }
+function stopPlay() { if (!PL.on) return; PL.on = false; C.awake('lesson', false); clearInterval(PL.timer); cancelAnimationFrame(PL.raf); C.setBus(); if (PL.src && PL.src.onStop) PL.src.onStop(); }
 function tick() {
   if (!PL.on) return; const s = PL.src, sb = 60 / s.bpm, L = s.len * sb, end = ctx.currentTime + .15;
   let k = Math.floor((PL.cur - PL.t0) / L);
@@ -478,7 +478,7 @@ async function micStart(onNote, msgEl, onPitch) {
     MIC.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
   } catch (e) { if (msgEl) msgEl.textContent = 'The microphone is blocked or missing. Allow it for this site in your browser settings, then try again.'; return false; }
   MIC.src = ctx.createMediaStreamSource(MIC.stream); MIC.an = ctx.createAnalyser(); MIC.an.fftSize = 4096; MIC.src.connect(MIC.an);
-  MIC.buf = new Float32Array(MIC.an.fftSize); MIC.on = true; MIC.hist = []; MIC.last = -1; MIC.since = 0;
+  MIC.buf = new Float32Array(MIC.an.fftSize); MIC.on = true; C.awake('mic', true); MIC.hist = []; MIC.last = -1; MIC.since = 0;
   MIC.timer = setInterval(() => {
     MIC.an.getFloatTimeDomainData(MIC.buf); const f = detect(MIC.buf, ctx.sampleRate), m = f ? midiOf(f) : null;
     MIC.hist.push(m); if (MIC.hist.length > 3) MIC.hist.shift();
@@ -493,7 +493,7 @@ async function micStart(onNote, msgEl, onPitch) {
   if (msgEl) msgEl.textContent = 'Listening. Headphones help, so the mic hears you and not the backing.';
   return true;
 }
-function micStop() { if (!MIC.on) return; MIC.on = false; clearInterval(MIC.timer); try { MIC.src.disconnect(); } catch (e) {} for (const t of MIC.stream.getTracks()) t.stop(); MIC.stream = null; }
+function micStop() { if (!MIC.on) return; MIC.on = false; C.awake('mic', false); clearInterval(MIC.timer); try { MIC.src.disconnect(); } catch (e) {} for (const t of MIC.stream.getTracks()) t.stop(); MIC.stream = null; }
 
 // ---------- ear training
 const DRILLS = {
