@@ -558,7 +558,7 @@ function earNext() {
     EQ.answered = false; return;
   }
   $('#eaBig').textContent = d == 'note' ? 'Which note?' : d == 'int' ? 'Which interval?' : 'Which chord?';
-  $('#eaAns').innerHTML = `<div class="egrid${q.opts.length > 6 ? ' four' : ''}">${q.opts.map(([v, n]) => `<button class="btn" data-a="${v}">${n}</button>`).join('')}</div>`;
+  $('#eaAns').innerHTML = `<div class="egrid${q.opts.length > 6 && d != 'chord' ? ' four' : ''}">${q.opts.map(([v, n]) => `<button class="btn" data-a="${v}">${n}</button>`).join('')}</div>`;
   for (const b of $('#eaAns').querySelectorAll('[data-a]')) b.onclick = () => earAnswer(b);
   earPlay();
 }
