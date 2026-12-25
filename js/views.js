@@ -43,6 +43,7 @@ async function clearTrack(k){const dr=k=='drums',nm=dr?'drums':LANES[k].name.toL
  const what=dr?`every hit${where} and puts the drum rows, drum volume and 808 sound back to how a new beat starts`:`every note${where} and puts its sound, volume and mute back to how a new beat starts`;
  recStop();stash();snap();const B=blank(4,4,100);
  for(const x of S.sec){if(dr)x.hits=[];else x.notes[k]=[]}
+ if(k=='bass')delete S.why;
  useSec(S.cur);
  if(dr){S.drumRows=B.drumRows.slice();S.drumVol=1;S.drumMute=false;S.k808=Object.assign({},DEF808);delete S.poly;hitVel=70}
  else{const L=S.lanes[k],d=B.lanes[k];L.inst=d.inst;L.vol=d.vol;L.mute=d.mute;for(const x of S.sec)setSecInst(x,k,null)}
