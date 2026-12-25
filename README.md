@@ -22,6 +22,7 @@ A pocket music studio for the phone that runs in the browser: a drum step sequen
 - Editing by touch: drag a note to move it, drag its right end to stretch it, or hold and drag a box to select several. **Select** also picks whole bars to move, delete, or copy to another bar or section, on the drums too
 - Swing, triplet grid, up to 8 bars, metronome click, undo and redo
 - Grid first: in the Studio the drum grid, or the piano roll with the live keys, fills the phone screen. Play, tempo and Undo sit in a strip at the bottom under your thumb, and each track's volume, kit, chords and Clear track live in a Settings drawer above the grid that stays open or shut, however you leave it
+- Plays on in the background: the Studio and the Meter practice click keep going when you open another app or lock the phone, with Play and Pause on the lock screen. A call or another app's sound pauses them. Lessons, recordings and exports still stop when you leave
 - Clear track: a button in each track's Settings drawer (drums, piano, bass, lead) wipes that track in every section and puts its sound back to how a new beat starts, after a confirm. Undo brings it back
 - 242 sampled and synth instruments and 18 drum kits, with a searchable sound sheet (see Sounds below)
 - Sampler: upload a sound or a video (MP4, M4A, MP3, WAV) or record one, trim it or chop it into hits, and use it as a drum pad on the beat grid or play it across the keys. Uploaded sounds are kept on the device.

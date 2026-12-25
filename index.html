@@ -905,7 +905,8 @@ function events(){const ev=[];let T=0;
  return ev}
 // chance: on this pass (k) the dice say leave this note or hit out
 function skip(e,i,k){const c=e.f=='n'?e.n.c:e.f=='d'?e.h.c:0;return !!c&&hh(i+5003,k*3+11)>=c}
-function tick(){if(!playing)return;const end=Math.min(ctx.currentTime+.15,playUntil),L=plen()*spBeat(),ev=events(),sb=spBeat();
+function tick(){if(!playing)return;late(cursor)&&(cursor=ctx.currentTime);AHD_=document.hidden;try{tick_()}finally{AHD_=false}}
+function tick_(){const end=Math.min(ctx.currentTime+look(),playUntil),L=plen()*spBeat(),ev=events(),sb=spBeat();
  let k=Math.floor((cursor-t0)/L);
  const fa=feelAmt()*2,F=FEELS[S.fs]||FEELS.straight;
  while(t0+k*L<end){const base=t0+k*L;for(let i=0;i<ev.length;i++){const e=ev[i];
@@ -944,8 +945,42 @@ async function awake(k,on){on?AWAKE.add(k):AWAKE.delete(k);if(!navigator.wakeLoc
  if(AWAKE.size&&!wakeL&&!wakeP&&!document.hidden){wakeP=true;try{const w=await navigator.wakeLock.request('screen');w.addEventListener('release',()=>{if(wakeL===w)wakeL=null});wakeL=w}catch(e){}wakeP=false}
  if(!AWAKE.size&&wakeL){const w=wakeL;wakeL=null;w.release().catch(()=>{})}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&AWAKE.size)awake([...AWAKE][0],true)});
-function start(delay){unlock();if(playing)return;if(!isReady())ready();playUntil=Infinity;playing=true;t0=ctx.currentTime+.08+(delay||0);cursor=t0;passes=0;lastP=0;tick();timer=setInterval(tick,25);setPlayIco();anim();startStats();checkAwards();awake('play',true)}
-function stop(){recStop();playing=false;awake('play',false);if(autoOn){autoOn=false;setBus()}clearInterval(timer);setPlayIco();$('#blaze').style.transform='';for(const h of document.querySelectorAll('.head'))h.style.transform='translateX(-10px)';markNow(-1)}
+// ---------- playing on while another app is open or the screen is locked. Android keeps a page alive, and shows its lock screen
+// controls, only for an <audio> element of five seconds or more, not for Web Audio. So a silent one loops while the music plays.
+// Hidden pages also get slow, uneven timers, so notes are laid down further ahead, with a worker's timer to help.
+const AHEAD=1.2,look=()=>document.hidden&&!bouncing?AHEAD:.15,late=t=>t<ctx.currentTime-.25; // late: the phone froze us, so skip what was missed
+// the notes laid down ahead, so a pause can take back the ones that have not sounded yet
+let AHD=[],AHD_=false;
+for(const C of [window.AudioBufferSourceNode,window.OscillatorNode])if(C){const go=C.prototype.start;C.prototype.start=function(w,...a){if(AHD_&&w>ctx.currentTime)AHD.push([this,w]);return go.call(this,w,...a)}}
+function takeBack(){const now=ctx.currentTime;let n=0;for(const[x,w] of AHD)if(w>now){n++;try{x.stop(0)}catch(e){}x.disconnect()}AHD=[];if(n)DRN.clear()}
+const MS=navigator.mediaSession,OFFL=typeof OfflineAudioContext!='undefined'&&ctx instanceof OfflineAudioContext;
+let CAR=null,carURL='',PAUSED=null,beatW=null; // PAUSED: what the lock screen's Play button brings back
+function carOn(){if(OFFL||bouncing)return;PAUSED=null;
+ if(!CAR){if(!carURL){const n=80000,v=new DataView(new ArrayBuffer(44+n)),w=(o,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i))}; // ten seconds of silence
+   w(0,'RIFF');v.setUint32(4,36+n,true);w(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,8000,true);v.setUint32(28,8000,true);v.setUint16(32,1,true);v.setUint16(34,8,true);w(36,'data');v.setUint32(40,n,true);
+   new Uint8Array(v.buffer,44).fill(128);carURL=URL.createObjectURL(new Blob([v.buffer],{type:'audio/wav'}))}
+  const a=CAR=new Audio(carURL);a.loop=true;
+  // the phone pauses it for a call, another app's sound or unplugged headphones, and may start it again after
+  a.onpause=()=>{if(CAR==a&&a.paused)bgPause()};a.onplay=()=>{if(CAR==a&&!a.paused)bgPlay()}}
+ CAR.play().catch(()=>{});carInfo()}
+function carInfo(){if(!MS||!CAR)return;const pr=pPlay||PAUSED&&PAUSED.click,x=curSong&&songs().find(x=>x.id==curSong);
+ try{MS.metadata=new MediaMetadata({title:pr?'Practice click':S.label||x&&x.name||'Your beat',artist:'Cadence',album:pr?pN+' beats at '+pT+' bpm':S.num+'/'+S.den+' at '+S.bpm+' bpm',
+   artwork:[192,512].map(n=>({src:new URL('icons/icon-'+n+'.png',location.href).href,sizes:n+'x'+n,type:'image/png'}))});
+  MS.playbackState=PAUSED?'paused':'playing';MS.setPositionState({duration:Infinity})}catch(e){}} // a loop has no end, so no progress bar
+function carOff(){PAUSED=null;const a=CAR;if(!a)return;CAR=null;a.pause();a.removeAttribute('src');a.load();if(MS)try{MS.metadata=null;MS.playbackState='none'}catch(e){}}
+function bgPause(){const was=playing?{at:pos()}:pPlay?{click:true}:null;if(!was)return;const a=CAR;CAR=null;playing?stop():pStop();CAR=a;if(!a)return;PAUSED=was;a.pause();carInfo();bgBeat(false)}
+function bgPlay(){const w=PAUSED;if(!w||playing||pPlay)return;if(w.click)pStart();else start(0,w.at);bgBeat(document.hidden)}
+if(MS)for(const[k,f] of [['play',bgPlay],['pause',bgPause],['stop',()=>{if(playing)stop();pStop();carOff()}]])try{MS.setActionHandler(k,f)}catch(e){}
+function bgBeat(on){if(!on){if(beatW)beatW.postMessage(0);return}
+ if(!beatW)try{const u=URL.createObjectURL(new Blob(['let t;onmessage=e=>{clearInterval(t);if(e.data)t=setInterval(()=>postMessage(0),100)}'],{type:'text/javascript'}));beatW=new Worker(u);beatW.onmessage=bgTick}catch(e){return}
+ beatW.postMessage(1)}
+function bgTick(){const now=ctx.currentTime;if(AHD.length>400)AHD=AHD.filter(x=>x[1]>now);if(playing)tick();if(pPlay)pTick()}
+document.addEventListener('visibilitychange',()=>{const h=document.hidden;
+ if(h){recStop();if(playing&&bouncing)stop();if(saveT)saveNow();if(playing||pPlay){carInfo();bgTick()}} // a file being saved still needs the screen
+ else if((playing||pPlay)&&ctx.state!='running')ctx.resume();
+ bgBeat(h&&(playing||pPlay))});
+function start(delay,at){unlock();if(playing)return;if(!isReady())ready();playUntil=Infinity;playing=true;t0=ctx.currentTime+.08+(delay||0);cursor=t0;if(at)t0-=at*spBeat();passes=0;lastP=0;tick();timer=setInterval(tick,25);setPlayIco();anim();startStats();checkAwards();awake('play',true);carOn()}
+function stop(){recStop();playing=false;takeBack();carOff();awake('play',false);if(autoOn){autoOn=false;setBus()}clearInterval(timer);setPlayIco();$('#blaze').style.transform='';for(const h of document.querySelectorAll('.head'))h.style.transform='translateX(-10px)';markNow(-1)}
 function setPlayIco(){$('#playIco').innerHTML=playing?'<rect x="6" y="5" width="12" height="14" rx="1" fill="#012a28"/>':'<path d="M7 4l14 8-14 8z" fill="#012a28"/>';$('#play').setAttribute('aria-label',playing?'Stop':'Play')}
 function pos(){const L=plen()*spBeat();return(((ctx.currentTime-t0)%L)+L)%L/spBeat()}
 let lastTouch=0;const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -955,7 +990,7 @@ function anim(){if(!playing)return;const p=pos();
  for(const g of grids){if(!g.c.isConnected)continue;const x=w.mine?w.local*S.spb*g.cw:-10;g.head.style.transform='translateX('+x+'px)';
   const sc=g.sc;if(w.mine&&Date.now()-lastTouch>2500&&(x<sc.scrollLeft||x>sc.scrollLeft+sc.clientWidth-30))sc.scrollLeft=Math.max(0,x-20)}
  requestAnimationFrame(anim)}
-function retime(fn){const p=playing?pos():0;fn();if(playing){t0=ctx.currentTime-p*spBeat();cursor=ctx.currentTime}}
+function retime(fn){const p=playing?pos():0;fn();if(playing){takeBack();t0=ctx.currentTime-p*spBeat();cursor=ctx.currentTime}}
 
 // ---------- grid drawing
 let grids=[];
@@ -2280,7 +2315,6 @@ document.addEventListener('keydown',e=>{if($('#studio').hidden||/INPUT|TEXTAREA|
  else if(SEL.on&&(k=='delete'||k=='backspace')){e.preventDefault();selDel()}
  else if(SEL.on&&k=='escape')selMode(false)});
 document.addEventListener('keydown',e=>{if(e.key=='Escape'&&!$('#modal').hidden){$('#mNo').click();return}if(e.code=='Space'&&!$('#studio').hidden&&!/INPUT|TEXTAREA|SELECT|BUTTON/.test(e.target.tagName)){e.preventDefault();playing?stop():playGo()}});
-document.addEventListener('visibilitychange',()=>{if(document.hidden){if(playing)stop();pStop();if(saveT)saveNow()}});
 {let r=7;const rnd=()=>(r=(r*16807)%2147483647)/2147483647;let d='';for(let i=0;i<70;i++){const x=rnd()*400,y=rnd()*400,l=8+rnd()*60,an=(-.5+rnd()*.35)*Math.PI;d+=`<path d='M${x.toFixed(1)} ${y.toFixed(1)}l${(Math.cos(an)*l).toFixed(1)} ${(Math.sin(an)*l).toFixed(1)}' stroke='%23${rnd()<.6?'f5dbae':'000000'}' stroke-opacity='${(.05+rnd()*.12).toFixed(2)}' stroke-width='${(.4+rnd()*.9).toFixed(1)}'/>`}
  document.documentElement.style.setProperty('--scr',`url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='400' height='400' fill='none' stroke-linecap='round'>${d}</svg>")`)}
 let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(tab=='sampler')wave()},150)});
@@ -2294,7 +2328,7 @@ function isEmpty(){const has=x=>x&&(x.hits&&x.hits.length||Object.values(x.notes
 const VIEWS=['home','studio','makers','newbeat','groove','tribute','remix','aisong','aisongs','aiprompt','library','practice','styles','solo','ear','guide'];let view_='home';
 function show(v){document.body.classList.toggle('instudio',v=='studio');if(v=='licks'){GO.part='bass';saveGO();v='groove'} // the bass lick maker is now the groove maker's Bass part
  if(!VIEWS.includes(v))v='home';view_=v;for(const id of VIEWS)$('#'+id).hidden=id!=v;
- if(v!='studio'&&playing)stop();if(v!='practice')pStop();
+ if(v!='studio'&&playing)stop();if(v!='practice')pStop();if(PAUSED)carOff();
  if(v=='home'){bakWhen();const e=isEmpty();$('#mainTxt').textContent=e?'Start a beat':'Carry on';$('#contTxt').textContent=e?'Tap squares, then tap play':'Your beat in '+S.num+'/'+S.den;$('#delBeat').hidden=e;$('#homeTop').classList.toggle('two',!e);aiShelf();libBase().then(u=>{$('#libBtn').hidden=!u})}
  else $('#homeMsg').textContent='';
  if(v=='studio'){tabs();sync()}if(v=='newbeat')nbInit();if(v=='groove'){gM=null;grInit()}if(v=='practice')pInit();if(v=='aisong')aiInit();if(v=='aisongs')aiShelf(true);if(v=='library')libShow();if(window.cadenceLessons)cadenceLessons.show(v);if(window.cadenceTribute)cadenceTribute.show(v);if(window.cadenceRemix)cadenceRemix.show(v);if(window.cadencePrompt)cadencePrompt.show(v);scrollTo(0,0)}
@@ -2350,12 +2384,13 @@ function pInit(){$('#pNum').innerHTML=Array.from({length:14},(_,i)=>i+2).map(n=>
  $('#pBpm').oninput=e=>{pT=+e.target.value;$('#pBpmO').textContent=pT+' bpm'};pDraw()}
 function pDraw(){let i=0;$('#pBeats').innerHTML=pG.map(g=>'<span class="grp">'+Array.from({length:g},(_,j)=>`<i data-b="${i++}" class="${j==0?'g':''}${i==1?' b1':''}">${j+1}</i>`).join('')+'</span>').join('');$('#pCount').textContent=''}
 const pStarts=()=>{const s=new Set;let a=0;for(const g of pG){s.add(a);a+=g}return s};
-function pTick(){const st=pStarts();while(pNext<ctx.currentTime+.12){clickAt(pNext,pBeat==0?2:st.has(pBeat)?1:0);pQ.push([pNext,pBeat]);pNext+=60/pT;pBeat=(pBeat+1)%pN}}
+function pTick(){const st=pStarts();while(late(pNext)){pNext+=60/pT;pBeat=(pBeat+1)%pN}AHD_=document.hidden;while(pNext<ctx.currentTime+look()){clickAt(pNext,pBeat==0?2:st.has(pBeat)?1:0);pQ.push([pNext,pBeat]);pNext+=60/pT;pBeat=(pBeat+1)%pN}AHD_=false}
 function pAnim(){if(!pPlay)return;let b=null;while(pQ.length&&pQ[0][0]<=ctx.currentTime)b=pQ.shift()[1];
  if(b!=null){for(const el of $('#pBeats').querySelectorAll('i'))el.classList.toggle('on',+el.dataset.b==b);const el=$('#pBeats').querySelector(`i[data-b="${b}"]`);$('#pCount').textContent=el?el.textContent:''}
  requestAnimationFrame(pAnim)}
-function pStop(){pPlay=false;awake('practice',false);clearInterval(pTimer);pQ=[];if($('#pGo')){$('#pGo').textContent='Start';for(const el of $('#pBeats').querySelectorAll('i'))el.classList.remove('on');$('#pCount').textContent=''}}
-$('#pGo').onclick=()=>{unlock();if(pPlay){pStop();return}if(pG.reduce((a,b)=>a+b,0)!=pN)pG=defGroup(pN);pDraw();pPlay=true;awake('practice',true);pBeat=0;pNext=ctx.currentTime+.1;pTick();pTimer=setInterval(pTick,25);$('#pGo').textContent='Stop';pAnim()};
+function pStop(){if(pPlay){takeBack();carOff()}pPlay=false;awake('practice',false);clearInterval(pTimer);pQ=[];if($('#pGo')){$('#pGo').textContent='Start';for(const el of $('#pBeats').querySelectorAll('i'))el.classList.remove('on');$('#pCount').textContent=''}}
+$('#pGo').onclick=()=>pPlay?pStop():pStart();
+function pStart(){unlock();if(pG.reduce((a,b)=>a+b,0)!=pN)pG=defGroup(pN);pDraw();pPlay=true;awake('practice',true);pBeat=0;pNext=ctx.currentTime+.1;pTick();pTimer=setInterval(pTick,25);$('#pGo').textContent='Stop';pAnim();carOn()}
 // ---------- groove maker: spawns a funky groove on vibraphone, double bass and drums in any meter
 // chord kinds: rootless vibes voicing (semitones above the root) and the name shown
 // ---- the scale rule the makers share (groove, bass lick, tribute): which notes may sound over a chord, and where.
