@@ -28,7 +28,7 @@ function arrWire(P){if(!$('#arr'))return;const say=t=>{const e=$('#sgmsg');if(e)
   const on=!om[oi].includes(c);b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);b.setAttribute('aria-label',b.getAttribute('aria-label').replace(/playing|sitting out/,on?'playing':'sitting out'));if(!S.songPlay)say('Tap Play song to hear the arrangement.')};
  $('#autoAdd').onclick=()=>{const k=$('#autoK').value,x=$('#autoX').value;S.auto=S.auto||[];if(S.auto.some(A=>A.k==k&&A.x==x)){say('That lane is already there.');return}if(S.auto.length>=8){say('Eight automation lanes is the most.');return}
   snap();const F=fxOf(k),start=x=='vol'?1:x=='flt'?(F.flt+1)/2:x=='rev'?F.rev:F.dly;S.auto.push({k,x,pts:[[0,Math.round(start*100)/100]]});changed();view();if(!S.songPlay)say('Automation plays in Play song.')};
- for(const b of P.querySelectorAll('[data-rmauto]'))b.onclick=()=>{snap();S.auto.splice(+b.dataset.rmauto,1);if(!S.auto.length)delete S.auto;changed();if(!playing)setBus();view()};
+ for(const b of P.querySelectorAll('[data-rmauto]'))b.onclick=()=>{snap();S.auto.splice(+b.dataset.rmauto,1);if(!S.auto.length)delete S.auto;changed();setBus();view()};
  const tot=slotBeats().reduce((a,b)=>a+b,0);
  for(const c of P.querySelectorAll('.alane')){const A=S.auto[+c.dataset.ai],H=56;
   const draw=()=>{const x=c.getContext('2d'),W=c.width;x.clearRect(0,0,W,H);x.fillStyle='rgba(0,0,0,.25)';x.fillRect(0,0,W,H);

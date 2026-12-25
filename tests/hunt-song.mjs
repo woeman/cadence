@@ -62,6 +62,16 @@ const sections = {
     await p.click('#play');
     await c.close();
   },
+  async automation() {
+    const [p, c] = await open(), cdp = await c.newCDPSession(p), auto = () => p.evaluate(() => S.auto && S.auto[0].pts.length);
+    await load(p, song({ auto: [{ k: 'piano', x: 'vol', pts: [[0, 0]] }] })); await tab(p, 'song');
+    await p.click('#play'); await p.waitForTimeout(400);
+    const quiet = await p.evaluate(() => bus.piano.gain.value); await tap(p, '[data-rmauto]'); await p.waitForTimeout(150);
+    const back = await p.evaluate(() => bus.piano.gain.value);
+    check(quiet < .05 && Math.abs(back - .8) < .01, `taking a volume lane away while playing gives the track its volume back: ${back.toFixed(2)}`);
+    await p.click('#play');
+    await c.close();
+  },
 };
 const only = process.argv[2];
 try { for (const k in sections) if (!only || only === k) await sections[k](); check(!errors.length, 'no errors in the page' + (errors.length ? ': ' + errors.join('; ') : '')); }
