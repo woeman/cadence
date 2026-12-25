@@ -12,7 +12,7 @@ function show(v){document.body.classList.toggle('instudio',v=='studio');if(v=='l
  if(v=='studio'){tabs();sync()}if(v=='newbeat')nbInit();if(v=='groove'){gM=null;grInit()}if(v=='practice')pInit();if(v=='aisong')aiInit();if(v=='aisongs')aiShelf(true);if(v=='library')libShow();if(window.cadenceLessons)cadenceLessons.show(v);if(window.cadenceTribute)cadenceTribute.show(v);if(window.cadenceRemix)cadenceRemix.show(v);if(window.cadencePrompt)cadencePrompt.show(v);scrollTo(0,0)}
 // views live in history state, not the hash, because #p= is the share link
 function go(v){if(v!=view_){try{history.pushState({v},'')}catch(e){}}show(v)}
-addEventListener('popstate',e=>{if($('#modal').hidden)show(e.state&&e.state.v||'home');else{$('#mNo').click();try{history.pushState({v:view_},'')}catch(x){}}});
+addEventListener('popstate',e=>{const x=$('#modal').hidden?$('#shDone'):$('#mNo');if(!x)show(e.state&&e.state.v||'home');else{x.click();try{history.pushState({v:view_},'')}catch(x){}}});
 function modal(text,ok){return new Promise(res=>{$('#mText').textContent=text;$('#mOk').textContent=ok;$('#modal').hidden=false;$('#mOk').focus();
  const end=v=>{$('#modal').hidden=true;res(v)};$('#mOk').onclick=()=>end(true);$('#mNo').onclick=()=>end(false)})}
 // no "are you sure": swap it straight away and offer Undo for a few seconds
