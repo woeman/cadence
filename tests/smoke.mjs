@@ -961,6 +961,7 @@ try {
     const hum = await m.evaluate(() => cadenceCore.song().lanes.lead.notes.map(n => [n.t, n.p]));
     check(hum.map(x => x[1]).join() === '69,76,72' && hum[0][0] === 0 && hum[1][0] > hum[0][0] && hum[2][0] > hum[1][0], 'a hummed A, E, C becomes three notes in order on the Lead lane: ' + JSON.stringify(hum));
     // the first note alone: Find its pitch hears an A
+    await m.click('#more summary');
     await m.evaluate(() => { const r = document.querySelector('#tb'); r.value = 250; r.dispatchEvent(new Event('input')); });
     await m.click('#findP');
     check((await m.textContent('#pmsg')).startsWith('Sounds like A3') && (await m.inputValue('#root')) === '57', 'Find its pitch hears the A and sets the root to A3: ' + await m.textContent('#pmsg'));

@@ -475,8 +475,9 @@ async function micStart(onNote, msgEl, onPitch) {
   micStop(); C.unlock();
   try {
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error('none');
+    C.micMode(true);
     MIC.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
-  } catch (e) { if (msgEl) msgEl.textContent = 'The microphone is blocked or missing. Allow it for this site in your browser settings, then try again.'; return false; }
+  } catch (e) { C.micMode(false); if (msgEl) msgEl.textContent = 'The microphone is blocked or missing. Allow it for this site in your browser settings, then try again.'; return false; }
   MIC.src = ctx.createMediaStreamSource(MIC.stream); MIC.an = ctx.createAnalyser(); MIC.an.fftSize = 4096; MIC.src.connect(MIC.an);
   MIC.buf = new Float32Array(MIC.an.fftSize); MIC.on = true; C.awake('mic', true); MIC.hist = []; MIC.last = -1; MIC.since = 0;
   MIC.timer = setInterval(() => {
@@ -493,7 +494,7 @@ async function micStart(onNote, msgEl, onPitch) {
   if (msgEl) msgEl.textContent = 'Listening. Headphones help, so the mic hears you and not the backing.';
   return true;
 }
-function micStop() { if (!MIC.on) return; MIC.on = false; C.awake('mic', false); clearInterval(MIC.timer); try { MIC.src.disconnect(); } catch (e) {} for (const t of MIC.stream.getTracks()) t.stop(); MIC.stream = null; }
+function micStop() { if (!MIC.on) return; MIC.on = false; C.awake('mic', false); clearInterval(MIC.timer); try { MIC.src.disconnect(); } catch (e) {} for (const t of MIC.stream.getTracks()) t.stop(); MIC.stream = null; C.micMode(false); }
 
 // ---------- ear training
 const DRILLS = {

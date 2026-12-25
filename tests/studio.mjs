@@ -1,4 +1,4 @@
-// Studio checks at phone size: the grid comes first, notes edit by touch, work is kept safe, and Cadence opens offline.
+// Studio checks at phone size: the grid comes first, sounds go from the mic to the beat, notes edit by touch, work is kept safe, and Cadence opens offline.
 // Run with `node tests/studio.mjs`; set CHROME_PATH to use a specific Chrome.
 import { chromium } from 'playwright-core';
 import http from 'node:http';
@@ -16,7 +16,7 @@ const server = http.createServer(async (req, res) => {
 });
 await new Promise(r => server.listen(0, '127.0.0.1', r));
 const url = `http://127.0.0.1:${server.address().port}/`;
-const failures = [], errors = [];
+const failures = [], errors = [], same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const check = (ok, msg) => { console.log((ok ? 'ok   ' : 'FAIL ') + msg); if (!ok) failures.push(msg); };
 const browser = await chromium.launch({
   ...(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : { channel: 'chrome' }),
@@ -66,7 +66,6 @@ const sections = {
     };
     const lane = k => p.evaluate(k => cadenceCore.song().lanes[k].notes.map(n => [+n.t.toFixed(3), +n.d.toFixed(3), n.p]).sort((a, b) => a[0] - b[0] || a[2] - b[2]), k);
     const hits = () => p.evaluate(() => cadenceCore.song().hits.map(h => [h.t, h.k]).sort());
-    const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
     await p.click('[data-go="newbeat"]'); await p.click('#nbGo'); await p.waitForSelector('#studio', { state: 'visible' });
     await p.click('#tabs [data-t="piano"]');
     const cell = (col, row) => p.evaluate(([col, row]) => { const r = document.querySelector('.inner canvas').getBoundingClientRect(), s = document.querySelector('.scroll').getBoundingClientRect(); const top = Math.ceil((s.top - r.top) / 26); return [r.left + col * 34 + 12, r.top + (top + row) * 26 + 13]; }, [col, row]);
@@ -165,6 +164,79 @@ const sections = {
     await n.waitForFunction(() => /not a Cadence backup/.test(document.querySelector('#note').textContent));
     check(true, 'another file is turned away');
     await nc.close();
+  },
+  // from the mic to the beat, with a stand-in microphone that plays the hits it is given: [seconds, kind, loudness]
+  async mic() {
+    const mic = p => p.evaluate(() => {
+      window._sess = []; let type = 'auto';
+      Object.defineProperty(navigator, 'audioSession', { configurable: true, value: { get type() { return type; }, set type(v) { type = v; _sess.push(v); } } });
+      navigator.mediaDevices.getUserMedia = async () => {
+        _sess.push('mic ' + type); await new Promise(r => setTimeout(r, 30));
+        const { ctx } = cadenceCore, out = ctx.createMediaStreamDestination(), sr = ctx.sampleRate, b = ctx.createBuffer(1, sr * 8, sr), d = b.getChannelData(0);
+        for (let i = 0; i < d.length; i++) d[i] = (Math.random() - .5) * .002;
+        for (const [at, kind, v] of window._hits) for (let i = 0, n = sr * (kind === 'sing' ? .7 : .12); i < n; i++) {
+          const s = i / sr, e = kind === 'sing' ? Math.min(1, s / .01, (.7 - s) / .02) : Math.exp(-s * 40);
+          d[Math.floor(at * sr) + i] += v * e * (kind === 'hiss' ? Math.random() * 2 - 1 : Math.sin(2 * Math.PI * (kind === 'sing' ? 220 : 90) * s));
+        }
+        const s = ctx.createBufferSource(); s.buffer = b; s.connect(out); s.start(); window._mic = out.stream; return out.stream;
+      };
+    });
+    const got = p => p.waitForFunction(() => /^Got it/.test(document.querySelector('#recState').textContent), null, { timeout: 12000 });
+    const song = p => p.evaluate(() => { const s = cadenceCore.song(); return { rows: s.drumRows.filter(k => /^u\d/.test(k)), hits: s.hits.filter(h => /^u\d/.test(h.k)).map(h => [h.t, h.k, h.v]).sort((a, b) => a[0] - b[0]), bpm: s.bpm, bars: s.bars, inst: s.lanes.lead.inst }; });
+    const [p, c] = await open();
+    await mic(p);
+    await p.click('[data-go="newbeat"]'); await p.click('#nbGo');
+    // one sound: Record on the Drums tab, and it stops by itself
+    await p.evaluate(() => { window._hits = [[.5, 'thud', .5]]; });
+    await p.click('#micGo'); await got(p);
+    const one = await p.evaluate(() => ({ len: parseFloat(document.querySelector('#len').textContent), off: _mic.getTracks().every(t => t.readyState === 'ended'), sess: _sess.join() }));
+    check(one.len > .04 && one.len < .3 && one.off, `one tap on the Drums tab records a sound, stops by itself and trims it to ${one.len} s`);
+    check(/play-and-record,mic play-and-record,(playback|auto)$/.test(one.sess), 'the iPhone audio session opens for the mic and goes back after: ' + one.sess);
+    check(!(await p.isVisible('#asBeat')), 'Keep my rhythm stays away for a single hit');
+    await p.fill('#sname', 'Spoon'); await p.click('#asDrum'); await p.waitForTimeout(500);
+    if (process.env.SHOTS) await p.screenshot({ path: process.env.SHOTS + '/mic-pad.png' });
+    const fit = await p.evaluate(() => { const r = q => document.querySelector(q).getBoundingClientRect(); return r('.pad').top >= 0 && r('#jg').bottom <= r('.dock .strike').top && document.documentElement.scrollWidth <= innerWidth; });
+    check(fit, 'the pad and its squares are on screen above the play button');
+    const sq = await p.evaluate(() => { const b = document.querySelector('#jg canvas').getBoundingClientRect(); return [b.left + 34 * 2 + 17, b.top + 20]; });
+    await p.touchscreen.tap(...sq);
+    let s = await song(p); check(s.rows.length === 1 && s.hits.length === 1 && s.hits[0][0] === 1, 'tapping a square puts the sound on that step: ' + JSON.stringify(s.hits));
+    await p.touchscreen.tap(...sq); await p.touchscreen.tap(...(await p.evaluate(() => { const b = document.querySelector('.pad').getBoundingClientRect(); return [b.left + 40, b.top + 40]; })));
+    s = await song(p); check(s.hits.length === 0, 'with the beat stopped, the pad only plays the sound');
+    // with the beat playing, a pad press lands on the nearest step
+    await p.click('#play');
+    const want = await p.evaluate(() => new Promise(done => {
+      const h = document.querySelector('#jg .head'), pad = document.querySelector('.pad'), cw = 34; let n = 0; const at = [];
+      const x = () => parseFloat(h.style.transform.slice(11)); let was = -1;
+      const f = () => { const s = Math.floor(x() / cw); if (s !== was && s % 4 === 0 && s >= 0 && n < 3) { n++; at.push(s / 2); pad.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, button: 0 })); } was = s; n < 3 ? requestAnimationFrame(f) : done(at.sort((a, b) => a - b)); }; f(); }));
+    await p.waitForTimeout(400); s = await song(p);
+    check(same(s.hits.map(h => h[0]), want), `pad presses while it plays land on the beat: ${s.hits.map(h => h[0])} (pressed at ${want})`);
+    await p.click('#play'); await p.click('#undo'); s = await song(p);
+    check(s.hits.length === 0 && s.rows.length === 1, 'one Undo takes back the whole go and keeps the pad');
+    // too quiet, and leaving half way
+    await p.evaluate(() => { window._hits = []; window.scrollTo(0, 0); });
+    await p.click('#recBtn'); await p.waitForTimeout(500); await p.click('#recBtn');
+    await p.waitForFunction(() => /too quiet/.test(document.querySelector('#recState').textContent)); check(!(await p.isVisible('#got')), 'a silent recording says so and offers nothing to add');
+    await p.click('#recBtn'); await p.waitForTimeout(300); await p.click('#tabs [data-t="setup"]'); await p.waitForTimeout(200);
+    check(await p.evaluate(() => _mic.getTracks().every(t => t.readyState === 'ended')), 'leaving the Sampler turns the mic off');
+    await c.close();
+    // a beatboxed rhythm into an empty beat: boom, tss, boom, tss at 120 bpm
+    const [q, qc] = await open(); await mic(q);
+    await q.click('[data-go="newbeat"]'); await q.click('#nbGo'); await q.click('#tabs [data-t="sampler"]');
+    await q.evaluate(() => { window._hits = [[.4, 'thud', .6], [.9, 'hiss', .3], [1.4, 'thud', .6], [1.65, 'thud', .5], [1.9, 'hiss', .3]]; });
+    await q.click('#recBtn'); await got(q);
+    check(await q.isVisible('#asBeat') && (await q.textContent('#asBeatN')).startsWith('5 hits'), 'five hits offer Keep my rhythm: ' + await q.textContent('#asBeatN'));
+    if (process.env.SHOTS) await q.screenshot({ path: process.env.SHOTS + '/mic-got.png' });
+    await q.click('#asBeat'); await q.waitForTimeout(500); let r = await song(q);
+    const gaps = r.hits.map(h => h[0] / r.hits[1][0]), low = r.hits[0][1];
+    check(same(gaps, [0, 1, 2, 2.5, 3]) && r.rows.length === 2 && same(r.hits.map(h => h[1] === low), [true, false, true, true, false]), `the rhythm lands on the grid with the booms and the hisses on their own pads (${r.bpm} bpm, ${JSON.stringify(r.hits)})`);
+    check(Math.abs(r.bpm - 120) <= 3, 'an empty beat takes on the speed you tapped: ' + r.bpm);
+    if (process.env.SHOTS) await q.screenshot({ path: process.env.SHOTS + '/mic-rhythm.png' });
+    await q.click('#undo'); r = await song(q); check(!r.hits.length && !r.rows.length, 'Undo takes the rhythm back');
+    // a sung note plays across the keys
+    await q.evaluate(() => { window._hits = [[.4, 'sing', .4]]; window.scrollTo(0, 0); });
+    await q.click('#recBtn'); await q.waitForTimeout(300); await got(q); await q.fill('#sname', 'Aah'); await q.click('#asNotes');
+    check(await q.isVisible('#kb') && /^u\d/.test((await song(q)).inst) && (await q.textContent('#undoT')).startsWith('Aah now plays the Lead, tuned from A3'), 'a sung A opens on the Lead keys, in tune: ' + await q.textContent('#undoT span'));
+    await qc.close();
   },
   async offline() { // last: it switches the server off
     const [p, c] = await open();
