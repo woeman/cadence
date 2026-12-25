@@ -35,7 +35,7 @@ function pickSound(k){const L=S.lanes[k];const old=$('#sheet');if(old)old.remove
    if(o)setSecInst(me,k,now());else setSecInst(me,k,null);changed();draw()};
   for(const b of el.querySelectorAll('[data-snd]'))b.onclick=async()=>{const id=b.dataset.snd;unlock();if(now()!==id){snap();put(id);changed()}
    for(const x of el.querySelectorAll('[data-snd]')){const on=x==b;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on)}
-   const fs=instFiles(id).filter(u=>!BUF[u]);if(fs.length){b.classList.add('wait');await ensure(fs);b.classList.remove('wait')}
+   const fs=[...new Set(preview(k).flatMap(x=>x[1]).flatMap(p=>noteFiles(id,p,88,88,1)))].filter(u=>!BUF[u]);if(fs.length){b.classList.add('wait');await ensure(fs);b.classList.remove('wait')}
    if(now()!==id||playing)return;const t=ctx.currentTime+.03;PREVIEWS.push(preview(k).flatMap(x=>x[1]));for(const[o,ps] of preview(k))for(const p of ps)playNote(id,p,t+o,k=='piano'?1.1:.3,88,bus[k])}};
  const refill=()=>{el.querySelector('.snds').innerHTML=items();el.querySelector('.hint').textContent=hint();el.querySelector('.fams').classList.toggle('dim',!!q.trim());el.querySelector('.snds').scrollTop=0;bind()};
  const draw=()=>{el.innerHTML=`<div class="sheetin"><div class="sheethead"><b>Sound for ${esc(LANES[k].name)}</b><button class="btn mus" id="shDone">Done</button></div>${scope()}

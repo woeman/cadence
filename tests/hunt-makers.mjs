@@ -58,7 +58,7 @@ await p.goto(`http://127.0.0.1:${server.address().port}/`); await p.waitForFunct
 
 { // a remix still loading its sounds replaced whatever you had moved on to
   await p.route('**/s/**', async r => { await new Promise(f => setTimeout(f, 300)); r.continue().catch(() => {}); });
-  await p.evaluate(() => { window.__opened = 0; const o = window.cadenceCore.openBeat; window.cadenceCore.openBeat = (...a) => { window.__opened++; return o(...a); }; const l = window.cadenceCore.load; window.cadenceCore.load = async (...a) => { const r = await l(...a); setTimeout(() => window.__loaded = (window.__loaded || 0) + 1, 50); return r; }; });
+  await p.evaluate(() => { window.__opened = 0; const o = window.cadenceCore.openBeat; window.cadenceCore.openBeat = (...a) => { window.__opened++; return o(...a); }; const l = window.cadenceCore.loadSong; window.cadenceCore.loadSong = async (...a) => { const r = await l(...a); setTimeout(() => window.__loaded = (window.__loaded || 0) + 1, 50); return r; }; });
   await p.click('#home [data-go="makers"]'); await p.click('#makers [data-go="remix"]');
   await p.click('#remix [data-t="habanera"][data-s="dub"]'); await p.click('#remix .tools [data-go="home"]');
   await p.click('#home [data-go="newbeat"]'); await p.click('#nbGo'); await p.waitForSelector('#studio', { state: 'visible' });

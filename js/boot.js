@@ -25,11 +25,11 @@ window.cadenceRender={offline:typeof OfflineAudioContext!='undefined'&&ctx insta
  begin(loops){if(playing)stop();start();clearInterval(timer);const L=plen()*spBeat();playUntil=t0+L*loops;return{t0,L}},
  tick(){tick()},
  end(){if(playing)stop();playUntil=Infinity}};
-try{history.replaceState({v:'home'},'')}catch(e){}show('home');
+try{history.replaceState({v:'home'},'')}catch(e){}show('home');loadAll();
 checkHash();addEventListener('hashchange',checkHash);
 // ---------- offline: sw.js keeps the app and every sound you have used
 if('serviceWorker' in navigator&&!cadenceRender.offline&&/^https?:$/.test(location.protocol))addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(async g=>{
-  await ready();const keep=[...new Set([...performance.getEntriesByType('resource').map(x=>x.name.split('#')[0]),...need().map(u=>new URL(u,location.href).href)])];g.active.postMessage({keep})}).catch(()=>{})});
+  await ready();const keep=[...new Set([...performance.getEntriesByType('resource').map(x=>x.name.split('#')[0]),...[...songFiles(),...tapFiles(),...Object.keys(LANES).flatMap(tapFiles)].map(u=>new URL(u,location.href).href)])];g.active.postMessage({keep})}).catch(()=>{})});
 async function allOffline(){const b=$('#offAll'),say=t=>{const e=$('#offMsg');if(e)e.textContent=t};if(!window.caches){say('This browser cannot keep sounds offline.');return}
  b.disabled=true;keepStore();try{const box=await caches.open('cadence-media-1'),us=[...new Set([...Object.keys(INST).flatMap(instFiles),...Object.keys(DR).flatMap(drumFiles)])].map(u=>new URL(u,location.href).href);
   const have=new Set((await box.keys()).map(q=>q.url)),todo=us.filter(u=>!have.has(u));let done=0,bad=0,full=false,i=0;

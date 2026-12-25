@@ -9,12 +9,12 @@ let tab='drums',noteLen=2;
 function tabs(){$('#tabs').innerHTML=TABS.map(([k,n,c])=>`<button role="tab" aria-selected="${k==tab}" data-t="${k}">${TICO[k]?`<img class="ico" src="art/icons/${TICO[k]}.webp" alt="">`:`<span class="dot" style="background:${c}"></span>`}${n}</button>`).join('');
  for(const b of $('#tabs').children)b.onclick=()=>{tab=b.dataset.t;tabs();view()}}
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function view(){partLbl();spinLbl();if(tab!='sampler')micDrop();if(REC.on&&REC.k!==tab)recStop();for(const p of [...REC.held.keys()])keyOff(p); // the keys are redrawn, so their release would be missed
+function view(){bgLoad();partLbl();spinLbl();if(tab!='sampler')micDrop();if(REC.on&&REC.k!==tab)recStop();for(const p of [...REC.held.keys()])keyOff(p); // the keys are redrawn, so their release would be missed
  // redrawing the same track keeps the grid where you had scrolled it; a new track starts with nothing selected
  const was=grids[0],keep=was&&SEL.tab===tab&&was.c.isConnected?[was.sc.scrollLeft,was.sc.scrollTop]:null;if(SEL.tab!==tab){SEL.tab=tab;SEL.on=false;SEL.set.clear();SEL.bars=null}
  grids=[];const P=$('#panel');
  if(tab=='drums')drumView(P);else if(LANES[tab])laneView(P,tab);else if(tab=='sampler')samplerView(P);else if(tab=='song')songView(P);else{setupView(P);P.insertAdjacentHTML('beforeend',awardsHTML())}
- if(ART[tab])($('#trk')||P).insertAdjacentHTML('afterbegin',`<img class="badge" src="art/${ART[tab]}.png" alt="" onerror="this.remove()">`)
+ if(ART[tab])($('#trk')||P).insertAdjacentHTML('afterbegin',`<img class="badge" src="art/${ART[tab]}.webp" loading="lazy" alt="" onerror="this.remove()">`)
  if(keep&&grids[0]){const g=grids[0];g.sc.scrollLeft=keep[0];g.sc.scrollTop=keep[1];g.keys.scrollTop=keep[1]}
  if(SEL.on&&SEL.bars&&edNow())selBars([...SEL.bars].filter(b=>b<S.bars))}
 // one obvious way to wipe a whole track: every section, plus its sound settings, back to how a new beat starts
@@ -68,7 +68,7 @@ function drumView(P){
  <p class="hint gfoot">Tap a square to place a hit, tap again to clear it. Tap a name to hear it. Shaded blocks show the ${S.group.join('+')} groups. Tap Select to move hits or copy a bar.</p>
  ${fxBox('drums')}
  ${grooveBox()}
- <div class="k808"><img class="badge" src="art/badges/808.png" alt="" onerror="this.remove()"><h2>808 kick</h2><p class="hint">A heavy, booming bass drum made right here, no recording needed. Shape it, then tap its row to place hits.</p>
+ <div class="k808"><img class="badge" src="art/badges/808.webp" loading="lazy" alt="" onerror="this.remove()"><h2>808 kick</h2><p class="hint">A heavy, booming bass drum made right here, no recording needed. Shape it, then tap its row to place hits.</p>
  <div class="dials">${[['pitch','Pitch',30,90,1],['depth','Depth',0,1,.01],['decay','Decay',.15,2.5,.01],['punch','Punch',0,1,.01]].map(([k,n,a,b,st])=>`<label class="dial"><span>${n} <output id="o_${k}"></output></span><input type="range" min="${a}" max="${b}" step="${st}" id="k_${k}" value="${(S.k808||DEF808)[k]??DEF808[k]}"></label>`).join('')}</div>
  <div class="tools"><button class="btn mus" id="hear808">Hear it</button>${S.drumRows.includes('k808')?'':'<button class="btn red" id="add808">Add 808 row</button>'}<button class="btn" id="rst808">Reset sound</button></div></div>`;
  const k8=()=>{S.k808=Object.assign({},DEF808,S.k808||{});for(const k in DEF808){const v=S.k808[k];$('#o_'+k).textContent=k=='pitch'?Math.round(v)+' Hz ('+nname(Math.round(69+12*Math.log2(v/440)))+')':k=='decay'?v.toFixed(2)+' s':Math.round(v*100)+'%'}};k8();
@@ -80,7 +80,7 @@ function drumView(P){
  setBus();trkWire();selWire();
  let vd=0;$('#dv').onchange=()=>{vd=0};$('#dv').oninput=e=>{if(!vd){snap();vd=1}S.drumVol=+e.target.value;setBus();changed()};lvlWire('drums');
  $('#dmute').onclick=()=>{S.drumMute=!S.drumMute;setBus();changed();view()};
- $('#addRow').onchange=e=>{const k=e.target.value;if(!k)return;snap();S.drumRows.push(k);changed();view();if(playing)drumFiles(k).forEach(u=>loadFile(u).catch(()=>{}));else hearDrum(k)};
+ $('#addRow').onchange=e=>{const k=e.target.value;if(!k)return;snap();S.drumRows.push(k);changed();view();if(!playing)hearDrum(k)};
  $('#kit').onchange=e=>{if(e.target.value)swapKit(e.target.value)};
  $('#rmRow').onclick=()=>{if(S.drumRows.length<2)return;snap();S.drumRows.pop();changed();view()};
  if($('#clr'))$('#clr').onclick=()=>{snap();S.hits=[];changed();view()};

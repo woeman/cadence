@@ -55,7 +55,7 @@ function laneView(P,k){const L=S.lanes[k],D=LANES[k];
  <p class="hint gfoot">Tap the grid to add a note of the chosen length (${S.spb} steps make a beat), tap a note to remove it. Drag a note to move it, or drag its right end to stretch it. Hold and drag an empty spot to select several. Tap a key on the left to hear it.</p>
  ${fxBox(k)}`;
  fxWire(k);trkWire();selWire();
- const ith=()=>{const si=secInst(k),a=USER[si]?'badges/sampler':famArt(si),im=$('#ith');im.hidden=!a||a==ART[k];if(!im.hidden)im.src='art/'+a+'.png'};ith();
+ const ith=()=>{const si=secInst(k),a=USER[si]?'badges/sampler':famArt(si),im=$('#ith');im.hidden=!a||a==ART[k];if(!im.hidden)im.src='art/'+a+'.webp'};ith();
  $('#inst').onclick=()=>pickSound(k);
  let vd=0;$('#vol').onchange=()=>{vd=0};$('#vol').oninput=e=>{if(!vd){snap();vd=1}L.vol=+e.target.value;setBus();changed()};lvlWire(k);
  $('#mute').onclick=()=>{L.mute=!L.mute;setBus();changed();view()};

@@ -703,7 +703,7 @@ async function open(g, tab, keep) {
   }
   // the sounds can take a while: if you left this screen or tapped another tune meanwhile, leave your beat alone
   const scr = $(keep ? '#studio' : '#remix'), here = !scr.hidden, my = ++turn;
-  try { await C.load(Object.values(g.S.lanes).map(l => l.inst), g.S.drumRows); } catch (e) { }
+  try { await C.loadSong(g.S); } catch (e) { }
   if (my != turn || here && scr.hidden) return false;
   return C.openBeat(g.S, tab);
 }

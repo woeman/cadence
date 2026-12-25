@@ -4,7 +4,7 @@ const SHELL = 'cadence-shell-1', MEDIA = 'cadence-media-1';
 const FILES = ['./', 'css/app.css', 'sounds.js', 'songfile.js',
   'js/core.js', 'js/audio.js', 'js/play.js', 'js/grid.js', 'js/views.js', 'js/chords.js', 'js/arranger.js', 'js/trackfx.js', 'js/picker.js', 'js/livekeys.js', 'js/sampler.js', 'js/setup.js', 'js/video.js', 'js/aisongs.js', 'js/library.js', 'js/songs.js', 'js/export.js', 'js/songmode.js', 'js/home.js', 'js/groove.js', 'js/licks.js', 'js/boot.js',
   'lessons.js', 'tribute.js', 'worked.js', 'remix.js', 'prompt.js', 'playalonglist.js', 'playalong.js', 'challengelist.js', 'challenges.js', 'packs.js', 'packs/dub.json', 'packs/flamenco.json', 'packs/brushes.json', 'packs/kitchen.json', 'library.json', 'songs/ai/index.json',
-  'manifest.webmanifest', 'vendor/lame.min.js', 'icons/icon-192.png', 'icons/icon-32.png', 'art/title.webp', 'art/splash/striker-spark.webp', 'art/textures/worn-paper-dark.webp'];
+  'manifest.webmanifest', 'vendor/lame.min.js', 'icons/icon-192.png', 'icons/icon-32.png', 'art/title.webp', 'art/splash/striker-spark-540.webp', 'art/textures/worn-paper-dark.webp'];
 const FONTS = /^https:\/\/fonts\.(googleapis|gstatic)\.com\//, STALE = 3 * 864e5;
 const here = new URL('./', self.location).href;
 const isMedia = u => FONTS.test(u) || (u.startsWith(here) && /^(s|art|icons)\//.test(u.slice(here.length)));
@@ -66,5 +66,7 @@ self.addEventListener('fetch', e => {
 // the page tells us what it loaded before we were running, so the first visit is enough to work offline
 self.addEventListener('message', e => {
   if (!e.data || !Array.isArray(e.data.keep)) return;
-  e.waitUntil(Promise.all(e.data.keep.filter(u => typeof u === 'string' && (u.startsWith(here) || FONTS.test(u))).map(async u => { if (!(await caches.match(u))) await get(u).catch(() => {}); })));
+  const list = e.data.keep.filter(u => typeof u === 'string' && (u.startsWith(here) || FONTS.test(u)));
+  // three at a time, so a slow connection still has room for what the page itself is asking for
+  e.waitUntil(Promise.all([0, 1, 2].map(async () => { for (let u; (u = list.shift());) if (!(await caches.match(u))) await get(u).catch(() => {}); })));
 });
