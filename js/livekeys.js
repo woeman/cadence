@@ -16,13 +16,16 @@ function keyOff(p,when){const h=REC.held.get(p);if(!h)return;REC.held.delete(p);
 // what you heard is late by the output latency, so a press lines up with the beat that came out of the speaker earlier
 const lat=()=>ctx.outputLatency||ctx.baseLatency||0;
 function evTime(e){return ctx.currentTime-Math.max(0,Math.min(.1,(performance.now()-e.timeStamp)/1000))-lat()}
+// in song play, a press up to half a step (q) before a section starts belongs to that section's first beat. free: only when it would be lost otherwise
+function landing(x,q,free){const w=where(x);if(!S.songPlay||free&&w.mine)return w;const base=x-w.local,n=where((base+unwarp(w.local)+q/2)%plen());
+ if(n.oi===w.oi)return w;let b=0;playSecs().slice(0,n.oi).forEach(d=>b+=d.bars*S.num);return{oi:n.oi,mine:n.mine,local:0,base:b}}
 function place(h,tEnd){const T=total(),sb=spBeat(),st=1/S.spb;
  if(h.t<t0-.5*st*sb)return null; // pressed during the count-in, well before beat one
  // only the section being edited records; in song play the others just play along
- const x=playBeat(h.t),w=where(x);if(!w.mine)return null;
+ const x=playBeat(h.t),w=landing(x,REC.q=='beat'?1:st,!REC.q);if(!w.mine)return null;
  const b0=unwarp(w.local)%T;let d=unwarp(w.local+Math.max(0,tEnd-h.t)/sb)-unwarp(w.local);
  let t=b0;if(REC.q){const q=REC.q=='beat'?1:st;t=Math.round(t/q)*q;d=Math.max(st,Math.round(d/st)*st)}else{t=Math.round(t*1000)/1000;d=Math.max(.05,Math.round(d*1000)/1000)}
- if(t>=T-1e-6)t=0;d=Math.min(d,T-t);return{t,d,p:h.p,v:88,base:x-w.local}}
+ if(t>=T-1e-6)t=0;d=Math.min(d,T-t);return{t,d,p:h.p,v:88,base:w.base??x-w.local}}
 // seconds until the scheduler is past the slot nearest a press: t is the slot, base where its section starts, at when it was pressed
 function slotWait(t,base,at){const Ls=plen()*spBeat(),off=(base+warp(t))*spBeat(),k=Math.round((at-t0-off)/Ls);return t0+k*Ls+off-(ctx.currentTime+.15)+.06}
 function take(h,tEnd){const n=place(h,tEnd);if(!n)return;const base=n.base;delete n.base;

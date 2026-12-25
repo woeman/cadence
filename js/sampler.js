@@ -102,12 +102,12 @@ function jam(said){const J=$('#jam');if(!J)return;const ids=FRESH.filter(k=>USER
 let padT=null,padH=null;
 // a pad always sounds; while the beat plays, the hit also lands on the nearest step
 function padHit(k,at){unlock();playDrum(k,ctx.currentTime,100);if(!playing||at<t0-.5/S.spb*spBeat())return;
- const x=playBeat(at),w=where(x);if(!w.mine)return;
+ const x=playBeat(at),w=landing(x,1/S.spb);if(!w.mine)return;
  let t=Math.round(unwarp(w.local)*S.spb)/S.spb;if(t>=total()-1e-6)t=0;
  const s=S,c=S.cur,put=()=>{if(S!==s||S.cur!==c||!S.drumRows.includes(k)||S.hits.some(h=>h.k==k&&Math.abs(h.t-t)<1e-6))return;
   if(padT!==t0||hist[hist.length-1]!==padH){snap();padT=t0;padH=hist[hist.length-1]} // one Undo takes back the whole go
   S.hits.push({t,k,v:hitVel});changed();if(grids[0]&&grids[0].c.isConnected)grids[0].redraw()};
- const wait=slotWait(t,x-w.local,at);wait>0?setTimeout(put,wait*1000):put()}
+ const wait=slotWait(t,w.base??x-w.local,at);wait>0?setTimeout(put,wait*1000):put()}
 // ---------- keep my rhythm: a beatboxed or tapped rhythm becomes hits on the grid
 // Hits that sound alike share a pad. The rhythm's own speed is worked out first: an empty beat takes on that speed, and a beat with something in it keeps its own.
 function bright(a,b){const d=raw.getChannelData(0);let e=1e-12,f=0;for(let i=a+1;i<b;i++){e+=d[i]*d[i];const q=d[i]-d[i-1];f+=q*q}return Math.log2(Math.max(40,Math.sqrt(f/e)*raw.sampleRate/(2*Math.PI)))}
