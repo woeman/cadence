@@ -11,7 +11,7 @@
 // steps             t: title, say: what to do and listen for, play: parts the learner taps (1 to 3), band: parts that play along,
 //                   pace: share of full speed to start at. The last step is the whole groove at pace 1.
 globalThis.cadencePlayalongList = [
-{ id: 'takefive', name: 'Cool jazz in five', blurb: 'A swung three and two, with a two-chord vamp', about: 'Inspired by Take Five, from the Dave Brubeck Quartet\'s 1959 album Time Out. Paul Desmond wrote the tune, with Joe Morello on drums. The chords here are our own. Every bar has five beats: a three, then a two.', num: 5, den: 4, group: [3, 2], spb: 2, swing: .62, bpm: 168, bars: 2, feel: 'swing',
+{ id: 'takefive', name: 'Cool jazz in five', blurb: 'The Take Five feel: a swung three, then a two', about: 'Inspired by Take Five, from the Dave Brubeck Quartet\'s 1959 album Time Out. Paul Desmond wrote the tune, with Joe Morello on drums. The chords here are our own. Every bar has five beats: a three, then a two.', num: 5, den: 4, group: [3, 2], spb: 2, swing: .62, bpm: 168, bars: 2, feel: 'swing',
  parts: {
   bass: { n: 'Bass', i: 'dbpizz', ln: 'bass', ev: [[0, 38, 5, 98], [6, 43, 3, 88], [10, 38, 5, 96], [16, 43, 2, 88], [18, 40, 2, 74]] },
   piano: { n: 'Chords', i: 'salgrand', ln: 'piano', ev: [[0, [60, 64, 65, 69], 5, 72], [6, [59, 64, 65, 69], 3, 65], [10, [60, 64, 65, 69], 3, 70], [14, [60, 64, 65, 69], 1, 50], [16, [59, 64, 65, 69], 3, 68]] },

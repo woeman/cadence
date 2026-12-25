@@ -219,7 +219,7 @@ css.textContent = `
 .pa-res:not(:empty){border:1.5px dashed rgba(245,219,174,.35);border-radius:8px;padding:10px 12px;margin:10px 0;line-height:1.35}
 .pa-res b{font-size:19px;color:var(--fl);margin-right:8px}.pa-res>span:not(.pa-lit){display:block}.pa-res .tools:empty{display:none}
 .pa-lit{display:inline-flex;gap:5px;vertical-align:-2px;flex:none}.pa-lit i{width:10px;height:15px;border-radius:50%;background:#5a2a1c;border:1px solid rgba(245,219,174,.4)}.pa-lit i.on{background:var(--fl);box-shadow:0 0 8px var(--emb)}
-#playalong .row2 .gl.meter{font-size:17px}
+#playalong .row2 .gl.meter{font:700 13px "Archivo Narrow",sans-serif;flex:none}
 `;
 document.head.append(css);
 
