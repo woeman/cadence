@@ -61,7 +61,7 @@ function events(){const ev=[];let T=0;
  return ev}
 // chance: on this pass (k) the dice say leave this note or hit out
 function skip(e,i,k){const c=e.f=='n'?e.n.c:e.f=='d'?e.h.c:0;return !!c&&hh(i+5003,k*3+11)>=c}
-function tick(){if(!playing)return;late(cursor)&&(cursor=ctx.currentTime);AHD_=document.hidden;try{tick_()}finally{AHD_=false}}
+function tick(){if(!playing)return;late(cursor)&&(cursor=ctx.currentTime);AHD_=true;if(AHD.length>400)AHD=AHD.filter(x=>x[1]>ctx.currentTime);try{tick_()}finally{AHD_=false}}
 function tick_(){const end=Math.min(ctx.currentTime+look(),playUntil),L=plen()*spBeat(),ev=events(),sb=spBeat();
  let k=Math.floor((cursor-t0)/L);
  const fa=feelAmt()*2,F=FEELS[S.fs]||FEELS.straight;
@@ -105,10 +105,10 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&AWAKE.siz
 // controls, only for an <audio> element of five seconds or more, not for Web Audio. So a silent one loops while the music plays.
 // Hidden pages also get slow, uneven timers, so notes are laid down further ahead, with a worker's timer to help.
 const AHEAD=1.2,look=()=>document.hidden&&!bouncing?AHEAD:.15,late=t=>t<ctx.currentTime-.25; // late: the phone froze us, so skip what was missed
-// the notes laid down ahead, so a pause can take back the ones that have not sounded yet
+// the notes laid down ahead, so a pause, or a change while playing, can take back the ones that have not sounded yet
 let AHD=[],AHD_=false;
 for(const C of [window.AudioBufferSourceNode,window.OscillatorNode])if(C){const go=C.prototype.start;C.prototype.start=function(w,...a){if(AHD_&&w>ctx.currentTime)AHD.push([this,w]);return go.call(this,w,...a)}}
-function takeBack(){const now=ctx.currentTime;let n=0;for(const[x,w] of AHD)if(w>now){n++;try{x.stop(0)}catch(e){}x.disconnect()}AHD=[];if(n)DRN.clear()}
+function takeBack(){const now=ctx.currentTime,cut=new Set();for(const[x,w] of AHD)if(w>now){cut.add(x);try{x.stop(0)}catch(e){}x.disconnect()}AHD=[];for(const[k,d] of DRN)if(d.os.some(o=>cut.has(o)))DRN.delete(k)}
 const MS=navigator.mediaSession,OFFL=typeof OfflineAudioContext!='undefined'&&ctx instanceof OfflineAudioContext;
 let CAR=null,carURL='',PAUSED=null,beatW=null; // PAUSED: what the lock screen's Play button brings back
 function carOn(){if(OFFL||bouncing)return;PAUSED=null;

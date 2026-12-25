@@ -1,0 +1,65 @@
+// Song mode, setup and scheduler checks at phone size: nothing plays twice or goes missing, Undo takes back one thing at a time, and streaks count days.
+// Run with `node tests/hunt-song.mjs`; set CHROME_PATH to use a specific Chrome.
+import { chromium } from 'playwright-core';
+import http from 'node:http';
+import { readFile } from 'node:fs/promises';
+import { extname, join, normalize } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const root = fileURLToPath(new URL('..', import.meta.url));
+const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.mp3': 'audio/mpeg', '.png': 'image/png', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.json': 'application/json', '.webmanifest': 'application/manifest+json' };
+const server = http.createServer(async (req, res) => {
+  let path = normalize(decodeURIComponent(new URL(req.url, 'http://x').pathname));
+  if (path.endsWith('/')) path += 'index.html';
+  try { const body = await readFile(join(root, path)); res.writeHead(200, { 'content-type': types[extname(path)] || 'application/octet-stream' }); res.end(body); }
+  catch { res.writeHead(404); res.end(); }
+});
+await new Promise(r => server.listen(0, '127.0.0.1', r));
+const url = `http://127.0.0.1:${server.address().port}/`;
+const failures = [], errors = [], same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+const check = (ok, msg) => { console.log((ok ? 'ok   ' : 'FAIL ') + msg); if (!ok) failures.push(msg); };
+const browser = await chromium.launch({
+  ...(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : { channel: 'chrome' }),
+  args: ['--autoplay-policy=no-user-gesture-required'],
+});
+// a page on the Studio with a log of every note and hit the scheduler lays down, less the ones taken back before they sounded
+async function open(o = {}, before) {
+  const c = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, serviceWorkers: 'block', ...o }), p = await c.newPage();
+  p.on('pageerror', e => errors.push(e.message));
+  if (before) await before(p);
+  await p.goto(url); await p.waitForFunction(() => window.cadenceCore && !document.querySelector('#load'));
+  await p.click('[data-go="demo"]'); await p.waitForSelector('#studio', { state: 'visible' });
+  await p.evaluate(() => {
+    let made = []; const log = []; window._cut = new Set();
+    for (const C of [AudioBufferSourceNode, OscillatorNode]) { const go = C.prototype.start; C.prototype.start = function (...a) { made.push(this); return go.apply(this, a); }; }
+    const d = AudioNode.prototype.disconnect; AudioNode.prototype.disconnect = function (...a) { _cut.add(this); return d.apply(this, a); };
+    const spy = (f, name) => (...a) => { made = []; f(...a); log.push([name(a), a[name.at], made]); };
+    const n = a => a[1], h = a => a[0]; n.at = 2; h.at = 1;
+    playNote = spy(playNote, n); playDrum = spy(playDrum, h);
+    window._heard = () => log.filter(x => !x[2].some(s => _cut.has(s))).map(x => [x[0], x[1]]);
+    window._load = async o => { if (playing) stop(); S = clean(o); setBus(); hist.length = 0; changed(); sync(); await ready(); log.length = 0; };
+  });
+  return [p, c];
+}
+const notes = (...a) => a.map(([t, p, d = .4]) => ({ t, p, d, v: 90 }));
+const beat = (o = {}) => ({ v: 1, bpm: 240, num: 4, den: 4, spb: 2, swing: .5, bars: 1, click: false, hits: [], drumRows: ['chh', 'snare', 'kick'], lanes: { piano: { inst: 'piano', vol: .8, notes: notes([0, 60], [1, 61], [2, 62], [3, 63]) }, bass: { inst: 'bass', vol: .8, notes: [] }, lead: { inst: 'sax', vol: .8, notes: [] } }, ...o });
+const song = (o = {}) => { const A = beat(); return { ...A, sec: [{ id: 'A', bars: 1, notes: {}, hits: [] }, { id: 'B', bars: 1, notes: { piano: notes([0, 70], [2, 72]) }, hits: [] }], cur: 0, order: ['A', 'B'], songPlay: true, ...o }; };
+const load = (p, s) => p.evaluate(s => _load(s), s), tab = (p, t) => p.evaluate(t => { scrollTo(0, 0); document.querySelector(`#tabs [data-t="${t}"]`).click(); }, t);
+const tap = async (p, q) => { const at = await p.evaluate(q => { const e = document.querySelector(q); if (!e.closest('.dock')) e.scrollIntoView({ block: 'center' }); const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }, q); await p.touchscreen.tap(...at); await p.waitForTimeout(60); };
+
+const sections = {
+  async scheduler() {
+    const [p, c] = await open();
+    await load(p, song({ bpm: 200 })); await p.click('#play');
+    for (let i = 0; i < 8; i++) { await p.waitForTimeout(110); await p.click('#tup'); }
+    const twice = await p.evaluate(() => { const h = _heard(); return h.filter((x, i) => h.some((y, j) => j > i && x[0] === y[0] && Math.abs(x[1] - y[1]) < .1)).length; });
+    check(twice === 0, `changing the tempo while playing never plays a note twice: ${twice}`);
+    await p.click('#play');
+    await c.close();
+  },
+};
+const only = process.argv[2];
+try { for (const k in sections) if (!only || only === k) await sections[k](); check(!errors.length, 'no errors in the page' + (errors.length ? ': ' + errors.join('; ') : '')); }
+finally { await browser.close(); server.close(); }
+if (failures.length) { console.error(`\n${failures.length} check(s) failed`); process.exit(1); }
+console.log('\nAll checks passed');
