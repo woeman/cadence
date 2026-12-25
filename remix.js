@@ -138,7 +138,7 @@ const STYLES = [
     bass: { snd: ['sub', 'bass808'], pats: [['R---------R-----', '----------5---a-'], ['R-------------R-', '------5---R---a-'], ['R---------R-----', 'O-----5---R-----']], vol: 1 },
     harm: { snd: ['rhodessoft', 'rhodes'], mode: 'pad', color: '9th', vol: .45 },
     mel: { snd: ['vibsoft', 'vibhard'], lo: 62, hi: 86, vol: .7 }, tex: { id: ['tx_rain', 'tx_air'], every: 8, v: .4 }, riser: 'fx_riser4', rev: .35,
-    why: 'Liquid drum and bass at {bpm} bpm: a rolling two-step break with soft ghost snares, a deep sub on the roots and airy pads holding the chords. The tune floats over it at half speed on Rhodes, so the drums feel fast while the melody stays calm.' },
+    why: 'Liquid drum and bass at {bpm} bpm: a rolling two-step break with soft ghost snares, a deep sub on the roots and airy pads holding the chords. The tune floats over it on soft-mallet vibes, so the drums feel fast while the melody stays calm.' },
   { id: 'ambientdnb', name: 'Ambient drum and bass', short: 'Ambient DnB', genre: 'dnb', bpm: [166, 172], num: 4, den: 4, group: [2, 2], spb: 4, swing: .5, kit: KIT.studio, half: true,
     drums: [{ kick: 'X.........X.....', snare: '....X.......X...', hat: '..o...o...o...o.' },
       { kick: 'X.......X.X.....', snare: '....X.......X...', ride: 'x...x...x...x...', ghost: '.........g......' },
@@ -147,7 +147,7 @@ const STYLES = [
     bass: { snd: ['sub', 'bass808'], pats: [['R---------------', '--------5-------'], ['R-------R-------', 'R-------5-------']], vol: .95 },
     harm: { snd: ['strings', 'rhodessoft'], mode: 'pad', color: '9th', vol: .4 },
     mel: { snd: ['vibsoft', 'rhodessoft'], lo: 64, hi: 88, vol: .65 }, tex: { id: ['tx_ocean', 'tx_air'], every: 8, v: .45 }, riser: 'fx_swell', rev: .5,
-    why: 'Ambient drum and bass at {bpm} bpm: a light, airy break, a sub that barely moves and a wide pad bed, with the tune on bells at half speed. Most of it is space, so the melody can breathe.' },
+    why: 'Ambient drum and bass at {bpm} bpm: a light, airy break, a sub that barely moves and a wide pad bed, with the tune on soft-mallet vibes. Most of it is space, so the melody can breathe.' },
   { id: 'jungle', name: 'Jungle', short: 'Jungle', genre: 'dnb', bpm: [168, 176], num: 4, den: 4, group: [2, 2], spb: 4, swing: .5, kit: KIT.studio,
     drums: [{ kick: 'X.X.......XX....', snare: '....X..X.X..X..X', ghost: '.......g......g.', hat: 'x.x.x.x.x.x.x.x.' },
       { kick: 'X.X.......X.....', snare: '....X.g..g..X.g.', ghost: '..g....g....g..g', ride: 'x.x.x.x.x.x.x.x.' },
@@ -629,7 +629,10 @@ function build(tid, sid, opt) {
   // the part being practised goes out front
   const part = opt.part && opt.part != 'listen' ? partOf(s, opt.part, lanes.piano.inst) : null;
   if (part) { for (const k in lanes) lanes[k].vol = +(lanes[k].vol * .8).toFixed(2); S.drumVol = .75; if (part == 'drums') S.drumVol = 1; else lanes[PL[part]].vol = 1; S.part = part; }
-  const why = (`Remix of ${t.name}, public domain. ${t.by}: ${t.src}. ` + s.why.replace('{bpm}', bpm) + (F.mt > 1 ? ' ' : ' ') + 'Tap Spin again for new drums, chords and fills over the same tune.').slice(0, 900);
+  // the note describes the style's first-choice sounds, so say when this take uses others
+  const other = [['bass', s.bass], ['piano', s.harm]].filter(([k, x]) => x && lanes[k].inst != x.snd.find(okI)).map(([k]) => `${C.instName(lanes[k].inst)} on the ${k == 'bass' ? 'bass line' : 'chords'}`);
+  const swap = other.length ? `This take has ${other.join(' and ')} instead. ` : '';
+  const why = (`Remix of ${t.name}, public domain. ${t.by}: ${t.src}. ` + s.why.replace('{bpm}', bpm) + ' ' + swap + 'Tap Spin again for new drums, chords and fills over the same tune.').slice(0, 900);
   S.why = why; S.label = `Remix of ${t.name}, public domain`; S.remix = { tune: t.id, style: s.id, seed };
   return { S, t, s, fit: F, chords: [...new Set(segs.map(x => x.ch.name))], melody: melN, chAt, segs, o, spb: s.spb, N };
 }

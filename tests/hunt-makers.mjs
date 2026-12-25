@@ -46,6 +46,14 @@ await p.goto(`http://127.0.0.1:${server.address().port}/`); await p.waitForFunct
   check(!bad.length, 'practising the chords of a remix names the instrument this take uses' + (bad.length ? ': ' + bad.join(', ') : ''));
 }
 
+{ // the note named sounds the remix does not use
+  const bad = await p.evaluate(() => { const R = window.cadenceRemix, C = window.cadenceCore, out = new Set;
+    for (const s of R.STYLES) for (let seed = 1; seed <= 25; seed++) { const S = R.build('air', s.id, { seed }).S; for (const [k, x] of [['bass', s.bass], ['piano', s.harm]]) if (x && S.lanes[k].inst != x.snd[0] && !S.why.includes(C.instName(S.lanes[k].inst))) out.add(s.id + ' ' + S.lanes[k].inst);
+      if (S.why.length >= 900 || !/Tap Spin again/.test(S.why)) out.add(s.id + ' note cut short'); if (/half speed/.test(S.why)) out.add(s.id + ' says half speed'); }
+    return [...out]; });
+  check(!bad.length, 'the note on a remix names the bass and chord sounds it really plays' + (bad.length ? ': ' + bad.join(', ') : ''));
+}
+
 check(errors.length === 0, 'no page errors' + (errors.length ? ': ' + errors.join('; ') : ''));
 await browser.close(); server.close();
 console.log(failures.length ? `\n${failures.length} failed` : '\nAll passed');
