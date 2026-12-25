@@ -140,7 +140,10 @@ function list(){const U=Object.keys(USER);if(!U.length){$('#ulist').innerHTML='<
  for(const b of $('#ulist').querySelectorAll('[data-k]'))b.onclick=()=>{unlock();voice(USER[b.dataset.k].buf,ctx.currentTime+.01,1,.9,null,master,0,0)};
  for(const b of $('#ulist').querySelectorAll('[data-del]'))b.onclick=()=>{const id=b.dataset.del,DI={piano:'piano',bass:'bass',lead:'sax'};snap();
   S.drumRows=S.drumRows.filter(k=>k!=id);if(!S.drumRows.length)S.drumRows=['kick'];S.hits=S.hits.filter(h=>h.k!=id);for(const k in S.lanes){if(S.lanes[k].inst==id)S.lanes[k].inst=DI[k];for(const x of S.sec)if(x.inst&&x.inst[k]==id)setSecInst(x,k,null)}
-  delete USER[id];delSamp(id);changed();list()}}
+  BIN[id]={u:USER[id],h:hist[hist.length-1]};delete USER[id];delSamp(id);changed();list()}}
+// removed sounds stay here until the app closes, so Undo can bring one back
+const BIN={};
+function sampBack(h){const u=userRefs(S);for(const id in BIN)if(!USER[id]&&(BIN[id].h===h||u.includes(id))){USER[id]=BIN[id].u;delete BIN[id];saveSamp(id)}}
 // trim to the sound: tight at the front so it plays bang on time, with a little room at the end; steady room noise does not count as sound
 function autoTrim(tail){const d=raw.getChannelData(0),sr=raw.sampleRate,N=Math.max(1,d.length-Math.floor((tail||0)*sr)),end=N>sr*.15?N:d.length,w=Math.max(1,Math.floor(sr*.01)),P=[];let pk=0;
  for(let i=0;i<end;i+=w){let m=0;for(let j=i;j<Math.min(end,i+w);j++)m=Math.max(m,Math.abs(d[j]));P.push(m);pk=Math.max(pk,m)}

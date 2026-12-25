@@ -49,7 +49,7 @@ $('#nbGo').onclick=async()=>{const n=+$('#nbNum').value,d=+$('#nbDen').value,t=M
 $('#resetAll').onclick=async()=>{if(!await modal('Delete your beat, your saved songs and every sound you have uploaded or recorded? Your badges stay. This cannot be undone.','Delete everything'))return;
  stop();for(const k of ['cadence.v1','cadence.song','cadence.songs'])try{localStorage.removeItem(k)}catch(e){}
  const db=await dbp;if(db){try{db.transaction('samples','readwrite').objectStore('samples').clear()}catch(e){}}
- for(const k in USER)delete USER[k];uid=0;raw=null;hist.length=0;histSong.length=0;redoH.length=redoSong.length=0;histUI();curSong=null;S=blank(4,4,100);setBus();changed();tab='drums';
+ for(const k in USER)delete USER[k];for(const k in BIN)delete BIN[k];uid=0;raw=null;hist.length=0;histSong.length=0;redoH.length=redoSong.length=0;histUI();curSong=null;S=blank(4,4,100);setBus();changed();tab='drums';
  show('home');$('#homeMsg').textContent='Everything is cleared.'};
 // meter practice
 let pPlay=false,pTimer=null,pNext=0,pBeat=0,pQ=[],pN=5,pD=4,pG=[3,2],pT=120;
