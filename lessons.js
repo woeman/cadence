@@ -212,7 +212,7 @@ function voicing(c, lo, shell) {
 }
 
 // ---------- a small looping player of its own, so a lesson can solo and mute single layers
-const out = ctx.createGain(); out.gain.value = .9; out.connect(C.master);
+let out = C.channel(.9); const hush = () => { out.hush(); out = C.channel(.9); };
 const PL = { on: false, t0: 0, cur: 0, timer: 0, src: null, raf: 0 };
 // how each lesson's band sits on the beat (the studio's FEELS)
 const LFEEL = { house: 'house', funk: 'funk', blues: 'blues', rock: 'rock', reggae: 'reggae', dnb: 'dnb', jazz: 'swing', odd: 'funk' };
@@ -225,7 +225,7 @@ function play(src) {
   const go = () => { if (!PL.on || PL.src !== src) return; PL.t0 = ctx.currentTime + .12; PL.cur = PL.t0; tick(); PL.timer = setInterval(tick, 25); };
   preload(src.events(0)).then(go, go); frame();
 }
-function stopPlay() { if (!PL.on) return; PL.on = false; C.awake('lesson', false); clearInterval(PL.timer); cancelAnimationFrame(PL.raf); C.setBus(); if (PL.src && PL.src.onStop) PL.src.onStop(); }
+function stopPlay() { if (!PL.on) return; PL.on = false; hush(); C.awake('lesson', false); clearInterval(PL.timer); cancelAnimationFrame(PL.raf); C.setBus(); if (PL.src && PL.src.onStop) PL.src.onStop(); }
 function tick() {
   if (!PL.on) return; const s = PL.src, sb = 60 / s.bpm, L = s.len * sb, end = ctx.currentTime + .15;
   let k = Math.floor((PL.cur - PL.t0) / L);
@@ -665,7 +665,7 @@ function show(v) {
   if (v !== 'styles' && v !== 'solo') stopPlay();
   if (v !== 'solo' && v !== 'ear') micStop();
   if (v !== 'styles') ST.id = null;
-  if (v !== 'ear') { clearInterval(EQ.timer); clearTimeout(EQ.adv); EQ.q = null; }
+  if (v !== 'ear') { if (EQ.q) hush(); clearInterval(EQ.timer); clearTimeout(EQ.adv); EQ.q = null; }
   if (v === 'styles') stylesView(); else if (v === 'solo') soloView(); else if (v === 'ear') earView();
 }
 window.cadenceLessons = { show, LESSONS, build, toStudio, detect, lcs, phrase: (id, key, gb) => { SO.B = build(LBY[id], key); return phrase(SO.B, gb || 0); }, answer: () => EQ.q && EQ.q.ans, stop: () => { stopPlay(); micStop(); }, playing: () => PL.on };

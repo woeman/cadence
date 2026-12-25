@@ -229,7 +229,11 @@ function lkInit(){ // the Bass only choices on the groove maker screen (time sig
  for(const[id,k]of[['#lDrums','drums'],['#lKeys','keys']]){$(id).classList.toggle('on',!!LO[k]);$(id).setAttribute('aria-pressed',!!LO[k]);$(id).onclick=()=>{LO[k]=!LO[k];saveLO();lkInit()}}}
 chipLbl();
 // lessons.js (style lessons, soloing practice, ear training) plays through these same sounds
-window.cadenceCore={awake,micMode,ctx,master,bus,playNote,playDrum,unlock,setBus,note,noteBuf,drumBuf,drumFiles,instFiles,
+window.cadenceCore={awake,
+ // an output for a player of its own; hush() fades out what is still ringing on it, room and all
+ channel:v=>{const o=ctx.createGain(),r=ctx.createGain();o.gain.value=v;o.connect(master);r.connect(vsend);RSEND.set(o,r);
+  o.hush=()=>{for(const g of [o,r])g.gain.setTargetAtTime(0,ctx.currentTime,.03);RSEND.delete(o);DRN.delete(o);setTimeout(()=>{o.disconnect();r.disconnect()},400)};return o},
+ micMode,ctx,master,bus,playNote,playDrum,unlock,setBus,note,noteBuf,drumBuf,drumFiles,instFiles,
  hasDrum:k=>has(DR,k),hasInst:i=>has(INST,i),instName:iname,load:(ids,drums)=>ensure([...new Set([...(ids||[]).flatMap(instFiles),...(drums||[]).flatMap(drumFiles)])]),
  song:()=>S,tab:()=>tab,legato,events,skip,lastExport:()=>bLast,fx:FXN,fxFlat:()=>fxApply(true),
  // the studio's feel, for players of their own: a nudge in seconds and a loudness for one event. e: {f,k,t,v,o,ln}
