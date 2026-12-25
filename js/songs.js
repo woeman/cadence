@@ -61,6 +61,7 @@ async function checkHash(){if(!location.hash.startsWith('#p='))return;let pat;
  $('#askNo').onclick=close;
  $('#askYes').onclick=()=>{$('#askYes').onclick=null;close();
   if(!isEmpty()&&JSON.stringify(S)!==JSON.stringify(demo())&&!addSong('Before shared link ('+new Date().toLocaleString(undefined,{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})+')',S)){note('Your pattern could not be saved first, so the shared one was not loaded.');return}
+  delete pat.chal; // their daily challenge, not yours to tick off
   snap();retime(()=>{S=pat});curSong=null;saveCur();setBus();changed();sync();note('Shared pattern loaded. Undo or Saved songs bring yours back.');go('studio')}}
 
 // ---------- saved songs: localStorage 'cadence.songs' = [{id,name,saved,S}]

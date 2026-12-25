@@ -18,6 +18,8 @@ verb.buffer=(()=>{const sr=ctx.sampleRate,n=Math.floor(sr*2.4),b=ctx.createBuffe
 vsend.connect(verb);verb.connect(master);master.connect(comp);comp.connect(lim);lim.connect(ctx.destination);
 const rec=ctx.createMediaStreamDestination?ctx.createMediaStreamDestination():null;if(rec)lim.connect(rec);
 const bus={};for(const k of ['piano','bass','lead','drums']){bus[k]=ctx.createGain()}
+// always two channels wide: a filter that drops from stereo back to mono when a stereo sound ends jumps, which ticks (loudly, under a bass note)
+for(const n of Object.values(bus)){n.channelCount=2;n.channelCountMode='explicit'}
 // each part's own way into the shared room: notes send to the reverb before their channel, so a part the headless render leaves out must close this too
 const RSEND=new Map();for(const k in bus){const g=ctx.createGain();g.connect(vsend);RSEND.set(bus[k],g)}
 const roomIn=dest=>RSEND.get(dest)||vsend;

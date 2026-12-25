@@ -26,17 +26,17 @@ await p.click('[data-go="newbeat"]'); await p.click('#nbGo'); await p.waitForSel
 await p.evaluate(() => {
   // what the scheduler lays down: [id, song time in seconds, seconds of warning it had]
   window.LOG = []; for (const f of ['playNote', 'playDrum']) { const go = window[f]; window[f] = (...a) => { if (AHD_) { const w = a[f == 'playNote' ? 2 : 1]; LOG.push([a[f == 'playNote' ? 1 : 0], w - t0, w - ctx.currentTime, w]); } return go(...a); }; }
-  window.busy = ms => { const e = performance.now() + ms; while (performance.now() < e); }; window.wait = ms => new Promise(r => setTimeout(r, ms));
+  window.jam = ms => { const e = performance.now() + ms; while (performance.now() < e); }; window.wait = ms => new Promise(r => setTimeout(r, ms));
   window.open_ = async o => { if (playing) stop(); await wait(50); S = songify(Object.assign(blank(4, 4, 120), { click: false }, o)); setBus(); changed(); tab = 'drums'; tabs(); sync(); await ready(); await wait(100); LOG.length = 0; };
   window.eighths = Array.from({ length: 16 }, (_, i) => ({ t: i / 2, k: 'chh', v: 80 }));
   // hits that will sound, or have: laid down and not taken back. A source taken back leaves AHD
   window.ahead = () => AHD.map(x => x[1]).filter(w => w > ctx.currentTime).sort((a, b) => a - b);
 });
-let r = await p.evaluate(async () => { await open_({ hits: eighths }); start(); await wait(300); LOG.length = 0; for (let i = 0; i < 4; i++) { busy(380); await wait(120); } stop(); return [LOG.length, Math.min(...LOG.map(x => x[2]))]; });
+let r = await p.evaluate(async () => { await open_({ hits: eighths }); start(); await wait(300); LOG.length = 0; for (let i = 0; i < 4; i++) { jam(380); await wait(120); } stop(); return [LOG.length, Math.min(...LOG.map(x => x[2]))]; });
 check(r[0] > 4 && r[1] >= 0, `a page busy for a third of a second at a time drops or delays no notes (least warning ${Math.round(r[1] * 1000)} ms)`);
-r = await p.evaluate(async () => { await open_({ hits: eighths }); start(); await wait(300); LOG.length = 0; setBpm(200); const n = ctx.currentTime; busy(300); await wait(200); const t = [...new Set(LOG.map(x => +x[3].toFixed(3)))].sort((a, b) => a - b); stop(); return [t[0] - n, ...t.slice(1).map((x, i) => x - t[i])].map(x => Math.round(x * 1000)); });
+r = await p.evaluate(async () => { await open_({ hits: eighths }); start(); await wait(300); LOG.length = 0; setBpm(200); const n = ctx.currentTime; jam(300); await wait(200); const t = [...new Set(LOG.map(x => +x[3].toFixed(3)))].sort((a, b) => a - b); stop(); return [t[0] - n, ...t.slice(1).map((x, i) => x - t[i])].map(x => Math.round(x * 1000)); });
 check(r.length > 3 && Math.max(...r) < 160, 'a tempo change with a slow redraw after it skips no notes (ms between them: ' + r + ')');
-r = await p.evaluate(async () => { await open_({ hits: eighths }); start(); await wait(330); const was = ahead()[0]; let at; retime(() => { busy(320); at = ctx.currentTime; }); const next = ahead()[0]; stop(); return [was, at, next]; });
+r = await p.evaluate(async () => { await open_({ hits: eighths }); start(); await wait(330); const was = ahead()[0]; let at; retime(() => { jam(320); at = ctx.currentTime; }); const next = ahead()[0]; stop(); return [was, at, next]; });
 check(r[0] < r[1] && r[2] > r[0] + .2, 'a slow undo or section change does not play the notes that sounded meanwhile twice');
 r = await p.evaluate(async () => { await open_({ hits: eighths }); start(1); const a = t0, n0 = ctx.currentTime; retime(() => { S.bpm = 90; }); const b = t0; stop(); return [a, b, n0]; });
 check(r[0] === r[1] && r[1] > r[2] + .9, 'a tempo change in the count-in leaves the count-in where it was');

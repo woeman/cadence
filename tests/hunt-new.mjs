@@ -25,7 +25,7 @@ await open();
 const go = v => p.evaluate(v => window.cadenceCore.go(v), v), label = () => p.evaluate(() => S.label || ''), press = q => p.evaluate(q => document.querySelector(q).click(), q);
 const packs = async id => { await go('packs'); await p.waitForSelector('[data-beat]'); if (id) await press(`[data-pack="${id}"]`); };
 // sound files wait at this gate (or fail) while it is shut, like a weak signal
-let gate = null, open_ = null; const shut = () => { gate = new Promise(r => { open_ = r; }); }, lift = how => { gate = null; open_(how); };
+let gate = null, open_ = null; const shut = () => { gate = new Promise(r => { open_ = r; }); }, lift = how => { gate = how ? Promise.resolve(how) : null; open_(how); }; // sounds load a few at a time, so a failure lasts for those still queued
 await p.route('**/s/**', async r => { const how = gate && await gate; await (how === 'fail' ? r.abort() : r.continue()).catch(() => {}); });
 
 // ---------- sound packs
@@ -44,7 +44,7 @@ await packs('flamenco'); shut(); await press('[data-beat="0"]'); await p.waitFor
 check(await label() === 'Mine' && await p.isVisible('#packs'), 'so does switching to another pack while a beat loads');
 await open(); await packs('brushes'); shut(); await press('[data-beat="1"]'); await p.waitForTimeout(60); lift('fail'); await p.waitForTimeout(500);
 check(await p.isVisible('#packs') && (await p.textContent('#packMsg')).includes('couldn\'t be loaded'), 'a beat whose sounds can\'t be fetched says so instead of playing silence');
-await p.evaluate(() => { S.drumMute = true; setBus(); }); await packs('kitchen');
+gate = null; await p.evaluate(() => { S.drumMute = true; setBus(); }); await packs('kitchen');
 const drumGain = () => p.evaluate(() => bus.drums.gain.value); const inPack = await drumGain(); await go('home');
 check(inPack === 1 && await drumGain() === 0, 'a pack\'s sounds are heard while the Studio\'s drums are muted, and the mute is back after');
 
@@ -90,6 +90,10 @@ check(Math.abs(back + .25) < .03, 'back on the phone\'s own speaker, a lag fitte
 await open(); await go('playalong'); shut(); await press('[data-pa="son"]'); await press('#paTurn'); await p.waitForTimeout(500);
 check((await p.textContent('#paWhere')).includes('Loading'), 'a turn waiting for its sounds says it is loading, not "Count in"');
 lift('fail'); await p.waitForTimeout(400); check((await p.textContent('#note').catch(() => '')).includes('couldn\'t be loaded'), 'and says when the sounds can\'t be fetched');
+
+gate = null; await open(); await p.evaluate(async () => { const s = blank(4, 4, 100); s.chal = 1; s.hits = [{ t: 0, k: s.drumRows[0], v: 90 }]; location.hash = '#p=' + await packPat(s); });
+await p.waitForSelector('#askYes'); await p.click('#askYes'); await p.waitForSelector('#studio', { state: 'visible' });
+check(await p.evaluate(() => S.hits.length === 1 && !S.chal), 'opening a friend\'s challenge beat from a link does not tick the challenge off for you');
 
 check(!errors.length, 'no page errors' + (errors.length ? ': ' + errors.join(' | ') : ''));
 await browser.close(); server.close();

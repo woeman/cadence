@@ -87,6 +87,16 @@ try {
   const low = x => { let y = 0, e = 0; for (let i = 0; i < x.length; i += 2) { y += 0.013 * (x[i] - y); e += y * y; } return Math.sqrt(e / (x.length / 2)) / rms(x); };
   check(v.status === 0 && rad && rad.n === mix.n && low(rad.a) < low(mix.a) * 0.6, `--vintage radio keeps the loop length and thins out the bass (${rad ? (low(rad.a) / low(mix.a)).toFixed(2) : '-'} of the low end left)`);
 
+  // a stereo sound ending under a mono one on the same track must not tick: a tick is a corner in the wave far sharper than the sound around it
+  const seam = join(dir, 'seam-test.json');
+  writeFileSync(seam, JSON.stringify({ ...song, rev: 0, fx: {}, sec: [
+    { id: 'A', name: 'One', bars: 1, hits: [], notes: { piano: [{ t: 3, d: 1, p: 60, v: 80 }], bass: [], lead: [] } },
+    { id: 'B', name: 'Two', bars: 1, hits: [], inst: { piano: 'wurli' }, notes: { piano: [{ t: 0, d: 3.9, p: 45, v: 110 }], bass: [], lead: [] } }] }));
+  const se = run(seam, '--out', join(dir, 'seam'), '--format', 'wav', '--lufs', 'off'), sx = se.status === 0 && readWav(join(dir, 'seam', 'seam-test.wav'));
+  const corners = []; if (sx) for (let i = Math.round(2.2 * sx.sr); i < 3.8 * sx.sr; i += 480) { let m = 0; for (let j = i; j < i + 480; j++) m = Math.max(m, Math.abs(sx.a[2 * j] - 3 * sx.a[2 * j - 2] + 3 * sx.a[2 * j - 4] - sx.a[2 * j - 6])); corners.push(m); }
+  const usual = corners.slice().sort((x, y) => x - y)[corners.length >> 1], sharp = Math.max(...corners) / usual;
+  check(sx && rms(sx.a) > 0.005 && sharp < 20, `a stereo sound ending under a mono one leaves no tick (sharpest corner ${sx ? sharp.toFixed(1) : '-'} times the usual)`);
+
   // a section can swap a track's sound: B plays its chords on vibes, A keeps the piano
   const swap = join(dir, 'swap-test.json');
   writeFileSync(swap, JSON.stringify({ ...song, sec: song.sec.map(x => x.id === 'B' ? { ...x, inst: { piano: 'vibes' } } : x) }));
