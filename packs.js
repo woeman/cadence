@@ -22,18 +22,18 @@ const say = t => { const m = $('#packMsg'); if (m) m.textContent = t; };
 
 function render() {
   const box = $('#packs'), p = PACKS && PACKS.find(x => x.id == cur);
-  box.innerHTML = `<h2>Sound packs</h2><p class="hint">A kit of recorded sounds, with beats to play and pull apart.</p>` + (p ? `
-  <div class="row packtabs" role="group" aria-label="Pick a pack">${PACKS.map(x => `<button class="chip${x.id == cur ? ' on' : ''}" data-pack="${x.id}" aria-pressed="${x.id == cur}">${esc(x.name)}</button>`).join('')}</div>
+  box.innerHTML = `<img class="badge" src="art/labels/packs.svg" alt=""><h2>Sound packs</h2><p class="hint">A kit of recorded sounds, with beats to play and pull apart.</p>` + (p ? `
+  <div class="packtabs" role="group" aria-label="Pick a pack">${PACKS.map(x => `<button class="pkbox${x.id == cur ? ' on' : ''}" data-pack="${x.id}" aria-pressed="${x.id == cur}"><img src="art/labels/packs-${x.id}.svg" alt="">${esc(x.name)}</button>`).join('')}</div>
   <p class="packsay">${esc(p.blurb)}</p>
   <h3>Starter beats</h3>
-  <div class="more one">${p.beats.map((b, i) => `<button class="row2" data-beat="${i}"><i class="gl" aria-hidden="true">▶</i><span>${esc(b.title)}<small>${b.num}/${b.den} at ${b.bpm} bpm${b.tag ? ' · ' + esc(b.tag) : ''}</small></span></button>`).join('')}</div>
+  <div class="more one">${p.beats.map((b, i) => `<button class="row2" data-beat="${i}"><i class="gl" aria-hidden="true"><svg class="ic"><use href="#i-play"/></svg></i><span>${esc(b.title)}<small>${b.num}/${b.den} at ${b.bpm} bpm${b.tag ? ' · ' + esc(b.tag) : ''}</small></span></button>`).join('')}</div>
   <h3>Hear the sounds</h3>
   <div class="row packsnd">${drums(p.kit).map(k => `<button class="chip" data-snd="${k}">${esc(L.DR[k][0])}</button>`).join('')}</div>
   <h3>Make your own</h3>
   <div class="row"><label>Time signature <select id="packMeter">${[[4, 4], [3, 4], [5, 4], [7, 4], [6, 8], [7, 8], [12, 8]].map(([n, d]) => `<option>${n}/${d}</option>`).join('')}</select></label></div>
-  <div class="tools"><button class="btn red" id="packNew">Start an empty beat with this kit</button>${p.id == 'kitchen' ? '<button class="btn" data-go="sampler">Record your own kitchen</button>' : ''}</div>`
-    : '<p class="hint" id="packWait">Loading the packs…</p>')
-    + '<div class="msg" id="packMsg" role="status"></div><div class="tools"><button class="btn" data-go="home">Back to the title page</button></div>';
+  <div class="tools"><button class="btn red" id="packNew">Start an empty beat with this kit</button>${p.id == 'kitchen' ? '<button class="btn" data-go="sampler">Record your own kitchen</button>' : ''}<button class="btn" data-go="home">Home</button></div>`
+    : '<p class="hint" id="packWait">Loading the packs…</p><div class="tools"><button class="btn" data-go="home">Home</button></div>')
+    + '<div class="msg" id="packMsg" role="status"></div>';
   if (!p) return;
   for (const b of box.querySelectorAll('[data-pack]')) b.onclick = () => { ask++; askSnd++; cur = b.dataset.pack; try { localStorage.setItem(KEY, cur); } catch (e) { /* fine without it */ } render(); $(`#packs [data-pack="${cur}"]`).focus(); C.load([], drums(cur)); };
   for (const b of box.querySelectorAll('[data-snd]')) b.onclick = () => hear(b.dataset.snd);

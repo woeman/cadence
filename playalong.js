@@ -149,9 +149,9 @@ function draw() {
 const matches = n => `<span class="pa-lit" role="img" aria-label="${n} of 3 matches lit">${[1, 2, 3].map(i => `<i class="${i <= n ? 'on' : ''}"></i>`).join('')}</span>`;
 function listView() {
   const el = $('#playalong');
-  el.innerHTML = `<h2>Play-along lessons</h2><p class="hint">Learn a real groove by tapping it. Hear a part, take your turn with the band, then put the parts together. Each lesson takes a few minutes.</p>
+  el.innerHTML = `<img class="badge" src="art/labels/playalong.svg" alt=""><h2>Play-along lessons</h2><p class="hint">Learn a real groove by tapping it. Hear a part, take your turn with the band, then put the parts together. Each lesson takes a few minutes.</p>
   <div class="lsn-list">${LIST.map(L => { const s = Math.min(PF.step[L.id] || 0, L.steps.length); return `<button class="row2" data-pa="${L.id}"><i class="gl meter" aria-hidden="true">${L.num}/${L.den}</i><span>${L.name}<small>${PF.best[L.id] ? 'Learned. ' : s ? `Step ${s} of ${L.steps.length} done. ` : ''}${L.blurb}</small></span>${PF.best[L.id] ? matches(PF.best[L.id]) : ''}</button>`; }).join('')}</div>
-  <div class="tools"><button class="btn" data-go="home">Back</button></div>`;
+  <div class="tools"><button class="btn" data-go="home">Home</button></div>`;
   for (const b of el.querySelectorAll('[data-pa]')) b.onclick = () => { C.unlock(); open(b.dataset.pa); };
 }
 function open(id, i) {
@@ -162,14 +162,14 @@ function open(id, i) {
 function go(i) { P.stop(); S.i = i; S.res = null; S.idle = null; S.help = false; S.bpm = Math.round(S.L.bpm * step().pace); S.rows = rowsOf(S.L, step()); S.hit = S.rows.map(() => new Map()); lessonView(); }
 function lessonView() {
   const L = S.L, st = step(), n = L.steps.length, el = $('#playalong');
-  el.innerHTML = `<h2>${L.name}</h2><p class="hint">${S.i ? `${L.num}/${L.den}, counted ${L.group.join('+')}` : L.about}</p>
-  <div class="lsn-now"><small>Step ${S.i + 1} of ${n}</small><b>${st.t}</b>${st.say}</div>
+  el.innerHTML = `<img class="badge" src="art/labels/playalong.svg" alt=""><h2>${L.name}</h2><p class="hint">${S.i ? `${L.num}/${L.den}, counted ${L.group.join('+')}` : L.about}</p>
+  <div class="lsn-now lsn-card"><small>Step ${S.i + 1} of ${n}</small><b>${st.t}</b>${st.say}</div>
   <canvas id="paStrip" class="pa-strip" role="img" aria-label="Your part: ${S.rows.map(r => `${r.part.n}, ${r.n.length} taps every ${L.bars > 1 ? L.bars + ' bars' : 'bar'}`).join('; ')}"></canvas>
   <div class="pa-info"><span class="lsn-lights" id="paLights" aria-hidden="true">${P.lightsHTML(L)}</span><b id="paSay"></b><span class="lsn-where" id="paWhere"></span></div>
   <div class="pa-pads" id="paPads">${S.rows.map((r, i) => `<button data-r="${i}" style="--c:${INK[i]}">${r.part.n}</button>`).join('')}</div>
   <div class="tools pa-go"><button class="btn" id="paListen"></button><button class="btn" id="paTurn"></button></div>
-  <div class="pa-res" id="paRes" role="status"></div>
-  <div class="row"><label>Tempo <input type="range" id="paBpm" min="${Math.round(L.bpm * .5)}" max="${Math.round(L.bpm * 1.15)}" value="${S.bpm}"></label><output id="paBpmO"></output></div>
+  <div class="pa-res lsn-card" id="paRes" role="status"></div>
+  <div class="row pa-tempo"><label>Tempo <input type="range" id="paBpm" min="${Math.round(L.bpm * .5)}" max="${Math.round(L.bpm * 1.15)}" value="${S.bpm}"></label><output id="paBpmO"></output></div>
   <div class="row"><button class="chip" id="paHelp" aria-pressed="false">Play my part quietly too</button></div>
   <div class="tools"><button class="btn" id="paPrev"${S.i ? '' : ' disabled'}>Back a step</button><button class="btn" id="paNext"${S.i < n - 1 ? '' : ' disabled'}>Next step</button><button class="btn" id="paOpen">Open in the Studio</button><button class="btn" id="paAll">All lessons</button></div>`;
   const tempo = () => { $('#paBpmO').textContent = S.bpm + ' bpm' + (S.bpm < L.bpm * .95 ? `, full speed is ${L.bpm}` : ''); };
@@ -213,17 +213,18 @@ addEventListener('resize', () => { if (S.L && !$('#playalong').hidden) draw(); }
 
 const css = document.createElement('style');
 css.textContent = `
-.pa-strip{scroll-margin-top:8px;display:block;width:100%;height:74px;border-radius:8px;background:rgba(0,0,0,.35);border:1.5px solid rgba(245,219,174,.2)}
+.pa-strip{scroll-margin-top:8px;display:block;width:100%;height:74px;border-radius:var(--r);background:var(--well);border:1.5px solid var(--line)}
 .pa-info{display:flex;align-items:center;gap:8px;min-height:34px}.pa-info .lsn-where{margin-left:auto;font-size:14px;white-space:nowrap}
 .pa-info .lsn-lights{gap:4px;flex:none}#paSay{color:var(--ash);font-size:17px;white-space:nowrap}#paSay.good{color:var(--fl)}#paSay.bad{color:#f08a70}
 .pa-pads{display:flex;gap:8px;margin:2px 0 10px;touch-action:none;user-select:none;-webkit-user-select:none}
-.pa-pads button{flex:1;height:112px;border-radius:10px;border:2px solid var(--c);background:rgba(0,0,0,.35);color:var(--c);font-weight:700;font-size:18px;line-height:1.1;touch-action:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
-.pa-pads button.hit{background:var(--c);color:#012a28}
-.pa-go{margin-top:0}.pa-go .btn{flex:1}
-.pa-res:not(:empty){border:1.5px dashed rgba(245,219,174,.35);border-radius:8px;padding:10px 12px;margin:10px 0;line-height:1.35}
-.pa-res b{font-size:19px;color:var(--fl);margin-right:8px}.pa-res>span:not(.pa-lit){display:block}.pa-res .tools:empty{display:none}
-.pa-lit{display:inline-flex;gap:5px;vertical-align:-2px;flex:none}.pa-lit i{width:10px;height:15px;border-radius:50%;background:#5a2a1c;border:1px solid rgba(245,219,174,.4)}.pa-lit i.on{background:var(--fl);box-shadow:0 0 8px var(--emb)}
-#playalong .row2 .gl.meter{font:700 13px "Archivo Narrow",sans-serif;flex:none}
+.pa-pads button{flex:1;height:112px;border-radius:var(--r);border:2px solid var(--c);background:var(--well);color:var(--c);font-weight:700;font-size:18px;line-height:1.1;touch-action:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+.pa-pads button.hit{background:var(--c);color:var(--coal)}
+.pa-tempo{flex-wrap:nowrap}.pa-tempo label{flex:1}.pa-tempo input{flex:1;width:60px;max-width:180px}.pa-tempo output{flex:none}
+.pa-go{margin:0 0 12px}.pa-go .btn{flex:1}
+.pa-res:not(:empty){padding:10px 12px;margin:0 0 12px;line-height:1.35}
+.pa-res b{font-size:19px;color:var(--fl);margin-right:8px}.pa-res>span:not(.pa-lit){display:block}.pa-res .tools:empty{display:none}.pa-res .pa-lit{vertical-align:-5px}
+.pa-lit{display:inline-flex;gap:2px;flex:none}
+#playalong .row2 .gl.meter{width:46px;font:700 18px/1 "Archivo Narrow",sans-serif;color:var(--char)}
 `;
 document.head.append(css);
 

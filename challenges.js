@@ -101,7 +101,8 @@ const role = k => { const d = root.CadenceSoundLib.DR[k]; return d ? d[2] : ''; 
 const dayName = n => { const d = today() - n; return d == 0 ? 'Today' : d == 1 ? 'Yesterday' : new Date(n * 864e5).toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'short', timeZone: 'UTC' }); };
 const total = () => Object.keys(P.done).length;
 const active = () => { const S = C.song(); return S && Number.isInteger(S.chal) ? { day: S.chal, ch: forDay(S.chal), S } : null; };
-const list = rules => `<ul class="chlist">${rules.map(r => `<li class="${r.ok ? 'ok' : ''}"><i aria-hidden="true">${r.ok ? '✓' : ''}</i><span>${esc(r.text)}${r.at ? `<small>${esc(r.at)}</small>` : ''}</span><b class="sr">${r.ok ? 'Done' : 'To do'}</b></li>`).join('')}</ul>`;
+const ic = k => `<svg class="ic"><use href="#i-${k}"/></svg>`;
+const list = rules => `<ul class="chlist">${rules.map(r => `<li class="${r.ok ? 'ok' : ''}"><i aria-hidden="true">${r.ok ? ic('check') : ''}</i><span>${esc(r.text)}${r.at ? `<small>${esc(r.at)}</small>` : ''}</span><b class="sr">${r.ok ? 'Done' : 'To do'}</b></li>`).join('')}</ul>`;
 const words = ch => judge(ch, C.blank(ch.num, ch.den, ch.bpm), role).map(r => ({ text: r.text.replace(/^Stay in/, 'Time signature'), ok: false }));
 
 function matches() { // the last seven days as seven matches, lit when that day's challenge was done
@@ -113,13 +114,13 @@ function screen() {
   const t = today(), ch = forDay(t); shown = t; if (!ch) return;
   const a = active(), on = a && a.day == t, ok = P.done[t];
   const past = Array.from({ length: 6 }, (_, i) => t - 1 - i).filter(d => d >= DAY1);
-  $('#challenge').innerHTML = `<h2>Daily challenge</h2>${matches()}
- <div class="chcard${ok ? ' done' : ''}"><span class="meter">${ch.num}/${ch.den}</span><h3>${esc(ch.t)}</h3><p>${esc(ch.say)}</p>${on ? list(judge(ch, a.S, role)) : list(words(ch))}
+  $('#challenge').innerHTML = `<img class="badge" src="art/labels/challenge.svg" alt=""><h2>Daily challenge</h2>${matches()}
+ <div class="chcard${ok ? ' done' : ''}"><span class="meter">${ch.num}/${ch.den}</span><h3 class="plain">${esc(ch.t)}</h3><p>${esc(ch.say)}</p>${on ? list(judge(ch, a.S, role)) : list(words(ch))}
  <div class="tools"><button class="btn red" data-chgo="${t}">${on ? 'Carry on' : ok ? 'Do it again' : 'Start the challenge'}</button></div></div>
  <div id="chTakes"></div>
- ${past.length ? `<h3 class="step">Catch up</h3><div class="more one">${past.map(d => { const c = forDay(d); return `<button class="row2" data-chgo="${d}"><i class="gl" aria-hidden="true">${P.done[d] ? '✓' : '·'}</i><span>${esc(c.t)}<small>${esc(dayName(d))}, ${c.num}/${c.den}${P.done[d] ? ', done' : ''}</small></span></button>`; }).join('')}</div>` : ''}
+ ${past.length ? `<h3 class="step">Catch up</h3><div class="more one">${past.map(d => { const c = forDay(d); return `<button class="row2" data-chgo="${d}"><i class="gl" aria-hidden="true">${ic(P.done[d] ? 'check' : 'match')}</i><span>${esc(c.t)}<small>${esc(dayName(d))}, ${c.num}/${c.den}${P.done[d] ? ', done' : ''}</small></span></button>`; }).join('')}</div>` : ''}
  <p class="hint">A new one arrives at midnight, the same for everyone. The app checks the rules, and your ears do the rest.</p>
- <div class="tools"><button class="btn" data-go="home">Back to the title page</button></div>`;
+ <div class="tools"><button class="btn" data-go="home">Home</button></div>`;
   for (const b of $('#challenge').querySelectorAll('[data-chgo]')) b.onclick = () => begin(+b.dataset.chgo);
   takes(ch);
 }
@@ -127,7 +128,7 @@ function screen() {
 async function takes(ch) {
   let L = []; try { L = await C.libFind(ch.t); } catch (e) {}
   const box = $('#chTakes'); if (!box || !L.length || shown != today()) return;
-  box.innerHTML = `<h3 class="step">What others made</h3><div class="more one">${L.slice(0, 8).map((x, i) => `<button class="row2" data-take="${i}"><i class="gl" aria-hidden="true">▶</i><span>${esc(x.by)}<small>${x.likes ? x.likes + ' ♥ · ' : ''}${esc(x.title)}</small></span></button>`).join('')}</div>`;
+  box.innerHTML = `<h3 class="step">What others made</h3><div class="more one">${L.slice(0, 8).map((x, i) => `<button class="row2" data-take="${i}"><i class="gl" aria-hidden="true">${ic('play')}</i><span>${esc(x.by)}<small>${x.likes ? x.likes + ' ' + ic('heart') + ' · ' : ''}${esc(x.title)}</small></span></button>`).join('')}</div>`;
   for (const b of box.querySelectorAll('[data-take]')) b.onclick = async () => { b.disabled = true; try { await C.libPlay(L[+b.dataset.take]); } finally { b.disabled = false; } };
 }
 async function begin(day) {
@@ -152,7 +153,7 @@ function look() { // runs twice a second while a challenge beat is open; cheap, 
   const r = judge(a.ch, a.S, role), n = r.filter(x => x.ok).length, all = n == r.length;
   if (all && !P.done[a.day] && C.playing() && C.passes() >= 1) finish(a);
   const s = JSON.stringify([a.day, r, P.done[a.day]]); if (s == last) return; last = s;
-  chip.textContent = P.done[a.day] && all ? '✓ Challenge' : `${n} of ${r.length}`; chip.classList.toggle('on', all);
+  chip.innerHTML = P.done[a.day] && all ? ic('check') + 'Challenge' : `${n} of ${r.length}`; chip.classList.toggle('on', all);
   chip.setAttribute('aria-label', `Daily challenge: ${n} of ${r.length} done. Show the checklist`);
   if ($('#chSheet')) fill(a, r);
 }

@@ -49,13 +49,13 @@ async function unpackPat(data){data=String(data).trim();const dot=data.indexOf('
  const n=clean(JSON.parse(new TextDecoder().decode(u)));delete n.chal;return n} // the sender's daily challenge is not yours to tick off
 function clearHash(){try{history.replaceState(history.state,'',location.pathname+location.search)}catch(e){location.hash=''}}
 function note(t){let n=$('#note');if(!n){n=document.createElement('div');n.id='note';n.className='toast';n.setAttribute('role','status');document.body.append(n)}
- const u=document.getElementById('undoT');n.style.bottom=u&&u.lastChild.onclick?'calc(76px + var(--dock,0px) + env(safe-area-inset-bottom))':'';
+ const u=document.getElementById('undoT');n.style.bottom=u&&u.lastChild.onclick?'calc(94px + var(--dock,0px) + env(safe-area-inset-bottom))':'';
  n.textContent=t;clearTimeout(n._t);requestAnimationFrame(()=>requestAnimationFrame(()=>n.classList.add('on')));n._t=setTimeout(()=>n.classList.remove('on'),4000)}
 async function checkHash(){if(!location.hash.startsWith('#p='))return;let pat;
  try{pat=await unpackPat(location.hash.slice(3))}catch(e){clearHash();note(e=='nozip'?'This browser cannot open that link. Try another browser.':'That link looks broken.');return}
  const old=$('#ask');if(old)old.remove();
  const a=document.createElement('div');a.id='ask';a.className='toast ask';a.setAttribute('role','dialog');a.setAttribute('aria-label','Shared pattern');
- a.innerHTML=`<span>Someone shared a pattern with you. Load it?<small>${pat.num}/${pat.den} at ${pat.bpm} bpm, ${pat.bars} bar${pat.bars==1?'':'s'}.${userRefs(pat).length?' It uses sounds someone uploaded, which do not come with the link, so those parts may be silent.':''} Your own pattern is kept in Saved songs.</small></span><button class="btn mus" id="askYes">Load</button><button class="btn" id="askNo">Not now</button>`;
+ a.innerHTML=`<span>Someone shared a pattern with you. Load it?<small>${pat.num}/${pat.den} at ${pat.bpm} bpm, ${pat.bars} bar${pat.bars==1?'':'s'}.${userRefs(pat).length?' It uses sounds someone uploaded, which do not come with the link, so those parts may be silent.':''} Your own pattern is kept in Saved songs.</small></span><button class="btn red" id="askYes">Load</button><button class="btn" id="askNo">Not now</button>`;
  document.body.append(a);requestAnimationFrame(()=>requestAnimationFrame(()=>a.classList.add('on')));
  const close=()=>{clearHash();a.classList.remove('on');setTimeout(()=>a.remove(),450)};
  $('#askNo').onclick=close;
@@ -72,10 +72,10 @@ function addSong(name,s){keepStore();const a=songs(),x={id:'s'+Date.now().toStri
 const shortDate=t=>{try{return new Date(t).toLocaleDateString(undefined,{day:'numeric',month:'short'})}catch(e){return''}};
 const songSay=t=>{const e=$('#songMsg');if(e)e.textContent=t};
 function renderSongs(){const ul=$('#songs');if(!ul)return;const a=songs(),cur=a.find(x=>x.id==curSong);
- $('#songCur').hidden=!cur;if(cur)$('#songCurName').textContent=cur.name;
+ $('#songCur').hidden=!cur;$('#songSave').className='btn '+(cur?'mus':'red');if(cur)$('#songCurName').textContent=cur.name;
  if(!a.length){ul.innerHTML='<li class="none">No saved songs yet. Give this one a name and tap Save as new song.</li>';return}
  ul.innerHTML=a.map(x=>{const s=x.S,id=esc(x.id),nm=esc(x.name),arm=armed==x.id;
-  if(x.id==renaming)return `<li><input class="field" id="rnIn" value="${nm}" maxlength="40" aria-label="New name"><span class="sbtns"><button class="btn mus" data-rnok="${id}">Save name</button><button class="btn" data-rnx="1">Cancel</button></span></li>`;
+  if(x.id==renaming)return `<li><input class="field" id="rnIn" value="${nm}" maxlength="40" aria-label="New name"><span class="sbtns"><button class="btn red" data-rnok="${id}">Save name</button><button class="btn" data-rnx="1">Cancel</button></span></li>`;
   return `<li${x.id==curSong?' class="cur"':''}><span class="sname"><b>${nm}</b><small>${esc(s.num+'/'+s.den+' · '+s.bpm+' bpm'+(Array.isArray(s.order)&&s.order.length>1?' · '+s.order.join(' '):'')+' · saved '+shortDate(x.saved))}</small></span><span class="sbtns"><button class="btn" data-ld="${id}" aria-label="Load ${nm}">Load</button><button class="btn" data-rn="${id}" aria-label="Rename ${nm}">Rename</button><button class="btn${arm?' red':''}" data-del="${id}" aria-label="${arm?'Tap again to delete':'Delete'} ${nm}">${arm?'Tap again to delete':'Delete'}</button></span></li>`}).join('');
  for(const b of ul.querySelectorAll('[data-ld]'))b.onclick=()=>loadSong(b.dataset.ld);
  for(const b of ul.querySelectorAll('[data-rn]'))b.onclick=()=>{renaming=b.dataset.rn;armed=null;renderSongs();const i=$('#rnIn');if(i){i.focus();i.select()}};

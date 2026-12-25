@@ -119,7 +119,8 @@ try {
   await press('#songSave'); await press('[data-bak]'); check(await until(() => __dl.some(x => /^cadence-backup/.test(x))), 'a backup saves'); const bak = await ev(() => JSON.stringify({ app: 'cadence-backup', v: 1, made: 1, keep: { 'cadence.songs': JSON.stringify([{ id: 'sold1', name: 'Old one', saved: 1, S: demo() }]) }, sounds: bakSounds().map(x => ({ ...x, name: 'From the backup' })) }));
   await ev(() => saveNow()); await clean('saving and sharing'); await fresh('#' + link);
   check(await ev(() => songs().length) == 1 && await until(() => Object.keys(USER).length == 1), 'the song and the sound are there after a reload');
-  await D.click('#askYes'); check(await until(() => view_ == 'studio' && S.bpm == 300), 'a share link opens');
+  await until(() => document.querySelector('#ask.on')?.getBoundingClientRect().bottom <= innerHeight); await D.click('#askYes'); // once it has slid up
+  check(await until(() => view_ == 'studio' && S.bpm == 300), 'a share link opens');
   await ev(b => { restore(new File([b], 'b.json')); }, bak); await wait(1500); await until(() => !!window.cadenceCore && !document.querySelector('#load'));
   check(await until(() => songs().some(x => x.name == 'Old one') && Object.values(USER).some(u => u.name == 'From the backup')), 'a backup comes back'); await clean('restoring');
 } catch (e) { ok = false; console.log('FAIL stopped: ' + e.message); }

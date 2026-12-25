@@ -1,0 +1,72 @@
+{
+  "title": "Soosh: First Light (chapter 1, early morning)",
+  "source": "ch1-early-morning.json",
+  "sections": null,
+  "made": "Cadence tools/render.mjs",
+  "bpm": 168,
+  "meter": "6/8",
+  "sampleRate": 44100,
+  "frames": 2646000,
+  "seconds": 60,
+  "loop": {
+    "seamless": true,
+    "startFrame": 0,
+    "endFrame": 2646000,
+    "startSeconds": 0,
+    "endSeconds": 60
+  },
+  "songSeconds": 60,
+  "beats": 168,
+  "sounds": {
+    "piano": "nylon",
+    "bass": "acbass",
+    "lead": "kalimba",
+    "drums": [
+      "kt_beans",
+      "kt_spoon",
+      "kt_cup",
+      "triangle",
+      "kt_bowl",
+      "or_marktree",
+      "or_windchime"
+    ]
+  },
+  "sectionSounds": {
+    "B": {
+      "lead": "flute"
+    },
+    "C": {
+      "piano": "harp"
+    },
+    "D": {
+      "lead": "flute"
+    }
+  },
+  "sectionLevels": {
+    "A": {
+      "drums": 1.4
+    },
+    "B": {
+      "drums": 1.15
+    },
+    "C": {
+      "piano": 1.35,
+      "drums": 1.15
+    },
+    "D": {
+      "lead": 0.95,
+      "drums": 1.2
+    }
+  },
+  "vintage": null,
+  "loudness": {
+    "targetLUFS": -16.5,
+    "measuredLUFS": -10.8,
+    "gainDb": -5.7,
+    "heldBackByPeak": false
+  },
+  "files": [
+    "ch1-early-morning.mp3"
+  ],
+  "stems": []
+}

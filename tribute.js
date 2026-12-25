@@ -297,19 +297,19 @@ try { Object.assign(PF, JSON.parse(localStorage.getItem('cadence.tribute') || '{
 if (!BY[PF.a]) PF.a = 'bukem';
 const save = () => { try { localStorage.setItem('cadence.tribute', JSON.stringify(PF)); } catch (e) { } };
 const css = document.createElement('style');
-css.textContent = `.trb-list{display:grid;grid-template-columns:1fr;gap:8px;margin:10px 0}
-.trb-list .row2{min-height:62px}.trb-list .row2[aria-pressed="true"]{border-color:var(--emb);box-shadow:inset 0 0 0 2px var(--emb)}
-.trb-list .row2 .gl{font-size:15px}
-.trb-note{font-size:14px;color:var(--ash);margin:10px 2px 0;line-height:1.4}`;
+css.textContent = `.trb-list{display:grid;gap:8px;margin:12px 0}
+.trb-list .row2{padding:10px 12px}.trb-list .row2[aria-pressed="true"]{border-color:var(--emb);box-shadow:inset 4px 0 0 var(--emb)}
+.trb-list [aria-pressed="true"] .gl{background:var(--emb);box-shadow:inset 0 0 0 2px var(--emb),inset 0 0 0 3px rgba(1,60,57,.55)}
+.trb-note{font-size:14px;color:var(--ash);margin:12px 0 0;line-height:1.4}`;
 document.head.append(css);
 
 function render() {
   const el = $('#tribute'), r = BY[PF.a];
-  el.innerHTML = `<h2>Tribute maker</h2><p class="hint">Pick an artist and tap Make it. You get a new beat in the style of their music: the tempo, the drum feel, the chords and the sounds. Every one is different, so keep going until one grabs you.</p>
-  <div class="trb-list" id="trbList">${R.map(x => `<button class="row2" data-a="${x.id}" aria-pressed="${x.id == PF.a}"><i class="gl" aria-hidden="true">${x.id == PF.a ? '★' : '☆'}</i><span>${esc(x.name)}<small>${esc(x.style)} · ${esc(x.blurb)}</small></span></button>`).join('')}</div>
+  el.innerHTML = `<img class="badge" src="art/labels/tribute.svg" alt=""><h2>Tribute maker</h2><p class="hint">Pick an artist and tap Make it. You get a new beat in the style of their music: the tempo, the drum feel, the chords and the sounds. Every one is different, so keep going until one grabs you.</p>
+  <div class="trb-list" id="trbList">${R.map(x => `<button class="row2" data-a="${x.id}" aria-pressed="${x.id == PF.a}"><i class="gl" aria-hidden="true"><svg class="ic"><use href="#i-star"/></svg></i><span>${esc(x.name)}<small>${esc(x.style)} · ${esc(x.blurb)}</small></span></button>`).join('')}</div>
   <div class="row"><label>Key <select id="trbKey"><option value="-1">Any</option>${NN.map((n, i) => `<option value="${i}"${i == PF.key ? ' selected' : ''}>${n}</option>`).join('')}</select></label>
   ${r.texture ? `<button class="chip${PF.tex ? ' on' : ''}" id="trbTex" aria-pressed="${!!PF.tex}">Background texture</button>` : ''}</div>
-  <div class="tools"><button class="btn red" id="trbGo">Make it</button><button class="btn" data-go="home">Back</button></div>
+  <div class="tools"><button class="btn red" id="trbGo">Make it</button><button class="btn" data-go="home">Home</button></div>
   <div class="msg" id="trbMsg" role="status"></div>
   <p class="trb-note">These are tributes: beats inspired by each artist's sound. The drums, chords and lines are all generated fresh. Nothing is copied from their records.</p>`;
   for (const b of el.querySelectorAll('[data-a]')) b.onclick = () => { PF.a = b.dataset.a; save(); render(); const s = el.querySelector(`[data-a="${PF.a}"]`); if (s) s.focus(); };

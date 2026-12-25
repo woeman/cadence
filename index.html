@@ -18,8 +18,38 @@
 <link rel="stylesheet" href="css/app.css">
 </head>
 <body>
+<!-- the icon set: one 24 px drawing each, used as <svg class="ic"><use href="#i-name"/></svg> -->
+<svg hidden aria-hidden="true">
+ <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></symbol>
+ <symbol id="i-spark" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M11 3l1.8 6.2L19 11l-6.2 1.8L11 19l-1.8-6.2L3 11l6.2-1.8z"/><path d="M19 3v4M17 5h4M19 17v4M17 19h4"/></symbol>
+ <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+ <symbol id="i-saved" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.6-5.9L4 8.5M4 4v4.5h4.5M12 8v4.5l3 1.8"/></symbol>
+ <symbol id="i-shelf" viewBox="0 0 24 24"><path d="M4 4v16M8.5 4v16M13 4v16M16.5 4.6l4 15"/></symbol>
+ <symbol id="i-box" viewBox="0 0 24 24"><path d="M3 9h18v10H3zM6 9V5h12v4M10 14h4"/></symbol>
+ <symbol id="i-play" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M7 4l13 8-13 8z"/></symbol>
+ <symbol id="i-match" viewBox="0 0 24 24"><path d="M5 20L15 10"/><path fill="currentColor" stroke="none" d="M14 11c-1.5-1.500-1.500-4 .5-6 1-1 2.300-1.800 4.500-2-.2 2.200-.8 3.500-1.500 4.500-2 2.500-3 3.500-3.500 3.500z"/></symbol>
+ <symbol id="i-tap" viewBox="0 0 24 24"><path d="M9 12V6.500a1.500 1.500 0 0 1 3 0V11l5 1.200c1.300.3 2 1.300 1.800 2.600L18 20H11l-4.500-5a1.500 1.500 0 0 1 2.500-1.500zM6 7a4.600 4.600 0 0 1 9 0"/></symbol>
+ <symbol id="i-layers" viewBox="0 0 24 24"><path d="M12 3l9 4.500-9 4.500-9-4.500zM3 12l9 4.500 9-4.500M3 16.500L12 21l9-4.500"/></symbol>
+ <symbol id="i-note" viewBox="0 0 24 24"><path d="M9 18V5l10-2v13"/><ellipse fill="currentColor" stroke="none" cx="6.500" cy="18" rx="3" ry="2.500"/><ellipse fill="currentColor" stroke="none" cx="16.500" cy="16" rx="3" ry="2.500"/></symbol>
+ <symbol id="i-ear" viewBox="0 0 24 24"><path d="M7 9a5.500 5.500 0 0 1 11 0c0 4-3.500 4.500-4 8a3.300 3.300 0 0 1-6 1.500M10 9.500a2.500 2.500 0 0 1 5 0c0 1.800-2 2-2 4"/></symbol>
+ <symbol id="i-metro" viewBox="0 0 24 24"><path d="M9 3h6l4 18H5zM6.500 15h11M12 15l5-9"/></symbol>
+ <symbol id="i-help" viewBox="0 0 24 24"><path d="M8 8.500a4 4 0 1 1 6 3.500c-1.500.9-2 1.500-2 3"/><circle fill="currentColor" stroke="none" cx="12" cy="19" r="1.400"/></symbol>
+ <symbol id="i-star" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 3l2.700 5.900 6.300.7-4.700 4.300 1.300 6.300L12 17l-5.600 3.200 1.300-6.300L3 9.600l6.300-.7z"/></symbol>
+ <symbol id="i-remix" viewBox="0 0 24 24"><path d="M3 7h4l9 10h5M3 17h4l2.500-2.800M13.500 9.800L16 7h5M18.500 4.500L21 7l-2.500 2.500M18.500 14.500L21 17l-2.500 2.500"/></symbol>
+ <symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 5h16v11h-9l-4 4v-4H4zM8 9h8M8 12h5"/></symbol>
+ <symbol id="i-pencil" viewBox="0 0 24 24"><path d="M4 20l1-4L16 5l3 3L8 19zM14 7l3 3"/></symbol>
+ <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+ <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+ <symbol id="i-chev" viewBox="0 0 24 24"><path d="M5 9l7 7 7-7"/></symbol>
+ <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.500l4.500 4.500L19 7"/></symbol>
+ <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-7 9 7M6 9.500V20h12V9.500M10 20v-5h4v5"/></symbol>
+ <symbol id="i-heart" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 20S3.500 14.500 3.500 8.800A4.500 4.500 0 0 1 12 6.700a4.500 4.500 0 0 1 8.500 2.100C20.500 14.500 12 20 12 20z"/></symbol>
+ <symbol id="i-dice" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><g fill="currentColor" stroke="none"><circle cx="8.500" cy="8.500" r="1.500"/><circle cx="15.500" cy="8.500" r="1.500"/><circle cx="12" cy="12" r="1.500"/><circle cx="8.500" cy="15.500" r="1.500"/><circle cx="15.500" cy="15.500" r="1.500"/></g></symbol>
+ <symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 4l9 16H3zM12 10v4.500"/><circle fill="currentColor" stroke="none" cx="12" cy="17" r="1.200"/></symbol>
+</svg>
 <div class="wrap">
 <header class="label hero">
+ <button class="chip hback" data-go="home" aria-label="Home: back to the title page"><svg class="ic"><use href="#i-home"/></svg>Home</button>
  <div class="fire" aria-hidden="true"><img src="art/splash/striker-spark-540.webp" alt="" onerror="this.remove()"><span class="spark" id="blaze"></span></div>
  <h1 class="word"><img class="title" src="art/title.webp" alt="Cadence" width="800" height="300" onerror="this.replaceWith('Cadence')"></h1>
  <p class="sub">A pocket beat studio.</p>
@@ -32,28 +62,28 @@
  </div>
  <div class="more one top">
   <button class="row2 mic" data-go="sampler"><i class="gl" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></svg></i><span>Sampler<small>Record any sound with your phone and play it</small></span></button>
-  <button class="row2" data-go="makers"><i class="gl" aria-hidden="true">✦</i><span>Make one for me<small>Grooves, tributes, remixes, or a song from an AI</small></span></button>
+  <button class="row2" data-go="makers"><i class="gl" aria-hidden="true"><svg class="ic"><use href="#i-spark"/></svg></i><span>Make one for me<small>Grooves, tributes, remixes, or a song from an AI</small></span></button>
  </div>
  <h2 class="hgrp">Your beats</h2>
  <div class="more">
-  <button class="row2" data-go="newbeat"><i class="gl" aria-hidden="true">+</i>New beat</button>
-  <button class="row2" data-go="songs"><img src="art/icons/history.webp" alt="" width="28" height="28">Saved songs</button>
-  <button class="row2 wide" data-go="library" id="libBtn" hidden><i class="gl" aria-hidden="true">♫</i><span>Library<small>Songs everyone shared, and the top songs</small></span></button>
-  <button class="row2 wide" data-go="packs"><i class="gl" aria-hidden="true">◆</i><span>Sound packs<small>Dub, flamenco, jazz brushes and kitchen</small></span></button>
-  <button class="row2 wide" data-go="aisongs"><i class="gl" aria-hidden="true">▶</i><span>AI songs<small id="aiCount">Songs Grok and other AIs wrote for you</small></span></button>
+  <button class="row2" data-go="newbeat"><i class="gl" aria-hidden="true"><svg class="ic"><use href="#i-plus"/></svg></i>New beat</button>
+  <button class="row2" data-go="songs"><i class="gl" aria-hidden="true"><svg class="ic"><use href="#i-saved"/></svg></i>Saved songs</button>
+  <button class="row2 wide" data-go="library" id="libBtn" hidden><i class="gl" aria-hidden="true"><svg class="ic"><use href="#i-shelf"/></svg></i><span>Library<small>Songs everyone shared, and the top songs</small></span></button>
+  <button class="row2 wide" data-go="packs"><i class="gl" aria-hidden="true"><svg class="ic"><use href="#i-box"/></svg></i><span>Sound packs<small>Dub, flamenco, jazz brushes and kitchen</small></span></button>
+  <button class="row2 wide" data-go="aisongs"><i class="gl" aria-hidden="true"><svg class="ic"><use href="#i-play"/></svg></i><span>AI songs<small id="aiCount">Songs Grok and other AIs wrote for you</small></span></button>
  </div>
  <h2 class="hgrp">Practise and explore</h2>
  <div class="more one" id="lessons">
-  <button class="row2" data-go="challenge"><i class="gl" aria-hidden="true">✓</i><span>Daily challenge<small id="chalToday">A small brief every day</small></span></button>
-  <button class="row2" data-go="playalong"><i class="gl" aria-hidden="true">◎</i><span>Play-along lessons<small>Tap a real groove in time with the band, one part at a time</small></span></button>
-  <button class="row2" data-go="styles"><i class="gl" aria-hidden="true">≡</i><span>Style lessons<small>Build house, funk, blues and more, one layer at a time</small></span></button>
-  <button class="row2" data-go="solo"><i class="gl" aria-hidden="true">♫</i><span>Soloing practice<small>Backing tracks with the scale lit up, and call and response</small></span></button>
-  <button class="row2" data-go="ear"><i class="gl" aria-hidden="true">◉</i><span>Ear training<small>Notes, intervals, chords, and singing in tune with the mic</small></span></button>
+  <button class="row2" data-go="challenge"><i class="gl" aria-hidden="true"><svg class="ic"><use href="#i-match"/></svg></i><span>Daily challenge<small id="chalToday">A small brief every day</small></span></button>
+  <button class="row2" data-go="playalong"><i class="gl" aria-hidden="true"><svg class="ic"><use href="#i-tap"/></svg></i><span>Play-along lessons<small>Tap a real groove in time with the band, one part at a time</small></span></button>
+  <button class="row2" data-go="styles"><i class="gl" aria-hidden="true"><svg class="ic"><use href="#i-layers"/></svg></i><span>Style lessons<small>Build house, funk, blues and more, one layer at a time</small></span></button>
+  <button class="row2" data-go="solo"><i class="gl" aria-hidden="true"><svg class="ic"><use href="#i-note"/></svg></i><span>Soloing practice<small>Backing tracks with the scale lit up, and call and response</small></span></button>
+  <button class="row2" data-go="ear"><i class="gl" aria-hidden="true"><svg class="ic"><use href="#i-ear"/></svg></i><span>Ear training<small>Notes, intervals, chords, and singing in tune with the mic</small></span></button>
  </div>
  <div class="more">
-  <button class="row2" data-go="practice"><img src="art/icons/practice.webp" alt="" width="28" height="28">Meter practice</button>
-  <button class="row2" data-go="demo"><i class="gl" aria-hidden="true">♪</i>Jazz demo</button>
-  <button class="row2 wide" data-go="guide"><i class="gl" aria-hidden="true">?</i>How to use</button>
+  <button class="row2" data-go="practice"><i class="gl" aria-hidden="true"><svg class="ic"><use href="#i-metro"/></svg></i>Meter practice</button>
+  <button class="row2" data-go="demo"><i class="gl" aria-hidden="true"><svg class="ic"><use href="#i-play"/></svg></i>Jazz demo</button>
+  <button class="row2 wide" data-go="guide"><i class="gl" aria-hidden="true"><svg class="ic"><use href="#i-help"/></svg></i>How to use</button>
  </div>
  <div class="msg" id="homeMsg" role="status"></div>
  <div class="safe"><button class="btn mus" id="instGo" hidden>Install Cadence on this phone</button><div class="tools"><button class="btn" data-bak>Back up everything</button><label class="btn upl">Restore a backup<input type="file" accept="application/json,.json" data-restore hidden></label></div><small class="bakWhen"></small></div>
@@ -63,27 +93,30 @@
 <section id="challenge" class="label panel" hidden></section>
 <section id="packs" class="label panel" hidden></section>
 <section id="makers" class="label panel" hidden>
+ <img class="badge" src="art/labels/makers.svg" alt="">
  <h2>Make one for me</h2><p class="hint">Pick a maker and it writes a beat for you, ready to play and change in the Studio.</p>
  <div class="more one">
-  <button class="row2" data-go="groove"><i class="gl" aria-hidden="true">✦</i><span>Groove maker<small>Pick your part, mute it and play along with the band</small></span></button>
-  <button class="row2" data-go="tribute"><i class="gl" aria-hidden="true">★</i><span>Tribute maker<small>A new beat in the style of an artist you pick</small></span></button>
-  <button class="row2" data-go="remix"><i class="gl" aria-hidden="true">♪</i><span>Remix maker<small>Old public-domain tunes in new styles</small></span></button>
-  <button class="row2" data-go="aisong"><i class="gl" aria-hidden="true">⇄</i><span>Song from an AI<small>Have a chatbot write a song, then play it and save it</small></span></button>
+  <button class="row2" data-go="groove"><i class="gl" aria-hidden="true"><svg class="ic"><use href="#i-spark"/></svg></i><span>Groove maker<small>Pick your part, mute it and play along with the band</small></span></button>
+  <button class="row2" data-go="tribute"><i class="gl" aria-hidden="true"><svg class="ic"><use href="#i-star"/></svg></i><span>Tribute maker<small>A new beat in the style of an artist you pick</small></span></button>
+  <button class="row2" data-go="remix"><i class="gl" aria-hidden="true"><svg class="ic"><use href="#i-remix"/></svg></i><span>Remix maker<small>Old public-domain tunes in new styles</small></span></button>
+  <button class="row2" data-go="aisong"><i class="gl" aria-hidden="true"><svg class="ic"><use href="#i-chat"/></svg></i><span>Song from an AI<small>Have a chatbot write a song, then play it and save it</small></span></button>
  </div>
- <div class="tools"><button class="btn" data-go="home">Back to the title page</button></div>
+ <div class="tools"><button class="btn" data-go="home">Home</button></div>
 </section>
 
 <section id="newbeat" class="label panel" hidden>
+ <img class="badge" src="art/labels/newbeat.svg" alt="">
  <h2>New beat</h2><p class="hint">Pick a time signature, then start. You get an empty grid with the counting click on.</p>
  <div class="row" id="presets"></div>
  <details class="fine"><summary>Something else</summary>
  <div class="row"><label>Beats per bar <select id="nbNum"></select></label><label>Beat note <select id="nbDen"><option value="4">quarter (/4)</option><option value="8">eighth (/8)</option></select></label></div>
  <div class="row"><label>Tempo <input class="field" id="nbBpm" type="number" inputmode="numeric" min="30" max="320" value="100" style="width:90px"> bpm</label></div>
  </details>
- <div class="tools"><button class="btn red" id="nbGo">Start this beat</button><button class="btn" data-go="home">Back</button></div>
+ <div class="tools"><button class="btn red" id="nbGo">Start this beat</button><button class="btn" data-go="home">Home</button></div>
 </section>
 
 <section id="groove" class="label panel" hidden>
+ <img class="badge" src="art/badges/groove.png" alt="">
  <h2>Groove maker</h2><p class="hint" id="gHint"></p>
  <h3>What are you practising?</h3>
  <div class="row" id="gPart"></div>
@@ -111,17 +144,17 @@
  <div class="row"><span class="seg big" id="lBusy"><button data-v="0">Sparse</button><button data-v="1">In the pocket</button><button data-v="2">Busy</button></span></div>
  <div class="row"><button class="chip" id="lDrums" aria-pressed="true">Drums to lock to</button><button class="chip" id="lKeys" aria-pressed="true">Chords on keys</button></div>
  </div>
- <div class="tools"><button class="btn red" id="gGo">Spawn a groove</button><button class="btn" data-go="home">Back</button></div>
+ <div class="tools"><button class="btn red" id="gGo">Spawn a groove</button><button class="btn" data-go="home">Home</button></div>
  <div class="msg" id="gMsg" role="status"></div>
 </section>
 
 <section id="practice" class="label panel" hidden>
+ <img class="badge" src="art/badges/meters.png" alt="">
  <h2>Meter practice</h2><p class="hint">A counting click for odd meters. The first beat of the bar is loudest, and each group starts a little louder.</p>
  <div class="row" id="pPresets"></div>
  <div class="pbeats" id="pBeats" aria-hidden="true"></div>
- <p class="pcount" id="pCount"></p>
- <div class="row"><label>Tempo <input type="range" id="pBpm" min="40" max="260" step="1"></label><output id="pBpmO"></output></div>
- <div class="tools"><button class="btn red" id="pGo">Start</button><button class="btn" data-go="home">Back</button></div>
+ <div class="row pbpm"><label>Tempo <input type="range" id="pBpm" min="40" max="260" step="1"></label><output id="pBpmO"></output></div>
+ <div class="tools"><button class="btn red" id="pGo">Start</button><button class="btn" data-go="home">Home</button><p class="pcount" id="pCount"></p></div>
  <details class="fine"><summary>Make your own</summary>
  <div class="row"><label>Beats per bar <select id="pNum"></select></label><label>Beat note <select id="pDen"><option value="4">/4</option><option value="8">/8</option></select></label><label>Groups <input class="field" id="pGrp" style="width:100px" inputmode="numeric"></label></div>
  </details>
@@ -132,36 +165,40 @@
 <section id="tribute" class="label panel" hidden></section>
 <section id="remix" class="label panel" hidden></section>
 <section id="library" class="label panel" hidden>
- <h2>Library</h2><p class="hint">Songs anyone shared, made by hand or with an AI. Tap one to play it, and tap ♥ if you like it. To add yours, save a song in Setup and tap Share it with everyone.</p>
+ <img class="badge" src="art/labels/library.svg" alt="">
+ <h2>Library</h2><p class="hint">Songs anyone shared, made by hand or with an AI. Tap one to play it, and tap <svg class="ic" role="img" aria-label="the heart"><use href="#i-heart"/></svg> if you like it. To add yours, save a song in Setup and tap Share it with everyone.</p>
  <div class="row"><span class="seg big" id="libSort" role="group" aria-label="Order"><button class="on" data-sort="new" aria-pressed="true">Newest</button><button data-sort="top" aria-pressed="false">Top songs</button></span></div>
  <div class="more one" id="libList"><p class="hint">Looking for songs…</p></div>
  <div class="msg" id="libMsg" role="status"></div>
- <div class="tools"><button class="btn" id="libMore" hidden>More songs</button><button class="btn mus" data-go="aisong">Song from an AI</button><button class="btn" data-go="home">Back</button></div>
+ <div class="tools"><button class="btn" id="libMore" hidden>More songs</button><button class="btn red" data-go="aisong">Song from an AI</button><button class="btn" data-go="home">Home</button></div>
  <details class="fine" id="libAdmBox"><summary>Run the library</summary><p class="hint">For whoever runs the library: paste the admin key to see reported and hidden songs, and hide or delete any song. The key stays on this device.</p>
- <div class="row"><input class="field" id="libAdm" type="password" autocomplete="off" placeholder="Admin key" aria-label="Admin key" style="flex:1 1 160px"><button class="btn" id="libAdmSave">Use key</button><button class="btn" id="libAdmDel">Forget key</button></div></details>
+ <div class="row"><input class="field" id="libAdm" type="password" autocomplete="off" placeholder="Admin key" aria-label="Admin key" style="flex:1 1 160px"><button class="btn red" id="libAdmSave">Use key</button><button class="btn" id="libAdmDel">Forget key</button></div></details>
 </section>
 <section id="aisongs" class="label panel" hidden>
+ <img class="badge" src="art/labels/aisongs.svg" alt="">
  <h2>AI songs</h2><p class="hint">Songs that Grok and other AIs wrote, newest first. Tap one to play it. To change it, open Setup in the studio and tap Save my version under AI songs.</p>
- <div class="more one" style="margin-bottom:8px"><button class="row2" data-go="aiprompt"><i class="gl" aria-hidden="true">✎</i><span>Ask an AI for a song<small>Pick a style, meter and mood, and copy a ready prompt</small></span></button></div>
+ <div class="more one" style="margin-bottom:8px"><button class="row2" data-go="aiprompt"><i class="gl" aria-hidden="true"><svg class="ic"><use href="#i-pencil"/></svg></i><span>Ask an AI for a song<small>Pick a style, meter and mood, and copy a ready prompt</small></span></button></div>
  <div class="more one" id="aiShelf"><p class="hint">Looking for songs…</p></div>
  <div class="msg" id="aiShelfMsg" role="status"></div>
- <div class="tools"><button class="btn" data-go="aisong">Song from an AI</button><button class="btn" data-go="home">Back</button></div>
+ <div class="tools"><button class="btn red" data-go="aisong">Song from an AI</button><button class="btn" data-go="home">Home</button></div>
 </section>
 <section id="aiprompt" class="label panel" hidden>
+ <img class="badge" src="art/labels/aisongs.svg" alt="">
  <h2>Ask an AI for a song</h2><p class="hint">Tap what you want, and Cadence writes the prompt for the AI you pick. Pick a song from your AI songs to have the AI change it instead.</p>
  <div id="pbBody"></div>
  <h3 class="step">Your prompt</h3>
  <pre class="pbout" id="pbOut" aria-label="The prompt"></pre>
  <p class="hint" id="pbNote"></p>
  <div id="pbTips"></div>
- <div class="tools"><button class="btn red" id="pbCopy">Copy prompt</button><button class="btn mus" id="pbDice">🎲 Surprise me</button><button class="btn" id="pbBack" data-go="aisong">Paste the reply</button><button class="btn" data-go="aisongs">AI songs</button></div>
+ <div class="tools"><button class="btn red" id="pbCopy">Copy prompt</button><button class="btn mus" id="pbDice"><svg class="ic"><use href="#i-dice"/></svg> Surprise me</button><button class="btn" id="pbBack" data-go="aisong">Paste the reply</button><button class="btn" data-go="aisongs">AI songs</button></div>
  <div class="msg" id="pbMsg" role="status"></div>
 </section>
 <section id="aisong" class="label panel" hidden>
+ <img class="badge" src="art/labels/aisongs.svg" alt="">
  <h2>Song from an AI</h2><p class="hint">Any chatbot can write a song for Cadence, free ones included: ChatGPT, Gemini, Grok, Claude and the rest.</p>
  <h3 class="step">1. Give the AI the instructions</h3>
  <p class="hint">Copy them, paste them into the chatbot, and write your idea for a song where it says [YOUR IDEA].</p>
- <div class="tools"><button class="btn mus" id="aiCopy">Copy instructions for the AI</button><button class="btn mus" data-go="aiprompt">Build a prompt</button><a class="btn" href="https://github.com/woeman/cadence/blob/main/SONG_FORMAT.md" target="_blank" rel="noopener">Read the guide</a></div>
+ <div class="tools"><button class="btn red" id="aiCopy">Copy instructions for the AI</button><button class="btn mus" data-go="aiprompt">Build a prompt</button><a class="btn" href="https://github.com/woeman/cadence/blob/main/SONG_FORMAT.md" target="_blank" rel="noopener">Read the guide</a></div>
  <div class="msg" id="aiCopyMsg" role="status"></div>
  <h3 class="step">2. Bring the song back</h3>
  <p class="hint">Copy the chatbot's whole reply and paste it here, or choose the file it gave you.</p>
@@ -175,7 +212,7 @@
   <p class="hint">Play it opens the song in the Studio, where you can change anything. It goes into Saved songs too.</p>
   <div id="libShareAi" class="libshare"></div>
  </div>
- <div class="tools"><button class="btn" data-go="home">Back</button></div>
+ <div class="tools"><button class="btn" data-go="home">Home</button></div>
 </section>
 <section id="playalong" class="label panel" hidden></section>
 <section id="styles" class="label panel" hidden></section>
@@ -183,6 +220,7 @@
 <section id="ear" class="label panel" hidden></section>
 
 <section id="guide" class="label panel guide" hidden>
+ <img class="badge" src="art/labels/guide.svg" alt="">
  <h2>How to use Cadence</h2>
  <p class="hint">Tap a heading to open it. Everything you make saves on this phone as you go.</p>
  <details open><summary>1. Start here</summary>
@@ -222,11 +260,11 @@
  <p>To throw your beat away, tap <b>Delete</b> beside Carry on. To start a fresh one in another time signature, tap <b>New beat</b>. To wipe everything, saved songs and sounds included, tap <b>Reset everything</b> at the bottom of the title page. That one asks first, because it can't be undone.</p></details>
  <details><summary>10. Groove maker</summary>
  <p><b>Groove maker</b>, under Make one for me, spawns a groove to practise with. First pick what you're practising: <b>Bass</b>, <b>Keys</b>, <b>Guitar</b>, <b>Drums</b>, <b>Melody</b>, or <b>Just the band</b>. Your part comes out front, with a band that suits the style behind it: a jazzy style gets grand piano, double bass and the jazz kit, funk gets Wurlitzer, muted guitar, electric bass and the punchy studio kit. <b>Just the band</b> gives the same band with nobody out front and, if you like, a short tune on vibes. Every sound is a real recorded instrument, panned left and right like a band on a stage. Pick a time signature, a style (funk, jazz-funk, Latin, swing, soul, Afrobeat, neo-soul or Surprise me), a feel and a length, then tap <b>Spawn a groove</b>. <b>Bass</b> writes a bass line to copy (see 11).</p>
- <p>In the Studio, tap <b>Mute my keys</b> (or bass, guitar, drums, melody) to silence your part and play it yourself over the band; tap it again to hear it. <b>✦ Groove</b> spawns another one in the same time signature and groups. <b>A A B A</b> makes a song with a bridge. Everything it makes can be edited, and <b>Undo</b> brings back what you had.</p>
+ <p>In the Studio, tap <b>Mute my keys</b> (or bass, guitar, drums, melody) to silence your part and play it yourself over the band; tap it again to hear it. <b><svg class="ic" aria-hidden="true"><use href="#i-spark"/></svg> Groove</b> spawns another one in the same time signature and groups. <b>A A B A</b> makes a song with a bridge. Everything it makes can be edited, and <b>Undo</b> brings back what you had.</p>
  <button class="btn" data-go="groove">Open the groove maker</button></details>
  <details><summary>11. Bass lines to copy</summary>
  <p>Open <b>Make one for me</b>, then <b>Groove maker</b>, and tap <b>Bass</b>. It writes a bass line for you on electric bass (double bass for a jazz walk), out front of drums and chords, every note in the chord's scale and a chord tone on each strong beat. Pick a key and a chord (m7, 7 or maj7), one, two or four chords, a groove (funk, jam rock, soul, reggae, Latin or a jazz walk), a time signature with its groups, a length and how busy it is, then tap <b>Spawn a bass line</b>.</p>
- <p>It opens on the <b>Bass</b> track. Tap <b>Why it works</b> under the notes to read which chord tones it lands on, where the approach notes and ghost notes are, and how it sits on the groups of the bar. <b>Drums to lock to</b> adds a beat whose kick follows the bass, and <b>Chords on keys</b> holds the chords quietly underneath. Tap <b>Mute my bass</b> and play the line yourself. In the Studio, <b>✦ Lick</b> spawns another with the same choices in the same time signature. Everything can be edited, and <b>Undo</b> brings back what you had.</p>
+ <p>It opens on the <b>Bass</b> track. Tap <b>Why it works</b> under the notes to read which chord tones it lands on, where the approach notes and ghost notes are, and how it sits on the groups of the bar. <b>Drums to lock to</b> adds a beat whose kick follows the bass, and <b>Chords on keys</b> holds the chords quietly underneath. Tap <b>Mute my bass</b> and play the line yourself. In the Studio, <b><svg class="ic" aria-hidden="true"><use href="#i-spark"/></svg> Lick</b> spawns another with the same choices in the same time signature. Everything can be edited, and <b>Undo</b> brings back what you had.</p>
  <button class="btn" data-go="licks">Practise a bass line</button></details>
  <details><summary>12. Play-along and style lessons</summary>
  <p><b>Play-along lessons</b> teach a real groove by tapping it, such as the Take Five feel in 5/4, a bossa nova or a flamenco bulería. Tap <b>Listen</b> to hear your part with the band, then <b>My turn</b>: after a bar of counting in, tap each pad as its match reaches the striker. Catch seven in ten and the next step opens up, though you can skip ahead any time. If your headphones or speaker are wireless and every tap runs late, <b>Fit to my speaker</b> sorts it out.</p>
@@ -247,26 +285,26 @@
  <button class="btn" data-go="tribute">Open the tribute maker</button></details>
  <details><summary>16. Remix maker</summary>
  <p><b>Remix maker</b>, under Make one for me, plays old public-domain tunes in new styles: Greensleeves as liquid drum and bass, In the Hall of the Mountain King as funk with the tune on slap bass, Gymnopédie No. 1 as lo-fi, and 15 more. Each tune has three styles; tap one and the remix opens in the Studio. The mood and style filters at the top keep the list short on a phone.</p>
- <p>Pick <b>What are you practising?</b> first (melody, bass, chords or drums) and your part comes out front; tap <b>Mute my …</b> in the Studio to play it yourself. <b>✦ Spin again</b> in the Studio makes a new take on the same style: new drums, chords, bass and fills under the same tune, with Undo if you liked the last one better. Every melody is written from the composer's own score or the traditional tune, never from a modern recording or arrangement, and each remix says "Remix of …, public domain" on every track.</p>
+ <p>Pick <b>What are you practising?</b> first (melody, bass, chords or drums) and your part comes out front; tap <b>Mute my …</b> in the Studio to play it yourself. <b><svg class="ic" aria-hidden="true"><use href="#i-spark"/></svg> Spin again</b> in the Studio makes a new take on the same style: new drums, chords, bass and fills under the same tune, with Undo if you liked the last one better. Every melody is written from the composer's own score or the traditional tune, never from a modern recording or arrangement, and each remix says "Remix of …, public domain" on every track.</p>
  <button class="btn" data-go="remix">Open the remix maker</button></details>
  <details><summary>17. Song from an AI</summary>
  <p><b>Song from an AI</b>, under Make one for me, lets a chatbot write a whole song for Cadence. Tap <b>Copy instructions for the AI</b> and paste them into ChatGPT, Gemini, Grok or any other chatbot with your idea for a song. Copy its reply, paste it back in and tap <b>Check it</b>.</p>
 <p>A chatbot that can save to GitHub, such as Grok, can skip the copying: songs it saves show up under <b>AI songs</b> on the title page, and one tap plays them. <b>SONG_FORMAT.md</b> says where it saves them.</p>
  <p>Cadence finds the song in the reply, fixes small slips, and lists in plain words anything it had to change or leave out. If the song can't play, <b>Copy the problems for the AI</b> gives you a message to send back to the chatbot. Then <b>Play it</b>, or save it as an MP3 or a video. The format itself is in SONG_FORMAT.md in the Cadence repository.</p>
  <button class="btn" data-go="aisong">Open Song from an AI</button></details>
- <div class="tools"><button class="btn red" data-go="home">Back to the title page</button></div>
+ <div class="tools"><button class="btn" data-go="home">Home</button></div>
 </section>
 
 <div class="modal" id="modal" hidden role="dialog" aria-modal="true" aria-labelledby="mText"><div class="label mbox"><p id="mText"></p><div class="tools"><button class="btn danger" id="mOk"></button><button class="btn" id="mNo">Cancel</button></div></div></div>
 
 <div id="studio" hidden>
 <div class="topbar" role="toolbar" aria-label="Song tools">
- <button class="chip" id="homeBtn"><img src="art/icons/home.webp" alt="" width="22" height="22">Home</button>
+ <button class="chip" id="homeBtn"><svg class="ic"><use href="#i-home"/></svg>Home</button>
  <button class="chip" id="meterBtn" aria-label="Time signature"><span class="meter" id="meterTxt">5/4</span></button>
  <button class="chip" id="partBtn" aria-pressed="false" hidden>Mute my part</button>
  <button class="chip" id="click" aria-pressed="false">Click</button>
- <button class="chip" id="grooveBtn" aria-label="Spawn a new groove in this time signature">✦ Groove</button>
- <button class="chip" id="spinBtn" hidden aria-label="Spin again: a new take on this remix, same tune">✦ Spin again</button>
+ <button class="chip" id="grooveBtn" aria-label="Spawn a new groove in this time signature"><svg class="ic"><use href="#i-spark"/></svg>Groove</button>
+ <button class="chip" id="spinBtn" hidden aria-label="Spin again: a new take on this remix, same tune"><svg class="ic"><use href="#i-spark"/></svg>Spin again</button>
 </div>
 <div class="load" id="load"><span id="loadTxt">Loading sounds…</span><span class="bar"><i id="loadBar"></i></span></div>
 
@@ -275,7 +313,7 @@
 <main class="label panel" id="panel"></main>
 <p class="foot">Recorded sounds come from GeneralUser GS (S. Christian Collins), Splendid Grand Piano, VCSL and VSCO 2 (Versilian Studios), Karoryfer Lecolds, D. Smolken and jRhodes3d by Jeffrey Learman (CC BY 4.0); see <a href="https://github.com/woeman/cadence/blob/main/CREDITS.md">sound credits</a>. The demo is an original 5/4 groove over E♭ minor and B♭ minor 7; the lead lane is yours.</p>
 <div class="dock" id="dock"><div class="strike" role="toolbar" aria-label="Transport">
- <div class="tempo"><button id="tdn" aria-label="Slower">−</button><input id="bpm" type="number" inputmode="numeric" min="30" max="320" aria-label="Tempo"><small>bpm</small><button id="tup" aria-label="Faster">+</button></div>
+ <div class="tempo"><button id="tdn" aria-label="Slower"><svg class="ic"><use href="#i-minus"/></svg></button><input id="bpm" type="number" inputmode="numeric" min="30" max="320" aria-label="Tempo"><small>bpm</small><button id="tup" aria-label="Faster"><svg class="ic"><use href="#i-plus"/></svg></button></div>
  <button class="play" id="play" aria-label="Play"><svg viewBox="0 0 24 24" id="playIco"><path d="M7 4l14 8-14 8z" fill="#012a28"/></svg></button>
  <div class="unre"><button class="chip" id="undo" aria-label="Undo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5 3.5 9.5 8 14M4 9.5h10a5.5 5.5 0 0 1 0 11H8"/></svg></button><button class="chip" id="redo" aria-label="Redo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 5l4.5 4.5L16 14M20 9.5H10a5.5 5.5 0 0 0 0 11h6"/></svg></button></div>
 </div></div>

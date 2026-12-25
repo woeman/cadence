@@ -68,3 +68,18 @@ def _dict(s):
     if getattr(s, 'inst', None): o['inst'] = dict(s.inst)  # this section's own instruments
     return o
 Sec.dict = _dict
+def lowcheck(path, slack=3):
+    """warn about notes more than `slack` semitones below an instrument's lowest sample (they get stretched and dull)"""
+    import json, re
+    js = open(os.path.join(HERE, '..', '..', '..', '..', 'sounds.js')).read()
+    low = {m.group(1): int(m.group(2)) for m in re.finditer(r'^\s*"?([a-z0-9_]+)"?:\s*\[\[(\d+)', js, re.M)}
+    alias = {m.group(1): m.group(2) for m in re.finditer(r"^\s*([a-z0-9_]+):\{n:'[^']*'.*?\bs:'([a-z0-9_]+)'", js, re.M)}
+    o = json.load(open(path)); bad = 0
+    for sec in o['sec']:
+        for lane, notes in sec['notes'].items():
+            inst = (sec.get('inst') or {}).get(lane, o['lanes'][lane]['inst'])
+            lo = low.get(alias.get(inst, inst))
+            if lo is None or not notes: continue
+            mn = min(n['p'] for n in notes)
+            if mn < lo - slack: bad += 1; print('   low', os.path.basename(path), sec['id'], lane, inst, 'lowest note', mn, 'lowest sample', lo)
+    return bad

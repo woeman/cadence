@@ -70,7 +70,7 @@ function drumView(P){
  ${grooveBox()}
  <div class="k808"><img class="badge" src="art/badges/808.webp" loading="lazy" alt="" onerror="this.remove()"><h2>808 kick</h2><p class="hint">A heavy, booming bass drum made right here, no recording needed. Shape it, then tap its row to place hits.</p>
  <div class="dials">${[['pitch','Pitch',30,90,1],['depth','Depth',0,1,.01],['decay','Decay',.15,2.5,.01],['punch','Punch',0,1,.01]].map(([k,n,a,b,st])=>`<label class="dial"><span>${n} <output id="o_${k}"></output></span><input type="range" min="${a}" max="${b}" step="${st}" id="k_${k}" value="${(S.k808||DEF808)[k]??DEF808[k]}"></label>`).join('')}</div>
- <div class="tools"><button class="btn mus" id="hear808">Hear it</button>${S.drumRows.includes('k808')?'':'<button class="btn red" id="add808">Add 808 row</button>'}<button class="btn" id="rst808">Reset sound</button></div></div>`;
+ <div class="tools"><button class="btn ${S.drumRows.includes('k808')?'red':'mus'}" id="hear808">Hear it</button>${S.drumRows.includes('k808')?'':'<button class="btn red" id="add808">Add 808 row</button>'}<button class="btn" id="rst808">Reset sound</button></div></div>`;
  const k8=()=>{S.k808=Object.assign({},DEF808,S.k808||{});for(const k in DEF808){const v=S.k808[k];$('#o_'+k).textContent=k=='pitch'?Math.round(v)+' Hz ('+nname(Math.round(69+12*Math.log2(v/440)))+')':k=='decay'?v.toFixed(2)+' s':Math.round(v*100)+'%'}};k8();
  let kd=0;for(const k in DEF808)$('#k_'+k).oninput=e=>{if(!kd){snap();kd=1}S.k808[k]=+e.target.value;k8();changed()};
  for(const k of ['pitch','depth','decay','punch'])$('#k_'+k).onchange=()=>{kd=0;unlock();kick808(ctx.currentTime+.02,.85)};

@@ -98,7 +98,7 @@ function saveNow(){clearTimeout(saveT);saveT=0;try{localStorage.setItem('cadence
 const BADSAVE={beat:false,sound:false};
 function saveBad(k,bad){if(BADSAVE[k]===bad)return;BADSAVE[k]=bad;let w=$('#savewarn');if(!BADSAVE.beat&&!BADSAVE.sound){if(w)w.remove();return}
  if(!w){w=document.createElement('div');w.id='savewarn';w.setAttribute('role','alert');$('.wrap').prepend(w)}
- w.innerHTML=`<span><b>${BADSAVE.beat?'Your beat is not being saved.':'Your new sound is not saved.'}</b> This device has no room left for Cadence, so it will be gone when you close the app. Back up now, then delete saved songs or sounds you don't need.</span><button class="btn mus" data-bak>Back up</button>`}
+ w.innerHTML=`<span><b>${BADSAVE.beat?'Your beat is not being saved.':'Your new sound is not saved.'}</b> This device has no room left for Cadence, so it will be gone when you close the app. Back up now, then delete saved songs or sounds you don't need.</span><button class="btn red" data-bak>Back up</button>`}
 // ask the browser not to clear Cadence's storage when the phone runs low
 let askedKeep=false;function keepStore(){if(askedKeep)return;askedKeep=true;try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist().catch(()=>{})}catch(e){}}
 addEventListener('pagehide',()=>{if(saveT)saveNow()});

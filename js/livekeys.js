@@ -62,7 +62,7 @@ function liveKeys(P,k,g){const D=LANES[k];REC.g=g;
  <div class="row lrow"><button class="lrec" id="lrec" aria-pressed="false"><i></i><span>Rec</span></button>
  <span class="seg" id="lq" role="group" aria-label="Snap to">${[['step','Snap step'],['beat','Beat'],['','Free']].map(([q,n])=>`<button data-q="${q}" class="${q==REC.q?'on':''}">${n}</button>`).join('')}</span>
  <button class="chip ${REC.count?'on':''}" id="lcount" aria-pressed="${REC.count}">Count-in</button></div>
- <div class="kbrow"><button class="btn" id="kdn" aria-label="Octave down">−</button><div class="kb" id="kb"></div><button class="btn" id="kup" aria-label="Octave up">+</button></div>
+ <div class="kbrow"><button class="btn" id="kdn" aria-label="Octave down"><svg class="ic"><use href="#i-minus"/></svg></button><div class="kb" id="kb"></div><button class="btn" id="kup" aria-label="Octave up"><svg class="ic"><use href="#i-plus"/></svg></button></div>
  <div class="lstat" id="lstat" role="status"></div>
  <p class="hint">Play the keys to hear notes. Rec gives you a bar of clicks, then what you play over the loop lands on the grid, snapped to the nearest step. Go round again to add more; Undo takes back the whole take. On a computer, A to ; play and Z / X change octave.</p></section>`);
  $('#lrec').onclick=()=>REC.on?recStop():recStart(k);
