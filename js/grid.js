@@ -76,7 +76,7 @@ function gridEdit(g,ed,hit){const {c,cw,rh,sc}=g,st=()=>1/S.spb;let dn=null,raf=
   dn={id:e.pointerId,x:e.clientX,y:e.clientY,px,py,col:Math.floor(px/cw),row:Math.floor(py/rh),mouse,e,g:grab(px,py,!mouse)};
   if(mouse){c.setPointerCapture(e.pointerId);if(SEL.on&&!dn.g){dn.mode='box';box();loop()}else if(!dn.g)dn.res=hit(dn.col,dn.row,'down')||{};return}
   // hold still: a note is picked up into Select, an empty spot starts a box
-  dn.hold=setTimeout(()=>{if(!dn||dn.mode)return;try{navigator.vibrate&&navigator.vibrate(12)}catch(x){}const was=SEL.on;SEL.on=true;dn.held=true;
+  dn.hold=setTimeout(()=>{if(!dn||dn.mode||!$('#selbar'))return;try{navigator.vibrate&&navigator.vibrate(12)}catch(x){}const was=SEL.on;SEL.on=true;dn.held=true;
    if(dn.g&&!dn.g.past){SEL.set.add(dn.g.n);SEL.bars=null;g.redraw()}else{if(!was)SEL.set.clear();dn.mode='box';box();loop()}},420)});
  const mine=e=>dn&&e.pointerId===dn.id;
  c.addEventListener('pointermove',e=>{if(!mine(e))return;dn.e=e;if(dn.res){if(dn.res.drag)dn.res.drag(Math.floor(at(e)[0]/cw));return}

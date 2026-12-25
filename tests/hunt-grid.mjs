@@ -59,6 +59,10 @@ const dials = () => p.evaluate(() => [S.swing, S.drumVol ?? 1, S.k808.pitch, S.h
 check(same(dv, [[.6, .4, 60, 1], [.6, .4, 46, 1], [.6, 1, 46, 1], [.5, 1, 46, 1]]), 'Undo takes back the 808, volume and swing one at a time and leaves the hit: ' + JSON.stringify(dv));
 await beat('bass', [{ t: 0, d: 1, p: 40, v: 80 }]); await slide('#vol', .2); await press('#undo');
 check(await p.evaluate(() => S.lanes.bass.vol) === .9 && (await lane('bass')).length === 1, 'and a track\'s volume the same');
+await p.evaluate(() => { USER.u1 = { name: 'Spoon', root: 60, buf: ctx.createBuffer(1, 4000, 44100) }; FRESH.push('u1'); });
+await beat('sampler', [], { drumRows: ['chh', 'u1'] }); await p.evaluate(() => document.querySelector('#jg').scrollIntoView({ block: 'center' }));
+const sq = await at(.2, 0); await finger(sq, sq, 520); await p.evaluate(() => { S.hits = []; grids[0].redraw(); }); await tap(1.2, 0);
+check(same(await hits(), [[1, 'u1']]), 'the Sampler\'s squares still work after holding a finger on them');
 // CHECKS
 
 check(!errors.length, 'no page errors' + (errors.length ? ': ' + errors.join(' | ') : ''));
