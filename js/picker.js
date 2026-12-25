@@ -38,7 +38,7 @@ function pickSound(k){const L=S.lanes[k];const old=$('#sheet');if(old)old.remove
    const fs=instFiles(id).filter(u=>!BUF[u]);if(fs.length){b.classList.add('wait');await ensure(fs);b.classList.remove('wait')}
    if(now()!==id||playing)return;const t=ctx.currentTime+.03;PREVIEWS.push(preview(k).flatMap(x=>x[1]));for(const[o,ps] of preview(k))for(const p of ps)playNote(id,p,t+o,k=='piano'?1.1:.3,88,bus[k])}};
  const refill=()=>{el.querySelector('.snds').innerHTML=items();el.querySelector('.hint').textContent=hint();el.querySelector('.fams').classList.toggle('dim',!!q.trim());el.querySelector('.snds').scrollTop=0;bind()};
- const draw=()=>{el.innerHTML=`<div class="sheetin"><div class="sheethead"><b>Sound for ${esc(LANES[k].name)}</b><button class="btn mus" id="shDone">Done</button></div>${scope()}
+ const draw=()=>{el.innerHTML=`<div class="sheetin"><div class="sheethead"><b>Sound for ${esc(LANES[k].name)}</b><button class="btn red" id="shDone">Done</button></div>${scope()}
   <input id="shFind" class="find" type="search" placeholder="Search ${Object.keys(INST).length} sounds" aria-label="Search sounds" autocomplete="off" value="${esc(q)}">
   <div class="fams${q.trim()?' dim':''}" role="tablist" aria-label="Families">${fams().map(([f,n])=>`<button class="chip${f==pickFam?' on':''}" role="tab" aria-selected="${f==pickFam}" data-fam="${f}">${esc(n)}</button>`).join('')}</div>
   <p class="hint">${hint()}</p>

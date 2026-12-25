@@ -304,3 +304,34 @@ details.fine{margin:6px 0}details.fine summary{list-style:none;min-height:44px;d
 /* ===== makers, remixes, AI songs, library ===== */
 
 /* ===== studio ===== */
+/* icons that stand in for typed signs keep the size the sign had */
+.tempo button,.kbrow .btn,.form .x,.arow .x,.sec.add{display:inline-flex;align-items:center;justify-content:center;padding:0}
+.tempo .ic,.kbrow .ic{width:18px;height:18px;stroke-width:2.6}.form .x .ic,.arow .x .ic{width:16px;height:16px;stroke-width:2.6}.sec.add .ic{width:20px;height:20px;stroke-width:3}
+#inst .ic{width:14px;height:14px;margin-left:2px;color:var(--fl);stroke-width:3}#polys .ic{width:14px;height:14px;stroke-width:3}
+/* wells, cards and lines: one radius, one line colour */
+.gridbox,.wave,.arr,.list li,textarea,.vidprev{border-radius:var(--r)}
+.gridbox,.wave,.arr,.snds button,.form li,.sec{border-color:var(--line)}.sec.on{border-color:var(--emb)}
+.arr,.form li{background-color:var(--well)}.clip,.kb{border-radius:4px}
+.list li{border:1.5px dashed var(--line);background:rgba(0,0,0,.2)}.songs li.cur,.secl li.cur{border:1.5px solid var(--emb)}
+.trk,.why{border-color:rgba(217,162,59,.4)}
+.wave+.why,.wave~.why{margin-top:10px}
+#panel .gfoot{margin-top:10px}
+/* Sampler tab: one gold button in each group, the other ways in outline */
+#chopKeys,#asKeys,#asBeat{background:var(--well);border-color:var(--emb);color:var(--fl)}
+/* Setup: one heading per block, the same gap before each */
+#panel h3{margin:26px 0 8px}.set+h3{margin-top:14px}
+#panel h3+.hint{margin-bottom:10px}#awards h2{font:700 14px/1.2 "Archivo Narrow",sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--emb);display:flex;align-items:center;gap:10px;margin:26px 0 8px!important}
+#awards h2::after{content:"";flex:1;border-top:1.5px dashed rgba(245,219,174,.25)}
+#aiTokBox{margin:14px 0 0}#aiTokBox ol{margin:10px 0 12px;padding-left:20px}#aiTokBox .row{margin-bottom:0}#panel .songs{margin-top:0}.secl .sbtns{display:flex;flex-wrap:wrap;gap:6px}
+/* sheets, toasts, the confirm box and the save warning are printed cards too: paper, square corners, a double rule */
+.sheetin,.toast{background:var(--char) url("../art/textures/worn-paper-dark.webp") 0 0/512px 512px}
+.sheetin{position:relative;border:0;border-radius:4px 4px 0 0;padding:18px 16px max(12px,env(safe-area-inset-bottom));box-shadow:0 0 0 1.5px rgba(245,219,174,.16),0 -8px 30px rgba(0,0,0,.5)}
+.sheethead b{font:400 24px/1.05 "Rubik Distressed","Archivo Narrow",sans-serif;color:var(--fl)}.sheethead .btn{flex:none}.sheet .fams{margin:0 -10px}
+.toast{border:0;border-radius:4px;box-shadow:0 0 0 1.5px rgba(245,219,174,.3),0 10px 28px rgba(0,0,0,.5);padding:12px 16px}.toast.undo{padding:12px 12px 12px 16px}.toast.ask{padding:16px}
+.toast small{color:#d8c9a4}
+.mbox{padding:22px 20px 20px}.mbox p{margin:0}.mbox .tools{margin-top:16px}.mbox .btn{flex:1 1 auto}
+#savewarn{border:0;border-radius:4px;padding:14px 14px 14px 16px;box-shadow:0 0 0 1.5px #e86a4c,0 8px 20px rgba(0,0,0,.45);background:linear-gradient(rgba(82,24,16,.86),rgba(82,24,16,.86)),url("../art/textures/worn-paper-dark.webp") 0 0/512px 512px}
+.sheetin::after,.toast::after,.mbox::after,#savewarn::after{content:"";position:absolute;inset:5px;border:1px solid rgba(245,219,174,.2);border-radius:2px;pointer-events:none}
+.sheetin::after{bottom:0;border-bottom:0;border-radius:2px 2px 0 0}#savewarn::after{border-color:rgba(232,106,76,.55)}
+/* the credits: small print on the back of the box */
+.foot{font-size:12px;line-height:1.5;max-width:64ch;margin:14px 6px 0;color:#7fa39b}.foot a{text-decoration-thickness:1px}

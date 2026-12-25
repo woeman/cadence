@@ -36,6 +36,9 @@
  <symbol id="i-remix" viewBox="0 0 24 24"><path d="M3 7h4l9 10h5M3 17h4l2.500-2.800M13.500 9.800L16 7h5M18.500 4.500L21 7l-2.500 2.500M18.500 14.500L21 17l-2.500 2.500"/></symbol>
  <symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 5h16v11h-9l-4 4v-4H4zM8 9h8M8 12h5"/></symbol>
  <symbol id="i-pencil" viewBox="0 0 24 24"><path d="M4 20l1-4L16 5l3 3L8 19zM14 7l3 3"/></symbol>
+ <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+ <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+ <symbol id="i-chev" viewBox="0 0 24 24"><path d="M5 9l7 7 7-7"/></symbol>
  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.500l4.500 4.500L19 7"/></symbol>
  <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-7 9 7M6 9.500V20h12V9.500M10 20v-5h4v5"/></symbol>
  <symbol id="i-heart" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 20S3.500 14.500 3.500 8.800A4.500 4.500 0 0 1 12 6.700a4.500 4.500 0 0 1 8.500 2.100C20.500 14.500 12 20 12 20z"/></symbol>
@@ -288,8 +291,8 @@
  <button class="chip" id="meterBtn" aria-label="Time signature"><span class="meter" id="meterTxt">5/4</span></button>
  <button class="chip" id="partBtn" aria-pressed="false" hidden>Mute my part</button>
  <button class="chip" id="click" aria-pressed="false">Click</button>
- <button class="chip" id="grooveBtn" aria-label="Spawn a new groove in this time signature">✦ Groove</button>
- <button class="chip" id="spinBtn" hidden aria-label="Spin again: a new take on this remix, same tune">✦ Spin again</button>
+ <button class="chip" id="grooveBtn" aria-label="Spawn a new groove in this time signature"><svg class="ic"><use href="#i-spark"/></svg>Groove</button>
+ <button class="chip" id="spinBtn" hidden aria-label="Spin again: a new take on this remix, same tune"><svg class="ic"><use href="#i-spark"/></svg>Spin again</button>
 </div>
 <div class="load" id="load"><span id="loadTxt">Loading sounds…</span><span class="bar"><i id="loadBar"></i></span></div>
 
@@ -298,7 +301,7 @@
 <main class="label panel" id="panel"></main>
 <p class="foot">Recorded sounds come from GeneralUser GS (S. Christian Collins), Splendid Grand Piano, VCSL and VSCO 2 (Versilian Studios), Karoryfer Lecolds, D. Smolken and jRhodes3d by Jeffrey Learman (CC BY 4.0); see <a href="https://github.com/woeman/cadence/blob/main/CREDITS.md">sound credits</a>. The demo is an original 5/4 groove over E♭ minor and B♭ minor 7; the lead lane is yours.</p>
 <div class="dock" id="dock"><div class="strike" role="toolbar" aria-label="Transport">
- <div class="tempo"><button id="tdn" aria-label="Slower">−</button><input id="bpm" type="number" inputmode="numeric" min="30" max="320" aria-label="Tempo"><small>bpm</small><button id="tup" aria-label="Faster">+</button></div>
+ <div class="tempo"><button id="tdn" aria-label="Slower"><svg class="ic"><use href="#i-minus"/></svg></button><input id="bpm" type="number" inputmode="numeric" min="30" max="320" aria-label="Tempo"><small>bpm</small><button id="tup" aria-label="Faster"><svg class="ic"><use href="#i-plus"/></svg></button></div>
  <button class="play" id="play" aria-label="Play"><svg viewBox="0 0 24 24" id="playIco"><path d="M7 4l14 8-14 8z" fill="#012a28"/></svg></button>
  <div class="unre"><button class="chip" id="undo" aria-label="Undo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5 3.5 9.5 8 14M4 9.5h10a5.5 5.5 0 0 1 0 11H8"/></svg></button><button class="chip" id="redo" aria-label="Redo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 5l4.5 4.5L16 14M20 9.5H10a5.5 5.5 0 0 0 0 11h6"/></svg></button></div>
 </div></div>

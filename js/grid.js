@@ -10,7 +10,7 @@ function lines(x,W,H,cw){x.lineWidth=1;const steps=total()*S.spb;
 function bandFill(x,H,cw){const steps=total()*S.spb;let a=0,idx=0;
  for(let b=0;b<S.bars;b++)for(const g of S.group){if(idx%2){x.fillStyle='rgba(217,162,59,.07)';x.fillRect((b*S.num+a)*S.spb*cw,0,g*S.spb*cw,H)}a=(a+g)%S.num;idx++}}
 // Small pictures beside the drum row names (art/sounds, cut down from art/batch-6). Rows without one keep the plain name.
-const ROWICO={kick:'kick',boom:'kick',snare:'snare',ghost:'snare',clap:'snare',rim:'rim',tom:'tom',tomhi:'tom',tomlo:'tom',pedal:'hi-hat',chh:'hi-hat',ohh:'hi-hat'};
+const ROWICO={kick:'kick',boom:'kick',snare:'snare',ghost:'snare',clap:'snare',rim:'rim',tom:'tom',tomhi:'tom',tomlo:'tom',pedal:'hi-hat',chh:'hi-hat',ohh:'hi-hat',ride:'ride',bell:'ride',crash:'ride'};
 // swap every row for the same job in another kit (kick for kick, closed hat for closed hat); an empty beat takes the kit's own rows
 function kitOn(s,K){const map={};for(const k of s.drumRows){const d=DR[k];if(!d||k=='k808')continue;const n=K.map[d[2]];if(n&&n!==k)map[k]=n}
  const rows=[];for(const k of s.drumRows){const n=map[k]||k;if(!rows.includes(n))rows.push(n)}s.drumRows=rows;
