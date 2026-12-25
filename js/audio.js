@@ -239,7 +239,7 @@ function kick808(when,vg){const P=Object.assign({},DEF808,S.k808||{}),f0=P.pitch
  o.connect(g);g.connect(out);o.start(when);o.stop(when+P.decay*1.8+.15);
  if(P.punch>.02){const n=Math.floor(ctx.sampleRate*.012),b=ctx.createBuffer(1,n,ctx.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,4);
   const s=ctx.createBufferSource(),hp=ctx.createBiquadFilter(),cg=ctx.createGain();s.buffer=b;hp.type='highpass';hp.frequency.value=1800;cg.gain.value=vg*P.punch*.5;s.connect(hp);hp.connect(cg);cg.connect(bus.drums);s.start(when)}}
-function clickAt(when,acc){const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=acc==2?1760:acc?1400:1100;g.gain.setValueAtTime(acc?.35:.2,when);g.gain.exponentialRampToValueAtTime(.001,when+.05);o.connect(g);g.connect(master);o.start(when);o.stop(when+.06)}
+function clickAt(when,acc,out){const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=acc==2?1760:acc?1400:1100;g.gain.setValueAtTime(acc?.35:.2,when);g.gain.exponentialRampToValueAtTime(.001,when+.05);o.connect(g);g.connect(out||master);o.start(when);o.stop(when+.06)}
 // iPhones keep the mic shut while the page is set to 'playback', so switch over while something listens and back again after
 let sessWas='playback';
 function micMode(on){const a=navigator.audioSession;if(on===!!window.cadenceMicOn)return;window.cadenceMicOn=on;if(!a)return;try{if(on){sessWas=a.type;a.type='play-and-record'}else a.type=sessWas}catch(e){}}

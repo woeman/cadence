@@ -957,10 +957,11 @@ try {
     await m.click('#tabs button[data-t="sampler"]');
     await m.setInputFiles('#file', { name: 'hum.wav', mimeType: 'audio/wav', buffer: wav });
     await m.waitForFunction(() => /hum\.wav/.test(document.querySelector('#recState').textContent));
-    await m.click('#hum');
+    await m.click('#hum'); await m.click('#hmKeep');
     await m.waitForTimeout(300);
     const hum = await m.evaluate(() => cadenceCore.song().lanes.lead.notes.map(n => [n.t, n.p]));
     check(hum.map(x => x[1]).join() === '69,76,72' && hum[0][0] === 0 && hum[1][0] > hum[0][0] && hum[2][0] > hum[1][0], 'a hummed A, E, C becomes three notes in order on the Lead lane: ' + JSON.stringify(hum));
+    await m.click('#tabs button[data-t="sampler"]');
     // the first note alone: Find its pitch hears an A
     await m.click('#more summary');
     await m.evaluate(() => { const r = document.querySelector('#tb'); r.value = 250; r.dispatchEvent(new Event('input')); });

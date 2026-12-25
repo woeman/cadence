@@ -30,6 +30,7 @@
  </div>
  <div class="more one top">
   <button class="row2 mic" data-go="sampler"><i class="gl" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></svg></i><span>Sampler<small>Record any sound with your phone and play it</small></span></button>
+  <button class="row2" id="homeHum"><i class="gl" aria-hidden="true">♪</i><span>Hum a tune<small>Sing a melody and get the notes, in any meter</small></span></button>
   <button class="row2" data-go="makers"><i class="gl" aria-hidden="true">✦</i><span>Make one for me<small>Grooves, tributes, remixes, or a song from an AI</small></span></button>
  </div>
  <h2 class="hgrp">Your beats</h2>
@@ -175,6 +176,7 @@
  </div>
  <div class="tools"><button class="btn" data-go="home">Back</button></div>
 </section>
+<section id="humtune" class="label panel" hidden></section>
 <section id="playalong" class="label panel" hidden></section>
 <section id="styles" class="label panel" hidden></section>
 <section id="solo" class="label panel" hidden></section>
@@ -208,6 +210,7 @@
  <details><summary>7. Sampler</summary>
  <p>Tap <b>Record</b> and make a sound: it stops when you do, trims itself and plays back. On the Drums tab, <b>Record a sound</b> gets you there in one tap. Then pick one:</p>
  <ul><li><b>Put it in the beat</b> makes it a drum pad. Tap its squares, or press play and tap the pad in time.</li><li><b>Keep my rhythm</b> shows when you made more than one hit, like beatboxing or tapping a table. Each hit lands on the grid, and hits that sound alike share a pad.</li><li><b>Play it as notes</b> finds its pitch and opens it on the keys.</li></ul>
+ <p><b>Hum a tune</b>, here and on the title page, turns your singing into notes. Pick <b>With a count-in</b> to sing in time with the lights, which is best for meters like 5/4, or <b>Just sing</b> and Cadence works out the speed. Then hear the notes, move them a step or an octave, and tap <b>Put it in the beat</b>. They open in the piano roll to edit like any others.</p>
  <p><b>Trim, chop and pitch</b> has the finer tools, and <b>Upload sound or video</b> loads a file instead.</p>
  <button class="btn" data-show="sampler">Show me the sampler</button></details>
  <details><summary>8. Setup</summary>
@@ -311,6 +314,8 @@
 <script src="prompt.js"></script>
 <script src="playalonglist.js"></script>
 <script src="playalong.js"></script>
+<script src="humtrack.js"></script>
+<script src="hum.js"></script>
 <script src="challengelist.js"></script>
 <script src="challenges.js"></script>
 <script src="packs.js"></script>

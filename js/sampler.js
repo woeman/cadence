@@ -18,8 +18,8 @@ function samplerView(P){
  <div class="row"><label>Pitch it was played at <select id="root">${Array.from({length:57},(_,i)=>28+i).map(p=>`<option value="${p}"${p==60?' selected':''}>${nname(p)}</option>`).join('')}</select></label><button class="btn" id="findP">Find its pitch</button><small id="pmsg" role="status"></small></div>
  <div class="row"><label>Chop into <span class="seg" id="chopN">${CHOPS.map(([v,n])=>`<button data-n="${v}" class="${v===chopN?'on':''}" aria-pressed="${v===chopN}">${n}</button>`).join('')}</span></label></div>
  <div class="tools"><button class="btn red" id="chop">Chop into drum pads</button><button class="btn red" id="chopKeys">Chop across the keys</button><button class="btn red" id="asKeys">Play on keys</button><label>on <select id="lane">${Object.keys(LANES).map(k=>`<option value="${k}"${k=='lead'?' selected':''}>${LANES[k].name}</option>`).join('')}</select></label></div></div></details>
- <div class="hum"><h2>Hum to melody</h2><p class="hint">Record yourself humming or singing a tune, trim it to where you start, then turn it into notes on the grid at ${S.bpm} bpm.${keyOf()?' Notes keep to '+NN[S.key.r]+' '+SCALES[S.key.sc][0]+'.':''}</p>
- <div class="tools"><button class="btn red" id="hum">Turn it into notes</button><label>on <select id="humLane">${Object.keys(LANES).map(k=>`<option value="${k}"${k=='lead'?' selected':''}>${LANES[k].name}</option>`).join('')}</select></label></div></div>
+ <div class="hum"><h2>Hum a tune</h2><p class="hint">Sing a melody and Cadence writes the notes, in ${S.num}/${S.den} or any other meter.</p>
+ <div class="tools"><button class="btn red" id="humGo">Hum a tune</button><button class="btn" id="hum">Turn this sound into notes</button></div></div>
  <ul class="list" id="ulist"></ul><p class="hint" style="margin-top:12px">Your sounds and patterns are saved on this device.</p>`;
  $('#more').ontoggle=e=>{smOpen=e.target.open;if(!micOn())wave()};
  $('#recBtn').onpointerdown=()=>{micTap=performance.now()};
@@ -47,10 +47,8 @@ function samplerView(P){
  $('#chopKeys').onclick=()=>{if(!raw)return need();const sl=slices(),A=Math.floor(trimA*raw.length),b=cut(),sr=raw.sampleRate,ln=$('#lane').value,C=LANES[ln].hi<60?36:60;snap();
   const id=addUser(b,($('#sname').value||'Chops').slice(0,18));USER[id].root=C;USER[id].cuts=sl.map(([a,z])=>[Math.max(0,(a-A)/sr),Math.min(b.duration,(z-A)/sr)]);saveSamp(id);
   S.lanes[ln].inst=id;setSecInst(S.sec[S.cur],ln,null);changed();$('#msg').textContent=sl.length+' slices now play the '+LANES[ln].name+' lane: slice 1 on '+nname(C)+', slice 2 on '+nname(C+1)+' and so on up the keys.';list()};
- $('#hum').onclick=()=>{if(!raw)return need();const ln=$('#humLane').value,ns=humNotes(ln);
-  if(!ns.length){$('#msg').textContent='No tune found in that sound. Hum a little louder, one clear note at a time.';return}
-  snap();const L=S.lanes[ln];for(const n of ns)if(!L.notes.some(x=>x.p==n.p&&Math.abs(x.t-n.t)<1e-6))L.notes.push(n);changed();
-  $('#msg').textContent=ns.length+' notes added to the '+LANES[ln].name+' lane: '+ns.slice(0,8).map(n=>nname(n.p)).join(' ')+(ns.length>8?' …':'')+'. Undo takes them back.'};
+ $('#humGo').onclick=()=>window.cadenceHum&&cadenceHum.open(null,'studio');
+ $('#hum').onclick=()=>{if(!raw)return need();const b=cut();if(window.cadenceHum)cadenceHum.read(b.getChannelData(0).slice(),b.sampleRate)};
  $('#chop').onclick=()=>{if(!raw)return need();const sl=slices();snap();const base=($('#sname').value||'Hit').slice(0,18);
   const ids=sl.map(([a,b],i)=>{const id=addUser(cutRange(a,b),base+' '+(i+1));S.drumRows.push(id);return id});changed();
   done('Chopped into '+sl.length+' pads, each a row on the Drums tab.',ids)};
@@ -167,25 +165,24 @@ function yin(x,at,W,sr){const lo=Math.floor(sr/1000),hi=Math.min(Math.floor(sr/6
 function pitchOf(a,b){const[x,sr]=down(a,b),W=Math.floor(sr*.03),hop=Math.floor(sr*.015),ps=[];let pk=0;for(const v of x)pk=Math.max(pk,Math.abs(v));
  for(let i=0;i+W*2+sr/65<x.length;i+=hop){let e=0;for(let j=0;j<W;j++)e=Math.max(e,Math.abs(x[i+j]));if(e<pk*.2)continue;const m=yin(x,i,W,sr);if(m!=null)ps.push(m)}
  if(ps.length<3)return null;ps.sort((p,q)=>p-q);return ps[ps.length>>1]}
-// hum to melody: follow the pitch every 10 ms, keep runs on one note that last 60 ms or more, and lay them on the grid from the trim start
-function humNotes(ln){const A=Math.floor(trimA*raw.length),B=Math.floor(trimB*raw.length),[x,sr]=down(A,B),W=Math.floor(sr*.025),hop=Math.floor(sr*.01),fr=[];let pk=0;
- for(const v of x)pk=Math.max(pk,Math.abs(v));
- for(let i=0;i+W*2+sr/65<x.length;i+=hop){let e=0;for(let j=0;j<W;j++)e=Math.max(e,Math.abs(x[i+j]));fr.push(e<pk*.12?null:yin(x,i,W,sr))}
- // smooth: a frame takes the middle value of its neighbours, so one wobble does not split a note
- const sm=fr.map((m,i)=>{if(m==null)return null;const w=fr.slice(Math.max(0,i-2),i+3).filter(v=>v!=null).sort((a,b)=>a-b);return Math.round(w[w.length>>1])});
- const runs=[];let cur=null;
- sm.forEach((m,i)=>{if(cur&&m===cur.p)cur.e=i;else{if(cur)runs.push(cur);cur=m==null?null:{p:m,s:i,e:i}}});if(cur)runs.push(cur);
- const fs=hop/sr,good=runs.filter(r=>(r.e-r.s+1)*fs>=.06);if(!good.length)return[];
- // move the whole tune by octaves to sit in the middle of the lane
- const D=LANES[ln],mid=(D.lo+D.hi)/2,med=good.map(r=>r.p).sort((a,b)=>a-b)[good.length>>1],sh=12*Math.round((mid-med)/12);
- const sb=spBeat(),q=x=>Math.round(x*S.spb)/S.spb,out=[];
- for(const r of good){let p=Math.max(D.lo,Math.min(D.hi,r.p+sh));if(keyOf())p=toScale(p);const t=q(r.s*fs/sb),d=Math.max(1/S.spb,q((r.e-r.s+1)*fs/sb));
-  if(t>=total())break;const last=out[out.length-1];
-  if(last&&Math.abs(last.t-t)<1e-6){if(d>last.d){last.p=p;last.d=d}continue}
-  if(last&&last.p==p&&last.t+last.d>=t-1e-6){last.d=Math.max(last.d,t+d-last.t);continue}
-  if(last&&last.t+last.d>t)last.d=Math.max(1/S.spb,t-last.t);
-  out.push({t,d:Math.min(d,total()-t),p,v:85})}
- return out}
+// ---------- hum a tune: what the hum screen (hum.js) needs from the studio
+const TUNE={
+ now:()=>({empty:isEmpty(),num:S.num,den:S.den,group:S.group.slice(),bpm:S.bpm,spb:S.spb,swing:S.swing,bars:S.bars,key:keyOf()?Object.assign({},S.key):null}),
+ group:defGroup,lag:lat,click:(at,acc,out)=>clickAt(at,acc,out),name:nname,lane:k=>LANES[k],inst:k=>secInst(k),busy:k=>S.lanes[k].notes.length>0,ready,
+ free:()=>['lead','piano','bass'].find(k=>!S.lanes[k].notes.length)||'lead',
+ keyName:K=>NN[K.r]+' '+SCALES[K.sc][0].toLowerCase(),scale:(p,K)=>toScale(p,K),warp:(t,m)=>warp(t,m),
+ // whole octaves that put a tune in the middle of a track's range, and inside it wherever it fits
+ octave(ns,k){if(!ns.length)return 0;const D=LANES[k],ps=ns.map(n=>n.p).sort((a,b)=>a-b),lo=ps[0],hi=ps[ps.length-1];let u=12*Math.round(((D.lo+D.hi)/2-ps[ps.length>>1])/12);
+  while(hi+u>D.hi&&lo+u-12>=D.lo)u-=12;while(lo+u<D.lo&&hi+u+12<=D.hi)u+=12;return u},
+ // the beat loops this section under the singing, from a moment on the audio clock; stop puts Play song back
+ play(at){if(playing)stop();TUNE.song=S.songPlay;S.songPlay=false;start(at-ctx.currentTime-.08)},
+ stop(){if(playing)stop();if(TUNE.song!=null){S.songPlay=TUNE.song;TUNE.song=null}},
+ // the finished tune goes onto a track, and that track opens. An empty beat takes on the tune's meter and speed
+ put(k,ns,o){const D=LANES[k];snap();retime(()=>{if(o.empty){S.num=o.num;S.den=o.den;S.group=o.group.slice();S.bpm=o.bpm;S.bars=o.bars}else S.bars=Math.max(S.bars,o.bars)});
+  const L=S.lanes[k],add=ns.map(n=>{let p=n.p;while(p>D.hi)p-=12;while(p<D.lo)p+=12;return{t:n.t,d:n.d,p,v:n.v}});
+  L.notes=(o.add?L.notes.filter(m=>!add.some(n=>n.p==m.p&&m.t<n.t+n.d-1e-6&&n.t<m.t+m.d-1e-6)):[]).concat(add);if(o.key&&!keyOf())S.key={r:o.key.r,sc:o.key.sc};
+  changed();tab=k;go('studio');const g=grids[0],ps=add.map(n=>n.p).sort((a,b)=>a-b);if(g&&ps.length){g.sc.scrollLeft=0;g.sc.scrollTop=g.keys.scrollTop=(D.hi-(ps[0]+ps[ps.length-1])/2+.5)*g.rh-g.sc.clientHeight/2}
+  undoToast(`${add.length} note${add.length==1?'':'s'} on the ${D.name}. Press play to hear ${add.length==1?'it':'them'}.`,undoLast)}};
 // where each separate hit starts inside the selection
 function onsets(){
  const d=raw.getChannelData(0),sr=raw.sampleRate,A=Math.floor(trimA*d.length),B=Math.floor(trimB*d.length),hop=256,win=512,E=[];

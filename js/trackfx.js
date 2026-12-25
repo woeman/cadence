@@ -47,7 +47,7 @@ function laneView(P,k){const L=S.lanes[k],D=LANES[k];
  <div class="row"><label>Volume <input type="range" min="0" max="1.2" step=".01" value="${L.vol}" id="vol"></label></div>${secLvl(k)}
  <div class="row"><label>Chance for new notes ${chanceSeg()}</label></div>
  ${chordBar(k)}
- <div class="tools" style="margin:0 0 12px">${secOnly('notes')}<button class="btn" id="oct">Shift up an octave</button><button class="btn" id="octd">Shift down</button></div></div>
+ <div class="tools" style="margin:0 0 12px">${secOnly('notes')}<button class="btn" id="oct">Shift up an octave</button><button class="btn" id="octd">Shift down</button><button class="btn" id="humTrk">Hum a tune</button></div></div>
  <div class="nbar" id="nbar"><label><span class="lab">Length</span> <span class="seg" id="len" role="group" aria-label="Note length in steps, ${S.spb} per beat">${[1,2,3,4,6,8].map(n=>`<button data-n="${n}" class="${n==noteLen?'on':''}">${n}</button>`).join('')}</span></label>${selChip()}</div>
  <div class="selbar" id="selbar" hidden></div>
  <div id="g" class="rollwrap"></div>${songLabel()}
@@ -65,6 +65,7 @@ function laneView(P,k){const L=S.lanes[k],D=LANES[k];
  if($('#clr'))$('#clr').onclick=()=>{snap();L.notes=[];changed();view()};
  $('#clrTrack').onclick=()=>clearTrack(k);
  if($('#whyX'))$('#whyX').onclick=()=>{delete S.why;changed();view()};
+ $('#humTrk').onclick=()=>cadenceHum.open(k,'studio');
  $('#oct').onclick=()=>{snap();L.notes.forEach(n=>n.p=Math.min(108,n.p+12));changed();view()};
  $('#octd').onclick=()=>{snap();L.notes.forEach(n=>n.p=Math.max(21,n.p-12));changed();view()};
  const pitches=[];for(let p=D.hi;p>=D.lo;p--)pitches.push(p);
@@ -87,7 +88,7 @@ function laneView(P,k){const L=S.lanes[k],D=LANES[k];
   fit:n=>{while(n.p>D.hi)n.p-=12;while(n.p<D.lo)n.p+=12},hear:n=>{unlock();playNote(secInst(k),n.p,ctx.currentTime+.01,.3,n.v,bus[k])}});
  // start scrolled near the middle of the range
  const mid=Math.max(0,(D.hi-(k=='bass'?45:k=='lead'?77:68))*26);g.sc.scrollTop=mid;g.keys.scrollTop=mid;
- if(!L.notes.length){const em=document.createElement('div');em.className='empty';em.textContent=k=='lead'?'Your melody goes here. Pick a note length, then tap the grid. Tap the keys on the left to find notes by ear.':'Nothing here yet. Tap the grid to add notes.';g.sc.parentNode.append(em)}
+ if(!L.notes.length){const em=document.createElement('div');em.className='empty';em.textContent=k=='lead'?'Your melody goes here. Pick a note length, then tap the grid. Tap the keys on the left to find notes by ear.':'Nothing here yet. Tap the grid to add notes.';const hb=document.createElement('button');hb.className='btn red';hb.id='humNew';hb.textContent='Or hum it';hb.onclick=()=>cadenceHum.open(k,'studio');em.append(hb);g.sc.parentNode.append(em)}
  liveKeys(P,k,g)}
 
 // the sound library for other parts of the app and for tests: pick sounds by id

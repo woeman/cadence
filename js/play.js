@@ -3,7 +3,7 @@
 // ---------- time
 const total=()=>S.bars*S.num;
 const spBeat=()=>60/S.bpm;
-function warp(t){if(S.spb==3||S.spb==1)return t;const b=Math.floor(t+1e-9),f=t-b,sw=S.swing;return b+(f<.5?f*2*sw:sw+(f-.5)*2*(1-sw))}
+function warp(t,m=S){if(m.spb==3||m.spb==1)return t;const b=Math.floor(t+1e-9),f=t-b,sw=m.swing;return b+(f<.5?f*2*sw:sw+(f-.5)*2*(1-sw))}
 // ---------- feel: real players sit a little ahead of or behind the beat, and never hit two notes the same
 // For each style, how far each part leans, in beats at Natural (Feel 50%): + is behind the beat, - is ahead.
 // h: hats and shakers drift a fixed amount per step, so the beat loops like one played in by hand. roll: seconds between chord notes. v: how much loudness moves. tight: drum machine styles keep the kick locked.
