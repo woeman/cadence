@@ -54,6 +54,21 @@ await p.goto(`http://127.0.0.1:${server.address().port}/`); await p.waitForFunct
   check(!bad.length, 'the note on a remix names the bass and chord sounds it really plays' + (bad.length ? ': ' + bad.join(', ') : ''));
 }
 
+{ // a remix still loading its sounds replaced whatever you had moved on to
+  await p.route('**/s/**', async r => { await new Promise(f => setTimeout(f, 300)); r.continue().catch(() => {}); });
+  await p.evaluate(() => { window.__opened = 0; const o = window.cadenceCore.openBeat; window.cadenceCore.openBeat = (...a) => { window.__opened++; return o(...a); }; const l = window.cadenceCore.load; window.cadenceCore.load = async (...a) => { const r = await l(...a); setTimeout(() => window.__loaded = (window.__loaded || 0) + 1, 50); return r; }; });
+  await p.click('#home [data-go="makers"]'); await p.click('#makers [data-go="remix"]');
+  await p.click('#remix [data-t="habanera"][data-s="dub"]'); await p.click('#remix .tools [data-go="home"]');
+  await p.click('#home [data-go="newbeat"]'); await p.click('#nbGo'); await p.waitForSelector('#studio', { state: 'visible' });
+  await p.waitForFunction(() => window.__loaded == 1, null, { timeout: 20000 });
+  check(await p.evaluate(() => !window.__opened && !window.cadenceCore.song().remix), 'leaving the Remix maker while a remix loads keeps the beat you went on to');
+  await p.click('#homeBtn'); await p.click('#home [data-go="makers"]'); await p.click('#makers [data-go="remix"]');
+  await p.click('#remix [data-t="ode"][data-s="bossa"]'); await p.click('#remix [data-t="ode"][data-s="afrobeat"]');
+  await p.waitForFunction(() => window.__loaded == 3, null, { timeout: 20000 });
+  check(await p.evaluate(() => window.__opened == 1 && window.cadenceCore.song().remix.style == 'afrobeat'), 'tapping two remixes in a row opens the last one, once');
+  await p.unroute('**/s/**');
+}
+
 check(errors.length === 0, 'no page errors' + (errors.length ? ': ' + errors.join('; ') : ''));
 await browser.close(); server.close();
 console.log(failures.length ? `\n${failures.length} failed` : '\nAll passed');

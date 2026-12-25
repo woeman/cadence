@@ -696,11 +696,15 @@ function render() {
   for (const row of el.querySelectorAll('.fams')) { const on = row.querySelector('.on'); if (on && on.scrollIntoView) try { on.scrollIntoView({ inline: 'center', block: 'nearest' }); } catch (e) { } }
 }
 const newSeed = () => (Math.floor(Math.random() * 4294967295) >>> 0) || 1;
+let turn = 0;
 async function open(g, tab, keep) {
   if (keep) { // a spin keeps what you muted
     const old = C.song && C.song(); if (old) { for (const k in g.S.lanes) if (old.lanes[k]) g.S.lanes[k].mute = !!old.lanes[k].mute; if (old.drumMute) g.S.drumMute = true; }
   }
+  // the sounds can take a while: if you left this screen or tapped another tune meanwhile, leave your beat alone
+  const scr = $(keep ? '#studio' : '#remix'), here = !scr.hidden, my = ++turn;
   try { await C.load(Object.values(g.S.lanes).map(l => l.inst), g.S.drumRows); } catch (e) { }
+  if (my != turn || here && scr.hidden) return false;
   return C.openBeat(g.S, tab);
 }
 // worked versions: whole remixes arranged by hand (worked.js), shown above the generated ones
