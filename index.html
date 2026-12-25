@@ -45,11 +45,12 @@ button{cursor:pointer}
 /* the Studio puts the grid first: the header steps aside, song tools run along the top and the striker strip docks under your thumb */
 .instudio{--dock:84px;padding-bottom:calc(var(--dock) + env(safe-area-inset-bottom))}.instudio .hero{display:none}
 .dock{position:fixed;left:0;right:0;bottom:0;z-index:20;padding:0 max(8px,env(safe-area-inset-left)) calc(6px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--coal) 45%);pointer-events:none}
-.dock .strike{pointer-events:auto;margin:0 auto;max-width:640px;padding:7px 10px;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:10px}.dock .tempo{justify-self:start}.unre{justify-self:end;display:flex;gap:6px}
+.dock .strike{pointer-events:auto;margin:0 auto;max-width:640px;padding:7px 10px;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:10px}.dock .tempo{justify-self:start}.unre{justify-self:end;display:flex;gap:8px}.unre .chip{width:48px;height:48px;padding:0;justify-content:center;border-radius:50%}.unre svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}.unre .chip[aria-disabled=true]{opacity:.4}
 .topbar{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -12px 8px;padding:2px 12px}.topbar::-webkit-scrollbar{display:none}.topbar .chip{flex:none}
 .thead{display:flex;gap:8px;align-items:center;margin-bottom:8px}.thead .snd{flex:0 1 auto;max-width:none;min-width:0}.thead .chip{flex:none}.thead #trkBtn{margin-left:auto}
 .trk{margin:0 0 10px;padding:12px 12px 2px;border:1.5px dashed rgba(217,162,59,.45);border-radius:8px;background:rgba(0,0,0,.2)}.trk .badge{width:64px}.trk .fxin .row{clear:none}
 .nbar{display:flex;gap:8px;align-items:center;margin-bottom:8px}.nbar label{display:flex;align-items:center;gap:6px;font-weight:600;font-size:15px}
+.nbar .chip{margin-left:auto;flex:none}.nbar .seg button{min-width:36px}.selbar{margin-bottom:8px;display:grid;gap:6px}.selr{display:flex;gap:6px;align-items:center;min-height:44px}.selr .chip{flex:none;padding:0 11px}.selr #selDone{margin-left:auto}.selr .seg{overflow-x:auto;flex:0 1 auto;scrollbar-width:none}.selr .seg button{flex:none}.selr small{line-height:1.25}.selr .lab{font-weight:600;font-size:15px;flex:none}.chip:disabled{opacity:.45}
 .gfoot{margin:8px 0 0;font-size:14px}
 .play{width:60px;height:60px;border-radius:50%;border:2px solid #011f1d;background:radial-gradient(circle at 40% 35%,#f7dc9a,var(--emb) 55%,var(--red));display:grid;place-items:center;box-shadow:0 0 0 3px rgba(217,162,59,.25),0 0 22px rgba(217,162,59,.45);flex:none}
 .play:active{transform:scale(.96)}
@@ -136,9 +137,9 @@ textarea{width:100%;min-height:90px;border:1.5px solid rgba(245,219,174,.35);bor
 @media(max-width:759px){.wrap{padding-top:8px}.instudio .panel{padding:10px 10px 14px}.instudio .secs{padding:2px}.instudio .secbar{padding:3px 8px;margin-bottom:6px;flex-wrap:nowrap}.instudio .secbar .lbl{display:none}.instudio .secs{flex:1 1 0}.instudio .secbar .seg{flex:none}
  .instudio .tabs button{padding:0 13px}.live .lrow{flex-wrap:nowrap}.live .lrow .seg button{padding:0 7px}.live .lrow .chip{padding:0 10px}.live .lrec{padding:0 12px 0 9px}}
 @media(max-width:479px){.dock .tempo small{display:none}.dock .tempo input{width:50px}.dock .strike{gap:8px;padding:7px 8px}}
-@media(max-width:379px){.dock .tempo button{width:36px}.dock .tempo input{width:44px}.live .lrow{gap:4px}.live .lrow .seg button{padding:0 5px;font-size:14px;min-width:34px}.live .lrow .chip{padding:0 7px;font-size:14px}.live .lrec{padding:0 8px 0 7px;gap:5px;font-size:14px}}
+@media(max-width:379px){.nbar .lab{display:none}.thead{gap:5px}.thead .chip,.thead .seg button{padding:0 7px;font-size:14px}.thead .seg button{min-width:34px}.dock .tempo button{width:36px}.dock .tempo input{width:44px}.live .lrow{gap:4px}.live .lrow .seg button{padding:0 5px;font-size:14px;min-width:34px}.live .lrow .chip{padding:0 7px;font-size:14px}.live .lrec{padding:0 8px 0 7px;gap:5px;font-size:14px}}
 @media(min-width:760px){.hero{min-height:240px;padding:28px}.hero .fire{width:44%}.panel{padding:20px}}
-.toast{position:fixed;left:50%;bottom:calc(16px + var(--dock,0px) + env(safe-area-inset-bottom));transform:translate(-50%,140%);display:flex;gap:10px;align-items:center;max-width:min(92vw,380px);padding:8px 14px 8px 8px;background:var(--char2);color:var(--bone);border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 28px rgba(0,0,0,.45);font-weight:600;z-index:50;transition:transform .35s ease}
+.toast{position:fixed;left:50%;bottom:calc(16px + var(--dock,0px) + env(safe-area-inset-bottom));transform:translate(-50%,140%);display:flex;gap:10px;align-items:center;width:max-content;max-width:min(92vw,380px);padding:8px 14px 8px 8px;background:var(--char2);color:var(--bone);border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 28px rgba(0,0,0,.45);font-weight:600;z-index:50;transition:transform .35s ease}
 .toast.on{transform:translate(-50%,0)}
 .toast:not(.on){pointer-events:none} /* a hidden toast must not catch taps at the bottom of the page */
 .toast img{width:56px;height:56px}
@@ -429,7 +430,7 @@ details.fine{margin:6px 0}details.fine summary{min-height:44px;display:flex;alig
  <p>The big button opens the <b>Studio</b>, where you make your beat. It says <b>Start a beat</b> when the Studio is empty and <b>Carry on</b> once you've made something. Beside it, <b>Delete</b> throws the beat away at once, with no question. An <b>Undo</b> note shows for a few seconds in case you change your mind, and a copy in Saved songs stays there. Nothing in Cadence asks "are you sure" any more, apart from Reset everything: things just go, and Undo brings them back.</p>
  <p>Under it the title page has three groups. <b>Your beats</b>: <b>New beat</b> starts fresh in any time signature, and <b>Saved songs</b> keeps the beats you've kept. <b>Make one for me</b>: the makers write a part for you in any time signature, and it lands in the Studio ready to edit. <b>Practise and explore</b>: <b>Style lessons</b>, <b>Soloing practice</b> and <b>Ear training</b> teach you as you play, <b>Meter practice</b> is a counting click for odd meters, <b>Sampler</b> turns your own sounds into instruments, and <b>Jazz demo</b> loads a finished 5/4 groove to play with.</p></details>
  <details><summary>2. Play and stop</summary>
- <p>In the Studio, the round match button at the bottom plays and stops, and it stays under your thumb on every tab. <b>−</b> and <b>+</b> change the tempo. The time signature button, like <b>4/4</b>, opens Setup. <b>Click</b> turns the counting click on and off. <b>Undo</b> takes back your last change. <b>Home</b>, at the top, brings you back to the title page.</p></details>
+ <p>In the Studio, the round match button at the bottom plays and stops, and it stays under your thumb on every tab. <b>−</b> and <b>+</b> change the tempo. The time signature button, like <b>4/4</b>, opens Setup. <b>Click</b> turns the counting click on and off. The curved arrows are <b>Undo</b> and <b>Redo</b>. <b>Home</b>, at the top, brings you back to the title page.</p></details>
  <details><summary>3. Drums</summary>
  <p>Each row is a drum and each square is a step in time. Tap a square to add a hit and tap it again to clear it. Shaded blocks show how the bar is grouped, like 3+2 in 5/4. <b>Soft</b>, <b>Mid</b> and <b>Hard</b> set how hard the next hit is. Tap a drum's name to hear it.</p>
  <p><b>Settings</b> above the grid opens a drawer with the volume, the kit and more rows. It stays open or shut, however you leave it.</p>
@@ -439,6 +440,7 @@ details.fine{margin:6px 0}details.fine summary{min-height:44px;display:flex;alig
  <p>Under the drum grid is a deep 808 bass drum made right in the app. <b>Pitch</b> sets how low it booms, <b>Depth</b> how far it drops, <b>Decay</b> how long it rings and <b>Punch</b> how hard it hits.</p></details>
  <details><summary>5. Piano, bass and lead</summary>
  <p>Rows are notes, low at the bottom, and time runs left to right. Pick a <b>Length</b>, then tap the grid to add a note. Tap a note to remove it. Tap the keys on the left to find notes by ear.</p>
+ <p>Drag a note to move it, or drag its right end to make it longer or shorter. To work on several at once, tap <b>Select</b>: tap notes, hold and drag a box around them, or tap a bar number to take the whole bar. Then drag them together, <b>Delete</b> them, or <b>Copy</b> and tap a bar under <b>Paste to</b>. You can paste in another section too. Select works on the drums as well.</p>
  <p>To play in live, tap <b>Rec</b> under the grid. You get a count-in, then play the keyboard and your notes snap to the beat. <b>Undo</b> takes back the whole take.</p>
  <button class="btn" data-show="lead">Show me the lead</button></details>
  <details><summary>6. Song</summary>
@@ -511,7 +513,7 @@ details.fine{margin:6px 0}details.fine summary{min-height:44px;display:flex;alig
 <div class="dock" id="dock"><div class="strike" role="toolbar" aria-label="Transport">
  <div class="tempo"><button id="tdn" aria-label="Slower">−</button><input id="bpm" type="number" inputmode="numeric" min="30" max="320" aria-label="Tempo"><small>bpm</small><button id="tup" aria-label="Faster">+</button></div>
  <button class="play" id="play" aria-label="Play"><svg viewBox="0 0 24 24" id="playIco"><path d="M7 4l14 8-14 8z" fill="#012a28"/></svg></button>
- <div class="unre"><button class="chip" id="undo">Undo</button></div>
+ <div class="unre"><button class="chip" id="undo" aria-label="Undo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5 3.5 9.5 8 14M4 9.5h10a5.5 5.5 0 0 1 0 11H8"/></svg></button><button class="chip" id="redo" aria-label="Redo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 5l4.5 4.5L16 14M20 9.5H10a5.5 5.5 0 0 0 0 11h6"/></svg></button></div>
 </div></div>
 </div>
 </div>
@@ -572,7 +574,10 @@ if(!S||S.v!==1)S=blank(4,4,100);else S=songify(S);
 const hist=[],histSong=[];let saveT;
 // which saved song is loaded right now (kept alongside undo so Undo puts it back too)
 let curSong=null;try{curSong=localStorage.getItem('cadence.song')}catch(e){}
-function snap(){hist.push(JSON.stringify(S));histSong.push(curSong);if(hist.length>60){hist.shift();histSong.shift()}}
+const redoH=[],redoSong=[];
+function snap(){hist.push(JSON.stringify(S));histSong.push(curSong);if(hist.length>60){hist.shift();histSong.shift()}redoH.length=redoSong.length=0;histUI()}
+function unsnap(){hist.pop();histSong.pop();histUI()}
+function histUI(){const u=$('#undo'),r=$('#redo');if(u){u.setAttribute('aria-disabled',!hist.length);r.setAttribute('aria-disabled',!redoH.length)}}
 function changed(){if(S.sec)stash();if(typeof fxApply=='function')fxApply();bgLoad();clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem('cadence.v1',JSON.stringify(S))}catch(e){}},300)}
 
 // ---------- audio
@@ -944,7 +949,81 @@ function kitOn(s,K){const map={};for(const k of s.drumRows){const d=DR[k];if(!d|
 function swapKit(id){const K=KITS.find(x=>x.id==id);if(!K)return;stash();snap();
  if(!S.sec.some(x=>x.hits.length)){S.drumRows=K.rows.slice()}else kitOn(S,K);
  useSec(S.cur);changed();view();note('Now on the '+K.n+'. Undo puts the old sounds back.')}
-function mkGrid(host,rows,rh,draw,hit){
+// ---------- moving, stretching, selecting and copying notes and hits, by finger or mouse
+// ed tells the grid about its track: list() and set(a) for the items, row(n)/setRow(n,i), stretch (notes have a length), direct (drag without Select on)
+const SEL={on:false,tab:null,set:new Set(),bars:null};let CLIP=null;
+const edNow=()=>{const g=grids[0];return g&&g.ed};
+const selItems=()=>{const E=edNow();return E?E.list().filter(n=>SEL.set.has(n)):[]};
+const barOf=n=>Math.floor((n.t+1e-6)/S.num);
+function selMode(on){SEL.on=on;SEL.set.clear();SEL.bars=null;selDraw()}
+function selDraw(){if(grids[0])grids[0].redraw();selBar()}
+function selBars(bs){SEL.bars=bs.length?new Set(bs):null;const E=edNow();SEL.set=new Set(E.list().filter(n=>E.row(n)>=0&&bs.includes(barOf(n))));selDraw()}
+function selDel(){const its=new Set(selItems());if(!its.size)return;snap();const E=edNow();E.set(E.list().filter(n=>!its.has(n)));SEL.set.clear();SEL.bars=null;changed();selDraw()}
+function selCopy(){const its=selItems();if(!its.length)return;const bs=SEL.bars&&[...SEL.bars].sort((a,b)=>a-b),first=bs?bs[0]:Math.min(...its.map(barOf));
+ CLIP={kind:edNow().stretch?'notes':'hits',items:its.map(n=>Object.assign({},n,{t:n.t-first*S.num})),bars:bs?bs.map(b=>b-first):null,from:first+1};selBar();
+ note('Copied. Now tap a bar under Paste to.')}
+// whole bars replace the bars they land on; a few loose notes are added to what is there
+function selPaste(b){const E=edNow();if(!CLIP||CLIP.kind!=(E.stretch?'notes':'hits'))return;snap();let a=E.list(),T=total();
+ if(CLIP.bars){const over=new Set(CLIP.bars.map(x=>x+b));a=a.filter(n=>!over.has(barOf(n)))}
+ let rows=false;const add=[];for(const c of CLIP.items){const n=Object.assign({},c,{t:c.t+b*S.num});if(n.t>=T-1e-6)continue;if(n.d)n.d=Math.min(n.d,T-n.t);
+  if(!E.stretch&&!S.drumRows.includes(n.k)){S.drumRows.push(n.k);rows=true}
+  if(E.fit)E.fit(n);if(!a.some(m=>E.row(m)==E.row(n)&&Math.abs(m.t-n.t)<1e-6))add.push(n)}
+ E.set(a.concat(add));SEL.set=new Set(add);SEL.bars=null;changed();if(rows)view();else selDraw();showBar(b);
+ note(CLIP.bars?(CLIP.bars.length>1?`Pasted from bar ${b+1} on.`:`Bar ${b+1} now matches the bar you copied.`):`Added to bar ${b+1}.`)}
+function showBar(b){const g=grids[0];if(g){lastTouch=Date.now();g.sc.scrollLeft=b*S.num*S.spb*g.cw}}
+const selChip=()=>`<button class="chip${SEL.on?' on':''}" id="selBtn" aria-pressed="${SEL.on}">Select</button>`;
+function selBar(){const el=$('#selbar');if(!el)return;el.hidden=!SEL.on;const nb=$('#nbar');if(nb)nb.hidden=SEL.on;$('#selBtn').classList.toggle('on',SEL.on);$('#selBtn').setAttribute('aria-pressed',SEL.on);if(!SEL.on)return;
+ const E=edNow(),n=selItems().length,bars=Array.from({length:S.bars},(_,i)=>i),paste=CLIP&&E&&CLIP.kind==(E.stretch?'notes':'hits'),all=SEL.bars&&SEL.bars.size==S.bars,w=E&&E.stretch?'note':'hit';
+ el.innerHTML=`<div class="selr"><span class="lab">Bar</span><span class="seg" id="selB" role="group" aria-label="Select whole bars">${bars.map(b=>`<button data-b="${b}" class="${SEL.bars&&SEL.bars.has(b)?'on':''}" aria-pressed="${!!(SEL.bars&&SEL.bars.has(b))}" aria-label="Bar ${b+1}">${b+1}</button>`).join('')}<button data-b="all" class="${all?'on':''}" aria-pressed="${!!all}">All</button></span><button class="chip" id="selDone">Done</button></div>
+ <div class="selr"><button class="chip" id="selCopy"${n?'':' disabled'}>Copy</button><button class="chip" id="selDel"${n?'':' disabled'}>Delete</button>${paste?`<span class="lab">Paste to</span><span class="seg" id="selP" role="group" aria-label="Paste to a bar">${bars.map(b=>`<button data-b="${b}" aria-label="Paste to bar ${b+1}">${b+1}</button>`).join('')}</span>`:`<small role="status">${n?`${n} ${w}${n==1?'':'s'} selected. Drag one to move ${n==1?'it':'them'}.`:`Tap ${w}s, or hold and drag a box.`}</small>`}</div>`;
+ for(const b of $('#selB').children)b.onclick=()=>{const cur=SEL.bars?[...SEL.bars]:[];if(b.dataset.b=='all'){selBars(all?[]:bars);return}const x=+b.dataset.b,on=cur.includes(x);selBars(on?cur.filter(y=>y!=x):cur.concat(x));if(!on)showBar(x)};
+ if($('#selP'))for(const b of $('#selP').children)b.onclick=()=>selPaste(+b.dataset.b);
+ $('#selDone').onclick=()=>selMode(false);$('#selCopy').onclick=selCopy;$('#selDel').onclick=selDel}
+function selWire(){$('#selBtn').onclick=()=>selMode(!SEL.on)}
+function gridEdit(g,ed,hit){const {c,cw,rh,sc}=g,st=()=>1/S.spb;let dn=null,raf=0;
+ const at=e=>{const R=c.getBoundingClientRect();return[e.clientX-R.left,e.clientY-R.top]};
+ // the note under a point; its right end (and a finger's width past it) is the handle that stretches it
+ const grab=(x,y,touch)=>{const row=Math.floor(y/rh);let near=null;for(const n of ed.list()){if(ed.row(n)!==row)continue;const X=n.t*S.spb*cw,W=ed.stretch?Math.max(14,n.d*S.spb*cw):cw;
+   if(x>=X&&x<X+W)return{n,edge:ed.stretch&&x>X+W-Math.min(touch?16:9,W*.4)};if(touch&&ed.stretch&&x>=X+W&&x<X+W+10)near={n,edge:true,past:true}}return near};
+ const begin=mode=>{const n=dn.g.n;if(SEL.on&&!SEL.set.has(n)){SEL.set=new Set([n]);SEL.bars=null}
+  const its=SEL.on?ed.list().filter(m=>SEL.set.has(m)):[n];dn.mode=mode;dn.its=its.map(m=>({n:m,t:m.t,d:m.d,row:ed.row(m)}));dn.dc=dn.dr=0;dn.snap=false;dn.lead=n;loop()};
+ const apply=()=>{const[x,y]=at(dn.e),T=total(),I=dn.its;let dc=Math.round((x-dn.px)/cw),dr=Math.round((y-dn.py)/rh);
+  if(dn.mode=='size'){dr=0;dc=Math.min(dc,...I.map(o=>Math.max(0,Math.floor((T-o.t-o.d)*S.spb+1e-6))))}
+  else{dc=Math.max(dc,...I.map(o=>-Math.floor(o.t*S.spb+1e-6)));dc=Math.min(dc,...I.map(o=>Math.max(0,Math.floor((T-o.t-(o.d||st()))*S.spb+1e-6))));dr=Math.max(dr,...I.map(o=>-o.row));dr=Math.min(dr,...I.map(o=>g.rows.length-1-o.row))}
+  if(dc===dn.dc&&dr===dn.dr)return;if(!dn.snap){snap();dn.snap=true}const row=dr!==dn.dr;dn.dc=dc;dn.dr=dr;
+  for(const o of I){if(dn.mode=='size')o.n.d=Math.max(Math.min(o.d,st()),o.d+dc*st());else{o.n.t=Math.max(0,o.t+dc*st());ed.setRow(o.n,o.row+dr)}}
+  if(row&&ed.hear)ed.hear(dn.lead);g.redraw()};
+ const box=()=>{const[x,y]=at(dn.e);g.box=[Math.min(x,dn.px),Math.min(y,dn.py),Math.abs(x-dn.px),Math.abs(y-dn.py)];const[bx,by,bw,bh]=g.box;SEL.bars=null;
+  SEL.set=new Set(ed.list().filter(n=>{const X=n.t*S.spb*cw,W=ed.stretch?n.d*S.spb*cw:cw,Y=ed.row(n)*rh;return ed.row(n)>=0&&X<bx+bw&&X+W>bx&&Y<by+bh&&Y+rh>by}));g.redraw()};
+ // near the edge of the grid, keep scrolling so a drag can reach further
+ const loop=()=>{cancelAnimationFrame(raf);const f=()=>{if(!dn||!dn.mode||!c.isConnected)return;lastTouch=Date.now();const R=sc.getBoundingClientRect(),x=dn.e.clientX,y=dn.e.clientY,l=sc.scrollLeft,t=sc.scrollTop;
+   if(x>R.right-22&&x>dn.x+10)sc.scrollLeft+=5;else if(x<R.left+14&&x<dn.x-10)sc.scrollLeft-=5;if(y>R.bottom-14&&y>dn.y+10)sc.scrollTop+=4;else if(y<R.top+14&&y<dn.y-10)sc.scrollTop-=4;
+   if(l!=sc.scrollLeft||t!=sc.scrollTop)dn.mode=='box'?box():apply();raf=requestAnimationFrame(f)};raf=requestAnimationFrame(f)};
+ const drop=()=>{if(dn)clearTimeout(dn.hold);dn=null;g.box=null;cancelAnimationFrame(raf)};
+ const cancel=()=>{if(dn&&dn.its&&dn.snap){for(const o of dn.its){o.n.t=o.t;if(o.d)o.n.d=o.d;ed.setRow(o.n,o.row)}unsnap()}drop();g.redraw()};
+ g.busy=()=>!!(dn&&dn.mode);
+ c.addEventListener('pointerdown',e=>{lastTouch=Date.now();if(dn){cancel();return}if(e.button>0)return;const[px,py]=at(e),mouse=e.pointerType=='mouse';
+  dn={id:e.pointerId,x:e.clientX,y:e.clientY,px,py,col:Math.floor(px/cw),row:Math.floor(py/rh),mouse,e,g:grab(px,py,!mouse)};
+  if(mouse){c.setPointerCapture(e.pointerId);if(SEL.on&&!dn.g){dn.mode='box';box();loop()}else if(!dn.g)dn.res=hit(dn.col,dn.row,'down')||{};return}
+  // hold still: a note is picked up into Select, an empty spot starts a box
+  dn.hold=setTimeout(()=>{if(!dn||dn.mode)return;try{navigator.vibrate&&navigator.vibrate(12)}catch(x){}const was=SEL.on;SEL.on=true;dn.held=true;
+   if(dn.g&&!dn.g.past){SEL.set.add(dn.g.n);SEL.bars=null;g.redraw()}else{if(!was)SEL.set.clear();dn.mode='box';box();loop()}},420)});
+ const mine=e=>dn&&e.pointerId===dn.id;
+ c.addEventListener('pointermove',e=>{if(!mine(e))return;dn.e=e;if(dn.res){if(dn.res.drag)dn.res.drag(Math.floor(at(e)[0]/cw));return}
+  if(!dn.mode&&Math.hypot(e.clientX-dn.x,e.clientY-dn.y)>(dn.mouse?4:8)){clearTimeout(dn.hold);dn.moved=true;if(dn.g&&(ed.direct||SEL.on))begin(dn.g.edge?'size':'drag')}
+  if(dn.mode=='box')box();else if(dn.mode)apply()});
+ // a finger on a note, or drawing a box, must not scroll the grid; anywhere else it scrolls as usual
+ c.addEventListener('touchmove',e=>{if(dn&&(dn.mode||dn.held||dn.g&&(ed.direct||SEL.on))&&e.cancelable)e.preventDefault()},{passive:false});
+ c.addEventListener('contextmenu',e=>{if(dn&&!dn.mouse||e.pointerType=='touch')e.preventDefault()});
+ c.addEventListener('pointerup',e=>{if(!mine(e))return;const d=dn;
+  if(d.mode=='drag'||d.mode=='size'){const moved=d.dc||d.dr;if(d.snap&&!moved)unsnap();
+   if(moved){const its=new Set(d.its.map(o=>o.n));ed.set(ed.list().filter(m=>its.has(m)||!d.its.some(o=>ed.row(o.n)==ed.row(m)&&Math.abs(o.n.t-m.t)<1e-6)));SEL.bars=null;changed()}drop();selDraw();return}
+  drop();if(d.mode=='box'||d.held){selDraw();return}
+  if(d.res)return;if(d.moved)return;
+  if(SEL.on){SEL.bars=null;if(d.g&&!d.g.past)SEL.set.has(d.g.n)?SEL.set.delete(d.g.n):SEL.set.add(d.g.n);else SEL.set.clear();selDraw();return}
+  hit(d.col,d.row,'tap')});
+ c.addEventListener('pointercancel',e=>{if(mine(e))cancel()})}
+function mkGrid(host,rows,rh,draw,hit,ed){
  const cw=S.spb==4?24:S.spb==3?30:S.spb==1?48:34;
  host.innerHTML='';const box=document.createElement('div');box.className='gridbox';
  const keys=document.createElement('div');keys.className='keys';
@@ -957,15 +1036,12 @@ function mkGrid(host,rows,rh,draw,hit){
  const g={c,cw,rh,sc,head,keys,rows,redraw(){const x=c.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,W,H);
   rows.forEach((rw,i)=>{if(rw.blk){x.fillStyle='rgba(0,0,0,.28)';x.fillRect(0,i*rh,W,rh)}});bandFill(x,H,cw);
   x.strokeStyle='rgba(245,219,174,.07)';for(let i=1;i<rows.length;i++){x.beginPath();x.moveTo(0,i*rh+.5);x.lineTo(W,i*rh+.5);x.stroke()}
-  lines(x,W,H,cw);draw(x,g)}};
+  lines(x,W,H,cw);draw(x,g);
+  if(SEL.on){x.strokeStyle='#fff3d6';x.lineWidth=2.5;for(const n of ed.list())if(SEL.set.has(n)){const i=ed.row(n);if(i<0)continue;x.beginPath();x.roundRect(n.t*S.spb*cw+1.5,i*rh+2,Math.max(8,(ed.stretch?n.d*S.spb*cw:cw)-3),rh-4,5);x.stroke()}}
+  if(g.box){x.fillStyle='rgba(255,243,214,.14)';x.strokeStyle='#fff3d6';x.lineWidth=1.5;x.setLineDash([5,4]);x.fillRect(...g.box);x.strokeRect(...g.box);x.setLineDash([])}},ed};
  sc.addEventListener('scroll',()=>{keys.scrollTop=sc.scrollTop;lastTouch=Date.now()},{passive:true});
- let dn=null;
- c.addEventListener('pointerdown',e=>{lastTouch=Date.now();const R=c.getBoundingClientRect();dn={x:e.clientX,y:e.clientY,col:Math.floor((e.clientX-R.left)/cw),row:Math.floor((e.clientY-R.top)/rh),mouse:e.pointerType=='mouse'};
-  if(dn.mouse){c.setPointerCapture(e.pointerId);dn.res=hit(dn.col,dn.row,'down');}});
- c.addEventListener('pointermove',e=>{if(!dn||!dn.mouse||!dn.res||!dn.res.drag)return;const R=c.getBoundingClientRect();dn.res.drag(Math.floor((e.clientX-R.left)/cw))});
- c.addEventListener('pointerup',e=>{if(!dn)return;if(!dn.mouse&&Math.hypot(e.clientX-dn.x,e.clientY-dn.y)<10)hit(dn.col,dn.row,'tap');dn=null});
- c.addEventListener('pointercancel',()=>dn=null);
- g.redraw();grids.push(g);return g}
+ gridEdit(g,ed,hit);
+ g.redraw();grids.push(g);selBar();return g}
 
 // ---------- views
 const TICO={sampler:'sounds',setup:'settings'};
@@ -976,9 +1052,13 @@ let tab='drums',noteLen=2;
 function tabs(){$('#tabs').innerHTML=TABS.map(([k,n,c])=>`<button role="tab" aria-selected="${k==tab}" data-t="${k}">${TICO[k]?`<img class="ico" src="art/icons/${TICO[k]}.webp" alt="">`:`<span class="dot" style="background:${c}"></span>`}${n}</button>`).join('');
  for(const b of $('#tabs').children)b.onclick=()=>{tab=b.dataset.t;tabs();view()}}
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function view(){partLbl();spinLbl();if(REC.on&&REC.k!==tab)recStop();grids=[];const P=$('#panel');
+function view(){partLbl();spinLbl();if(REC.on&&REC.k!==tab)recStop();
+ // redrawing the same track keeps the grid where you had scrolled it; a new track starts with nothing selected
+ const was=grids[0],keep=was&&SEL.tab===tab&&was.c.isConnected?[was.sc.scrollLeft,was.sc.scrollTop]:null;if(SEL.tab!==tab){SEL.tab=tab;SEL.on=false;SEL.set.clear();SEL.bars=null}
+ grids=[];const P=$('#panel');
  if(tab=='drums')drumView(P);else if(LANES[tab])laneView(P,tab);else if(tab=='sampler')samplerView(P);else if(tab=='song')songView(P);else{setupView(P);P.insertAdjacentHTML('beforeend',awardsHTML())}
- if(ART[tab])($('#trk')||P).insertAdjacentHTML('afterbegin',`<img class="badge" src="art/${ART[tab]}.png" alt="" onerror="this.remove()">`)}
+ if(ART[tab])($('#trk')||P).insertAdjacentHTML('afterbegin',`<img class="badge" src="art/${ART[tab]}.png" alt="" onerror="this.remove()">`)
+ if(keep&&grids[0]){const g=grids[0];g.sc.scrollLeft=keep[0];g.sc.scrollTop=keep[1];g.keys.scrollTop=keep[1]}}
 // one obvious way to wipe a whole track: every section, plus its sound settings, back to how a new beat starts
 const WIPE='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const trackHead=n=>`<div class="trackhead"><h2>${n}</h2><button class="btn danger wipe" id="clrTrack">${WIPE}Clear track</button></div>`;
@@ -1016,14 +1096,15 @@ function drumView(P){
  const free=k=>!S.drumRows.includes(k),uk=Object.keys(USER).filter(free);
  const addOpts=DGRP.map(([g,n])=>{const ks=Object.keys(DR).filter(k=>DR[k][3]==g&&free(k));return ks.length?`<optgroup label="${esc(n)}">${ks.map(k=>`<option value="${k}">${esc(DR[k][0])}</option>`).join('')}</optgroup>`:''}).join('')
   +(uk.length?`<optgroup label="Your samples">${uk.map(k=>`<option value="${k}">${esc(USER[k].name)}</option>`).join('')}</optgroup>`:'');
- P.innerHTML=`<div class="thead"><span class="seg" id="vel" role="group" aria-label="Hit strength">${[[40,'Soft'],[70,'Mid'],[100,'Hard']].map(([v,n])=>`<button data-v="${v}" class="${v==hitVel?'on':''}">${n}</button>`).join('')}</span><button class="chip ${S.drumMute?'on':''}" id="dmute" aria-pressed="${!!S.drumMute}">${S.drumMute?'Muted':'Mute'}</button>${trkBtn()}</div>
+ P.innerHTML=`<div class="thead"><span class="seg" id="vel" role="group" aria-label="Hit strength">${[[40,'Soft'],[70,'Mid'],[100,'Hard']].map(([v,n])=>`<button data-v="${v}" class="${v==hitVel?'on':''}">${n}</button>`).join('')}</span><button class="chip ${S.drumMute?'on':''}" id="dmute" aria-pressed="${!!S.drumMute}">${S.drumMute?'Muted':'Mute'}</button>${selChip()}${trkBtn()}</div>
  <div class="trk" id="trk"${trkOpen?'':' hidden'}>${trackHead('Drums')}<p class="hint">Soft, Mid and Hard set how hard the next hit is.</p>
  <div class="row"><label>Volume <input type="range" min="0" max="1.2" step=".01" value="${S.drumVol??1}" id="dv"></label>
  <label>Kit <select id="kit"><option value="">Swap kit…</option>${KITS.map(K=>`<option value="${K.id}">${esc(K.n)}</option>`).join('')}</select></label>
  <label>Add a row <select id="addRow"><option value="">Choose…</option>${addOpts}</select></label></div>${secLvl('drums')}
  <div class="tools" style="margin:0 0 12px">${secOnly('hits')}<button class="btn" id="rmRow">Remove last row</button></div></div>
+ <div class="selbar" id="selbar" hidden></div>
  <div id="g"></div>${songLabel()}
- <p class="hint gfoot">Tap a square to place a hit, tap again to clear it. Tap a name to hear it. Shaded blocks show the ${S.group.join('+')} groups.</p>
+ <p class="hint gfoot">Tap a square to place a hit, tap again to clear it. Tap a name to hear it. Shaded blocks show the ${S.group.join('+')} groups. Tap Select to move hits or copy a bar.</p>
  ${fxBox('drums')}
  ${grooveBox()}
  <div class="k808"><img class="badge" src="art/badges/808.png" alt="" onerror="this.remove()"><h2>808 kick</h2><p class="hint">A heavy, booming bass drum made right here, no recording needed. Shape it, then tap its row to place hits.</p>
@@ -1035,7 +1116,7 @@ function drumView(P){
  $('#hear808').onclick=()=>{unlock();kick808(ctx.currentTime+.02,.85)};
  $('#rst808').onclick=()=>{S.k808=Object.assign({},DEF808);changed();view()};
  if($('#add808'))$('#add808').onclick=()=>{snap();S.drumRows.push('k808');changed();view()};
- setBus();trkWire();
+ setBus();trkWire();selWire();
  $('#dv').oninput=e=>{S.drumVol=+e.target.value;setBus();changed()};lvlWire('drums');
  $('#dmute').onclick=()=>{S.drumMute=!S.drumMute;setBus();changed();view()};
  $('#addRow').onchange=e=>{const k=e.target.value;if(!k)return;snap();S.drumRows.push(k);changed();view();if(playing)drumFiles(k).forEach(u=>loadFile(u).catch(()=>{}));else hearDrum(k)};
@@ -1053,7 +1134,8 @@ function drumView(P){
   if(S.poly)for(const k in S.poly){const i=S.drumRows.indexOf(k),n=S.poly[k];if(i<0)continue;x.fillStyle='#f2c868';x.strokeStyle='#011f1d';x.lineWidth=1.5;
    for(let b=0;b<S.bars;b++)for(let j=0;j<n;j++){const X=(b*S.num+j*S.num/n)*S.spb*g.cw,Y=i*40+20,r=j?6:8;x.beginPath();x.moveTo(X,Y-r);x.lineTo(X+r,Y);x.lineTo(X,Y+r);x.lineTo(X-r,Y);x.closePath();x.fill();x.stroke()}}},
  (col,row,mode)=>{const k=S.drumRows[row];if(k==null)return;const t=col/S.spb;const i=S.hits.findIndex(h=>h.k==k&&Math.abs(h.t-t)<1e-6);snap();
-   if(i>=0)S.hits.splice(i,1);else{const h={t,k,v:hitVel};if(hitChance<1)h.c=hitChance;S.hits.push(h);unlock();playDrum(k,ctx.currentTime+.01,hitVel)}changed();grids[0].redraw();return null})}
+   if(i>=0)S.hits.splice(i,1);else{const h={t,k,v:hitVel};if(hitChance<1)h.c=hitChance;S.hits.push(h);unlock();playDrum(k,ctx.currentTime+.01,hitVel)}changed();grids[0].redraw();return null},
+ {list:()=>S.hits,set:a=>{S.hits=a},row:h=>S.drumRows.indexOf(h.k),setRow:(h,i)=>{h.k=S.drumRows[i]},stretch:false,direct:false,hear:h=>{unlock();if(!playing)playDrum(h.k,ctx.currentTime+.01,h.v)}})}
 // ---------- chords and scales in the piano rolls
 // S.key = {r: 0-11, sc: scale id} lights the scale's rows; CT holds this session's chord tool settings
 const SCALES={major:['Major',[0,2,4,5,7,9,11]],minor:['Minor',[0,2,3,5,7,8,10]],dorian:['Dorian',[0,2,3,5,7,9,10]],mixo:['Mixolydian',[0,2,4,5,7,9,10]],lydian:['Lydian',[0,2,4,6,7,9,11]],
@@ -1187,12 +1269,13 @@ function laneView(P,k){const L=S.lanes[k],D=LANES[k];
  <div class="row"><label>Chance for new notes ${chanceSeg()}</label></div>
  ${chordBar(k)}
  <div class="tools" style="margin:0 0 12px">${secOnly('notes')}<button class="btn" id="oct">Shift up an octave</button><button class="btn" id="octd">Shift down</button></div></div>
- <div class="nbar" id="nbar"><label>Length <span class="seg" id="len" role="group" aria-label="Note length in steps, ${S.spb} per beat">${[1,2,3,4,6,8].map(n=>`<button data-n="${n}" class="${n==noteLen?'on':''}">${n}</button>`).join('')}</span></label></div>
+ <div class="nbar" id="nbar"><label><span class="lab">Length</span> <span class="seg" id="len" role="group" aria-label="Note length in steps, ${S.spb} per beat">${[1,2,3,4,6,8].map(n=>`<button data-n="${n}" class="${n==noteLen?'on':''}">${n}</button>`).join('')}</span></label>${selChip()}</div>
+ <div class="selbar" id="selbar" hidden></div>
  <div id="g" class="rollwrap"></div>${songLabel()}
  ${k=='bass'&&S.why?`<details class="why" id="why" style="margin-top:10px"><summary>Why it works</summary><p>${esc(S.why)}</p><button class="linkbtn" id="whyX">Hide this note</button></details>`:''}
- <p class="hint gfoot">Tap the grid to add a note of the chosen length (${S.spb} steps make a beat), tap a note to remove it. On a computer, drag to stretch a new note. Tap a key on the left to hear it.</p>
+ <p class="hint gfoot">Tap the grid to add a note of the chosen length (${S.spb} steps make a beat), tap a note to remove it. Drag a note to move it, or drag its right end to stretch it. Hold and drag an empty spot to select several. Tap a key on the left to hear it.</p>
  ${fxBox(k)}`;
- fxWire(k);trkWire();
+ fxWire(k);trkWire();selWire();
  const ith=()=>{const si=secInst(k),a=USER[si]?'badges/sampler':famArt(si),im=$('#ith');im.hidden=!a||a==ART[k];if(!im.hidden)im.src='art/'+a+'.png'};ith();
  $('#inst').onclick=()=>pickSound(k);
  $('#vol').oninput=e=>{L.vol=+e.target.value;setBus();changed()};lvlWire(k);
@@ -1219,7 +1302,9 @@ function laneView(P,k){const L=S.lanes[k],D=LANES[k];
    for(const q of ps){if(L.notes.some(n=>n.p==q&&n.t<=t+eps&&t<n.t+n.d-eps))continue;const n={t,d:noteLen/S.spb,p:q,v:CT.on?78:85};if(hitChance<1)n.c=hitChance;L.notes.push(n);add.push(n)}
    unlock();for(const n of add)playNote(secInst(k),n.p,ctx.currentTime+.01,Math.min(.6,n.d*spBeat()),n.v,bus[k]);changed();g.redraw();
    if(CT.on&&add.length)$('#chordSay').textContent='Placed '+chordName(p,k)+': '+add.map(n=>nname(n.p)).join(' ');
-   return{drag:c2=>{const d=Math.max(1,c2-col+1)/S.spb;if(add.length&&d!==add[0].d){for(const n of add)n.d=d;g.redraw();changed()}}}});
+   return{drag:c2=>{const d=Math.max(1,c2-col+1)/S.spb;if(add.length&&d!==add[0].d){for(const n of add)n.d=d;g.redraw();changed()}}}},
+ {list:()=>L.notes,set:a=>{L.notes=a},row:n=>{const i=D.hi-n.p;return i>=0&&i<pitches.length?i:-1},setRow:(n,i)=>{n.p=D.hi-i},stretch:true,direct:true,
+  fit:n=>{while(n.p>D.hi)n.p-=12;while(n.p<D.lo)n.p+=12},hear:n=>{unlock();playNote(secInst(k),n.p,ctx.currentTime+.01,.3,n.v,bus[k])}});
  // start scrolled near the middle of the range
  const mid=Math.max(0,(D.hi-(k=='bass'?45:k=='lead'?77:68))*26);g.sc.scrollTop=mid;g.keys.scrollTop=mid;
  if(!L.notes.length){const em=document.createElement('div');em.className='empty';em.textContent=k=='lead'?'Your melody goes here. Pick a note length, then tap the grid. Tap the keys on the left to find notes by ear.':'Nothing here yet. Tap the grid to add notes.';g.sc.parentNode.append(em)}
@@ -1333,7 +1418,7 @@ function recStart(k){unlock();REC.k=k;REC.added=0;snap();REC.snap=hist[hist.leng
 function recStop(){if(!REC.on)return;const now=ctx.currentTime;for(const h of [...REC.held.values()])keyOff(h.p,now);
  REC.tm.forEach(clearTimeout);REC.tm=[];const pend=REC.pend;REC.pend=[];pend.forEach(addNote);REC.on=false;
  // an empty take shouldn't leave a dead step on the Undo stack
- if(!REC.added&&hist[hist.length-1]===REC.snap){hist.pop();histSong.pop()}
+ if(!REC.added&&hist[hist.length-1]===REC.snap)unsnap()
  ghosts();recUI()}
 function kbMark(p,on){const b=document.querySelector(`#kb [data-p="${p}"]`);if(b)b.classList.toggle('dn',on)}
 function liveKeys(P,k,g){const D=LANES[k];REC.g=g;
@@ -2094,7 +2179,14 @@ $('#tdn').onclick=()=>{retime(()=>S.bpm=Math.max(30,S.bpm-2));$('#bpm').value=S.
 $('#tup').onclick=()=>{retime(()=>S.bpm=Math.min(320,S.bpm+2));$('#bpm').value=S.bpm;changed()};
 $('#meterBtn').onclick=()=>{tab='setup';tabs();view();$('#panel').scrollIntoView({behavior:'smooth',block:'start'})};
 $('#click').onclick=()=>{S.click=!S.click;changed();sync()};
-$('#undo').onclick=()=>{recStop();const h=hist.pop();if(!h)return;curSong=histSong.pop()??null;saveCur();retime(()=>S=JSON.parse(h));setBus();changed();sync()};
+function stepHist(from,fromS,to,toS){recStop();const h=from.pop();if(!h)return;stash();to.push(JSON.stringify(S));toS.push(curSong);curSong=fromS.pop()??null;saveCur();retime(()=>S=JSON.parse(h));setBus();changed();sync();histUI()}
+$('#undo').onclick=()=>stepHist(hist,histSong,redoH,redoSong);
+$('#redo').onclick=()=>stepHist(redoH,redoSong,hist,histSong);
+histUI();
+document.addEventListener('keydown',e=>{if($('#studio').hidden||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)||$('#sheet'))return;const k=e.key.toLowerCase();
+ if((e.ctrlKey||e.metaKey)&&(k=='z'||k=='y')){e.preventDefault();$(k=='y'||e.shiftKey?'#redo':'#undo').click()}
+ else if(SEL.on&&(k=='delete'||k=='backspace')){e.preventDefault();selDel()}
+ else if(SEL.on&&k=='escape')selMode(false)});
 document.addEventListener('keydown',e=>{if(e.key=='Escape'&&!$('#modal').hidden){$('#mNo').click();return}if(e.code=='Space'&&!$('#studio').hidden&&!/INPUT|TEXTAREA|SELECT|BUTTON/.test(e.target.tagName)){e.preventDefault();playing?stop():playGo()}});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(playing)stop();pStop()}});
 {let r=7;const rnd=()=>(r=(r*16807)%2147483647)/2147483647;let d='';for(let i=0;i<70;i++){const x=rnd()*400,y=rnd()*400,l=8+rnd()*60,an=(-.5+rnd()*.35)*Math.PI;d+=`<path d='M${x.toFixed(1)} ${y.toFixed(1)}l${(Math.cos(an)*l).toFixed(1)} ${(Math.sin(an)*l).toFixed(1)}' stroke='%23${rnd()<.6?'f5dbae':'000000'}' stroke-opacity='${(.05+rnd()*.12).toFixed(2)}' stroke-width='${(.4+rnd()*.9).toFixed(1)}'/>`}
@@ -2153,7 +2245,7 @@ $('#nbGo').onclick=async()=>{const n=+$('#nbNum').value,d=+$('#nbDen').value,t=M
 $('#resetAll').onclick=async()=>{if(!await modal('Delete your beat, your saved songs and every sound you have uploaded or recorded? Your badges stay. This cannot be undone.','Delete everything'))return;
  stop();for(const k of ['cadence.v1','cadence.song','cadence.songs'])try{localStorage.removeItem(k)}catch(e){}
  const db=await dbp;if(db){try{db.transaction('samples','readwrite').objectStore('samples').clear()}catch(e){}}
- for(const k in USER)delete USER[k];uid=0;raw=null;hist.length=0;histSong.length=0;curSong=null;S=blank(4,4,100);setBus();changed();tab='drums';
+ for(const k in USER)delete USER[k];uid=0;raw=null;hist.length=0;histSong.length=0;redoH.length=redoSong.length=0;histUI();curSong=null;S=blank(4,4,100);setBus();changed();tab='drums';
  show('home');$('#homeMsg').textContent='Everything is cleared.'};
 // meter practice
 let pPlay=false,pTimer=null,pNext=0,pBeat=0,pQ=[],pN=5,pD=4,pG=[3,2],pT=120;

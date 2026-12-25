@@ -19,7 +19,8 @@ A pocket music studio for the phone that runs in the browser: a drum step sequen
 - Ear training: rounds of ten in Name the note (perfect pitch, from three notes up to all twelve, on piano, vibes, sax or bass), Intervals, Chords, and Sing or play it, which listens through the mic with a tuner until you hold the note in tune. Best scores are kept on the device
 - Meter practice: a counting click that lights each beat, with presets such as 5/4 3+2, 7/8 2+2+3 and 11/8, or your own grouping
 - Time signatures from 2 to 15 beats, quarter or eighth beat, with groupings such as 3+2 or 2+2+3
-- Swing, triplet grid, up to 8 bars, metronome click, undo
+- Editing by touch: drag a note to move it, drag its right end to stretch it, or hold and drag a box to select several. **Select** also picks whole bars to move, delete, or copy to another bar or section, on the drums too
+- Swing, triplet grid, up to 8 bars, metronome click, undo and redo
 - Grid first: in the Studio the drum grid, or the piano roll with the live keys, fills the phone screen. Play, tempo and Undo sit in a strip at the bottom under your thumb, and each track's volume, kit, chords and Clear track live in a Settings drawer above the grid that stays open or shut, however you leave it
 - Clear track: a button in each track's Settings drawer (drums, piano, bass, lead) wipes that track in every section and puts its sound back to how a new beat starts, after a confirm. Undo brings it back
 - 242 sampled and synth instruments and 18 drum kits, with a searchable sound sheet (see Sounds below)
