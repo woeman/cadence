@@ -1,6 +1,8 @@
 {
  "name": "Cadence",
  "short_name": "Cadence",
+ "id": "./",
+ "description": "A pocket music studio: drums, piano roll, sampled instruments and phone-mic sampling in any time signature.",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",
