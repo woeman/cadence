@@ -21,11 +21,16 @@ Every recorded sound in Cadence comes from a freely licensed sample library. The
 | [Ergo](https://github.com/sfzinstruments/karoryfer.ergo) | Karoryfer Lecolds (Ergo electric upright bass) | CC0 1.0 | `ergo` |
 | [Swirly Drums](https://github.com/sfzinstruments/karoryfer.swirly-drums) | Karoryfer Lecolds | CC0 1.0 | Indie brush kit and hand drums in `dr`: `sw_kick`, `sw_snare`, `sw_rim`, `sw_stir`, `sw_chh`, `sw_tight`, `sw_pedal`, `sw_ohh`, `sw_ride`, `sw_crash`, `sw_tomhi`, `sw_tomlo`, `sw_cowbell`, `wd_darbuka`, `wd_djembe`, `wd_bongohi`, `wd_bongolo` |
 | [Big Rusty Drums](https://github.com/sfzinstruments/karoryfer.big-rusty-drums) | Karoryfer Lecolds | CC0 1.0 | Big 80s kit in `dr`: `rb_kick`, `rb_snare`, `rb_rim`, `rb_xstick`, `rb_chh`, `rb_pedal`, `rb_ohh`, `rb_ride`, `rb_bell`, `rb_crash`, `rb_tomhi`, `rb_tom`, `rb_tomlo` |
+| [Unruly Drums](https://github.com/sfzinstruments/karoryfer.unruly-drums) | Karoryfer Lecolds | CC0 1.0 | Dub kit in `dr`: `du_kick` (with a low layer from Virtuosity Drums), `du_chh`, `du_ohh`, `du_pedal`, `du_crash` |
+| [Frankensnare](https://github.com/sfzinstruments/karoryfer.frankensnare) | Karoryfer Lecolds | CC0 1.0 | Dub kit in `dr`: `du_snare` (a 10 by 6 inch ash snare) |
+| [Virtuosity Drums](https://github.com/sfzinstruments/virtuosity_drums), added for the Dub kit | Versilian Studios | CC0 1.0 | `du_xstick`, `du_timb`, `du_tomlo`, `du_wood`, `du_shaker`, `du_conga` and the low layer of `du_kick` in `dr` |
 | [Gogodze Phu Vol. I](https://github.com/sfzinstruments/karoryfer.gogodze-phu-vol-i) | Karoryfer Lecolds (Ghanaian bobobo drums) | CC0 1.0 | `wd_bongohi`, `wd_bongolo`, `wd_bobass`, `wd_botenor`, `wd_botreble`, `wd_boslap` in `dr` |
 | [VCSL](https://github.com/sgossner/VCSL), added in the big expansion | Versilian Studios and contributors | CC0 1.0 | `kenyakal`, `balafon`, `handchime`, `folkharp`, `bluesharp`, `dantranh`, and in `dr`: `wd_darb2`, `wd_frame`, `wd_framemute`, `wd_slithi`, `wd_slitlo`, `or_sleigh`, `or_marktree`, `or_anvil`, `or_gong`, `or_fingercym`, `or_brake`, `tx_oceandrum`, `wd_didgedrone`, `wd_didgebark`, `wd_nepalbell` |
 | [Ethan Winer Collection](https://github.com/sfzinstruments/EthanWiner.Soundfonts) | Ethan Winer | Public domain | `or_temple1`, `or_temple2`, `or_temple3`, `or_temple4`, `or_temple5`, `wd_turtle`, `fx_slideup`, `fx_slidedown`, `or_windchime`, `sw_brushroll` in `dr` |
 
 Made in Cadence: the 808, 909, House and Trap kit sounds, the Rhythm box (`cr_*`) sounds, the lo-fi and tape instruments (which play recorded sets through filters and tape wobble), the textures and effects (`tx_*`, `fx_*`) in `s/dr`, and every synth, organ, pad and synth bass instrument, which are played by code rather than samples.
+
+The Dub kit (`du_*`) is shaped more than the other kits: mics mixed, tails damped, light saturation and filtering, and the kick, timbale and floor tom retuned by up to three semitones. `tools/samples/pack_dub.py` holds every step.
 
 ## Attribution for jRhodes3d (CC BY 4.0)
 
