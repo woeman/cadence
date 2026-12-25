@@ -99,10 +99,10 @@ function read(text,lib,opts){opts=opts||{};const errors=[],notes=[],say=t=>{if(!
    // a chatbot sometimes names the drum with another field ("d", "drum", "sound"): read it as "k"
    if(h.k==null){const a=['d','drum','sound','id','name'].find(a=>typeof h[a]=='string');if(a){h=Object.assign({},h,{k:h[a]});delete h[a];alt++;altName=a}}
    const f=findDrum(lib,h.k);
-   if(!f.id){const key=typeof h.k=='string'?h.k:JSON.stringify(h.k);(unknownDrums[key]=unknownDrums[key]||{n:0,sug:f.sug||[]}).n++;continue}
+   if(!f.id){if(h.k==null){bad++;continue}const key=typeof h.k=='string'?h.k:JSON.stringify(h.k);(unknownDrums[key]=unknownDrums[key]||{n:0,sug:f.sug||[]}).n++;continue}
    if(f.gone)say(`The drum sound "${h.k}" was taken out of Cadence, so it plays ${dname(f.id)} (${f.id}) instead.`);else if(f.matched&&h.k!==f.id)say(`The drum "${h.k}" was read as ${dname(f.id)} (${f.id}).`);
    const y=Object.assign({},h,{k:f.id});if(y.v==null)y.v=90;out.push(y)}
-  if(bad)say(`${plural(bad,'drum hit')}${where} had no start time ("t") and ${bad==1?'was':'were'} left out.`);
+  if(bad)say(`${plural(bad,'drum hit')}${where} had no start time ("t") or no sound ("k") and ${bad==1?'was':'were'} left out.`);
   if(alt)say(`${plural(alt,'drum hit')}${where} named ${alt==1?'its':'their'} sound with "${altName}" instead of "k", so Cadence read it as "k".`);return out};
  const late=(arr,bars,where)=>{const B=bars*o.num,c=arr.filter(x=>x.t>=B-1e-6).length;if(c&&fin(o.num))say(`${plural(c,where)} ${c==1?'starts':'start'} after the end of bar ${bars}, so you won't hear ${c==1?'it':'them'}. Make "bars" bigger, or use sections.`)};
  for(const k in LANES){o.lanes[k].notes=fixNotes(o.lanes[k].notes,LANES[k]+' track')}
@@ -111,7 +111,8 @@ function read(text,lib,opts){opts=opts||{};const errors=[],notes=[],say=t=>{if(!
  if(Array.isArray(o.sec)){const ids=new Set(),keep=[];
   if(o.sec.length>8)say(`A song can have up to 8 sections (A to H), so only the first 8 of ${o.sec.length} were kept.`);
   for(const x of o.sec.slice(0,8)){if(!x||typeof x!='object')continue;let id=typeof x.id=='string'?x.id.trim().toUpperCase():'';
-   if(!/^[A-H]$/.test(id)||ids.has(id)){const free='ABCDEFGH'.split('').find(c=>!ids.has(c)&&!o.sec.some(y=>y&&y.id===c));say(`Section ids are single letters A to H, used once each, so ${JSON.stringify(x.id)} became ${free}.`);if(o.order)o.order=o.order.map(z=>z===x.id?free:z);id=free}
+   if(!/^[A-H]$/.test(id)||ids.has(id)){const free='ABCDEFGH'.split('').find(c=>!ids.has(c)&&!o.sec.some(y=>y&&y.id===c));say(`Section ids are single letters A to H, used once each, so ${x.id==null?'a section with no id':JSON.stringify(x.id)} became ${free}.`);if(Array.isArray(o.order))o.order=o.order.map(z=>z===x.id?free:z);id=free}
+   else if(id!==x.id&&Array.isArray(o.order))o.order=o.order.map(z=>z===x.id?id:z); // "a" in the form means section A
    ids.add(id);const bars=fin(x.bars)&&x.bars>=1&&x.bars<=16?Math.round(x.bars):(say(`Section ${id} needs 1 to 16 bars, so it has 4.`),4);
    const nt={};for(const k in LANES)nt[k]=fixNotes(x.notes&&x.notes[k],`${LANES[k]} track in section ${id}`);
    if(x.notes&&typeof x.notes=='object')for(const k of Object.keys(x.notes))if(!own(LANES,k))say(`Section ${id} has a track "${k}", which isn't piano, bass or lead, so it was left out.`);
