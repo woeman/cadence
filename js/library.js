@@ -14,15 +14,16 @@ async function libBase(){if(libURL!==null)return libURL;try{const r=await fetch(
 (()=>{try{const u=new URL(location.href);if(u.searchParams.has('code')){u.searchParams.delete('code');history.replaceState(history.state,'',u.pathname+u.search+u.hash)}}catch(e){}})();
 function libSrcs(){try{return JSON.parse(localStorage.getItem(LIBSRC))||{}}catch(e){return{}}}
 const libDay=t=>new Date(t).toLocaleDateString(undefined,{day:'numeric',month:'short'});
-async function libShow(more){const box=$('#libList'),m=t=>{$('#libMsg').textContent=t},base=await libBase(),adm=lsGet(LIBADM);
+let libAsk=0; // a newer request takes over from one still on its way, so two answers never pile up in one list
+async function libShow(more){const ask=++libAsk,box=$('#libList'),m=t=>{$('#libMsg').textContent=t},base=await libBase(),adm=lsGet(LIBADM);
  $('#libAdmBox').open=false;if(!more){libRows=[];libEnd=false;m('');box.innerHTML='<p class="hint">Looking for songs…</p>'}
  if(!base){box.innerHTML='<p class="hint">The library isn\'t switched on yet.</p>';$('#libMore').hidden=true;return}
  try{const top=libSort=='top'&&!adm,before=more&&libRows.length?libRows[libRows.length-1].created:0;
   const q=top?'?sort=top'+(more?'&skip='+libRows.length:''):before?'?before='+before:'';
   const r=await fetch(base+(adm?'/admin/songs':'/songs')+q,{cache:'no-store',headers:adm?{Authorization:'Bearer '+adm}:{}});
-  if(r.status==401){lsSet(LIBADM,'');m('That admin key didn\'t work, so you\'re seeing the normal library.');return libShow()}
-  if(!r.ok)throw 0;const L=(await r.json()).songs||[];libRows=libRows.concat(L);libEnd=L.length<(adm?200:50)}
- catch(e){box.innerHTML='<p class="hint">The library couldn\'t be reached. Check you\'re online, then try again.</p>';return}
+  if(ask!=libAsk)return;if(r.status==401){lsSet(LIBADM,'');m('That admin key didn\'t work, so you\'re seeing the normal library.');return libShow()}
+  if(!r.ok)throw 0;const L=(await r.json()).songs||[];if(ask!=libAsk)return;libRows=libRows.concat(L);libEnd=L.length<(adm?200:50)}
+ catch(e){if(ask!=libAsk)return;box.innerHTML='<p class="hint">The library couldn\'t be reached. Check you\'re online, then try again.</p>';return}
  $('#libMore').hidden=libEnd;
  if(!libRows.length){box.innerHTML='<p class="hint">No songs yet. Be the first: save a song in Setup, then tap Share it with everyone.</p>';return}
  const liked=libLiked(),top=libSort=='top'&&!adm,cnt=(n,w)=>n?n+' '+w+(n>1?'s':''):'';
