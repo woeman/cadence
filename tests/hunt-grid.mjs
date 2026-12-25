@@ -68,6 +68,8 @@ await finger(await at(1.2, 2), await at(2.2, 2));
 check(same(await lane('piano'), [[0, 1, 87], [2, 1, 77]]), 'a sideways drag after an octave shift keeps the pitch: ' + JSON.stringify(await lane('piano')));
 await beat('piano'); await p.evaluate(() => { CT.on = true; }); await tap(1.2, 2); const chord = (await lane('piano')).length; await tap(1.2, 2); await press('#undo'); await p.evaluate(() => { CT.on = false; });
 check(chord === 4 && (await lane('piano')).length === 0, 'one Undo takes back a chord tapped twice');
+const alt = await p.evaluate(() => CHORDS.filter(x => x[2]).map(x => [x[0], voiceIt(x[2], 'rlB')]).filter(([, v]) => v[v.length - 1] - v[0] > 12).map(x => x[0]));
+check(!alt.length, 'every Rootless B voicing sits within an octave ' + alt);
 // CHECKS
 
 check(!errors.length, 'no page errors' + (errors.length ? ': ' + errors.join(' | ') : ''));
