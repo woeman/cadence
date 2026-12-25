@@ -27,7 +27,7 @@ function samplerView(P){
  $('#file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;micDrop();
   if(f.size>150e6){$('#msg').textContent='That file is too big. Trim it to under 150 MB first.';return}
   $('#msg').textContent='Reading '+f.name+'…';const ok=await decode(await f.arrayBuffer());
-  if(ok){$('#msg').textContent='';$('#recState').textContent=f.name+' · '+raw.duration.toFixed(1)+' s';const n=f.name.replace(/\.[^.]+$/,'').slice(0,24);if(n)$('#sname').value=n}};
+  if(ok&&$('#msg')){$('#msg').textContent='';$('#recState').textContent=f.name+' · '+raw.duration.toFixed(1)+' s';const n=f.name.replace(/\.[^.]+$/,'').slice(0,24);if(n)$('#sname').value=n}};
  $('#ta').oninput=e=>{trimA=Math.max(0,Math.min(vA+e.target.value/1000*(vB-vA),trimB-eps()));wave()};
  $('#tb').oninput=e=>{trimB=Math.min(1,Math.max(vA+e.target.value/1000*(vB-vA),trimA+eps()));wave()};
  $('#zin').onclick=()=>{if(!raw)return need();const sp=trimB-trimA;vA=Math.max(0,trimA-sp*.15);vB=Math.min(1,trimB+sp*.15);setSl();wave()};
@@ -131,7 +131,7 @@ function playAsNotes(b){const m=pitchOf(Math.floor(trimA*raw.length),Math.floor(
  const busy=k=>S.sec.some((x,i)=>(i==S.cur?S.lanes[k].notes:x.notes[k]||[]).length),ln=['lead','piano','bass'].find(k=>!busy(k))||'lead',was=busy(ln);
  snap();const id=addUser(b,$('#sname').value);USER[id].root=r??60;saveSamp(id);S.lanes[ln].inst=id;setSecInst(S.sec[S.cur],ln,null);changed();tab=ln;tabs();view();scrollTo(0,0);
  undoToast(`${USER[id].name} now plays the ${LANES[ln].name}${was?', tune and all':''}${r==null?'. It has no clear note, so it sits on C4':', tuned from '+nname(r)}.`,undoLast)}
-async function decode(ab,tail){try{raw=await new Promise((res,rej)=>{const p=ctx.decodeAudioData(ab,res,rej);if(p&&p.catch)p.catch(rej)});vA=0;vB=1;FRESH=[];if($('#root')){$('#root').value=60;$('#pmsg').textContent=''}autoTrim(tail);if(tail!=null){const sp=Math.max(.02,trimB-trimA)*.4;vA=Math.max(0,trimA-sp);vB=Math.min(1,trimB+sp);setSl()}wave();micUI();jam();return true}catch(e){raw=null;wave();micUI();jam();$('#msg').textContent='That file has no sound this browser can read. Try an MP4, M4A, MP3 or WAV.';return false}}
+async function decode(ab,tail){try{raw=await new Promise((res,rej)=>{const p=ctx.decodeAudioData(ab,res,rej);if(p&&p.catch)p.catch(rej)});vA=0;vB=1;FRESH=[];if($('#root')){$('#root').value=60;$('#pmsg').textContent=''}autoTrim(tail);if(tail!=null){const sp=Math.max(.02,trimB-trimA)*.4;vA=Math.max(0,trimA-sp);vB=Math.min(1,trimB+sp);setSl()}wave();micUI();jam();return true}catch(e){raw=null;wave();micUI();jam();if($('#msg'))$('#msg').textContent='That file has no sound this browser can read. Try an MP4, M4A, MP3 or WAV.';return false}}
 const eps=()=>raw?Math.max(64/raw.length,.002*(vB-vA)):.01;
 function setSl(){if(!$('#ta'))return;const f=t=>Math.round(Math.max(0,Math.min(1,(t-vA)/(vB-vA)))*1000);$('#ta').value=f(trimA);$('#tb').value=f(trimB)}
 function addUser(b,name){uid++;const id='u'+uid;USER[id]={name:(name||'Sample '+uid).slice(0,24),buf:b,root:+($('#root')?$('#root').value:60)};OFF.set(b,0);if($('#sname'))$('#sname').value='Sample '+(uid+1);saveSamp(id);return id}
