@@ -28,7 +28,7 @@ function slotWait(t,base,at){const Ls=plen()*spBeat(),off=(base+warp(t))*spBeat(
 function take(h,tEnd){const n=place(h,tEnd);if(!n)return;const base=n.base;delete n.base;
  // if the loop hasn't reached this note's slot yet, add it after the scheduler passes it so it doesn't play twice
  const wait=slotWait(n.t,base,h.t);
- const go=()=>{REC.pend=REC.pend.filter(x=>x!==n);addNote(n)};
+ const go=()=>{if(wait>0&&!REC.pend.includes(n))return;REC.pend=REC.pend.filter(x=>x!==n);addNote(n)};
  if(wait>0&&playing){REC.pend.push(n);REC.tm.push(setTimeout(go,wait*1000))}else go()}
 function addNote(n){const L=S.lanes[REC.k],eps=1e-6;if(!L)return;
  L.notes=L.notes.filter(m=>!(m.p==n.p&&m.t<n.t+n.d-eps&&n.t<m.t+m.d-eps));L.notes.push(n);REC.added++;changed();
@@ -47,8 +47,9 @@ function recStart(k){unlock();REC.k=k;REC.added=0;snap();REC.snap=hist[hist.leng
    REC.tm.push(setTimeout(recUI,(c0+n*sb-ctx.currentTime)*1000+20))}
   start(c0+n*sb-ctx.currentTime-.08)}
  recUI()}
-function recStop(){if(!REC.on)return;const now=ctx.currentTime;for(const h of [...REC.held.values()])keyOff(h.p,now);
- REC.tm.forEach(clearTimeout);REC.tm=[];const pend=REC.pend;REC.pend=[];pend.forEach(addNote);REC.on=false;
+// finish the notes still held or waiting for their slot, in the section they were played in
+function recFlush(){if(!REC.on)return;const now=ctx.currentTime;for(const h of [...REC.held.values()])keyOff(h.p,now);const pend=REC.pend;REC.pend=[];pend.forEach(addNote)}
+function recStop(){if(!REC.on)return;recFlush();REC.tm.forEach(clearTimeout);REC.tm=[];REC.on=false;
  // an empty take shouldn't leave a dead step on the Undo stack
  if(!REC.added&&hist[hist.length-1]===REC.snap)unsnap()
  ghosts();recUI()}
