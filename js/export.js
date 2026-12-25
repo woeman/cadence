@@ -4,6 +4,8 @@
 let bLoops=2,bLast=null,bFmt='wav';
 const BFMTS=[['wav','WAV'],['mp3','MP3'],['small','Small'],['video','Video']];
 let bOut={msg:'#bmsg',link:'#blink'}; // where export messages and the finished file's link go
+let saving=false,savAt=''; // from the tap to the finished file, and the screen it was tapped on
+const savLeft=()=>view_!=savAt||document.hidden; // they left while it was still getting ready
 const canPCM=()=>!!(window.AudioWorkletNode||ctx.createScriptProcessor);
 function bounceUI(){const b=$('#bnc'),ok=bFmt=='small'?!!(rec&&window.MediaRecorder):bFmt=='video'?canVideo():canPCM(),m=$(bOut.msg),lk=$(bOut.link);
  if(b){b.disabled=!ok||!!bouncing;b.textContent=bouncing?'Recording…':'Save as '+(bFmt=='small'?'audio':bFmt=='video'?'video':bFmt.toUpperCase())}
@@ -31,11 +33,12 @@ function loadLame(){return lameP=lameP||new Promise((res,rej)=>{if(window.lamejs
 async function mp3Of(L,R,sr,say){const lj=await loadLame(),enc=new lj.Mp3Encoder(2,sr,192),out=[],B=1152,i16=a=>{const o=new Int16Array(a.length);for(let i=0;i<a.length;i++)o[i]=Math.max(-32768,Math.min(32767,Math.round(a[i]*32767)));return o};
  const l=i16(L),r=i16(R);for(let i=0;i<l.length;i+=B){const m=enc.encodeBuffer(l.subarray(i,i+B),r.subarray(i,i+B));if(m.length)out.push(m);if(i%(B*400)==0){say('Making the MP3… '+Math.round(i/l.length*100)+'%');await new Promise(z=>setTimeout(z,0))}}
  const f=enc.flush();if(f.length)out.push(f);return new Blob(out,{type:'audio/mpeg'})}
-async function bouncePCM(){const say=t=>{const e=$(bOut.msg);if(e)e.textContent=t};
+async function bouncePCM(){const fmt=bFmt;const say=t=>{const e=$(bOut.msg);if(e)e.textContent=t};
  if(!isReady()){say('Loading sounds…');if(await ready()){say('Some sounds could not load. Check your connection, then try again.');return}}
  unlock();try{await ctx.resume()}catch(e){}if(playing)stop();
  const T=await getTap();if(!T){say('This browser cannot record audio, so saving as audio is not available here.');return}
- if(bFmt=='mp3'){say('Getting the MP3 maker…');try{await loadLame()}catch(e){say('The MP3 maker could not load. Check your connection, or save as WAV.');return}}
+ if(fmt=='mp3'){say('Getting the MP3 maker…');try{await loadLame()}catch(e){say('The MP3 maker could not load. Check your connection, or save as WAV.');return}}
+ if(savLeft()){say('Stopped before the end, so nothing was saved.');return}
  const B=bouncing={},parts=[],sr=ctx.sampleRate,L=plen()*spBeat()*bLoops,base='cadence-'+(S.songPlay?'song-':'')+S.num+'-'+S.den+'-'+S.bpm+'bpm';
  T.on=(f,ch)=>parts.push([f,ch]);bounceUI();
  start();const ts=t0,pe=t0+L,endRec=pe+1.5;playUntil=pe;
@@ -48,13 +51,14 @@ async function bouncePCM(){const say=t=>{const e=$(bOut.msg);if(e)e.textContent=
  let nx=-Infinity,fixed=0;for(const[f,ch] of parts){let o=f-a;if(o<nx){o=nx;fixed++}nx=o+ch[0].length;for(let i=0;i<ch[0].length;i++){const j=o+i;if(j>=0&&j<n){Lc[j]=ch[0][i];Rc[j]=(ch[1]||ch[0])[i]}}}
  // the speakers clip anything over full scale; the file is turned down to fit instead
  let pk=0;for(let i=0;i<n;i++)pk=Math.max(pk,Math.abs(Lc[i]),Math.abs(Rc[i]));if(pk>.98){const g=.98/pk;for(let i=0;i<n;i++){Lc[i]*=g;Rc[i]*=g}}
- let blob;try{blob=bFmt=='mp3'?await mp3Of(Lc,Rc,sr,say):wavOf(Lc,Rc,sr)}catch(e){bounceUI();say('Could not make the file. Try WAV.');return}
- const fn=base+'.'+bFmt;if(bLast)URL.revokeObjectURL(bLast.url);bLast={url:URL.createObjectURL(blob),fn,blob,secs:n/sr,fixed};
- bounceUI();say('Done: '+mmss(n/sr)+' of '+bFmt.toUpperCase()+'.');saveBlob(blob,bLast.url,fn)}
+ let blob;try{blob=fmt=='mp3'?await mp3Of(Lc,Rc,sr,say):wavOf(Lc,Rc,sr)}catch(e){bounceUI();say('Could not make the file. Try WAV.');return}
+ const fn=base+'.'+fmt;if(bLast)URL.revokeObjectURL(bLast.url);bLast={url:URL.createObjectURL(blob),fn,blob,secs:n/sr,fixed};
+ bounceUI();say('Done: '+mmss(n/sr)+' of '+fmt.toUpperCase()+'.');saveBlob(blob,bLast.url,fn)}
 async function saveBlob(blob,url,fn){
  if(window.claude&&window.claude.use){try{const dl=await window.claude.use('downloads');if(dl){await dl.save({filename:fn,data:blob});return}}catch(e){if(e&&e.code=='declined')return}}
  try{const a=document.createElement('a');a.href=url;a.download=fn;document.body.append(a);a.click();a.remove()}catch(e){}}
-async function bounce(){if(bouncing)return;if(bFmt=='video')return bounceVideo();if(bFmt!='small')return bouncePCM();const say=t=>{const e=$(bOut.msg);if(e)e.textContent=t};
+async function bounce(){if(bouncing||saving)return;saving=true;savAt=view_;try{await bounce_()}finally{saving=false}}
+async function bounce_(){if(bFmt=='video')return bounceVideo();if(bFmt!='small')return bouncePCM();const say=t=>{const e=$(bOut.msg);if(e)e.textContent=t};
  if(!rec||!window.MediaRecorder){bounceUI();return}
  if(!isReady()){say('Loading sounds…');if(await ready()){say('Some sounds could not load. Check your connection, then try again.');return}}
  unlock();try{await ctx.resume()}catch(e){}
@@ -72,7 +76,7 @@ async function bounce(){if(bouncing)return;if(bFmt=='video')return bounceVideo()
  const started=new Promise(res=>{r.onstart=res;setTimeout(res,600)});
  try{r.start()}catch(e){bouncing=null;say('Recording audio is not available in this browser.');return}
  bounceUI();say('Getting ready…');await started;
- if(B.cancel||B.stopping)return;
+ if(B.cancel||B.stopping)return;if(savLeft()){B.cancel=B.stopping=true;try{r.stop()}catch(e){}return}
  if(playing)stop();start();const pe=t0+L,endRec=pe+1.5;playUntil=pe;
  const step=()=>{if(B.stopping)return;const now=ctx.currentTime;
   if(now<pe&&!playing){B.cancel=B.stopping=true;try{r.stop()}catch(e){}return}

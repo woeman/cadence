@@ -46,7 +46,7 @@ async function bounceVideo(){const say=t=>{const e=$(bOut.msg);if(e)e.textConten
  r.onerror=()=>{B.cancel=true;try{r.stop()}catch(e){}};
  const started=new Promise(res=>{r.onstart=res;setTimeout(res,600)});
  try{r.start(1000)}catch(e){bouncing=null;say('This browser cannot record video. Try Chrome, or save as MP3.');return}
- bounceUI();say('Getting ready…');await started;
+ bounceUI();say('Getting ready…');await started;if(savLeft()){B.cancel=true;try{r.stop()}catch(e){}return}
  if(playing)stop();start();const pe=t0+L,endRec=pe+1.5;playUntil=pe;
  const step=()=>{if(B.stopping)return;const now=ctx.currentTime;vidDraw(g,V,(now-t0)/spBeat());
   if(now<pe&&!playing){B.cancel=B.stopping=true;try{r.stop()}catch(e){}return}
