@@ -231,7 +231,10 @@ chipLbl();
 // lessons.js (style lessons, soloing practice, ear training) plays through these same sounds
 window.cadenceCore={awake,micMode,ctx,master,bus,playNote,playDrum,unlock,setBus,note,noteBuf,drumBuf,drumFiles,instFiles,
  hasDrum:k=>has(DR,k),hasInst:i=>has(INST,i),instName:iname,load:(ids,drums)=>ensure([...new Set([...(ids||[]).flatMap(instFiles),...(drums||[]).flatMap(drumFiles)])]),
- song:()=>S,tab:()=>tab,legato,events,skip,lastExport:()=>bLast,fx:FXN,fxFlat:()=>fxApply(true),
+ song:()=>S,tab:()=>tab,blank,go,award,say:note,playing:()=>playing,passes:()=>passes,
+ // for the daily challenge: shared songs that carry its name, and the way to Share or Save as audio in Setup
+ libPlay,libFind:async t=>{const b=await libBase();if(!b)return[];const r=await fetch(b+'/songs',{cache:'no-store'});if(!r.ok)return[];return((await r.json()).songs||[]).filter(x=>String(x.title).toLowerCase().startsWith(t.toLowerCase()))},
+ toShare:w=>{tab='setup';go('studio');tabs();view();const e=$(w=='audio'?'#bnc':'#libShareSetup');if(e)e.scrollIntoView({behavior:'smooth',block:'center'})},legato,events,skip,lastExport:()=>bLast,fx:FXN,fxFlat:()=>fxApply(true),
  // the studio's feel, for players of their own: a nudge in seconds and a loudness for one event. e: {f,k,t,v,o,ln}
  hum:(fs,amt,e,i,k,sb)=>{const r=e.f=='d'?drole(e.k):own(LANES,e.ln)?e.ln:'piano';return hum(FEELS[fs]||FEELS.straight,amt*2,r,e.t,e.o||0,0,i,k,sb,e.v)},
  openBeat:async(s,t)=>{if(playing)stop();if(s&&s.feel==null&&s.remix&&S&&S.remix&&S.remix.tune==s.remix.tune&&fin(S.feel))s.feel=S.feel;if(s&&s.fs==null&&s.remix)s.fs=RMXFEEL[s.remix.style];if(s&&s.feel==null){const f=s.fs||s.remix&&RMXFEEL[s.remix.style];if(f){s.feel=.5;s.fs=own(FEELS,f)?f:'straight'}}recStop();if(!await replaceBeat(()=>{S=songify(s)}))return false;stash();tab=t||'drums';go('studio');return true}};

@@ -21,6 +21,7 @@ function clean(n){oldIds(n);if(!n||typeof n!='object'||!n.lanes||typeof n.lanes!
  if(n.drumMute===true)o.drumMute=true;if(own(PLANE,n.part))o.part=n.part;
  if(typeof n.why=='string'&&n.why)o.why=n.why.slice(0,900);
  if(typeof n.label=='string'&&n.label)o.label=n.label.slice(0,80);
+ if(Number.isInteger(n.chal)&&n.chal>0&&n.chal<1e5)o.chal=n.chal; // the daily challenge this beat answers
  if(n.remix&&typeof n.remix=='object'&&typeof n.remix.tune=='string'&&typeof n.remix.style=='string')o.remix={tune:n.remix.tune.slice(0,24),style:n.remix.style.slice(0,24),seed:Number.isInteger(n.remix.seed)?n.remix.seed>>>0:1,part:typeof n.remix.part=='string'?n.remix.part.slice(0,12):'listen'};
  if(n.poly&&typeof n.poly=='object'){const p={};for(const k in n.poly)if(own(n.poly,k)&&okDrum(k)&&Number.isInteger(n.poly[k])&&n.poly[k]>=2&&n.poly[k]<=12)p[k]=n.poly[k];if(Object.keys(p).length)o.poly=p}
  if(n.key&&typeof n.key=='object'&&Number.isInteger(n.key.r)&&n.key.r>=0&&n.key.r<12&&own(SCALES,n.key.sc))o.key={r:n.key.r,sc:n.key.sc};

@@ -41,6 +41,7 @@
  </div>
  <h2 class="hgrp">Practise and explore</h2>
  <div class="more one" id="lessons">
+  <button class="row2" data-go="challenge"><i class="gl" aria-hidden="true">✓</i><span>Daily challenge<small id="chalToday">A small brief every day</small></span></button>
   <button class="row2" data-go="styles"><i class="gl" aria-hidden="true">≡</i><span>Style lessons<small>Build house, funk, blues and more, one layer at a time</small></span></button>
   <button class="row2" data-go="solo"><i class="gl" aria-hidden="true">♫</i><span>Soloing practice<small>Backing tracks with the scale lit up, and call and response</small></span></button>
   <button class="row2" data-go="ear"><i class="gl" aria-hidden="true">◉</i><span>Ear training<small>Notes, intervals, chords, and singing in tune with the mic</small></span></button>
@@ -55,6 +56,7 @@
  <button class="linkbtn" id="resetAll">Reset everything</button>
 </section>
 
+<section id="challenge" class="label panel" hidden></section>
 <section id="makers" class="label panel" hidden>
  <h2>Make one for me</h2><p class="hint">Pick a maker and it writes a beat for you, ready to play and change in the Studio.</p>
  <div class="more one">
@@ -179,7 +181,7 @@
  <p class="hint">Tap a heading to open it. Everything you make saves on this phone as you go.</p>
  <details open><summary>1. Start here</summary>
  <p>The big button opens the <b>Studio</b>, where you make your beat. It says <b>Start a beat</b> when the Studio is empty and <b>Carry on</b> once you've made something. Beside it, <b>Delete</b> throws the beat away at once, with no question. An <b>Undo</b> note shows for a few seconds in case you change your mind, and a copy in Saved songs stays there. Nothing in Cadence asks "are you sure" any more, apart from Reset everything: things just go, and Undo brings them back.</p>
- <p>Under it, <b>Sampler</b> turns your own sounds into instruments, and <b>Make one for me</b> opens the makers, which write a part for you in any time signature, ready to edit in the Studio. <b>Your beats</b> has <b>New beat</b>, to start fresh in any time signature, and <b>Saved songs</b>. In <b>Practise and explore</b>, <b>Style lessons</b>, <b>Soloing practice</b> and <b>Ear training</b> teach you as you play, <b>Meter practice</b> is a counting click for odd meters, and <b>Jazz demo</b> loads a finished 5/4 groove to play with.</p></details>
+ <p>Under it, <b>Sampler</b> turns your own sounds into instruments, and <b>Make one for me</b> opens the makers, which write a part for you in any time signature, ready to edit in the Studio. In <b>Practise and explore</b>, <b>Daily challenge</b> sets a small brief each day and ticks the rules off as you build: tap the count at the top of the Studio to see what is left. <b>Your beats</b> has <b>New beat</b>, to start fresh in any time signature, and <b>Saved songs</b>. In <b>Practise and explore</b>, <b>Style lessons</b>, <b>Soloing practice</b> and <b>Ear training</b> teach you as you play, <b>Meter practice</b> is a counting click for odd meters, and <b>Jazz demo</b> loads a finished 5/4 groove to play with.</p></details>
  <details><summary>2. Play and stop</summary>
  <p>In the Studio, the round match button at the bottom plays and stops, and it stays under your thumb on every tab. <b>−</b> and <b>+</b> change the tempo. The time signature button, like <b>4/4</b>, opens Setup. <b>Click</b> turns the counting click on and off. The curved arrows are <b>Undo</b> and <b>Redo</b>. <b>Home</b>, at the top, brings you back to the title page.</p></details>
  <details><summary>3. Drums</summary>
@@ -301,5 +303,7 @@
 <script src="worked.js"></script>
 <script src="remix.js"></script>
 <script src="prompt.js"></script>
+<script src="challengelist.js"></script>
+<script src="challenges.js"></script>
 </body>
 </html>
