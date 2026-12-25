@@ -546,6 +546,245 @@ function moonlight(){
     label:'Moonlight Sonata, 5/4 trip-hop, public domain',worked:'ms54'});
 }
 
+// ---------- Carol of the Bells (Mykola Leontovych, 1914), 5/4 jazz-funk in G minor at 116. Each bar the bell figure
+// (Bb A Bb G) rings for three beats on the concert grand and the band answers in the last two: bass riff, chord stabs,
+// ghosted snare. The bass walks down under the bells, the grand takes the tune, then a sixteenth-note grand solo.
+function carol(){
+  const {R,J,r4}=kit(116);
+  const K={kick:'st_kick',snare:'st_snare',ghost:'st_snare',hat:'st_chh',open:'st_ohh',ride:'st_ride',rim:'st_xstick',crash:'st_crash'};
+  const hit=(S,t,k,v,o)=>{const h={t:r4(t),k:K[k],v:J(v,5)};if(o)h.o=o;S.hits.push(h);};
+  // 20 sixteenths a bar, counted 3+2: snare on beats 3 and 5
+  const GR={
+    hats:{hat:'x.x.x.x.x.x.x.x.x.x.'},
+    a:{kick:'X.....x...X..x......',snare:'........X.......X...',ghost:'...g.......g.g.....g',hat:'x.xxx.x.x.xxx.x.x.x.'},
+    b:{kick:'X.....x...X..x...x..',snare:'........X.......X...',ghost:'..g..g.....g.g...g..',ride:'x..x.x..x.x..x.x..x.',open:'..................x.'},
+    brk:{kick:'X..x......X..x......',snare:'........X.......X.g.',ghost:'.g...g.g...g.....g..',rim:'....x..x............',hat:'x.x.x.x.x.x.x.x.x.x.'},
+    fill:{kick:'X.....x.............',snare:'........X...XgXgXXXX',hat:'x.x.x.x.x...........'},
+  };
+  const drums=(S,bar,pat,lvl=1)=>{const b0=bar*5;for(const role in pat){const s=pat[role];for(let i=0;i<20;i++){const c=s[i];if(c=='.')continue;
+    let v=c=='X'?104:c=='x'?84:30;
+    if(role=='kick')v*=.45; if(role=='hat')v=(i%4==0?78:i%2==0?64:50)+(R()*8-4); if(role=='ride')v=(i%4==0?74:60)+(R()*6-3);
+    if(role=='ghost'){if(R()<.25)continue;v=24+R()*12;} if(role=='snare'&&c=='X')v=96; if(role=='open')v=64; if(role=='rim')v=60;
+    hit(S,b0+i/4,role,v*lvl,role=='snare'?.03:role=='hat'?.015:0);}}};
+  // the walk down under the bells, eight bars, with the voicing the left hand stabs in the answer
+  const PROG=[['Gm9',43,[58,62,65,69]],['D7/F#',42,[57,60,62,66]],['Gm7/F',41,[58,62,65,67]],['C9/E',40,[58,62,64,67]],
+              ['Ebmaj7',39,[58,62,63,67]],['D7sus',38,[57,60,62,67]],['D7b9',38,[54,57,60,63]],['Gm9',43,[58,62,65,69]]];
+  const bells=(S,b,lvl=1,oct=0)=>[[0,1,70],[1,.5,69],[1.5,.5,70],[2,1,67]].forEach(([t,d,p],i)=>
+    S.notes.piano.push({t:r4(b*5+t),d:r4(d*.95),p:p+oct,v:J((i==0?64:i==3?60:54)*lvl,3)}));
+  // the answer: a stab on the and of 3 and on 4, then a pickup into the next bar
+  const stab=(S,b,c,lvl=1)=>{const v=PROG[c%8][2];[[3.25,.35],[4,.2],[4.75,.2]].forEach(([t,d],k)=>v.forEach((p,j)=>
+    S.notes.piano.push({t:r4(b*5+t),d,p,v:J((k==0?70:60)*lvl,3),o:j*.008})));};
+  const bass=(S,b,c,lvl=1,busy=true)=>{const r=PROG[c%8][1];S.notes.bass.push({t:r4(b*5),d:1.4,p:r,v:J(92*lvl)});
+    if(busy)[[3,.22,0,96],[3.5,.2,12,82],[3.75,.2,10,74],[4,.22,7,86],[4.5,.15,0,70],[4.75,.2,(c%8==7?-5:-2),80]].forEach(([t,d,i,v])=>
+      S.notes.bass.push({t:r4(b*5+t),d,p:r+i,v:J(v*lvl)}));
+    else S.notes.bass.push({t:r4(b*5+3),d:1.6,p:r+7,v:J(78*lvl)});};
+  // the tune on the grand, three beats a bar like the bells, doubled an octave below
+  const TUNE=bars('D5:1 C5:.5 D5:.5 Bb4:1 | D5:1 C5:.5 D5:.5 Bb4:1 | Eb5:1 D5:.5 Eb5:.5 C5:1 | D5:1 C5:.5 D5:.5 A4:1 |'+
+    'G5:.5 G5 G5 F5 Eb5 D5 | C5:.5 C5 C5 Bb4 A4 G4 | D5:.5 Eb5 D5 C5 Bb4 A4 | G4:2.5 r:.5');
+  const tune=(S,b,tb,lvl=1,oct=0)=>TUNE[tb].forEach(([p,t,d])=>{if(p==null)return;const v=J((t%1==0?90:80)*lvl,3);
+    S.notes.lead.push({t:r4(b*5+t),d:r4(d*.9),p:p+oct,v},{t:r4(b*5+t),d:r4(d*.9),p:p+oct-12,v:v-16,o:.006});});
+  // the solo: sixteenths over the walk-down, aiming at a chord tone on each beat, a held note while the band answers,
+  // and the last two bars running straight through
+  const SC=[0,2,3,5,7,8,10],SCD=[0,1,3,5,7,8,10]; // G minor, and with F# over the D chords
+  const solo=(S,b,c,last)=>{const ch=PROG[c%8],dom=/D7/.test(ch[0]),sc=dom?SCD:SC,tones=ch[2].map(p=>p%12);
+    const inS=p=>sc.includes(((p-7)%12+12)%12);let p=S._sp||74;const out=[];const len=last?20:12;
+    for(let i=0;i<len;i++){const onBeat=i%4==0;
+      if(onBeat){let best=p,bd=99;for(let q=p-4;q<=p+4;q++)if(tones.includes(q%12)&&Math.abs(q-p)<bd&&q!=p){best=q;bd=Math.abs(q-p)}p=best}
+      else{const dir=(S._dir=R()<.18?-(S._dir||1):(S._dir||1));let q=p+dir;while(!inS(q))q+=dir;p=q}
+      if(p>88){S._dir=-1;p-=12}if(p<62){S._dir=1;p+=12}
+      out.push({t:r4(b*5+i/4),d:.22,p,v:J(onBeat?112:(i%2?90:100),5)})}
+    if(!last)out.push({t:r4(b*5+3),d:1.6,p:ch[2][3]+12,v:J(104,4)});
+    S._sp=p;S.notes.lead.push(...out);};
+  const secs=[];
+  {const S=sec('Bells',4);for(let b=0;b<4;b++){bells(S,b,.85);if(b>=2){drums(S,b,GR.hats,.8);S.notes.bass.push({t:r4(b*5),d:4.5,p:PROG[b][1],v:80})}}secs.push(S);}
+  {const S=sec('Groove',8);for(let b=0;b<8;b++){bells(S,b);stab(S,b,b);bass(S,b,b);drums(S,b,b==7?GR.fill:GR.a);}hit(S,0,'crash',86);secs.push(S);}
+  {const S=sec('The tune',8);for(let b=0;b<8;b++){bells(S,b,.85);stab(S,b,b,.9);bass(S,b,b);drums(S,b,b==7?GR.fill:GR.a);tune(S,b,b);}hit(S,0,'crash',90);secs.push(S);}
+  {const S=sec('Grand solo',8);for(let b=0;b<8;b++){bells(S,b,.7,-12);stab(S,b,b,.85);bass(S,b,b);drums(S,b,b==7?GR.fill:GR.b);solo(S,b,b,b>=6);}hit(S,0,'crash',92);delete S._sp;delete S._dir;secs.push(S);}
+  {const S=sec('Break',4);for(let b=0;b<4;b++){bass(S,b,b%2?6:0);drums(S,b,b==3?GR.fill:GR.brk);if(b>=2)bells(S,b,.8);}secs.push(S);}
+  {const S=sec('Bells again',8);for(let b=0;b<8;b++){bells(S,b,1,b>=4?12:0);stab(S,b,b,1.05);bass(S,b,b,1.05);drums(S,b,b==7?GR.fill:GR.b,1.05);tune(S,b,b,1.05,b>=4?12:0);}hit(S,0,'crash',96);secs.push(S);}
+  {const S=sec('Last bell',2);bells(S,0,.8);S.notes.bass.push({t:0,d:9,p:31,v:90});PROG[0][2].concat([74,79]).forEach((p,j)=>S.notes.piano.push({t:r4(5+j*.06),d:4.5,p,v:J(62)}));
+    S.notes.lead.push({t:5,d:4.5,p:79,v:76});hit(S,0,'kick',62);hit(S,5,'crash',70);hit(S,5,'kick',60);secs.push(S);}
+  return finish(secs,{bpm:116,num:5,den:4,group:[3,2],spb:4,swing:.5,rev:.18,drumVol:.4,feel:.45,fs:'straight',
+    lanes:{piano:{inst:'salgrand',vol:.55},bass:{inst:'ebass',vol:.16},lead:{inst:'salgrand',vol:.85}},
+    fx:{drums:{cmp:.5,rev:.08},bass:{cmp:.4,flt:-.15},piano:{rev:.2},lead:{rev:.22,dly:.08,dt:.75,fb:.18}},
+    label:'Carol of the Bells, 5/4 jazz-funk, public domain',worked:'cb54'});
+}
+
+// ---------- Swan Lake (Tchaikovsky, 1876), the swan theme as 9/8 jazz-funk (2+2+2+3) in B minor, 260 eighths a minute.
+// Each 4/4 bar of the oboe tune takes eight eighths and its last note leans into the ninth. The concert grand sings
+// the tune with grace notes and turns, a Rhodes comps, the bass skips on the 2+2+2+3, then the grand takes a solo.
+function swanlake(){
+  const {R,J,r4}=kit(1876);
+  const K={kick:'rm_kick',snare:'rm_snare',ghost:'rm_snare',hat:'rm_chh',open:'rm_ohh',ride:'rm_ride',rim:'rm_xstick',crash:'rm_crash'};
+  const hit=(S,t,k,v,o)=>{const h={t:r4(t),k:K[k],v:J(v,5)};if(o)h.o=o;S.hits.push(h);};
+  // 18 sixteenths a bar: groups start on steps 0, 4, 8 and 12
+  const GR={
+    ride:{ride:'x...x...x...x.....',rim:'............x.....'},
+    a:{kick:'X......x....X.....',snare:'....X.........X...',ghost:'..g...g...g.....g.',hat:'x.xxx.x.x.xxx.x.x.'},
+    b:{kick:'X......x....X...x.',snare:'....X.........X...',ghost:'..g.g.g...g..g..g.',ride:'x.x.x.x.x.x.x.x.x.',open:'..............x...'},
+    brk:{kick:'X..x....X...X.....',snare:'....X.........X.g.',ghost:'.g...g.g...g......',hat:'x.x.x.x.x.x.x.x.x.'},
+    fill:{kick:'X.................',snare:'....X...XgXgXXXXXX',hat:'x.x.x.x...........'},
+  };
+  const drums=(S,bar,pat,lvl=1)=>{const b0=bar*9;for(const role in pat){const s=pat[role];for(let i=0;i<18;i++){const c=s[i];if(c=='.')continue;
+    let v=c=='X'?100:c=='x'?84:30;
+    if(role=='kick')v*=.45; if(role=='hat')v=([0,4,8,12].includes(i)?76:i%2==0?60:46)+(R()*8-4); if(role=='ride')v=([0,4,8,12].includes(i)?76:58)+(R()*6-3);
+    if(role=='ghost'){if(R()<.25)continue;v=24+R()*12;} if(role=='snare'&&c=='X')v=92; if(role=='open')v=62; if(role=='rim')v=58;
+    hit(S,b0+i/2,role,v*lvl,role=='snare'?.04:role=='hat'?.02:0);}}};
+  // four bars of harmony under each line of the tune
+  const PROG=[['Bm9',35,[57,61,62,66]],['Gmaj7',31,[54,57,59,62]],['Em9',28,[54,55,59,62]],['F#7alt',30,[52,55,58,62]]];
+  const comp=(S,b,c,lvl=1)=>{const v=PROG[c%4][2];[[0,1.8,72],[5.5,1,64],[8,.45,58]].forEach(([t,d,vv])=>v.forEach((p,j)=>
+    S.notes.piano.push({t:r4(b*9+t),d,p,v:J(vv*lvl,3),o:j*.01})));};
+  const bass=(S,b,c,lvl=1)=>{const r=PROG[c%4][1],nx=PROG[(c+1)%4][1];
+    [[0,1.5,0,96],[2,.5,7,74],[3,.5,12,82],[4,1,10,88],[6,.5,7,76],[7,.5,0,84],[8,.5,nx-r+(nx>r?-1:1),80]].forEach(([t,d,i,v])=>
+      S.notes.bass.push({t:r4(b*9+t),d,p:r+i,v:J(v*lvl)}));};
+  // the tune: beats are quarters, so each lands at twice its time in eighths; a note that ends the bar holds one eighth more
+  const TUNE=bars('F#5:2 B4:.5 C#5:.5 D5:.5 E5:.5 | F#5:1.5 D5:.5 F#5:1.5 D5:.5 | F#5:1.5 B4:.5 D5:.5 B4:.5 G4:.5 D5:.5 | B4:4');
+  const tune=(S,b,tb,lvl=1,oct=0,orn=false)=>{const bar=TUNE[tb];bar.forEach(([p,t,d],i)=>{if(p==null)return;const last=i==bar.length-1,q=p+oct;
+      const tt=b*9+t*2,dd=d*2+(last?1:0),v=J((d>=1.5?92:82)*lvl,3);
+      if(orn&&d>=1.5&&tt>=.25&&R()<.7){S.notes.lead.push({t:r4(tt-.25),d:.2,p:q+2,v:v-18});}
+      S.notes.lead.push({t:r4(tt),d:r4(dd*.94),p:q,v});
+      if(orn&&d>=4){[[2,.25,2],[2.25,.25,0],[2.5,.25,-1],[2.75,.25,0]].forEach(([u,e,s])=>S.notes.lead.push({t:r4(tt+u+2),d:e*.9,p:q+s,v:v-10}));}});};
+  // the solo: sixteenths that land on a chord tone on each group, a held note to breathe, then runs at the end
+  const SCN=[0,2,3,5,7,8,10],SCH=[0,2,3,5,7,8,11]; // B minor, and with A# over the F#7
+  const solo=(S,b,c,run)=>{const ch=PROG[c%4],sc=c%4==3?SCH:SCN,tones=ch[2].map(p=>p%12),inS=p=>sc.includes(((p-11)%12+12)%12);
+    let p=S._sp||78;const len=run?18:12;
+    for(let i=0;i<len;i++){const onG=[0,4,8,12].includes(i);
+      if(onG){let best=p,bd=99;for(let q=p-4;q<=p+4;q++)if(tones.includes(q%12)&&q!=p&&Math.abs(q-p)<bd){best=q;bd=Math.abs(q-p)}p=best}
+      else{const dir=(S._dir=R()<.2?-(S._dir||1):(S._dir||1));let q=p+dir;while(!inS(q))q+=dir;p=q}
+      if(p>90){S._dir=-1;p-=12}if(p<64){S._dir=1;p+=12}
+      S.notes.lead.push({t:r4(b*9+i/2),d:.45,p,v:J(onG?112:(i%2?88:98),5)})}
+    if(!run)S.notes.lead.push({t:r4(b*9+6),d:2.6,p:ch[2][3]+12,v:J(104,4)});
+    S._sp=p;};
+  const secs=[];
+  {const S=sec('Lake',2);for(let b=0;b<2;b++){comp(S,b,b*3,.85);drums(S,b,GR.ride,.85);}S.notes.bass.push({t:0,d:16,p:35,v:84});secs.push(S);}
+  {const S=sec('Swan',8);for(let b=0;b<8;b++){comp(S,b,b);bass(S,b,b);drums(S,b,b==7?GR.fill:GR.a);tune(S,b,b%4,1,0,b>=4);}hit(S,0,'crash',84);secs.push(S);}
+  {const S=sec('Grand solo',8);for(let b=0;b<8;b++){comp(S,b,b,.9);bass(S,b,b);drums(S,b,b==7?GR.fill:GR.b);solo(S,b,b,b>=6);}hit(S,0,'crash',88);delete S._sp;delete S._dir;secs.push(S);}
+  {const S=sec('Break',4);for(let b=0;b<4;b++){bass(S,b,b);drums(S,b,b==3?GR.fill:GR.brk);if(b%2)comp(S,b,b,.8);}secs.push(S);}
+  {const S=sec('Swan again',8);for(let b=0;b<8;b++){comp(S,b,b,1.05);bass(S,b,b,1.05);drums(S,b,b==7?GR.fill:GR.b,1.05);tune(S,b,b%4,1.05,b>=4?12:0,true);}hit(S,0,'crash',92);secs.push(S);}
+  {const S=sec('Last feather',2);S.notes.bass.push({t:0,d:16,p:35,v:88});[47,57,61,62,66,73].forEach((p,j)=>S.notes.piano.push({t:r4(j*.12),d:15,p,v:J(64)}));
+    [[0,1,78],[1,1,73],[2,1,74],[3,4,71]].forEach(([t,d,p])=>S.notes.lead.push({t:t+6,d,p,v:J(74)}));hit(S,0,'kick',60);hit(S,0,'crash',72);secs.push(S);}
+  return finish(secs,{bpm:260,num:9,den:8,group:[2,2,2,3],spb:2,swing:.5,rev:.18,drumVol:.4,feel:.45,fs:'straight',
+    lanes:{piano:{inst:'rhodessoft',vol:.55},bass:{inst:'ebass',vol:.16},lead:{inst:'salgrand',vol:.85}},
+    fx:{drums:{cmp:.5,rev:.08},bass:{cmp:.4,flt:-.15},piano:{rev:.22,pan:-.2},lead:{rev:.22,dly:.08,dt:.75,fb:.18,pan:.1}},
+    label:'Swan Lake, 9/8 jazz-funk, public domain',worked:'sl98'});
+}
+
+// ---------- Eine kleine Nachtmusik (Mozart, 1787), turned to G minor as 7/8 jazz-funk (2+2+3) at 240 eighths a minute.
+// Hard-mallet vibes play the opening call, the concert grand comps and then takes a solo, the vibes answer with
+// their own, over a skipping double bass and a tight studio kit. Each 4/4 bar of Mozart loses one eighth of rest.
+function nachtmusik(){
+  const {R,J,r4}=kit(1787);
+  const K={kick:'st_kick',snare:'st_snare',ghost:'st_snare',hat:'st_chh',open:'st_ohh',ride:'st_ride',rim:'st_xstick',crash:'st_crash'};
+  const hit=(S,t,k,v,o)=>{const h={t:r4(t),k:K[k],v:J(v,5)};if(o)h.o=o;S.hits.push(h);};
+  // 14 sixteenths a bar, groups on steps 0, 4 and 8
+  const GR={
+    hats:{hat:'x.x.x.x.x.x.x.',rim:'........x.....'},
+    a:{kick:'X......x......',snare:'....X.......X.',ghost:'..g...g..g.g..',hat:'x.xxx.x.x.xxx.'},
+    b:{kick:'X......x..x...',snare:'....X.......X.',ghost:'.g.g..g..g....',ride:'x.x.x.x.x.x.x.',open:'..........x...'},
+    brk:{kick:'X..x....X.....',snare:'....X.......Xg',ghost:'.g...g.g......',hat:'x.x.x.x.x.x.x.'},
+    fill:{kick:'X.............',snare:'....X..XgXXXXX',hat:'x.x.x.........'},
+  };
+  const G0=[0,4,8];
+  const drums=(S,bar,pat,lvl=1)=>{const b0=bar*7;for(const role in pat){const s=pat[role];for(let i=0;i<14;i++){const c=s[i];if(c=='.')continue;
+    let v=c=='X'?100:c=='x'?84:30;
+    if(role=='kick')v*=.45; if(role=='hat')v=(G0.includes(i)?76:i%2==0?60:46)+(R()*8-4); if(role=='ride')v=(G0.includes(i)?76:58)+(R()*6-3);
+    if(role=='ghost'){if(R()<.25)continue;v=24+R()*12;} if(role=='snare'&&c=='X')v=92; if(role=='open')v=62; if(role=='rim')v=58;
+    hit(S,b0+i/2,role,v*lvl,role=='snare'?.03:role=='hat'?.015:0);}}};
+  const CH={Gm9:[43,[58,62,65,69]],D7b9:[38,[54,57,60,63]],Cm9:[36,[51,55,58,62]],Ebmaj7:[39,[55,58,62,63]],Am7b5:[33,[55,57,60,63]],D7alt:[38,[54,58,60,65]]};
+  const THEME=['Gm9','Gm9','D7b9','D7b9'],VAMP=['Gm9','Gm9','Cm9','Cm9','Ebmaj7','Am7b5','D7alt','D7alt'];
+  const comp=(S,b,c,lvl=1,lite=false)=>{const v=CH[c][1];(lite?[[0,1.6,66]]:[[0,1.6,70],[3.5,.6,62],[5,.4,60],[6,.8,64]]).forEach(([t,d,vv])=>v.forEach((p,j)=>
+    S.notes.piano.push({t:r4(b*7+t),d,p,v:J(vv*lvl,3),o:j*.01})));};
+  const bass=(S,b,c,nxt,lvl=1)=>{const r=CH[c][0],n=CH[nxt][0];
+    [[0,1.4,0,96],[2,.5,12,76],[3,.5,10,80],[4,1,7,88],[5.5,.5,3,72],[6,.5,0,82],[6.5,.5,n-r+(n>r?-1:1),78]].forEach(([t,d,i,v])=>
+      S.notes.bass.push({t:r4(b*7+t),d,p:r+i,v:J(v*lvl)}));};
+  // Mozart's call in eighths, each bar squeezed to seven
+  const CALL=[[[0,2,67],[2,1,62],[3,2,67],[6,1,62]],[[0,1,67],[1,1,62],[2,1,67],[3,1,70],[4,2,74]],
+              [[0,2,72],[2,1,69],[3,2,72],[6,1,69]],[[0,1,72],[1,1,69],[2,1,66],[3,1,69],[4,2,62]]];
+  const call=(S,b,tb,lvl=1,oct=0,orn=false)=>CALL[tb].forEach(([t,d,p],i)=>{const v=J((i==0?96:86)*lvl,3);
+    if(orn&&d>=2&&b*7+t>=.25)S.notes.lead.push({t:r4(b*7+t-.25),d:.2,p:p+oct+1,v:v-20});
+    S.notes.lead.push({t:r4(b*7+t),d:r4(d*.8),p:p+oct,v});});
+  // a solo: sixteenths that land on a chord tone at each group, a held note to breathe, runs to finish
+  const solo=(S,lane,b,c,run,lo,hi)=>{const ch=CH[c],tones=ch[1].map(p=>p%12),dom=/D7/.test(c),sc=dom?[0,1,3,5,7,8,11]:[0,2,3,5,7,8,10];
+    const inS=p=>sc.includes(((p-7)%12+12)%12);let p=S['_p'+lane]||Math.round((lo+hi)/2);const len=run?14:9;
+    for(let i=0;i<len;i++){const onG=G0.includes(i);
+      if(onG){let best=p,bd=99;for(let q=p-4;q<=p+4;q++)if(tones.includes(q%12)&&q!=p&&Math.abs(q-p)<bd){best=q;bd=Math.abs(q-p)}p=best}
+      else{const k='_d'+lane,dir=(S[k]=R()<.2?-(S[k]||1):(S[k]||1));let q=p+dir;while(!inS(q))q+=dir;p=q}
+      if(p>hi){S['_d'+lane]=-1;p-=12}if(p<lo){S['_d'+lane]=1;p+=12}
+      S.notes[lane].push({t:r4(b*7+i/2),d:.45,p,v:J(onG?110:(i%2?86:96),5)})}
+    if(!run)S.notes[lane].push({t:r4(b*7+5),d:1.8,p:ch[1][3]+12,v:J(100,4)});
+    S['_p'+lane]=p;};
+  const clean=S=>{for(const k in S)if(k[0]=='_')delete S[k];};
+  const secs=[];
+  {const S=sec('Serenade',2);for(let b=0;b<2;b++){comp(S,b,'Gm9',.8,true);drums(S,b,GR.hats,.8);}S.notes.bass.push({t:0,d:12,p:43,v:84});secs.push(S);}
+  {const S=sec('The call',8);for(let b=0;b<8;b++){const c=THEME[b%4];comp(S,b,c);bass(S,b,c,THEME[(b+1)%4]);drums(S,b,b==7?GR.fill:GR.a);call(S,b,b%4,1,b>=4?12:0,b>=4);}hit(S,0,'crash',84);secs.push(S);}
+  {const S=sec('Grand solo',8);for(let b=0;b<8;b++){const c=VAMP[b];solo(S,'piano',b,c,b>=6,62,88);bass(S,b,c,VAMP[(b+1)%8]);drums(S,b,b==7?GR.fill:GR.b);}hit(S,0,'crash',88);clean(S);secs.push(S);}
+  {const S=sec('Vibes solo',8);for(let b=0;b<8;b++){const c=VAMP[b];comp(S,b,c,.85);solo(S,'lead',b,c,b>=6,67,91);bass(S,b,c,VAMP[(b+1)%8]);drums(S,b,b==7?GR.fill:GR.b);}hit(S,0,'crash',88);clean(S);secs.push(S);}
+  {const S=sec('Break',2);for(let b=0;b<2;b++){bass(S,b,'D7alt','Gm9');drums(S,b,b==1?GR.fill:GR.brk);}secs.push(S);}
+  {const S=sec('The call again',8);for(let b=0;b<8;b++){const c=THEME[b%4];comp(S,b,c,1.05);bass(S,b,c,THEME[(b+1)%4],1.05);drums(S,b,b==7?GR.fill:GR.b,1.05);call(S,b,b%4,1.05,b>=4?12:0,true);}hit(S,0,'crash',92);secs.push(S);}
+  {const S=sec('Goodnight',2);S.notes.bass.push({t:0,d:13,p:31,v:88});[43,58,62,65,69,74].forEach((p,j)=>S.notes.piano.push({t:r4(j*.1),d:13,p,v:J(62)}));
+    [[0,1,79],[1,1,74],[2,1,79],[3,1,82],[4,8,86]].forEach(([t,d,p])=>S.notes.lead.push({t,d,p,v:J(80)}));hit(S,0,'kick',60);hit(S,0,'crash',72);secs.push(S);}
+  return finish(secs,{bpm:240,num:7,den:8,group:[2,2,3],spb:2,swing:.5,rev:.16,drumVol:.4,feel:.45,fs:'straight',
+    lanes:{piano:{inst:'salgrand',vol:.6},bass:{inst:'dbpizz',vol:.3},lead:{inst:'vibhard',vol:.7}},
+    fx:{drums:{cmp:.5,rev:.08},bass:{cmp:.3,flt:-.15},piano:{rev:.2,pan:-.15},lead:{rev:.22,dly:.1,dt:.75,fb:.2,pan:.2}},
+    label:'Eine kleine Nachtmusik, 7/8 jazz-funk in G minor, public domain',worked:'ek78'});
+}
+
+// ---------- Dies Irae (Gregorian chant, 1200s), 10/8 dark jazz-funk (3+3+2+2) in D minor at 250 eighths a minute.
+// The concert grand hammers the chant in octaves, low and hard, over a dark Rhodes, a bass that stalks the 3+3+2+2
+// and a dry room kit; the middle is a grand solo over a descending minor line, then the chant returns up high.
+function diesirae(){
+  const {R,J,r4}=kit(1250);
+  const K={kick:'rm_kick',snare:'rm_snare',ghost:'rm_snare',hat:'rm_chh',open:'rm_ohh',ride:'rm_ride',rim:'rm_xstick',crash:'rm_crash',tom:'rm_tomlo'};
+  const hit=(S,t,k,v,o)=>{const h={t:r4(t),k:K[k],v:J(v,5)};if(o)h.o=o;S.hits.push(h);};
+  // 20 sixteenths a bar, groups on steps 0, 6, 12 and 16
+  const G0=[0,6,12,16];
+  const GR={
+    toms:{tom:'X.....x.....x...x...',rim:'............x.......'},
+    a:{kick:'X.....X.....x.......',snare:'............X.......',ghost:'..g..g...g.....g..g.',hat:'x.x.x.x.x.x.x.x.x.x.',rim:'................x...'},
+    b:{kick:'X.....X...x.x.......',snare:'............X...X...',ghost:'..g..g..g......g....',ride:'x..x.xx..x.xx.x.x.x.',open:'..................x.'},
+    fill:{kick:'X.....X.............',snare:'............XgXgXXXX',tom:'......x.x.x.........'},
+  };
+  const drums=(S,bar,pat,lvl=1)=>{const b0=bar*10;for(const role in pat){const s=pat[role];for(let i=0;i<20;i++){const c=s[i];if(c=='.')continue;
+    let v=c=='X'?100:c=='x'?84:30;
+    if(role=='kick')v*=.45; if(role=='hat')v=(G0.includes(i)?76:58)+(R()*8-4); if(role=='ride')v=(G0.includes(i)?78:60)+(R()*6-3);
+    if(role=='ghost'){if(R()<.25)continue;v=24+R()*12;} if(role=='snare'&&c=='X')v=94; if(role=='open')v=62; if(role=='rim')v=60; if(role=='tom')v=c=='X'?80:64;
+    hit(S,b0+i/2,role,v*lvl,role=='snare'?.03:role=='hat'?.015:0);}}};
+  const CH={Dm9:[38,[53,57,60,64]],Bbmaj7:[34,[53,57,58,62]],Gm9:[31,[53,57,58,62]],A7b9:[33,[55,58,61,64]],'Dm/C':[36,[53,57,60,62]],'Bm7b5':[35,[53,57,59,62]],Ebmaj7:[39,[55,58,62,63]]};
+  const P8=['Dm9','Dm9','Bbmaj7','A7b9','Dm9','Gm9','Bbmaj7','A7b9'],WALK=['Dm9','Dm/C','Bm7b5','Bbmaj7','Gm9','Ebmaj7','A7b9','A7b9'];
+  const comp=(S,b,c,lvl=1)=>{const v=CH[c][1];[[0,2.6,70],[6,1.6,62],[8.5,1,58]].forEach(([t,d,vv])=>v.forEach((p,j)=>
+    S.notes.piano.push({t:r4(b*10+t),d,p,v:J(vv*lvl,3),o:j*.012})));};
+  const bass=(S,b,c,nxt,lvl=1)=>{const r=CH[c][0],n=CH[nxt][0];
+    [[0,2.5,0,98],[3,.5,0,70],[3.5,.5,12,78],[6,1.5,7,88],[8,1,10,84],[9,.5,0,74],[9.5,.5,n-r+(n>r?-1:1),80]].forEach(([t,d,i,v])=>
+      S.notes.bass.push({t:r4(b*10+t),d,p:r+i,v:J(v*lvl)}));};
+  // the chant, one phrase to a bar, in octaves on the grand (lead lane)
+  const CHANT=[[[0,2,65],[2,1,64],[3,2,65],[6,2,62],[8,2,64]],[[0,2,60],[2,2,62],[4,4,62]],
+               [[0,2,65],[2,1,65],[3,2,67],[6,2,65],[8,2,64]],[[0,2,62],[2,2,60],[4,2,64],[6,1.5,65],[7.5,.5,64],[8,2,62]]];
+  const chant=(S,b,tb,lvl=1,oct=0,thick=true)=>CHANT[tb].forEach(([t,d,p],i)=>{const v=J((i==0?104:94)*lvl,3);
+    S.notes.lead.push({t:r4(b*10+t),d:r4(d*.9),p:p+oct,v});if(thick)S.notes.lead.push({t:r4(b*10+t),d:r4(d*.9),p:p+oct-12,v:v-8,o:.005});});
+  const solo=(S,b,c,run)=>{const ch=CH[c],tones=ch[1].map(p=>p%12),dom=/A7/.test(c),sc=dom?[0,2,3,5,7,8,11]:[0,2,3,5,7,8,10];
+    const inS=p=>sc.includes(((p-2)%12+12)%12);let p=S._p||74;const len=run?20:12;
+    for(let i=0;i<len;i++){const onG=G0.includes(i);
+      if(onG){let best=p,bd=99;for(let q=p-4;q<=p+4;q++)if(tones.includes(q%12)&&q!=p&&Math.abs(q-p)<bd){best=q;bd=Math.abs(q-p)}p=best}
+      else{const dir=(S._d=R()<.2?-(S._d||1):(S._d||1));let q=p+dir;while(!inS(q))q+=dir;p=q}
+      if(p>89){S._d=-1;p-=12}if(p<62){S._d=1;p+=12}
+      S.notes.lead.push({t:r4(b*10+i/2),d:.45,p,v:J(onG?112:(i%2?88:98),5)})}
+    if(!run)S.notes.lead.push({t:r4(b*10+6),d:3.6,p:ch[1][3]+12,v:J(104,4)});
+    S._p=p;};
+  const secs=[];
+  {const S=sec('Toll',2);for(let b=0;b<2;b++){drums(S,b,GR.toms,.85);chant(S,b,b,.8,-12,false);}S.notes.bass.push({t:0,d:20,p:26,v:84});secs.push(S);}
+  {const S=sec('Chant',8);for(let b=0;b<8;b++){const c=P8[b];comp(S,b,c);bass(S,b,c,P8[(b+1)%8]);drums(S,b,b==7?GR.fill:GR.a);chant(S,b,b%4);}hit(S,0,'crash',86);secs.push(S);}
+  {const S=sec('Grand solo',8);for(let b=0;b<8;b++){const c=WALK[b];comp(S,b,c,.85);bass(S,b,c,WALK[(b+1)%8]);drums(S,b,b==7?GR.fill:GR.b);solo(S,b,c,b>=6);}hit(S,0,'crash',90);delete S._p;delete S._d;secs.push(S);}
+  {const S=sec('Toll again',2);for(let b=0;b<2;b++){drums(S,b,b?GR.fill:GR.toms);bass(S,b,'Dm9','Dm9');}secs.push(S);}
+  {const S=sec('Chant high',8);for(let b=0;b<8;b++){const c=P8[b];comp(S,b,c,1.05);bass(S,b,c,P8[(b+1)%8],1.05);drums(S,b,b==7?GR.fill:GR.b,1.05);chant(S,b,b%4,1.05,12);}hit(S,0,'crash',94);secs.push(S);}
+  {const S=sec('Ash',2);S.notes.bass.push({t:0,d:19,p:26,v:90});[38,53,57,60,64,69].forEach((p,j)=>S.notes.piano.push({t:r4(j*.1),d:19,p,v:J(66)}));
+    [[0,2,65],[2,1,64],[3,2,65],[6,12,62]].forEach(([t,d,p])=>S.notes.lead.push({t,d,p,v:J(84)},{t,d,p:p-12,v:J(76),o:.005}));hit(S,0,'kick',62);hit(S,0,'crash',74);hit(S,0,'tom',70);secs.push(S);}
+  return finish(secs,{bpm:250,num:10,den:8,group:[3,3,2,2],spb:2,swing:.5,rev:.2,drumVol:.42,feel:.45,fs:'straight',
+    lanes:{piano:{inst:'rhodesdark',vol:.6},bass:{inst:'ebass',vol:.16},lead:{inst:'salgrand',vol:.8}},
+    fx:{drums:{cmp:.5,rev:.12},bass:{cmp:.4,flt:-.15},piano:{rev:.25,pan:-.2},lead:{rev:.24,dly:.08,dt:.75,fb:.18,pan:.1}},
+    label:'Dies Irae, 10/8 dark jazz-funk, public domain',worked:'di108'});
+}
+
+
 const LIST = [{ id: 'mk78', tune: 'In the Hall of the Mountain King', by: 'Edvard Grieg, 1875', style: '7/8 funk', make: mountainKing,
   why: 'Arranged by hand: the drums start alone, the Rhodes creeps in, the bass takes Grieg\'s riff with octave pops and dead notes, a muted guitar doubles it two octaves up, then it climbs into F# on the ride, breaks down to bass and rim, and comes back full. 7/8 counted 2+2+3 at 240 eighths a minute.' },
   { id: 'sf54', tune: 'Scarborough Fair', by: 'Traditional English ballad', style: '5/4 Afrobeat', make: scarborough,
@@ -565,6 +804,14 @@ const LIST = [{ id: 'mk78', tune: 'In the Hall of the Mountain King', by: 'Edvar
   { id: 'hb78', tune: 'Habanera from Carmen', by: 'Georges Bizet, 1875', style: '7/8 tango-funk', make: habanera,
   why: 'Arranged by hand in D minor: a slurred tango violin sings the aria over marcato accordion stabs, the bass keeps the habanera rhythm, and a tight funk kit drives it. The violin jumps an octave the second time, and a tango break slides in before the last verse. 7/8 counted 3+2+2 at 230 eighths a minute.' },
   { id: 'ms54', tune: 'Moonlight Sonata', by: 'Ludwig van Beethoven, 1801', style: '5/4 trip-hop', make: moonlight,
-  why: 'Arranged by hand in C# minor on a recorded concert grand: Beethoven\'s triplet arpeggios run soft through all five beats, the tune rings out in octaves with the fifth beat to breathe, over double bass and a lazy, dry break behind the beat, with an under-water middle. 5/4 at 90.' }];
+  why: 'Arranged by hand in C# minor on a recorded concert grand: Beethoven\'s triplet arpeggios run soft through all five beats, the tune rings out in octaves with the fifth beat to breathe, over double bass and a lazy, dry break behind the beat, with an under-water middle. 5/4 at 90.' },
+  { id: 'cb54', tune: 'Carol of the Bells', by: 'Mykola Leontovych, 1914', style: '5/4 jazz-funk', make: carol,
+  why: 'Arranged by hand in G minor on the concert grand: the bell figure rings for three beats of each 5/4 bar and the band answers in the last two with a bass riff, chord stabs and ghosted snare, while the bass walks down underneath. The grand takes the tune in octaves, then a sixteenth-note solo; a bass and drums break, and the last chorus an octave up. 116 a minute.' },
+  { id: 'sl98', tune: 'Swan Lake', by: 'Pyotr Tchaikovsky, 1876', style: '9/8 jazz-funk', make: swanlake,
+  why: 'Arranged by hand in B minor: the concert grand sings the swan theme over soft Rhodes and a bass that skips across the 2+2+2+3, with grace notes and a turn the second time. Each 4/4 bar of the tune takes eight eighths and leans into the ninth. A grand solo, a break, and the theme an octave up. 260 eighths a minute.' },
+  { id: 'ek78', tune: 'Eine kleine Nachtmusik', by: 'Wolfgang Amadeus Mozart, 1787', style: '7/8 jazz-funk', make: nachtmusik,
+  why: 'Arranged by hand, turned to G minor: hard-mallet vibes play Mozart\'s opening call over the concert grand, a skipping double bass and a tight studio kit, each bar squeezed to seven eighths (2+2+3). The grand takes a solo, the vibes answer with theirs, and the call comes back an octave up. 240 eighths a minute.' },
+  { id: 'di108', tune: 'Dies Irae', by: 'Gregorian chant, 1200s', style: '10/8 dark jazz-funk', make: diesirae,
+  why: 'Arranged by hand in D minor: toms and the chant down low, then the concert grand hammers it in octaves over a dark Rhodes and a bass that stalks the 3+3+2+2. A grand solo over a falling bass line, and the chant returns up high to end on a held D minor. 250 eighths a minute.' }];
 window.cadenceWorked = { LIST, make: id => { const w = LIST.find(x => x.id == id); if (!w) return null; const S = w.make(); S.why = w.why; return { w, S }; } };
 })();
