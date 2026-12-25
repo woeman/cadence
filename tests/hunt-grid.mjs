@@ -52,6 +52,8 @@ await beat('bass', [{ t: 0, d: 1, p: 40, v: 80 }]); await press('#clrTrack'); aw
 check(!(await p.$('#undoT.on')), 'the Undo note goes after another edit, so it cannot undo the wrong thing');
 await beat('bass', [{ t: 0, d: 1, p: 40, v: 80 }]); await press('#clrTrack'); await p.waitForSelector('#undoT.on'); await press('#undoT button');
 check((await lane('bass')).length === 1 && !(await p.$('#undoT.on')), 'and on its own it still brings the track back');
+await beat('drums', [{ t: 0, k: 'chh', v: 90 }]); await tap(.2, 1); await p.click('#selBtn'); await p.click('#selB [data-b="0"]'); await p.click('#undo');
+check(await p.isEnabled('#selCopy') && await p.evaluate(() => selItems().length) === 1, 'a picked bar stays selected after Undo');
 // CHECKS
 
 check(!errors.length, 'no page errors' + (errors.length ? ': ' + errors.join(' | ') : ''));

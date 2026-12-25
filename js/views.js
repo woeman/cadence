@@ -15,7 +15,8 @@ function view(){partLbl();spinLbl();if(tab!='sampler')micDrop();if(REC.on&&REC.k
  grids=[];const P=$('#panel');
  if(tab=='drums')drumView(P);else if(LANES[tab])laneView(P,tab);else if(tab=='sampler')samplerView(P);else if(tab=='song')songView(P);else{setupView(P);P.insertAdjacentHTML('beforeend',awardsHTML())}
  if(ART[tab])($('#trk')||P).insertAdjacentHTML('afterbegin',`<img class="badge" src="art/${ART[tab]}.png" alt="" onerror="this.remove()">`)
- if(keep&&grids[0]){const g=grids[0];g.sc.scrollLeft=keep[0];g.sc.scrollTop=keep[1];g.keys.scrollTop=keep[1]}}
+ if(keep&&grids[0]){const g=grids[0];g.sc.scrollLeft=keep[0];g.sc.scrollTop=keep[1];g.keys.scrollTop=keep[1]}
+ if(SEL.on&&SEL.bars&&edNow())selBars([...SEL.bars].filter(b=>b<S.bars))}
 // one obvious way to wipe a whole track: every section, plus its sound settings, back to how a new beat starts
 const WIPE='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const trackHead=n=>`<div class="trackhead"><h2>${n}</h2><button class="btn danger wipe" id="clrTrack">${WIPE}Clear track</button></div>`;
