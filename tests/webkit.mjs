@@ -1,6 +1,6 @@
 // Safari's engine: walks every screen in WebKit at iPhone width, plays and saves on them, and checks the things iPhones do differently.
 // Run with `node tests/webkit.mjs`. It is not part of `npm test`, because it needs a WebKit:
-//  - Playwright's, when it is installed (`npx playwright-core install webkit`, as .github/workflows/webkit.yml does on a Mac), as an iPhone 13
+//  - Playwright's, when it is installed (`npx playwright-core install webkit`, as .github/workflows/webkit.yml does), as an iPhone 13
 //  - otherwise WebKitGTK's MiniBrowser through WebKitWebDriver (Debian and Ubuntu: webkit2gtk-driver, xvfb, pulseaudio), at the same width
 // WEBKIT_DRIVER=playwright, webdriver or chrome picks one; chrome runs the same checks in Chrome, to compare. WEBKIT_SHOTS=dir keeps a picture of each screen.
 import * as pw from 'playwright-core';

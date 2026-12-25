@@ -1,10 +1,15 @@
-# Safari's engine on a Mac, as an iPhone 13: walks every screen, plays, records and saves (tests/webkit.mjs).
+# Safari's engine (WebKit), as an iPhone 13: walks every screen, plays, records and saves (tests/webkit.mjs).
 # Kept apart from the smoke test because it needs WebKit, which is only ever installed here on the runner.
 name: Safari (WebKit)
 on:
   pull_request:
     paths: ['**.js', '**.css', '**.html', 'tests/webkit.mjs', '.github/workflows/webkit.yml']
   workflow_dispatch:
+    inputs:
+      mac:
+        description: 'Run on a Mac, closest to real Safari (can wait a long time for a free one)'
+        type: boolean
+        default: false
 permissions:
   contents: read
 concurrency:
@@ -12,7 +17,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   webkit:
-    runs-on: macos-latest
+    runs-on: ${{ inputs.mac && 'macos-latest' || 'ubuntu-latest' }}
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
@@ -22,7 +27,14 @@ jobs:
         with:
           node-version: 22
       - run: npm install --no-audit --no-fund
-      - run: npx playwright-core install webkit
+      - run: npx playwright-core install --with-deps webkit
+      - name: Give Linux a pretend speaker, so sound runs
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get install -y pulseaudio
+          pulseaudio --start --exit-idle-time=-1
+          pactl load-module module-null-sink sink_name=out
+          pactl set-default-sink out
       - run: node tests/webkit.mjs
         env:
           WEBKIT_DRIVER: playwright
