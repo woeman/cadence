@@ -598,7 +598,8 @@ function build(tid, sid, opt) {
         for (const p of vc) lanes.piano.notes.push({ t: r4(ev.i * dt), d: r4(d), p, v: jit(short ? .7 : .75, .05) }); }
       // chords that change where the pattern has no hit still sound
       for (const sg of segs) if (sg.i >= introBars * spBar && !lanes.piano.notes.some(n => Math.abs(n.t - sg.i * dt) < 1e-6) && !str.slice(sg.i, Math.min(sg.z, sg.i + s.spb)).replace(/[.\-]/g, '').length) {
-        const vc = voice(sg, center); for (const p of vc) lanes.piano.notes.push({ t: r4(sg.i * dt), d: r4(Math.min(sg.z - sg.i, 2 * s.spb) * dt * .8), p, v: jit(.6, .04) }); }
+        const vc = voice(sg, center), nx = str.slice(sg.i).search(/[^.\-]/), room = Math.min(sg.z - sg.i, 2 * s.spb) * .8; // stop where the pattern plays again
+        for (const p of vc) lanes.piano.notes.push({ t: r4(sg.i * dt), d: r4((nx < 0 ? room : Math.min(room, nx)) * dt), p, v: jit(.6, .04) }); }
     }
   }
   // stabs on the lead lane (when the tune is on the bass)

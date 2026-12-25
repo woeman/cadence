@@ -1,0 +1,40 @@
+// Checks for bugs found in the makers: groove, bass lick, remix, worked versions and the prompt builder.
+// Run with `node tests/hunt-makers.mjs`; set CHROME_PATH to use a specific Chrome.
+import { chromium } from 'playwright-core';
+import http from 'node:http';
+import { readFile } from 'node:fs/promises';
+import { extname, join, normalize } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const root = fileURLToPath(new URL('..', import.meta.url));
+const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.mp3': 'audio/mpeg', '.png': 'image/png', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.json': 'application/json', '.webmanifest': 'application/manifest+json' };
+const server = http.createServer(async (req, res) => {
+  let path = normalize(decodeURIComponent(new URL(req.url, 'http://x').pathname));
+  if (path.endsWith('/')) path += 'index.html';
+  try { const body = await readFile(join(root, path)); res.writeHead(200, { 'content-type': types[extname(path)] || 'application/octet-stream' }); res.end(body); }
+  catch { res.writeHead(404); res.end(); }
+});
+await new Promise(r => server.listen(0, '127.0.0.1', r));
+const failures = [], errors = [];
+const check = (ok, msg) => { console.log((ok ? 'ok   ' : 'FAIL ') + msg); if (!ok) failures.push(msg); };
+const browser = await chromium.launch({
+  ...(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : { channel: 'chrome' }),
+  args: ['--autoplay-policy=no-user-gesture-required'],
+});
+const c = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, serviceWorkers: 'block' }), p = await c.newPage();
+p.on('pageerror', e => errors.push(e.message));
+await p.goto(`http://127.0.0.1:${server.address().port}/`); await p.waitForFunction(() => window.cadenceCore && !document.querySelector('#load'));
+
+{ // a chord struck again while the same chord still rang left two notes on top of each other in the piano roll
+  const bad = await p.evaluate(() => { const out = { groove: 0, remix: 0 }, R = window.cadenceRemix;
+    const over = S => S.sec.some(x => { const n = x.notes.piano.slice().sort((a, b) => a.p - b.p || a.t - b.t); return n.some((b, i) => i && n[i - 1].p == b.p && n[i - 1].t + n[i - 1].d > b.t + 1e-3); });
+    let seed = 1; for (const [num, den] of [[2, 4], [4, 4], [5, 4], [7, 8], [11, 8]]) for (const style of ['funk', 'jazzfunk', 'latin', 'swing', 'soul', 'afro', 'neo']) for (let i = 0; i < 6; i++) if (over(window.cadenceGroove({ num, den, style, form: 'aaba', feel: i % 3, seed: seed++ }).S)) out.groove++;
+    for (const t of R.TUNES) for (const s of [...t.styles, ...R.ODD]) for (const sd of [1, 2]) if (over(R.build(t.id, s, { seed: sd }).S)) out.remix++;
+    return out; });
+  check(!bad.groove && !bad.remix, `a chord stops where the same chord is struck again, in grooves and remixes (${JSON.stringify(bad)})`);
+}
+
+check(errors.length === 0, 'no page errors' + (errors.length ? ': ' + errors.join('; ') : ''));
+await browser.close(); server.close();
+console.log(failures.length ? `\n${failures.length} failed` : '\nAll passed');
+process.exit(failures.length ? 1 : 0);
