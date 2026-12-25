@@ -5,7 +5,7 @@ function isEmpty(){const has=x=>x&&(x.hits&&x.hits.length||Object.values(x.notes
  return !S.hits.length&&!S.poly&&!Object.values(S.lanes).some(l=>l.notes.length)&&!(S.sec||[]).some(has)}
 const VIEWS=['home','studio','challenge','packs','makers','newbeat','groove','tribute','remix','aisong','aisongs','aiprompt','library','practice','humtune','playalong','styles','solo','ear','guide'];let view_='home';
 function show(v){document.body.classList.toggle('instudio',v=='studio');if(v=='licks'){GO.part='bass';saveGO();v='groove'} // the bass lick maker is now the groove maker's Bass part
- if(!VIEWS.includes(v))v='home';view_=v;for(const id of VIEWS)$('#'+id).hidden=id!=v;
+ if(!VIEWS.includes(v))v='home';view_=v;document.body.classList.toggle('inner',v!='home'&&v!='studio');for(const id of VIEWS)$('#'+id).hidden=id!=v;
  if(v!='studio'&&playing)stop();if(v!='studio')micDrop();if(v!='practice')pStop();if(PAUSED)carOff();if(window.cadenceHum)cadenceHum.show(v); // first: it may have been playing the beat its own way
  if(v=='home'){bakWhen();const e=isEmpty();$('#mainTxt').textContent=e?'Start a beat':'Carry on';$('#contTxt').textContent=e?'Tap squares, then tap play':'Your beat in '+S.num+'/'+S.den;$('#delBeat').hidden=e;$('#homeTop').classList.toggle('two',!e);aiShelf();libBase().then(u=>{$('#libBtn').hidden=!u})}
  else $('#homeMsg').textContent='';

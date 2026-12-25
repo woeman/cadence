@@ -30,7 +30,7 @@ function grooveBox(){const swOff=S.spb==1||S.spb==3,pr=S.drumRows.filter(k=>k),c
  <div class="row"><label>Chance for new hits ${chanceSeg()}</label></div>
  <div class="row"><label>Polyrhythm <select id="polyRow" aria-label="Row for the polyrhythm">${pr.map(k=>`<option value="${esc(k)}">${esc(dname(k))}</option>`).join('')}</select></label>
  <label>hits per bar <select id="polyN">${[0,2,3,4,5,6,7,8,9,11].map(n=>`<option value="${n}"${(S.poly&&S.poly[cur]||0)==n?' selected':''}>${n||'Off'}</option>`).join('')}</select></label></div>
- <div class="tools" id="polys">${S.poly?Object.keys(S.poly).filter(k=>S.drumRows.includes(k)).map(k=>`<button class="chip on" data-unpoly="${esc(k)}" aria-label="Stop the polyrhythm on ${esc(dname(k))}">${esc(dname(k))}: ${S.poly[k]} against ${S.num} ×</button>`).join(''):''}</div></div>`}
+ <div class="tools" id="polys">${S.poly?Object.keys(S.poly).filter(k=>S.drumRows.includes(k)).map(k=>`<button class="chip on" data-unpoly="${esc(k)}" aria-label="Stop the polyrhythm on ${esc(dname(k))}">${esc(dname(k))}: ${S.poly[k]} against ${S.num}<svg class="ic"><use href="#i-close"/></svg></button>`).join(''):''}</div></div>`}
 function grooveWire(){if(!$("#gbox"))return;
  let sd=0;$('#gsw').onchange=()=>{sd=0};$('#gsw').oninput=e=>{if(!sd){snap();sd=1}S.swing=+e.target.value;$('#gswv').textContent=Math.round(S.swing*100)+'%';changed()};
  let fd=0;$('#gfeel').oninput=e=>{if(!fd){snap();fd=1}S.feel=+e.target.value;if(!S.fs)S.fs='straight';$('#gfv').textContent=FEELNAME(S.feel);changed()};$('#gfeel').onchange=()=>{fd=0};
@@ -41,7 +41,7 @@ function grooveWire(){if(!$("#gbox"))return;
  for(const b of $('#polys').children)b.onclick=()=>{snap();S.poly=Object.assign({},S.poly);delete S.poly[b.dataset.unpoly];if(!Object.keys(S.poly).length)delete S.poly;changed();view()}}
 let hitVel=70;
 function laneView(P,k){const L=S.lanes[k],D=LANES[k];
- P.innerHTML=`<div class="thead"><img class="ithumb" id="ith" alt="" hidden onerror="this.hidden=true"><button class="btn snd" id="inst" aria-haspopup="dialog" aria-label="Sound: ${esc(iname(secInst(k)))}${secOwn(k)?`, ${S.sec[S.cur].id} only`:''}">${esc(iname(secInst(k)))}${secOwn(k)?` <small class="only">${S.sec[S.cur].id} only</small>`:''} <span aria-hidden="true">▾</span></button>
+ P.innerHTML=`<div class="thead"><img class="ithumb" id="ith" alt="" hidden onerror="this.hidden=true"><button class="btn snd" id="inst" aria-haspopup="dialog" aria-label="Sound: ${esc(iname(secInst(k)))}${secOwn(k)?`, ${S.sec[S.cur].id} only`:''}">${esc(iname(secInst(k)))}${secOwn(k)?` <small class="only">${S.sec[S.cur].id} only</small>`:''} <svg class="ic"><use href="#i-chev"/></svg></button>
  <button class="chip ${L.mute?'on':''}" id="mute" aria-pressed="${L.mute}">${L.mute?'Muted':'Mute'}</button><button class="chip" id="humTrk" aria-label="Hum a tune onto this track">Hum</button>${trkBtn()}</div>
  <div class="trk" id="trk"${trkOpen?'':' hidden'}>${trackHead(D.name)}
  <div class="row"><label>Volume <input type="range" min="0" max="1.2" step=".01" value="${L.vol}" id="vol"></label></div>${secLvl(k)}

@@ -25,6 +25,7 @@ Copy the `.ogg` and `.meta.json` into your game, and keep the song `.json` besid
 | `--lufs -16` | Loudness, so every track in a game sits at the same level (default -16; `off` keeps the app's own level). Never goes over -1 dBFS. |
 | `--vintage radio` | Wears it out like an old valve radio: narrow band, warm saturation, crackle, hiss and a wobble. `--vintage vinyl` is a worn record instead: full range, crackle and a slow wobble. Loops stay seamless. |
 | `--rate 44100` | Sample rate. Default 48000. |
+| `--kbps 96` | MP3 bit rate. Default 256; 96 at `--rate 44100` keeps a one-minute loop under 800 KB for a phone game. |
 | `--check` | Only checks the song files. Needs no browser. |
 
 Each track's `<name>.meta.json` holds `bpm`, `meter`, `seconds`, `frames`, `sampleRate`, the `loop` points (`startFrame`, `endFrame`, in samples and seconds), the sections it plays, its sounds (with `sectionSounds` listing any instrument a section swaps in, and `sectionLevels` any track a section turns up or down) and the loudness change. The OGG also carries `LOOPSTART`/`LOOPLENGTH` tags.

@@ -26,17 +26,17 @@ const lengths = () => { const l = [1, 2, 4, 8, 16].filter(n => secs(n) <= LONG);
 function meter() { const was = M, m = T.now(); M = m.empty ? Object.assign(m, was && was.empty ? { num: was.num, den: was.den, group: was.group, bpm: was.bpm } : {}) : m; const l = lengths(); if (!l.includes(bars)) bars = l.includes(M.bars) ? M.bars : l[l.length - 1]; }
 function setup() {
   meter(); const beat = PF.mode == 'beat', back = M.empty && PF.back == 'beat' ? 'flash' : PF.back;
-  box.innerHTML = `<h2>Hum a tune</h2><p class="hint">Hum, sing "la la la" or whistle. Cadence writes it down as notes you can edit.</p>
+  box.innerHTML = `<img class="badge" src="art/labels/hum.svg" alt=""><h2>Hum a tune</h2><p class="hint">Hum, sing "la la la" or whistle. Cadence writes it down as notes you can edit.</p>
   <div class="row">${seg('hmMode', 'How to sing', [['beat', 'With a count-in'], ['free', 'Just sing']], PF.mode)}</div>
   <p class="hint">${beat ? 'You get one bar of clicks, then sing in time. Best for odd meters.' : M.empty ? 'Start when you like. Cadence works out your speed.' : `Start when you like. Your tune is fitted to this beat's ${M.bpm} bpm.`}</p>
   <div class="rec hmrec"><button class="recbtn" id="hmGo">Sing</button><div><b>${M.num}/${M.den}${beat || !M.empty ? ` at ${M.bpm} bpm` : ''}</b><small>${beat ? 'Tap, listen for the count, and come in after it.' : 'Tap and sing. It stops when you do.'}</small></div></div>
   <div class="msg" id="hmMsg" role="status">${msg}</div>
   ${M.empty ? `<h3>Time signature</h3><div class="row" id="hmMeter">${METERS.map(([n, d]) => `<button class="chip${M.num == n && M.den == d ? ' on' : ''}" data-n="${n}" data-d="${d}" aria-pressed="${M.num == n && M.den == d}">${n}/${d}</button>`).join('')}</div>` : ''}
-  ${beat ? `${M.empty ? `<h3>Speed</h3><div class="row"><span class="tempo"><button id="hmDn" aria-label="Slower">−</button><output id="hmBpm">${M.bpm}</output><button id="hmUp" aria-label="Faster">+</button><small>bpm</small></span><button class="btn" id="hmTap">Tap the speed</button></div>` : ''}
+  ${beat ? `${M.empty ? `<h3>Speed</h3><div class="row"><span class="tempo"><button id="hmDn" aria-label="Slower"><svg class="ic"><use href="#i-minus"/></svg></button><output id="hmBpm">${M.bpm}</output><button id="hmUp" aria-label="Faster"><svg class="ic"><use href="#i-plus"/></svg></button><small>bpm</small></span><button class="btn" id="hmTap">Tap the speed</button></div>` : ''}
   <h3>Length</h3><div class="row">${seg('hmBars', 'Bars to sing', lengths().map(n => [n, n + (n == 1 ? ' bar' : '')]), bars)}</div>
   <h3>While you sing</h3><div class="row">${seg('hmBack', 'What plays while you sing', [['flash', 'Lights only'], ['click', 'Click'], ['beat', 'My beat', M.empty]], back)}</div>
   <p class="hint">${back == 'flash' ? 'After the count-in the phone goes quiet and the lights keep time.' : 'Wear headphones, or the mic will hear the ' + (back == 'click' ? 'click' : 'beat') + ' as well as you.'}</p>` : ''}
-  <div class="tools"><button class="btn" data-go="${from}">Back</button></div>`;
+  <div class="tools"><button class="btn" data-go="${from}">${from == 'home' ? 'Home' : 'Back'}</button></div>`;
   pick('hmMode', v => { PF.mode = v; save(); msg = ''; setup(); }); pick('hmBars', v => { bars = +v; setup(); }); pick('hmBack', v => { PF.back = v; save(); setup(); });
   if (M.empty) for (const b of $('#hmMeter').children) b.onclick = () => { const n = +b.dataset.n, d = +b.dataset.d; if (d != M.den) M.bpm = d == 8 ? 200 : 100; M.num = n; M.den = d; M.group = T.group(n); setup(); again(`#hmMeter [data-n="${n}"]`); };
   if ($('#hmUp')) { const set = v => { M.bpm = Math.max(40, Math.min(300, v)); setup(); }; $('#hmUp').onclick = () => { set(M.bpm + 4); $('#hmUp').focus(); }; $('#hmDn').onclick = () => { set(M.bpm - 4); $('#hmDn').focus(); };
@@ -172,7 +172,7 @@ function written() {
 function result() {
   const w = written(), free = R.mode == 'free', D = T.lane(ln), busy = T.busy(ln), cents = Math.round(R.tune * 100), K = R.key, fits = o => w.notes.every(n => n.p + o >= D.lo && n.p + o <= D.hi);
   const names = w.notes.slice(0, 6).map(n => T.name(n.p).replace(/-?\d+$/, '')).join(' ');
-  box.innerHTML = `<h2>Your tune</h2><p class="hint" id="hmSay" role="status"><b>${w.notes.length} note${w.notes.length == 1 ? '' : 's'}</b> in ${w.bars} bar${w.bars == 1 ? '' : 's'} of ${M.num}/${M.den}, at ${speed()} bpm: ${names}${w.notes.length > 6 ? ' …' : ''}${Math.abs(cents) > 20 ? ` You sang a little ${cents > 0 ? 'sharp' : 'flat'}, so the notes are put in tune.` : ''}${F.late ? ` ${F.late} came after the last bar and ${F.late == 1 ? 'is' : 'are'} left out.` : ''}${early() && !O.pick ? ` ${early()} came before bar 1 and ${early() == 1 ? 'is' : 'are'} left out.` : ''}</p>
+  box.innerHTML = `<img class="badge" src="art/labels/hum.svg" alt=""><h2>Your tune</h2><p class="hint" id="hmSay" role="status"><b>${w.notes.length} note${w.notes.length == 1 ? '' : 's'}</b> in ${w.bars} bar${w.bars == 1 ? '' : 's'} of ${M.num}/${M.den}, at ${speed()} bpm: ${names}${w.notes.length > 6 ? ' …' : ''}${Math.abs(cents) > 20 ? ` You sang a little ${cents > 0 ? 'sharp' : 'flat'}, so the notes are put in tune.` : ''}${F.late ? ` ${F.late} came after the last bar and ${F.late == 1 ? 'is' : 'are'} left out.` : ''}${early() && !O.pick ? ` ${early()} came before bar 1 and ${early() == 1 ? 'is' : 'are'} left out.` : ''}</p>
   <div class="hmroll"><canvas id="hmCv" aria-label="The notes, with your voice drawn behind them"></canvas></div>
   <div class="tools hmhear"><button class="btn mus" id="hmPlay">Hear the notes</button><button class="btn" id="hmVoice">Hear my voice</button></div>
   <div class="hmopt">
@@ -181,10 +181,10 @@ function result() {
   ${early() ? `<div class="row"><b>Before bar 1</b>${seg('hmPick', 'What you sang before bar 1', [['', 'Leave out'], ['bar', 'Add a bar for it']], O.pick ? 'bar' : '')}</div>` : ''}
   <div class="row"><b>Timing</b>${seg('hmSnap', 'Snap to', [['step', 'Step'], ['beat', 'Beat'], ['', 'As sung']], O.snap)}</div>
   ${K ? `<div class="row"><b>Notes</b>${seg('hmKey', 'Which notes', [['', 'All I sang'], ['key', `Keep to ${T.keyName(K)}`]], O.key ? 'key' : '')}</div>` : ''}
-  <div class="row"><b>Move</b><button class="chip" id="hmL" aria-label="One step earlier">◀ Earlier</button><button class="chip" id="hmR" aria-label="One step later">Later ▶</button></div>
+  <div class="row"><b>Move</b><button class="chip" id="hmL" aria-label="One step earlier">Earlier</button><button class="chip" id="hmR" aria-label="One step later">Later</button></div>
   <div class="row"><b>Octave</b><button class="chip" id="hmOd" aria-label="Down an octave"${fits(-12) ? '' : ' disabled'}>Down</button><button class="chip" id="hmOu" aria-label="Up an octave"${fits(12) ? '' : ' disabled'}>Up</button></div>
   ${free ? '<div class="row"><b>Wrong speed?</b><button class="chip" id="hmHalf">Half</button><button class="chip" id="hmDbl">Double</button></div>' : ''}</div>
-  <div class="tools"><button class="btn red hmkeep" id="hmKeep"${w.notes.length ? '' : ' disabled'}>Put it in the beat</button><button class="btn" id="hmAgain">Sing it again</button><button class="btn" data-go="${from}">Back</button></div>`;
+  <div class="tools"><button class="btn red hmkeep" id="hmKeep"${w.notes.length ? '' : ' disabled'}>Put it in the beat</button><button class="btn" id="hmAgain">Sing it again</button><button class="btn" data-go="${from}">${from == 'home' ? 'Home' : 'Back'}</button></div>`;
   roll(w); const re = id => { hush(); result(); if (id && $(id) && !$(id).disabled) $(id).focus(); };
   pick('hmLane', v => { ln = v; O.oct = 0; O.add = false; re(); }); pick('hmAdd', v => { O.add = !!v; re(); }); pick('hmPick', v => { O.pick = !!v; O.move = 0; const o = O.oct; fit(); O.oct = o; re(); }); pick('hmSnap', v => { O.snap = v; const o = O.oct; fit(); O.oct = o; re(); }); pick('hmKey', v => { O.key = !!v; re(); });
   const first = Math.min(...w.notes.map(n => n.t)), step = 1 / M.spb;
