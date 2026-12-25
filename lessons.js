@@ -672,5 +672,7 @@ function show(v) {
   if (v !== 'ear') { if (EQ.q) hush(); clearInterval(EQ.timer); clearTimeout(EQ.adv); EQ.q = null; }
   if (v === 'styles') stylesView(); else if (v === 'solo') soloView(); else if (v === 'ear') earView();
 }
-window.cadenceLessons = { show, LESSONS, build, toStudio, detect, lcs, phrase: (id, key, gb) => { SO.B = build(LBY[id], key); return phrase(SO.B, gb || 0); }, answer: () => EQ.q && EQ.q.ans, stop: () => { stopPlay(); micStop(); }, playing: () => PL.on };
+window.cadenceLessons = { show, LESSONS, build, toStudio, detect, lcs, phrase: (id, key, gb) => { SO.B = build(LBY[id], key); return phrase(SO.B, gb || 0); }, answer: () => EQ.q && EQ.q.ans, stop: () => { stopPlay(); micStop(); }, playing: () => PL.on,
+  // the looping player and beat lights, for playalong.js
+  player: { play, stop: stopPlay, pos: beatPos, setTempo, warp, lightsHTML, lightUp, VEL } };
 })();
