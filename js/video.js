@@ -2,7 +2,7 @@
 // One of the js/ files index.html loads in order; they share one scope (see README, "Where things are").
 // ---------- export as video: the notes scroll past a playhead while the mix plays, recorded with its sound
 const canVideo=()=>!!(rec&&window.MediaRecorder&&window.HTMLCanvasElement&&HTMLCanvasElement.prototype.captureStream);
-function vidEvents(loops){const ev=[],P=plen();for(let i=0;i<loops;i++)for(const e of events()){const t=e.t+i*P;if(e.f=='n')ev.push({f:'n',k:e.k,t,d:e.n.d,p:e.n.p,v:e.n.v});else ev.push({f:'d',k:e.h.k,t,v:e.h.v})}return ev}
+function vidEvents(loops){const ev=[],P=plen();for(let i=0;i<loops;i++)for(const e of events()){if(e.f=='c')continue;const t=e.t+i*P;if(e.f=='n')ev.push({f:'n',k:e.k,t,d:e.n.d,p:e.n.p,v:e.n.v});else ev.push({f:'d',k:e.h.k,t,v:e.h.v})}return ev}
 function vidDraw(g,V,p){const W=1280,H=720,num=S.num,ppb=(W-360)/(num*2),X=t=>300+(t-p)*ppb;
  g.fillStyle='#012a28';g.fillRect(0,0,W,H);
  g.fillStyle='#f5dbae';g.font='700 40px system-ui,sans-serif';g.textBaseline='alphabetic';g.fillText(V.title.slice(0,44),40,64);
@@ -26,7 +26,7 @@ function vidDraw(g,V,p){const W=1280,H=720,num=S.num,ppb=(W-360)/(num*2),X=t=>30
 async function bounceVideo(){const say=t=>{const e=$(bOut.msg);if(e)e.textContent=t};
  if(!canVideo()){say('This browser cannot record video. Try Chrome, or save as MP3.');return}
  if(!isReady()){say('Loading sounds…');if(await ready()){say('Some sounds could not load. Check your connection, then try again.');return}}
- unlock();try{await ctx.resume()}catch(e){}if(playing)stop();await hush(say);
+ if(!await soundOn()){say(NOSOUND);return}if(playing)stop();await hush(say);
  const cv=document.createElement('canvas');cv.width=1280;cv.height=720;cv.className='vidprev';cv.setAttribute('aria-label','Video preview');const g=cv.getContext('2d');
  if(!g){say('This browser cannot record video. Try Chrome, or save as MP3.');return}
  const lk=$(bOut.link);if(lk){lk.innerHTML='';lk.append(cv)}
@@ -41,6 +41,7 @@ async function bounceVideo(){const say=t=>{const e=$(bOut.msg);if(e)e.textConten
  r.ondataavailable=e=>{if(e.data&&e.data.size)ch.push(e.data)};
  const done=new Promise(res=>{r.onstop=()=>{clearInterval(B.iv);bouncing=null;playUntil=Infinity;for(const t of vs.getTracks())t.stop();
   if(B.cancel||!ch.length){bounceUI();say(B.cancel?'Stopped before the end, so nothing was saved.':'Nothing was recorded. Try again.');res();return}
+  if(ch.reduce((a,b)=>a+b.size,0)<4000){bounceUI();say('This browser could not record the video. Save as MP3 instead.');res();return} // only a header, with no picture in it
   const mt=(r.mimeType||type||'video/webm').split(';')[0],fn=base+'.'+(mt.includes('mp4')?'mp4':'webm'),blob=new Blob(ch,{type:mt});
   if(bLast)URL.revokeObjectURL(bLast.url);bLast={url:URL.createObjectURL(blob),fn,blob,secs:L+1.5};bounceUI();say('Done: '+mmss(L+1.5)+' of video.');saveBlob(blob,bLast.url,fn);res()}});
  r.onerror=()=>{B.cancel=true;try{r.stop()}catch(e){}};

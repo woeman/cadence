@@ -283,7 +283,13 @@ function clickAt(when,acc){const o=ctx.createOscillator(),g=ctx.createGain();o.f
 // iPhones keep the mic shut while the page is set to 'playback', so switch over while something listens and back again after
 let sessWas='playback';
 function micMode(on){const a=navigator.audioSession;if(on===!!window.cadenceMicOn)return;window.cadenceMicOn=on;if(!a)return;try{if(on){sessWas=a.type;a.type='play-and-record'}else a.type=sessWas}catch(e){}}
-let unlocked=false;
-function unlock(){if(ctx.state!=='running')ctx.resume();if(unlocked)return;unlocked=true;
+let unlocked=false,quietEl=null; // quietEl: the one <audio> element. Safari lets an element play later on only if it first played inside a tap, so the lock screen's silent loop (js/play.js) reuses this one
+// a call or Siri takes the sound away, and an iPhone does not always give it back by itself: any tap asks for it again
+const wake=()=>ctx.state==='running'?Promise.resolve():ctx.resume().catch(()=>{});
+for(const t of ['pointerup','click'])addEventListener(t,()=>{if(unlocked&&ctx.state!=='running'&&ctx.state!=='closed')wake()},true);
+// Safari leaves resume() waiting for as long as something else holds the sound, so don't wait for ever. False: there is no sound to be had now
+async function soundOn(){unlock();if(ctx.state!=='running')await Promise.race([wake(),new Promise(z=>setTimeout(z,3000))]);return ctx.state==='running'}
+const NOSOUND='The phone is using its sound for something else, such as a call. Try again after it.';
+function unlock(){wake();if(unlocked)return;unlocked=true;
  try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
- try{const n=800,b=new ArrayBuffer(44+n),v=new DataView(b),w=(o,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i))};w(0,'RIFF');v.setUint32(4,36+n,true);w(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,8000,true);v.setUint32(28,8000,true);v.setUint16(32,1,true);v.setUint16(34,8,true);w(36,'data');v.setUint32(40,n,true);for(let i=0;i<n;i++)v.setUint8(44+i,128);const a=new Audio(URL.createObjectURL(new Blob([b],{type:'audio/wav'})));a.play().catch(()=>{})}catch(e){}}
+ try{const n=800,b=new ArrayBuffer(44+n),v=new DataView(b),w=(o,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i))};w(0,'RIFF');v.setUint32(4,36+n,true);w(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,8000,true);v.setUint32(28,8000,true);v.setUint16(32,1,true);v.setUint16(34,8,true);w(36,'data');v.setUint32(40,n,true);for(let i=0;i<n;i++)v.setUint8(44+i,128);const a=quietEl=new Audio(URL.createObjectURL(new Blob([b],{type:'audio/wav'})));a.play().catch(()=>{})}catch(e){}}
