@@ -46,7 +46,7 @@ async function packPat(obj){const bytes=new TextEncoder().encode(JSON.stringify(
  return '0.'+b64e(bytes)}
 async function unpackPat(data){data=String(data).trim();const dot=data.indexOf('.'),ver=data.slice(0,dot);let u=b64d(data.slice(dot+1));
  if(ver=='1'){if(!window.DecompressionStream)throw 'nozip';u=await pipe(u,new DecompressionStream('deflate-raw'))}else if(ver!='0')throw 0;
- return clean(JSON.parse(new TextDecoder().decode(u)))}
+ const n=clean(JSON.parse(new TextDecoder().decode(u)));delete n.chal;return n} // the sender's daily challenge is not yours to tick off
 function clearHash(){try{history.replaceState(history.state,'',location.pathname+location.search)}catch(e){location.hash=''}}
 function note(t){let n=$('#note');if(!n){n=document.createElement('div');n.id='note';n.className='toast';n.setAttribute('role','status');document.body.append(n)}
  const u=document.getElementById('undoT');n.style.bottom=u&&u.lastChild.onclick?'calc(76px + var(--dock,0px) + env(safe-area-inset-bottom))':'';
@@ -61,7 +61,6 @@ async function checkHash(){if(!location.hash.startsWith('#p='))return;let pat;
  $('#askNo').onclick=close;
  $('#askYes').onclick=()=>{$('#askYes').onclick=null;close();
   if(!isEmpty()&&JSON.stringify(S)!==JSON.stringify(demo())&&!addSong('Before shared link ('+new Date().toLocaleString(undefined,{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})+')',S)){note('Your pattern could not be saved first, so the shared one was not loaded.');return}
-  delete pat.chal; // their daily challenge, not yours to tick off
   snap();retime(()=>{S=pat});curSong=null;saveCur();setBus();changed();sync();note('Shared pattern loaded. Undo or Saved songs bring yours back.');go('studio')}}
 
 // ---------- saved songs: localStorage 'cadence.songs' = [{id,name,saved,S}]
