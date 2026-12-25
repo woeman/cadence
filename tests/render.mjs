@@ -73,6 +73,9 @@ try {
   check(o.status === 0 && one && one.n > 4 * one.sr && one.n < 9 * one.sr && JSON.parse(readFileSync(join(dir, 'once', 'render-test.meta.json'))).loop === null,
     '--once plays the song once and lets it ring out');
   check(existsSync(join(dir, 'once', 'render-test.mp3')) && readFileSync(join(dir, 'once', 'render-test.mp3')).length > 10000, 'makes an MP3 too');
+  const small = run(f, '--out', join(dir, 'small'), '--format', 'mp3', '--lufs', 'off', '--once', '--rate', '44100', '--kbps', '96');
+  const big = readFileSync(join(dir, 'once', 'render-test.mp3')).length, sm = small.status === 0 && readFileSync(join(dir, 'small', 'render-test.mp3')).length;
+  check(sm && sm < big * 0.5, `--kbps 96 makes a smaller MP3 (${sm} bytes against ${big})`);
   // the silence after the ring-out is cut off: the file ends where the sound fades, not seconds later
   const tailPeak = x => { let m = 0; for (let i = Math.max(0, x.a.length - Math.round(0.25 * x.sr) * 2); i < x.a.length; i++) m = Math.max(m, Math.abs(x.a[i])); return m; };
   check(one && tailPeak(one) > 1e-5, '--once cuts the silence after the ring-out');

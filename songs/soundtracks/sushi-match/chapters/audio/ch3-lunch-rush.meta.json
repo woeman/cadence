@@ -1,0 +1,66 @@
+{
+  "title": "Soosh: Lunchtime Rush (chapter 3, lunch rush)",
+  "source": "ch3-lunch-rush.json",
+  "sections": null,
+  "made": "Cadence tools/render.mjs",
+  "bpm": 132,
+  "meter": "4/4",
+  "sampleRate": 44100,
+  "frames": 2565818,
+  "seconds": 58.182,
+  "loop": {
+    "seamless": true,
+    "startFrame": 0,
+    "endFrame": 2565818,
+    "startSeconds": 0,
+    "endSeconds": 58.181814
+  },
+  "songSeconds": 58.182,
+  "beats": 128,
+  "sounds": {
+    "piano": "pizz",
+    "bass": "dbpizz",
+    "lead": "steeldrum",
+    "drums": [
+      "kt_bowl",
+      "kt_pan",
+      "kt_beans",
+      "kt_drawer",
+      "kt_held",
+      "kt_skillet"
+    ]
+  },
+  "sectionSounds": {
+    "B": {
+      "lead": "harmon"
+    },
+    "C": {
+      "piano": "trpstab",
+      "lead": "xylo"
+    }
+  },
+  "sectionLevels": {
+    "B": {
+      "lead": 0.95,
+      "drums": 0.9
+    },
+    "C": {
+      "lead": 0.62,
+      "drums": 1.05
+    },
+    "D": {
+      "lead": 1.1
+    }
+  },
+  "vintage": null,
+  "loudness": {
+    "targetLUFS": -16.5,
+    "measuredLUFS": -12,
+    "gainDb": -4.5,
+    "heldBackByPeak": false
+  },
+  "files": [
+    "ch3-lunch-rush.mp3"
+  ],
+  "stems": []
+}

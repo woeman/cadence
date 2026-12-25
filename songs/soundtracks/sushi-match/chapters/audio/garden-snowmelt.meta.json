@@ -1,0 +1,59 @@
+{
+  "title": "Soosh: Snowmelt Garden (the garden)",
+  "source": "garden-snowmelt.json",
+  "sections": null,
+  "made": "Cadence tools/render.mjs",
+  "bpm": 88,
+  "meter": "4/4",
+  "sampleRate": 44100,
+  "frames": 2886545,
+  "seconds": 65.455,
+  "loop": {
+    "seamless": true,
+    "startFrame": 0,
+    "endFrame": 2886545,
+    "startSeconds": 0,
+    "endSeconds": 65.454535
+  },
+  "songSeconds": 65.455,
+  "beats": 96,
+  "sounds": {
+    "piano": "harp",
+    "bass": "strings",
+    "lead": "handchime",
+    "drums": [
+      "shaker",
+      "kt_wine",
+      "kt_glass",
+      "or_windchime",
+      "jb_kick",
+      "jb_tap",
+      "triangle",
+      "or_marktree"
+    ]
+  },
+  "sectionSounds": {
+    "B": {
+      "lead": "oboe"
+    }
+  },
+  "sectionLevels": {
+    "A": {
+      "drums": 1.2
+    },
+    "B": {
+      "lead": 0.9
+    }
+  },
+  "vintage": null,
+  "loudness": {
+    "targetLUFS": -16.5,
+    "measuredLUFS": -16,
+    "gainDb": -0.5,
+    "heldBackByPeak": false
+  },
+  "files": [
+    "garden-snowmelt.mp3"
+  ],
+  "stems": []
+}

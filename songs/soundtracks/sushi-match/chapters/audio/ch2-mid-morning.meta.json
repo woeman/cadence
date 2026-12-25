@@ -1,0 +1,65 @@
+{
+  "title": "Soosh: Market Basket (chapter 2, mid-morning)",
+  "source": "ch2-mid-morning.json",
+  "sections": null,
+  "made": "Cadence tools/render.mjs",
+  "bpm": 112,
+  "meter": "4/4",
+  "sampleRate": 44100,
+  "frames": 3024000,
+  "seconds": 68.571,
+  "loop": {
+    "seamless": true,
+    "startFrame": 0,
+    "endFrame": 3024000,
+    "startSeconds": 0,
+    "endSeconds": 68.571429
+  },
+  "songSeconds": 68.571,
+  "beats": 128,
+  "sounds": {
+    "piano": "ukulele",
+    "bass": "dbpizz",
+    "lead": "clarinet",
+    "drums": [
+      "kt_bowl",
+      "kt_spoon",
+      "kt_beans",
+      "kt_drawer",
+      "kt_pan",
+      "kt_held",
+      "kt_skillet",
+      "kt_knock",
+      "kt_cork",
+      "kt_panhi"
+    ]
+  },
+  "sectionSounds": {
+    "B": {
+      "lead": "mandolin"
+    },
+    "C": {
+      "lead": "mandolin"
+    }
+  },
+  "sectionLevels": {
+    "B": {
+      "lead": 1.1
+    },
+    "C": {
+      "lead": 1.1,
+      "drums": 1.1
+    }
+  },
+  "vintage": null,
+  "loudness": {
+    "targetLUFS": -16.5,
+    "measuredLUFS": -13.9,
+    "gainDb": -2.6,
+    "heldBackByPeak": false
+  },
+  "files": [
+    "ch2-mid-morning.mp3"
+  ],
+  "stems": []
+}

@@ -15,6 +15,7 @@
 //   --vintage <kind>   wear it out: radio (an old valve radio: narrow, warm, crackling, wobbling) or vinyl (a worn record:
 //                      full range, crackle, hiss and a slow wobble). Loops stay seamless
 //   --rate <hz>        sample rate (default 48000)
+//   --kbps <n>         MP3 bit rate in kbit/s (default 256). 96 or 128 keeps phone-game MP3s small
 //   --check            only check the song files and say what is wrong, without rendering (needs no browser)
 //
 // Each track gets a <name>.meta.json beside its audio: tempo, meter, length and the loop points, in samples and seconds.
@@ -35,7 +36,7 @@ const songFile = (() => { const w = {}; new Function('window', readFileSync(root
 const PARTS = ['piano', 'bass', 'lead', 'drums'];
 
 export function parseArgs(argv) {
-  const o = { songs: [], cuts: [], vintage: null, out: 'renders', formats: ['ogg', 'mp3'], once: false, stems: false, lufs: -16, rate: 48000, check: false };
+  const o = { songs: [], cuts: [], vintage: null, out: 'renders', formats: ['ogg', 'mp3'], once: false, stems: false, lufs: -16, rate: 48000, kbps: 256, check: false };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i], next = () => { if (i + 1 >= argv.length) throw new Error(a + ' needs a value'); return argv[++i]; };
     if (a === '--out') o.out = next();
@@ -50,6 +51,7 @@ export function parseArgs(argv) {
     }
     else if (a === '--lufs') { const v = next(); o.lufs = v === 'off' ? null : +v; if (o.lufs !== null && !isFinite(o.lufs)) throw new Error('--lufs takes a number like -16, or off'); }
     else if (a === '--rate') { o.rate = +next(); if (![22050, 32000, 44100, 48000].includes(o.rate)) throw new Error('--rate is 22050, 32000, 44100 or 48000'); }
+    else if (a === '--kbps') { o.kbps = +next(); if (![64, 80, 96, 112, 128, 160, 192, 224, 256, 320].includes(o.kbps)) throw new Error('--kbps is one of 64, 80, 96, 112, 128, 160, 192, 224, 256 or 320'); }
     else if (a === '--check') o.check = true;
     else if (a === '--vintage') { o.vintage = next().toLowerCase(); if (!VINTAGE[o.vintage]) throw new Error('--vintage is radio or vinyl'); }
     else if (a === '-h' || a === '--help') o.help = true;
@@ -239,19 +241,19 @@ function lufsOf(a, sr, tmp) {
   return m ? +m[1] : null;
 }
 
-function encode(a, sr, fmt, file, meta, tmp) {
+function encode(a, sr, fmt, file, meta, tmp, kbps = 256) {
   const w = join(tmp, 'enc.wav'); writeFileSync(w, wav24(a, sr));
   if (fmt === 'wav') { writeFileSync(file, readFileSync(w)); return; }
   const tags = Object.entries(meta).flatMap(([k, v]) => ['-metadata', `${k}=${v}`]);
   if (has('ffmpeg')) {
-    const codec = fmt === 'ogg' ? ['-c:a', 'libvorbis', '-q:a', '6'] : ['-c:a', 'libmp3lame', '-b:a', '256k'];
+    const codec = fmt === 'ogg' ? ['-c:a', 'libvorbis', '-q:a', '6'] : ['-c:a', 'libmp3lame', '-b:a', kbps + 'k'];
     execFileSync('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-y', '-i', w, ...codec, ...tags, file]);
     return;
   }
   if (fmt === 'ogg') throw new Error('OGG needs ffmpeg. Install it, or use --format mp3,wav');
   // MP3 with no ffmpeg: the app's own encoder (lamejs)
   const lame = new Function(readFileSync(root + 'vendor/lame.min.js', 'utf8') + ';return lamejs')();
-  const enc = new lame.Mp3Encoder(2, sr, 256), n = a.length / 2, L = new Int16Array(n), R = new Int16Array(n), out = [];
+  const enc = new lame.Mp3Encoder(2, sr, kbps), n = a.length / 2, L = new Int16Array(n), R = new Int16Array(n), out = [];
   for (let i = 0; i < n; i++) { L[i] = Math.max(-32768, Math.min(32767, Math.round(a[2 * i] * 32767))); R[i] = Math.max(-32768, Math.min(32767, Math.round(a[2 * i + 1] * 32767))); }
   for (let i = 0; i < n; i += 1152) { const m = enc.encodeBuffer(L.subarray(i, i + 1152), R.subarray(i, i + 1152)); if (m.length) out.push(Buffer.from(m)); }
   out.push(Buffer.from(enc.flush())); writeFileSync(file, Buffer.concat(out));
@@ -305,7 +307,7 @@ async function main() {
       const meta = { title: mix.title || name, artist: 'Cadence', ...(opt.once ? {} : { LOOPSTART: 0, LOOPLENGTH: frames }) };
       for (const [suf, a] of parts) {
         for (let j = 0; j < a.length; j++) a[j] *= g;
-        for (const f of opt.formats) { const file = join(opt.out, name + suf + '.' + f); encode(a, sr, f, file, meta, tmp); files.push(file); }
+        for (const f of opt.formats) { const file = join(opt.out, name + suf + '.' + f); encode(a, sr, f, file, meta, tmp, opt.kbps); files.push(file); }
       }
       const sidecar = {
         title: mix.title || name, source: basename(opt.songs[i]), sections: cut.order, made: 'Cadence tools/render.mjs',

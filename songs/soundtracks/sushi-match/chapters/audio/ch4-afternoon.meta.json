@@ -1,0 +1,62 @@
+{
+  "title": "Soosh: Tea Break (chapter 4, afternoon)",
+  "source": "ch4-afternoon.json",
+  "sections": null,
+  "made": "Cadence tools/render.mjs",
+  "bpm": 116,
+  "meter": "5/4",
+  "sampleRate": 44100,
+  "frames": 2737241,
+  "seconds": 62.069,
+  "loop": {
+    "seamless": true,
+    "startFrame": 0,
+    "endFrame": 2737241,
+    "startSeconds": 0,
+    "endSeconds": 62.068957
+  },
+  "songSeconds": 62.069,
+  "beats": 120,
+  "sounds": {
+    "piano": "rhodessoft",
+    "bass": "acbass",
+    "lead": "vibsoft",
+    "drums": [
+      "jb_kick",
+      "jb_ride",
+      "jb_pedal",
+      "jb_tap",
+      "jb_ghost",
+      "kt_cup",
+      "kt_wine"
+    ]
+  },
+  "sectionSounds": {
+    "B": {
+      "lead": "marimba"
+    }
+  },
+  "sectionLevels": {
+    "A": {
+      "drums": 1.5
+    },
+    "B": {
+      "lead": 0.85,
+      "drums": 1.5
+    },
+    "C": {
+      "drums": 1.5
+    }
+  },
+  "vintage": null,
+  "loudness": {
+    "targetLUFS": -16.5,
+    "measuredLUFS": -13.4,
+    "gainDb": -3.1,
+    "heldBackByPeak": false
+  },
+  "files": [
+    "ch4-afternoon.mp3"
+  ],
+  "stems": []
+}
