@@ -82,7 +82,7 @@ function saveST(){try{localStorage.setItem('cadence.stats',JSON.stringify(ST))}c
 function startStats(){const now=Date.now(),day=new Date().toDateString();
  if(ST.last&&now-ST.last>=7*864e5)award('comeback');
  if(!ST.last||now-ST.last>30*6e4)ST.sessions++;
- if(!ST.days.includes(day)){const y=new Date(Date.now()-864e5).toDateString();ST.streak=ST.days.includes(y)?ST.streak+1:1;ST.days.push(day);if(ST.days.length>60)ST.days.shift()}
+ if(!ST.days.includes(day)){const d=new Date();d.setDate(d.getDate()-1);const y=d.toDateString();ST.streak=ST.days.includes(y)?ST.streak+1:1;ST.days.push(day);if(ST.days.length>60)ST.days.shift()}
  ST.last=now;saveST()}
 let GOT;try{GOT=JSON.parse(localStorage.getItem('cadence.badges'))||{}}catch(e){GOT={}}
 function award(id){if(GOT[id])return;GOT[id]=Date.now();try{localStorage.setItem('cadence.badges',JSON.stringify(GOT))}catch(e){}
@@ -93,7 +93,7 @@ function showToast(){const id=TQ[0];if(!id)return;const a=AWARDS.find(x=>x[0]==i
  requestAnimationFrame(()=>requestAnimationFrame(()=>t.classList.add('on')));
  setTimeout(()=>{t.classList.remove('on');setTimeout(()=>{TQ.shift();showToast()},450)},3800)}
 function checkAwards(){award('first-spark');const h=new Date().getHours();if(h>=23||h<4)award('night-owl');
- if(S.num>=7&&S.num%2)award('odd-meter');if(S.bpm>=220)award('tempo-climber');if(passes>=10)award('ten-in-a-row');if(ST.days.length>=7)award('first-week');if(ST.sessions>=10)award('ten-sessions');if(ST.loops>=100)award('hundred-club');for(const n of [3,7,30,100])if(ST.streak>=n)award('streak-'+n);if(playing){ST.last=Date.now();saveST()}}
+ if(S.num>=7&&S.num%2)award('odd-meter');if(S.bpm>=220)award('tempo-climber');if(passes>=10)award('ten-in-a-row');if(ST.days.length>=7)award('first-week');if(ST.sessions>=10)award('ten-sessions');if(ST.loops>=100)award('hundred-club');for(const n of [3,7,30,100])if(ST.streak>=n)award('streak-'+n);if(playing)startStats()}
 function awardsHTML(){return `<div id="awards"><h2 style="margin-top:18px">Badges</h2><p class="hint">${AWARDS.filter(a=>GOT[a[0]]).length} of ${AWARDS.length} earned. Badges are kept on this device.</p><ul class="awards">${AWARDS.map(([k,n,d])=>`<li class="${GOT[k]?'got':''}"><img src="art/achievements/${k}.webp" alt="" onerror="this.remove()"><b>${n}</b>${d}</li>`).join('')}</ul></div>`}
 // keep the screen on while something plays or records, so the phone doesn't sleep and cut the music off
 const AWAKE=new Set();let wakeL=null,wakeP=false;

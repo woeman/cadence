@@ -114,6 +114,23 @@ const sections = {
     check(same(steps.map(s => s.slice(2).join(' ')), ['8 1+3 4', '8 1+3 2', '8 2+2 2', '4 2+2 2']), 'Undo takes back the grid, the grouping and the beat note one at a time: ' + steps.map(s => s.slice(2).join(' ')).join(', '));
     await c.close();
   },
+  async streak() {
+    // two evenings in New York either side of the 25 hour day when the clocks go back, then on past midnight
+    const [p, c] = await open({ timezoneId: 'America/New_York' }, async p => {
+      await p.clock.setFixedTime(new Date('2026-11-02T04:45:00Z')); // Sunday 1 November, 11:45 pm
+      await p.addInitScript(() => localStorage.setItem('cadence.stats', JSON.stringify({ days: ['Fri Oct 30 2026', 'Sat Oct 31 2026'], sessions: 2, loops: 5, streak: 2, last: Date.parse('2026-11-01T01:00:00Z') })));
+    });
+    const st = () => p.evaluate(() => [ST.streak, ST.days.length, ST.sessions]);
+    await p.click('#play'); await p.waitForTimeout(200); const sun = await st();
+    check(same(sun.slice(0, 2), [3, 3]), 'a streak lives through the day the clocks go back: ' + sun);
+    check(sun[2] === 3, 'playing again the next day is a new session: ' + sun[2]);
+    await p.clock.setFixedTime(new Date('2026-11-02T05:10:00Z')); await p.waitForTimeout(300); const mon = await st();
+    check(same(mon, [4, 4, 3]), 'playing on past midnight counts the new day too, in the same session: ' + mon);
+    await p.click('#play'); await p.clock.setFixedTime(new Date('2026-11-20T17:00:00Z')); await p.click('#play'); await p.waitForTimeout(200);
+    check(await p.evaluate(() => !!GOT.comeback), 'coming back after a week away earns the Comeback badge');
+    await p.click('#play');
+    await c.close();
+  },
 };
 const only = process.argv[2];
 try { for (const k in sections) if (!only || only === k) await sections[k](); check(!errors.length, 'no errors in the page' + (errors.length ? ': ' + errors.join('; ') : '')); }
