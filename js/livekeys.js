@@ -6,7 +6,7 @@
 const KMAP='awsedftgyhujkolp;';// computer keys: A = C, W = C sharp ... ; = E an octave up
 const REC={on:false,k:null,q:'step',count:true,base:{piano:48,bass:36,lead:60},held:new Map(),pend:[],tm:[],g:null,snap:null,added:0,rt:0};
 function liveVoice(inst,p){return startVoice(inst,p,ctx.currentTime,88,bus[REC.k&&REC.on?REC.k:tab]||master)||(()=>{})}
-function unwarp(x){if(S.spb==3||S.spb==1)return x;const b=Math.floor(x+1e-9),f=x-b,sw=S.swing;return b+(f<sw?f/(2*sw):.5+(f-sw)/(2*(1-sw)))}
+function unwarp(x,m=S){if(m.spb==3||m.spb==1)return x;const b=Math.floor(x+1e-9),f=x-b,sw=m.swing;return b+(f<sw?f/(2*sw):.5+(f-sw)/(2*(1-sw)))}
 // played position (swung beats) for an absolute audio time; in song play this runs across the whole form
 function playBeat(abs){const P=plen(),x=((abs-t0)/spBeat())%P;return(x+P)%P}
 function keyOn(p,when){unlock();if(REC.held.has(p))keyOff(p);const v=liveVoice(S.lanes[tab]?secInst(tab):'piano',p);
