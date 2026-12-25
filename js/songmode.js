@@ -9,7 +9,7 @@ const SIDS='ABCDEFGH'; // songify() runs before this line (from demo()), so it s
 // a note's own lean off the grid, kept small
 function lean(o,x){if(x.lg===1)o.lg=1;if(fin(x.o)&&x.o)o.o=Math.round(clamp(x.o,-.12,.12,0)*1000)/1000;if(fin(x.c)&&x.c<1)o.c=Math.round(clamp(x.c,.05,1,1)*100)/100;return o}
 function songClean(o,n){
- const notes=a=>(Array.isArray(a)?a:[]).filter(x=>x&&fin(x.t)&&fin(x.d)&&fin(x.p)&&x.t>=0&&x.d>0).map(x=>lean({t:x.t,d:x.d,p:Math.round(clamp(x.p,0,127,60)),v:Math.round(clamp(x.v,1,127,85))},x));
+ const notes=a=>(Array.isArray(a)?a:[]).filter(x=>x&&fin(x.t)&&fin(x.d)&&fin(x.p)&&x.t>=0&&x.d>0).map(x=>lean({t:x.t,d:Math.min(x.d,240),p:Math.round(clamp(x.p,0,127,60)),v:Math.round(clamp(x.v,1,127,85))},x));
  if(Array.isArray(n.sec)){o.sec=n.sec.slice(0,8).filter(x=>x&&typeof x=='object').map(x=>{const nt={};for(const k in LANES)nt[k]=notes(x.notes&&x.notes[k]);
   const si={};if(x.inst&&typeof x.inst=='object')for(const k in LANES)if(okInst(x.inst[k]))si[k]=x.inst[k];
   const sv={};if(x.vol&&typeof x.vol=='object')for(const k of ['piano','bass','lead','drums'])if(fin(x.vol[k]))sv[k]=clamp(x.vol[k],0,2,1);
