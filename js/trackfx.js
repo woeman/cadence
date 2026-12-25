@@ -79,6 +79,7 @@ function laneView(P,k){const L=S.lanes[k],D=LANES[k];
    if(CT.snap&&keyOf())p=toScale(p);
    const ps=CT.on?chordAt(p,k):[p],add=[];
    for(const q of ps){if(L.notes.some(n=>n.p==q&&n.t<=t+eps&&t<n.t+n.d-eps))continue;const n={t,d:Math.min(noteLen/S.spb,total()-t),p:q,v:CT.on?78:85};if(hitChance<1)n.c=hitChance;L.notes.push(n);add.push(n)}
+   if(!add.length){unsnap();return null}
    unlock();for(const n of add)playNote(secInst(k),n.p,ctx.currentTime+.01,Math.min(.6,n.d*spBeat()),n.v,bus[k]);changed();g.redraw();
    if(CT.on&&add.length)$('#chordSay').textContent='Placed '+chordName(p,k)+': '+add.map(n=>nname(n.p)).join(' ');
    return{drag:c2=>{const d=Math.min(Math.max(1,c2-col+1)/S.spb,total()-t);if(add.length&&d!==add[0].d){for(const n of add)n.d=d;g.redraw();changed()}}}},

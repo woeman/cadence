@@ -66,6 +66,8 @@ check(same(await hits(), [[1, 'u1']]), 'the Sampler\'s squares still work after 
 await beat('piano', [{ t: 0, d: 1, p: 75, v: 80 }, { t: 1, d: 1, p: 65, v: 80 }]); await p.click('#selBtn'); await p.click('#selB [data-b="0"]'); await press('#oct'); await p.evaluate(() => { grids[0].sc.scrollTop = 0; }); await p.waitForTimeout(40);
 await finger(await at(1.2, 2), await at(2.2, 2));
 check(same(await lane('piano'), [[0, 1, 87], [2, 1, 77]]), 'a sideways drag after an octave shift keeps the pitch: ' + JSON.stringify(await lane('piano')));
+await beat('piano'); await p.evaluate(() => { CT.on = true; }); await tap(1.2, 2); const chord = (await lane('piano')).length; await tap(1.2, 2); await press('#undo'); await p.evaluate(() => { CT.on = false; });
+check(chord === 4 && (await lane('piano')).length === 0, 'one Undo takes back a chord tapped twice');
 // CHECKS
 
 check(!errors.length, 'no page errors' + (errors.length ? ': ' + errors.join(' | ') : ''));
