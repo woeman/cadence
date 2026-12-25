@@ -63,6 +63,9 @@ await p.evaluate(() => { USER.u1 = { name: 'Spoon', root: 60, buf: ctx.createBuf
 await beat('sampler', [], { drumRows: ['chh', 'u1'] }); await p.evaluate(() => document.querySelector('#jg').scrollIntoView({ block: 'center' }));
 const sq = await at(.2, 0); await finger(sq, sq, 520); await p.evaluate(() => { S.hits = []; grids[0].redraw(); }); await tap(1.2, 0);
 check(same(await hits(), [[1, 'u1']]), 'the Sampler\'s squares still work after holding a finger on them');
+await beat('piano', [{ t: 0, d: 1, p: 75, v: 80 }, { t: 1, d: 1, p: 65, v: 80 }]); await p.click('#selBtn'); await p.click('#selB [data-b="0"]'); await press('#oct'); await p.evaluate(() => { grids[0].sc.scrollTop = 0; }); await p.waitForTimeout(40);
+await finger(await at(1.2, 2), await at(2.2, 2));
+check(same(await lane('piano'), [[0, 1, 87], [2, 1, 77]]), 'a sideways drag after an octave shift keeps the pitch: ' + JSON.stringify(await lane('piano')));
 // CHECKS
 
 check(!errors.length, 'no page errors' + (errors.length ? ': ' + errors.join(' | ') : ''));

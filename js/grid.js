@@ -23,7 +23,7 @@ function swapKit(id){const K=KITS.find(x=>x.id==id);if(!K)return;stash();snap();
 // ed tells the grid about its track: list() and set(a) for the items, row(n)/setRow(n,i), stretch (notes have a length), direct (drag without Select on)
 const SEL={on:false,tab:null,set:new Set(),bars:null};let CLIP=null;
 const edNow=()=>{const g=grids[0];return g&&g.ed};
-const selItems=()=>{const E=edNow();return E?E.list().filter(n=>SEL.set.has(n)):[]};
+const selItems=()=>{const E=edNow();return E?E.list().filter(n=>SEL.set.has(n)&&E.row(n)>=0):[]};
 const barOf=n=>Math.floor((n.t+1e-6)/S.num);
 function selMode(on){SEL.on=on;SEL.set.clear();SEL.bars=null;selDraw()}
 function selDraw(){if(grids[0])grids[0].redraw();selBar()}
@@ -56,7 +56,7 @@ function gridEdit(g,ed,hit){const {c,cw,rh,sc}=g,st=()=>1/S.spb;let dn=null,raf=
  const grab=(x,y,touch)=>{const row=Math.floor(y/rh);let near=null;for(const n of ed.list()){if(ed.row(n)!==row)continue;const X=n.t*S.spb*cw,W=ed.stretch?Math.max(14,n.d*S.spb*cw):cw;
    if(x>=X&&x<X+W)return{n,edge:ed.stretch&&x>X+W-Math.min(touch?16:9,W*.4)};if(touch&&ed.stretch&&x>=X+W&&x<X+W+10)near={n,edge:true,past:true}}return near};
  const begin=mode=>{const n=dn.g.n;if(SEL.on&&!SEL.set.has(n)){SEL.set=new Set([n]);SEL.bars=null}
-  const its=SEL.on?ed.list().filter(m=>SEL.set.has(m)):[n];dn.mode=mode;dn.its=its.map(m=>({n:m,t:m.t,d:m.d,row:ed.row(m)}));dn.dc=dn.dr=0;dn.snap=false;dn.lead=n;loop()};
+  const its=SEL.on?ed.list().filter(m=>SEL.set.has(m)&&ed.row(m)>=0):[n];dn.mode=mode;dn.its=its.map(m=>({n:m,t:m.t,d:m.d,row:ed.row(m)}));dn.dc=dn.dr=0;dn.snap=false;dn.lead=n;loop()};
  const apply=()=>{const[x,y]=at(dn.e),T=total(),I=dn.its;let dc=Math.round((x-dn.px)/cw),dr=Math.round((y-dn.py)/rh);
   if(dn.mode=='size'){dr=0;dc=Math.min(dc,...I.map(o=>Math.max(0,Math.floor((T-o.t-o.d)*S.spb+1e-6))))}
   else{dc=Math.max(dc,...I.map(o=>-Math.floor(o.t*S.spb+1e-6)));dc=Math.min(dc,...I.map(o=>Math.max(0,Math.floor((T-o.t-(o.d||st()))*S.spb+1e-6))));dr=Math.max(dr,...I.map(o=>-o.row));dr=Math.min(dr,...I.map(o=>g.rows.length-1-o.row))}
