@@ -56,7 +56,7 @@ function setupView(P){
   const extra=userRefs(S).length?' Sounds you uploaded do not travel with it.':'';
   if(ok)m('Link copied. Anyone who opens it gets this pattern.'+extra);else{if(ta){ta.focus();ta.select()}m('Copy the link in the box below.'+extra)}};
  $('#load2').onclick=async()=>{const v=$('#pat').value.trim();let n;
-  try{n=v.includes('#p=')?await unpackPat(v.slice(v.indexOf('#p=')+3)):clean(JSON.parse(v))}catch(e){m(e=='nozip'?'This browser cannot open that link. Try another browser.':'That text is not a Cadence pattern.');return}
+  try{n=v.includes('#p=')?await unpackPat(v.slice(v.indexOf('#p=')+3).trim().split(/\s/)[0]):clean(JSON.parse(v))}catch(e){m(e=='nozip'?'This browser cannot open that link. Try another browser.':'That text is not a Cadence pattern.');return}
   snap();retime(()=>{S=n});curSong=null;saveCur();setBus();changed();sync();m('Pattern loaded.')};
  $('#reset').onclick=()=>go('newbeat');
  $('#sgGo').onclick=async()=>{unlock();if(await spawnGroove(S.num,S.den,S.group))sync()};
