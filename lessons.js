@@ -274,7 +274,7 @@ function styleSrc() {
 }
 function styleLesson() {
   const B = ST.B, L = B.L, el = $('#styles'), n = B.layers.length, last = ST.step >= n - 1, cur = B.layers[ST.sel != null ? ST.sel : ST.step];
-  const keyName = B.kn + (['m9', 'm7', 'm'].includes(B.ch[0].q) ? ' minor' : '');
+  const keyName = B.kn + (B.ch[0].pc === B.key && ['m9', 'm7', 'm'].includes(B.ch[0].q) ? ' minor' : '');
   el.innerHTML = `<h2>${L.name}</h2><p class="hint">${L.blurb}. ${L.num}/${L.den}${L.num == 7 ? ' (2+2+3)' : ''} in ${keyName}.</p>
   <div class="lsn-bar"><button class="btn red" id="stPlay">${PL.on ? 'Stop' : 'Play'}</button><span class="lsn-lights" id="stLights" aria-hidden="true">${lightsHTML(B)}</span><span class="lsn-where" id="stWhere">${B.bars} bars · ${B.ch[0].name}</span></div>
   <div class="lsn-now" role="status"><small>Step ${ST.step + 1} of ${n}</small><b>${cur.name}</b>${cur.why}</div>
