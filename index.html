@@ -41,7 +41,16 @@ button{cursor:pointer}
 .word .title{display:block;width:min(62%,420px);height:auto;border-radius:3px;box-shadow:0 6px 18px rgba(0,0,0,.35)}
 #blaze{transform-origin:50% 50%;transition:transform .12s ease-out}
 /* striker strip */
-.strike{margin:12px 0;background:#5a2a1c;background-image:var(--grain),repeating-linear-gradient(100deg,rgba(0,0,0,.35) 0 2px,transparent 2px 6px),linear-gradient(#6e3424,#48201a);border-radius:6px;padding:10px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;color:var(--bone);box-shadow:inset 0 0 0 1.5px rgba(0,0,0,.5),0 8px 24px rgba(0,0,0,.5);position:sticky;top:max(6px,env(safe-area-inset-top));z-index:5}
+.strike{margin:12px 0;background:#5a2a1c;background-image:var(--grain),repeating-linear-gradient(100deg,rgba(0,0,0,.35) 0 2px,transparent 2px 6px),linear-gradient(#6e3424,#48201a);border-radius:6px;padding:10px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;color:var(--bone);box-shadow:inset 0 0 0 1.5px rgba(0,0,0,.5),0 8px 24px rgba(0,0,0,.5);}
+/* the Studio puts the grid first: the header steps aside, song tools run along the top and the striker strip docks under your thumb */
+.instudio{--dock:84px;padding-bottom:calc(var(--dock) + env(safe-area-inset-bottom))}.instudio .hero{display:none}
+.dock{position:fixed;left:0;right:0;bottom:0;z-index:20;padding:0 max(8px,env(safe-area-inset-left)) calc(6px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--coal) 45%);pointer-events:none}
+.dock .strike{pointer-events:auto;margin:0 auto;max-width:640px;padding:7px 10px;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:10px}.dock .tempo{justify-self:start}.unre{justify-self:end;display:flex;gap:6px}
+.topbar{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -12px 8px;padding:2px 12px}.topbar::-webkit-scrollbar{display:none}.topbar .chip{flex:none}
+.thead{display:flex;gap:8px;align-items:center;margin-bottom:8px}.thead .snd{flex:0 1 auto;max-width:none;min-width:0}.thead .chip{flex:none}.thead #trkBtn{margin-left:auto}
+.trk{margin:0 0 10px;padding:12px 12px 2px;border:1.5px dashed rgba(217,162,59,.45);border-radius:8px;background:rgba(0,0,0,.2)}.trk .badge{width:64px}.trk .fxin .row{clear:none}
+.nbar{display:flex;gap:8px;align-items:center;margin-bottom:8px}.nbar label{display:flex;align-items:center;gap:6px;font-weight:600;font-size:15px}
+.gfoot{margin:8px 0 0;font-size:14px}
 .play{width:60px;height:60px;border-radius:50%;border:2px solid #011f1d;background:radial-gradient(circle at 40% 35%,#f7dc9a,var(--emb) 55%,var(--red));display:grid;place-items:center;box-shadow:0 0 0 3px rgba(217,162,59,.25),0 0 22px rgba(217,162,59,.45);flex:none}
 .play:active{transform:scale(.96)}
 .play svg{width:26px;height:26px}
@@ -82,8 +91,10 @@ input[type=range]{accent-color:var(--emb);width:130px;height:32px}
 .inner{position:relative}
 .inner canvas{display:block;touch-action:pan-x pan-y}
 .head{position:absolute;top:0;bottom:0;width:2px;background:var(--fl);left:0;pointer-events:none;will-change:transform;box-shadow:0 0 8px 1px rgba(242,200,104,.7)}
-.rollwrap{max-height:min(60vh,560px)}
-.rollwrap .keys,.rollwrap .scroll{max-height:min(60vh,560px)}.rollwrap .keys{overflow:hidden}.rollwrap .keys::after{content:"";flex:none;height:24px}
+/* the roll takes what is left of the screen once the live keys and the dock have their room */
+#panel{--roll:max(164px,min(calc(100svh - 542px),560px))}
+.rollwrap{max-height:var(--roll)}
+.rollwrap .keys,.rollwrap .scroll{max-height:var(--roll)}.rollwrap .keys{overflow:hidden}.rollwrap .keys::after{content:"";flex:none;height:24px}
 .empty{position:absolute;left:72px;top:12px;max-width:260px;background:rgba(1,42,40,.94);color:var(--bone);border:1.5px solid var(--emb);border-radius:4px;padding:8px 10px;font-weight:600;font-size:14px;pointer-events:none;box-shadow:0 0 16px rgba(217,162,59,.25)}
 .tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .btn{min-height:44px;padding:0 14px;border-radius:6px;border:1.5px solid rgba(245,219,174,.35);background:#022f2d;color:var(--bone);font-weight:700}
@@ -122,8 +133,12 @@ textarea{width:100%;min-height:90px;border:1.5px solid rgba(245,219,174,.35);bor
 .ithumb{width:40px;height:40px;border-radius:6px;box-shadow:0 2px 6px rgba(0,0,0,.3)}
 .set{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:4px 18px}
 @media(prefers-reduced-motion:reduce){#blaze{animation:none!important;transition:none!important}.recbtn.live{animation:none}}
+@media(max-width:759px){.wrap{padding-top:8px}.instudio .panel{padding:10px 10px 14px}.instudio .secs{padding:2px}.instudio .secbar{padding:3px 8px;margin-bottom:6px;flex-wrap:nowrap}.instudio .secbar .lbl{display:none}.instudio .secs{flex:1 1 0}.instudio .secbar .seg{flex:none}
+ .instudio .tabs button{padding:0 13px}.live .lrow{flex-wrap:nowrap}.live .lrow .seg button{padding:0 7px}.live .lrow .chip{padding:0 10px}.live .lrec{padding:0 12px 0 9px}}
+@media(max-width:479px){.dock .tempo small{display:none}.dock .tempo input{width:50px}.dock .strike{gap:8px;padding:7px 8px}}
+@media(max-width:379px){.dock .tempo button{width:36px}.dock .tempo input{width:44px}.live .lrow{gap:4px}.live .lrow .seg button{padding:0 5px;font-size:14px;min-width:34px}.live .lrow .chip{padding:0 7px;font-size:14px}.live .lrec{padding:0 8px 0 7px;gap:5px;font-size:14px}}
 @media(min-width:760px){.hero{min-height:240px;padding:28px}.hero .fire{width:44%}.panel{padding:20px}}
-.toast{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translate(-50%,140%);display:flex;gap:10px;align-items:center;max-width:min(92vw,380px);padding:8px 14px 8px 8px;background:var(--char2);color:var(--bone);border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 28px rgba(0,0,0,.45);font-weight:600;z-index:50;transition:transform .35s ease}
+.toast{position:fixed;left:50%;bottom:calc(16px + var(--dock,0px) + env(safe-area-inset-bottom));transform:translate(-50%,140%);display:flex;gap:10px;align-items:center;max-width:min(92vw,380px);padding:8px 14px 8px 8px;background:var(--char2);color:var(--bone);border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 28px rgba(0,0,0,.45);font-weight:600;z-index:50;transition:transform .35s ease}
 .toast.on{transform:translate(-50%,0)}
 .toast:not(.on){pointer-events:none} /* a hidden toast must not catch taps at the bottom of the page */
 .toast img{width:56px;height:56px}
@@ -154,7 +169,7 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none}
 .toast.ask>span{flex:1 1 100%}
 .toast.ask .btn{flex:1}
 /* live keys: play the lane on a strip of piano keys and record onto the grid */
-.live{margin-top:10px}.lrow{margin-bottom:8px}.live .hint{margin-top:8px}
+.live{margin-top:8px}.lrow{margin-bottom:6px;gap:6px}.live .hint{margin-top:8px}
 .lrec{min-height:44px;padding:0 14px 0 10px;border-radius:22px;border:1.5px solid rgba(245,219,174,.45);background:rgba(0,0,0,.35);color:var(--bone);font-weight:800;display:inline-flex;align-items:center;gap:8px}
 .lrec i{width:16px;height:16px;border-radius:50%;background:var(--red);box-shadow:0 0 0 2px #011f1d}
 .lrec.arm{background:var(--fl);color:#012a28;border-color:var(--fl)}
@@ -162,7 +177,7 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none}
 .lstat{font-size:15px;color:var(--fl);min-height:1.3em}
 .kbrow{display:flex;gap:6px;align-items:stretch}
 .kbrow .btn{padding:0;width:40px;flex:none;font-size:20px}
-.kb{position:relative;flex:1;display:flex;height:clamp(110px,18vh,150px);touch-action:none;user-select:none;-webkit-user-select:none;border:1.5px solid #011f1d;border-radius:0 0 6px 6px;overflow:hidden}
+.kb{position:relative;flex:1;display:flex;height:clamp(94px,13.6svh,150px);touch-action:none;user-select:none;-webkit-user-select:none;border:1.5px solid #011f1d;border-radius:0 0 6px 6px;overflow:hidden}
 .kb button{border:0;padding:0;font:700 11px/1 sans-serif;display:flex;align-items:flex-end;justify-content:center;-webkit-tap-highlight-color:transparent}
 .kb .w{flex:1;background:linear-gradient(#f5dbae,#e9c991);color:#5a4a2c;border-right:1px solid #8a7550;padding-bottom:8px}
 .kb .b{position:absolute;top:0;height:60%;background:linear-gradient(#0a3a37,#011f1d);border-radius:0 0 4px 4px;z-index:1;box-shadow:0 3px 0 #000}
@@ -414,15 +429,16 @@ details.fine{margin:6px 0}details.fine summary{min-height:44px;display:flex;alig
  <p>The big button opens the <b>Studio</b>, where you make your beat. It says <b>Start a beat</b> when the Studio is empty and <b>Carry on</b> once you've made something. Beside it, <b>Delete</b> throws the beat away at once, with no question. An <b>Undo</b> note shows for a few seconds in case you change your mind, and a copy in Saved songs stays there. Nothing in Cadence asks "are you sure" any more, apart from Reset everything: things just go, and Undo brings them back.</p>
  <p>Under it the title page has three groups. <b>Your beats</b>: <b>New beat</b> starts fresh in any time signature, and <b>Saved songs</b> keeps the beats you've kept. <b>Make one for me</b>: the makers write a part for you in any time signature, and it lands in the Studio ready to edit. <b>Practise and explore</b>: <b>Style lessons</b>, <b>Soloing practice</b> and <b>Ear training</b> teach you as you play, <b>Meter practice</b> is a counting click for odd meters, <b>Sampler</b> turns your own sounds into instruments, and <b>Jazz demo</b> loads a finished 5/4 groove to play with.</p></details>
  <details><summary>2. Play and stop</summary>
- <p>In the Studio, the round match button plays and stops. <b>−</b> and <b>+</b> change the tempo. The time signature button, like <b>4/4</b>, opens Setup. <b>Click</b> turns the counting click on and off. <b>Undo</b> takes back your last change. <b>Home</b> brings you back to the title page.</p></details>
+ <p>In the Studio, the round match button at the bottom plays and stops, and it stays under your thumb on every tab. <b>−</b> and <b>+</b> change the tempo. The time signature button, like <b>4/4</b>, opens Setup. <b>Click</b> turns the counting click on and off. <b>Undo</b> takes back your last change. <b>Home</b>, at the top, brings you back to the title page.</p></details>
  <details><summary>3. Drums</summary>
  <p>Each row is a drum and each square is a step in time. Tap a square to add a hit and tap it again to clear it. Shaded blocks show how the bar is grouped, like 3+2 in 5/4. <b>Soft</b>, <b>Mid</b> and <b>Hard</b> set how hard the next hit is. Tap a drum's name to hear it.</p>
- <p>To wipe a whole track, tap <b>Clear track</b> at the top of it. It removes everything on that track in every section straight away and puts its sound back to the start. Tap <b>Undo</b> on the note that pops up, or in the Studio, to bring it back.</p>
+ <p><b>Settings</b> above the grid opens a drawer with the volume, the kit and more rows. It stays open or shut, however you leave it.</p>
+ <p>To wipe a whole track, open <b>Settings</b> and tap <b>Clear track</b>. It removes everything on that track in every section straight away and puts its sound back to the start. Tap <b>Undo</b> on the note that pops up, or in the Studio, to bring it back.</p>
  <button class="btn" data-show="drums">Show me the drums</button></details>
  <details><summary>4. The 808 kick</summary>
  <p>Under the drum grid is a deep 808 bass drum made right in the app. <b>Pitch</b> sets how low it booms, <b>Depth</b> how far it drops, <b>Decay</b> how long it rings and <b>Punch</b> how hard it hits.</p></details>
  <details><summary>5. Piano, bass and lead</summary>
- <p>Rows are notes, low at the bottom, and time runs left to right. Pick a <b>Note length</b>, then tap the grid to add a note. Tap a note to remove it. Tap the keys on the left to find notes by ear.</p>
+ <p>Rows are notes, low at the bottom, and time runs left to right. Pick a <b>Length</b>, then tap the grid to add a note. Tap a note to remove it. Tap the keys on the left to find notes by ear.</p>
  <p>To play in live, tap <b>Rec</b> under the grid. You get a count-in, then play the keyboard and your notes snap to the beat. <b>Undo</b> takes back the whole take.</p>
  <button class="btn" data-show="lead">Show me the lead</button></details>
  <details><summary>6. Song</summary>
@@ -446,7 +462,7 @@ details.fine{margin:6px 0}details.fine summary{min-height:44px;display:flex;alig
  <button class="btn" data-go="groove">Open the groove maker</button></details>
  <details><summary>11. Bass lines to copy</summary>
  <p>Open <b>Groove maker</b> and tap <b>Bass</b>. It writes a bass line for you on electric bass (double bass for a jazz walk), out front of drums and chords, every note in the chord's scale and a chord tone on each strong beat. Pick a key and a chord (m7, 7 or maj7), one, two or four chords, a groove (funk, jam rock, soul, reggae, Latin or a jazz walk), a time signature with its groups, a length and how busy it is, then tap <b>Spawn a bass line</b>.</p>
- <p>It opens on the <b>Bass</b> track. Tap <b>Why it works</b> above the notes to read which chord tones it lands on, where the approach notes and ghost notes are, and how it sits on the groups of the bar. <b>Drums to lock to</b> adds a beat whose kick follows the bass, and <b>Chords on keys</b> holds the chords quietly underneath. Tap <b>Mute my bass</b> and play the line yourself. In the Studio, <b>✦ Lick</b> spawns another with the same choices in the same time signature. Everything can be edited, and <b>Undo</b> brings back what you had.</p>
+ <p>It opens on the <b>Bass</b> track. Tap <b>Why it works</b> under the notes to read which chord tones it lands on, where the approach notes and ghost notes are, and how it sits on the groups of the bar. <b>Drums to lock to</b> adds a beat whose kick follows the bass, and <b>Chords on keys</b> holds the chords quietly underneath. Tap <b>Mute my bass</b> and play the line yourself. In the Studio, <b>✦ Lick</b> spawns another with the same choices in the same time signature. Everything can be edited, and <b>Undo</b> brings back what you had.</p>
  <button class="btn" data-go="licks">Practise a bass line</button></details>
  <details><summary>12. Style lessons</summary>
  <p><b>Style lessons</b> build a track in a style one layer at a time: house, funk, a blues shuffle, rock, reggae, drum and bass, jazz swing and funk in 7/8. Press <b>Play</b>, then <b>Add the next layer</b>. Each step adds one part and says in a line what it does.</p>
@@ -478,23 +494,25 @@ details.fine{margin:6px 0}details.fine summary{min-height:44px;display:flex;alig
 <div class="modal" id="modal" hidden role="dialog" aria-modal="true" aria-labelledby="mText"><div class="label mbox"><p id="mText"></p><div class="tools"><button class="btn danger" id="mOk"></button><button class="btn" id="mNo">Cancel</button></div></div></div>
 
 <div id="studio" hidden>
-<div class="strike" role="toolbar" aria-label="Transport">
+<div class="topbar" role="toolbar" aria-label="Song tools">
  <button class="chip" id="homeBtn"><img src="art/batch-4/icon-home.png" alt="" width="22" height="22">Home</button>
- <button class="play" id="play" aria-label="Play"><svg viewBox="0 0 24 24" id="playIco"><path d="M7 4l14 8-14 8z" fill="#012a28"/></svg></button>
- <div class="tempo"><button id="tdn" aria-label="Slower">−</button><input id="bpm" type="number" inputmode="numeric" min="30" max="320" aria-label="Tempo"><small>bpm</small><button id="tup" aria-label="Faster">+</button></div>
  <button class="chip" id="meterBtn" aria-label="Time signature"><span class="meter" id="meterTxt">5/4</span></button>
+ <button class="chip" id="partBtn" aria-pressed="false" hidden>Mute my part</button>
  <button class="chip" id="click" aria-pressed="false">Click</button>
  <button class="chip" id="grooveBtn" aria-label="Spawn a new groove in this time signature">✦ Groove</button>
  <button class="chip" id="spinBtn" hidden aria-label="Spin again: a new take on this remix, same tune">✦ Spin again</button>
- <button class="chip" id="partBtn" aria-pressed="false" hidden>Mute my part</button>
- <button class="chip" id="undo">Undo</button>
- <div class="load" id="load"><span id="loadTxt">Loading sounds…</span><span class="bar"><i id="loadBar"></i></span></div>
 </div>
+<div class="load" id="load"><span id="loadTxt">Loading sounds…</span><span class="bar"><i id="loadBar"></i></span></div>
 
 <div class="secbar" id="secbar" role="group" aria-label="Sections"></div>
 <nav class="tabs" role="tablist" id="tabs"></nav>
 <main class="label panel" id="panel"></main>
 <p class="foot">Recorded sounds come from GeneralUser GS (S. Christian Collins), Splendid Grand Piano, VCSL and VSCO 2 (Versilian Studios), Karoryfer Lecolds, D. Smolken and jRhodes3d by Jeffrey Learman (CC BY 4.0); see <a href="https://github.com/woeman/cadence/blob/main/CREDITS.md">sound credits</a>. The demo is an original 5/4 groove over E♭ minor and B♭ minor 7; the lead lane is yours.</p>
+<div class="dock" id="dock"><div class="strike" role="toolbar" aria-label="Transport">
+ <div class="tempo"><button id="tdn" aria-label="Slower">−</button><input id="bpm" type="number" inputmode="numeric" min="30" max="320" aria-label="Tempo"><small>bpm</small><button id="tup" aria-label="Faster">+</button></div>
+ <button class="play" id="play" aria-label="Play"><svg viewBox="0 0 24 24" id="playIco"><path d="M7 4l14 8-14 8z" fill="#012a28"/></svg></button>
+ <div class="unre"><button class="chip" id="undo">Undo</button></div>
+</div></div>
 </div>
 </div>
 
@@ -960,10 +978,15 @@ function tabs(){$('#tabs').innerHTML=TABS.map(([k,n,c])=>`<button role="tab" ari
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function view(){partLbl();spinLbl();if(REC.on&&REC.k!==tab)recStop();grids=[];const P=$('#panel');
  if(tab=='drums')drumView(P);else if(LANES[tab])laneView(P,tab);else if(tab=='sampler')samplerView(P);else if(tab=='song')songView(P);else{setupView(P);P.insertAdjacentHTML('beforeend',awardsHTML())}
- if(ART[tab])P.insertAdjacentHTML('afterbegin',`<img class="badge" src="art/${ART[tab]}.png" alt="" onerror="this.remove()">`)}
+ if(ART[tab])($('#trk')||P).insertAdjacentHTML('afterbegin',`<img class="badge" src="art/${ART[tab]}.png" alt="" onerror="this.remove()">`)}
 // one obvious way to wipe a whole track: every section, plus its sound settings, back to how a new beat starts
 const WIPE='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-const trackHead=n=>`<div class="trackhead"><h2>${n}</h2><button class="btn danger wipe" id="clrTrack">${WIPE}Clear track</button></div>${S.label?`<p class="songlabel">${esc(S.label)}</p>`:''}`;
+const trackHead=n=>`<div class="trackhead"><h2>${n}</h2><button class="btn danger wipe" id="clrTrack">${WIPE}Clear track</button></div>`;
+const songLabel=()=>S.label?`<p class="songlabel gfoot">${esc(S.label)}</p>`:'';
+// a track's settings live in a drawer above the grid, shut on a phone so the grid comes first; it stays how you left it
+let trkOpen=false;try{const v=localStorage.getItem('cadence.drawer');if(v)trkOpen=v=='1'}catch(e){}
+const trkBtn=()=>`<button class="chip${trkOpen?' on':''}" id="trkBtn" aria-expanded="${trkOpen}" aria-controls="trk">Settings</button>`;
+function trkWire(){$('#trkBtn').onclick=e=>{trkOpen=!trkOpen;try{localStorage.setItem('cadence.drawer',trkOpen?'1':'0')}catch(x){}const b=e.currentTarget;b.classList.toggle('on',trkOpen);b.setAttribute('aria-expanded',trkOpen);$('#trk').hidden=!trkOpen}}
 // with more than one section, a smaller button still clears just the section being edited
 // with sections, each track gets a level for the section being edited: a share of its volume, 0 to 200%
 const pct=g=>Math.round(g*100)+'%';
@@ -993,12 +1016,14 @@ function drumView(P){
  const free=k=>!S.drumRows.includes(k),uk=Object.keys(USER).filter(free);
  const addOpts=DGRP.map(([g,n])=>{const ks=Object.keys(DR).filter(k=>DR[k][3]==g&&free(k));return ks.length?`<optgroup label="${esc(n)}">${ks.map(k=>`<option value="${k}">${esc(DR[k][0])}</option>`).join('')}</optgroup>`:''}).join('')
   +(uk.length?`<optgroup label="Your samples">${uk.map(k=>`<option value="${k}">${esc(USER[k].name)}</option>`).join('')}</optgroup>`:'');
- P.innerHTML=`${trackHead('Drums')}<p class="hint">Tap a square to place a hit, tap again to clear it. Tap a name to hear it. Shaded blocks show the ${S.group.join('+')} groups.</p>
- <div class="row"><label>Volume <input type="range" min="0" max="1.2" step=".01" value="${S.drumVol??1}" id="dv"></label><button class="chip ${S.drumMute?'on':''}" id="dmute" aria-pressed="${!!S.drumMute}">${S.drumMute?'Muted':'Mute'}</button>
+ P.innerHTML=`<div class="thead"><span class="seg" id="vel" role="group" aria-label="Hit strength">${[[40,'Soft'],[70,'Mid'],[100,'Hard']].map(([v,n])=>`<button data-v="${v}" class="${v==hitVel?'on':''}">${n}</button>`).join('')}</span><button class="chip ${S.drumMute?'on':''}" id="dmute" aria-pressed="${!!S.drumMute}">${S.drumMute?'Muted':'Mute'}</button>${trkBtn()}</div>
+ <div class="trk" id="trk"${trkOpen?'':' hidden'}>${trackHead('Drums')}<p class="hint">Soft, Mid and Hard set how hard the next hit is.</p>
+ <div class="row"><label>Volume <input type="range" min="0" max="1.2" step=".01" value="${S.drumVol??1}" id="dv"></label>
  <label>Kit <select id="kit"><option value="">Swap kit…</option>${KITS.map(K=>`<option value="${K.id}">${esc(K.n)}</option>`).join('')}</select></label>
- <label>Add a row <select id="addRow"><option value="">Choose…</option>${addOpts}</select></label>
- <label>Hit strength <span class="seg" id="vel">${[[40,'Soft'],[70,'Mid'],[100,'Hard']].map(([v,n])=>`<button data-v="${v}" class="${v==hitVel?'on':''}">${n}</button>`).join('')}</span></label></div>${secLvl('drums')}<div id="g"></div>
- <div class="tools">${secOnly('hits')}<button class="btn" id="rmRow">Remove last row</button></div>
+ <label>Add a row <select id="addRow"><option value="">Choose…</option>${addOpts}</select></label></div>${secLvl('drums')}
+ <div class="tools" style="margin:0 0 12px">${secOnly('hits')}<button class="btn" id="rmRow">Remove last row</button></div></div>
+ <div id="g"></div>${songLabel()}
+ <p class="hint gfoot">Tap a square to place a hit, tap again to clear it. Tap a name to hear it. Shaded blocks show the ${S.group.join('+')} groups.</p>
  ${fxBox('drums')}
  ${grooveBox()}
  <div class="k808"><img class="badge" src="art/badges/808.png" alt="" onerror="this.remove()"><h2>808 kick</h2><p class="hint">A heavy, booming bass drum made right here, no recording needed. Shape it, then tap its row to place hits.</p>
@@ -1010,7 +1035,7 @@ function drumView(P){
  $('#hear808').onclick=()=>{unlock();kick808(ctx.currentTime+.02,.85)};
  $('#rst808').onclick=()=>{S.k808=Object.assign({},DEF808);changed();view()};
  if($('#add808'))$('#add808').onclick=()=>{snap();S.drumRows.push('k808');changed();view()};
- setBus();
+ setBus();trkWire();
  $('#dv').oninput=e=>{S.drumVol=+e.target.value;setBus();changed()};lvlWire('drums');
  $('#dmute').onclick=()=>{S.drumMute=!S.drumMute;setBus();changed();view()};
  $('#addRow').onchange=e=>{const k=e.target.value;if(!k)return;snap();S.drumRows.push(k);changed();view();if(playing)drumFiles(k).forEach(u=>loadFile(u).catch(()=>{}));else hearDrum(k)};
@@ -1155,17 +1180,19 @@ function grooveWire(){if(!$("#gbox"))return;
  for(const b of $('#polys').children)b.onclick=()=>{snap();S.poly=Object.assign({},S.poly);delete S.poly[b.dataset.unpoly];if(!Object.keys(S.poly).length)delete S.poly;changed();view()}}
 let hitVel=70;
 function laneView(P,k){const L=S.lanes[k],D=LANES[k];
- P.innerHTML=`${trackHead(D.name)}<p class="hint">Tap the grid to add a note of the chosen length, tap a note to remove it. On a computer, drag to stretch a new note. Tap a key on the left to hear it.</p>
- <div class="row"><label>Sound <img class="ithumb" id="ith" alt="" hidden onerror="this.hidden=true"><button class="btn snd" id="inst" aria-haspopup="dialog">${esc(iname(secInst(k)))}${secOwn(k)?` <small class="only">${S.sec[S.cur].id} only</small>`:''} <span aria-hidden="true">▾</span></button></label><label>Volume <input type="range" min="0" max="1.2" step=".01" value="${L.vol}" id="vol"></label>
- <button class="chip ${L.mute?'on':''}" id="mute" aria-pressed="${L.mute}">${L.mute?'Muted':'Mute'}</button></div>${secLvl(k)}
- <div class="row"><label>Note length <span class="seg" id="len">${[1,2,3,4,6,8].map(n=>`<button data-n="${n}" class="${n==noteLen?'on':''}">${n}</button>`).join('')}</span></label><small>steps (${S.spb} per beat)</small></div>
+ P.innerHTML=`<div class="thead"><img class="ithumb" id="ith" alt="" hidden onerror="this.hidden=true"><button class="btn snd" id="inst" aria-haspopup="dialog" aria-label="Sound: ${esc(iname(secInst(k)))}${secOwn(k)?`, ${S.sec[S.cur].id} only`:''}">${esc(iname(secInst(k)))}${secOwn(k)?` <small class="only">${S.sec[S.cur].id} only</small>`:''} <span aria-hidden="true">▾</span></button>
+ <button class="chip ${L.mute?'on':''}" id="mute" aria-pressed="${L.mute}">${L.mute?'Muted':'Mute'}</button>${trkBtn()}</div>
+ <div class="trk" id="trk"${trkOpen?'':' hidden'}>${trackHead(D.name)}
+ <div class="row"><label>Volume <input type="range" min="0" max="1.2" step=".01" value="${L.vol}" id="vol"></label></div>${secLvl(k)}
  <div class="row"><label>Chance for new notes ${chanceSeg()}</label></div>
  ${chordBar(k)}
- ${k=='bass'&&S.why?`<details class="why" id="why"><summary>Why it works</summary><p>${esc(S.why)}</p><button class="linkbtn" id="whyX">Hide this note</button></details>`:''}
- <div id="g" class="rollwrap"></div>
- <div class="tools">${secOnly('notes')}<button class="btn" id="oct">Shift up an octave</button><button class="btn" id="octd">Shift down</button></div>
+ <div class="tools" style="margin:0 0 12px">${secOnly('notes')}<button class="btn" id="oct">Shift up an octave</button><button class="btn" id="octd">Shift down</button></div></div>
+ <div class="nbar" id="nbar"><label>Length <span class="seg" id="len" role="group" aria-label="Note length in steps, ${S.spb} per beat">${[1,2,3,4,6,8].map(n=>`<button data-n="${n}" class="${n==noteLen?'on':''}">${n}</button>`).join('')}</span></label></div>
+ <div id="g" class="rollwrap"></div>${songLabel()}
+ ${k=='bass'&&S.why?`<details class="why" id="why" style="margin-top:10px"><summary>Why it works</summary><p>${esc(S.why)}</p><button class="linkbtn" id="whyX">Hide this note</button></details>`:''}
+ <p class="hint gfoot">Tap the grid to add a note of the chosen length (${S.spb} steps make a beat), tap a note to remove it. On a computer, drag to stretch a new note. Tap a key on the left to hear it.</p>
  ${fxBox(k)}`;
- fxWire(k);
+ fxWire(k);trkWire();
  const ith=()=>{const si=secInst(k),a=USER[si]?'badges/sampler':famArt(si),im=$('#ith');im.hidden=!a||a==ART[k];if(!im.hidden)im.src='art/'+a+'.png'};ith();
  $('#inst').onclick=()=>pickSound(k);
  $('#vol').oninput=e=>{L.vol=+e.target.value;setBus();changed()};lvlWire(k);
@@ -1836,7 +1863,7 @@ async function unpackPat(data){data=String(data).trim();const dot=data.indexOf('
  return clean(JSON.parse(new TextDecoder().decode(u)))}
 function clearHash(){try{history.replaceState(history.state,'',location.pathname+location.search)}catch(e){location.hash=''}}
 function note(t){let n=$('#note');if(!n){n=document.createElement('div');n.id='note';n.className='toast';n.setAttribute('role','status');document.body.append(n)}
- const u=document.getElementById('undoT');n.style.bottom=u&&u.classList.contains('on')?'calc(76px + env(safe-area-inset-bottom))':'';
+ const u=document.getElementById('undoT');n.style.bottom=u&&u.classList.contains('on')?'calc(76px + var(--dock,0px) + env(safe-area-inset-bottom))':'';
  n.textContent=t;clearTimeout(n._t);requestAnimationFrame(()=>requestAnimationFrame(()=>n.classList.add('on')));n._t=setTimeout(()=>n.classList.remove('on'),4000)}
 async function checkHash(){if(!location.hash.startsWith('#p='))return;let pat;
  try{pat=await unpackPat(location.hash.slice(3))}catch(e){clearHash();note(e=='nozip'?'This browser cannot open that link. Try another browser.':'That link looks broken.');return}
@@ -2081,7 +2108,7 @@ function blank(num,den,bpm){return songify({v:1,bpm,num,den,group:defGroup(num),
 function isEmpty(){const has=x=>x&&(x.hits&&x.hits.length||Object.values(x.notes||{}).some(n=>n&&n.length));
  return !S.hits.length&&!Object.values(S.lanes).some(l=>l.notes.length)&&!(S.sec||[]).some(has)}
 const VIEWS=['home','studio','newbeat','groove','tribute','remix','aisong','aisongs','aiprompt','library','practice','styles','solo','ear','guide'];let view_='home';
-function show(v){if(v=='licks'){GO.part='bass';saveGO();v='groove'} // the bass lick maker is now the groove maker's Bass part
+function show(v){document.body.classList.toggle('instudio',v=='studio');if(v=='licks'){GO.part='bass';saveGO();v='groove'} // the bass lick maker is now the groove maker's Bass part
  if(!VIEWS.includes(v))v='home';view_=v;for(const id of VIEWS)$('#'+id).hidden=id!=v;
  if(v!='studio'&&playing)stop();if(v!='practice')pStop();
  if(v=='home'){const e=isEmpty();$('#mainTxt').textContent=e?'Start a beat':'Carry on';$('#contTxt').textContent=e?'Tap squares, then tap play':'Your beat in '+S.num+'/'+S.den;$('#delBeat').hidden=e;$('#homeTop').classList.toggle('two',!e);aiShelf();libBase().then(u=>{$('#libBtn').hidden=!u})}
