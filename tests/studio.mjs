@@ -325,6 +325,38 @@ const sections = {
     check(!bad.length, 'every challenge opens in the Studio as written' + (bad.length ? ': ' + bad.join(', ') : ''));
     await c.close();
   },
+  async packs() {
+    const [p, c] = await open();
+    await p.click('#home [data-go="packs"]'); await p.waitForSelector('#packs [data-beat]');
+    const files = await p.evaluate(async () => {
+      const L = CadenceSoundLib, core = cadenceCore, all = await cadencePacks.load(), bad = [];
+      for (const x of all) {
+        const K = L.KITS.find(k => k.id === x.kit), own = Object.keys(L.DR).filter(k => L.DR[k][3] === x.kit);
+        if (!K || own.length < 9 || [...K.rows, ...Object.values(K.map)].some(k => !L.DR[k])) bad.push(x.id + ' kit');
+        for (const u of own.flatMap(core.drumFiles)) if (!(await fetch(u, { method: 'HEAD' })).ok) bad.push(u);
+        for (const b of x.beats) {
+          const end = b.bars * b.num, ns = Object.values(b.lanes).flatMap(l => l.notes);
+          if (!b.tag || !b.why || !b.hits.length || [...ns, ...b.hits].some(n => !(n.t >= 0 && n.t < end))) bad.push(b.title);
+          if (b.hits.some(h => !core.hasDrum(h.k)) || Object.values(b.lanes).some(l => !core.hasInst(l.inst))) bad.push(b.title + ' sounds');
+          if (new Set(b.hits.filter(h => own.includes(h.k)).map(h => h.k)).size < 3) bad.push(b.title + ' hardly uses its kit');
+        }
+        if (!x.beats.some(b => ![2, 3, 4].includes(b.num) )) bad.push(x.id + ' has no odd meter');
+      }
+      return { bad, n: all.length, beats: all.reduce((a, x) => a + x.beats.length, 0) };
+    });
+    check(files.n === 4 && files.beats === 16 && !files.bad.length, 'four sound packs, sixteen beats: every sound file is there and every hit and note fits its beat' + (files.bad.length ? ': ' + files.bad.join(', ') : ''));
+    for (const id of ['dub', 'flamenco', 'brushes', 'kitchen']) {
+      await p.click(`#packs [data-pack="${id}"]`);
+      check(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${id}: the pack fits the width of the phone`);
+    }
+    await p.click('#packs [data-snd="kt_pan"]');
+    await p.click('#packs [data-beat="0"]'); await p.waitForFunction(() => cadenceCore.playing());
+    check(await p.evaluate(() => { const s = cadenceCore.song(); return s.label === 'Washing Up in Seven' && s.num === 7 && s.den === 8 && !document.querySelector('#studio').hidden && s.drumRows.every(k => cadenceCore.drumBuf(k, 90)); }), 'a starter beat opens in the Studio with its sounds loaded, already playing');
+    await p.click('#play'); await p.click('#homeBtn'); await p.click('#home [data-go="packs"]'); await p.waitForSelector('#packs [data-pack="kitchen"].on');
+    await p.click('#packs [data-pack="flamenco"]'); await p.selectOption('#packMeter', '12/8'); await p.click('#packNew'); await p.waitForSelector('#studio', { state: 'visible' });
+    check(await p.evaluate(() => { const s = cadenceCore.song(); return s.num === 12 && s.den === 8 && !s.hits.length && s.drumRows[0] === 'fl_claras'; }), 'an empty beat starts with the pack\'s kit, in the meter you picked');
+    await c.close();
+  },
   async offline() { // last: it switches the server off
     const sw = await readFile(join(root, 'sw.js'), 'utf8'), html = await readFile(join(root, 'index.html'), 'utf8');
     const lost = [...html.matchAll(/<(?:script src|link rel="stylesheet" href)="([^":]+)"/g)].map(m => m[1]).filter(f => !sw.includes(`'${f}'`));

@@ -269,3 +269,5 @@ details.fine{margin:6px 0}details.fine summary{min-height:44px;display:flex;alig
 .snds button.wait b::after{content:" · loading";font-weight:400;color:var(--ash)}
 .sheet .find{width:100%;box-sizing:border-box;min-height:44px;margin:0 0 8px;padding:8px 12px;border-radius:8px;border:1.5px solid rgba(245,219,174,.35);background:#022f2d;color:var(--bone);font:inherit;font-size:16px;flex:none}
 .fams.dim{opacity:.45}.snds .none{color:var(--ash);padding:10px 4px}
+/* sound packs */
+.packtabs{margin-bottom:10px}.packsay{margin:0 0 4px;font-size:16px}.packsnd .chip{min-height:44px}#packs .row2:disabled{opacity:.6}
