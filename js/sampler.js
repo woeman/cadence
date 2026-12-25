@@ -139,8 +139,8 @@ function list(){const U=Object.keys(USER);if(!U.length){$('#ulist').innerHTML='<
  $('#ulist').innerHTML=Object.keys(USER).map(k=>`<li><span>${esc(USER[k].name)} · ${USER[k].cuts?USER[k].cuts.length+' slices on the keys':nname(USER[k].root)}</span><span><button class="btn" data-k="${k}">Hear</button> <button class="btn" data-del="${k}" aria-label="Remove ${esc(USER[k].name)}">Remove</button></span></li>`).join('');
  for(const b of $('#ulist').querySelectorAll('[data-k]'))b.onclick=()=>{unlock();voice(USER[b.dataset.k].buf,ctx.currentTime+.01,1,.9,null,master,0,0)};
  for(const b of $('#ulist').querySelectorAll('[data-del]'))b.onclick=()=>{const id=b.dataset.del,DI={piano:'piano',bass:'bass',lead:'sax'};snap();
-  S.drumRows=S.drumRows.filter(k=>k!=id);if(!S.drumRows.length)S.drumRows=['kick'];S.hits=S.hits.filter(h=>h.k!=id);for(const k in S.lanes){if(S.lanes[k].inst==id)S.lanes[k].inst=DI[k];for(const x of S.sec)if(x.inst&&x.inst[k]==id)setSecInst(x,k,null)}
-  BIN[id]={u:USER[id],h:hist[hist.length-1]};delete USER[id];delSamp(id);changed();list()}}
+  S.drumRows=S.drumRows.filter(k=>k!=id);if(!S.drumRows.length)S.drumRows=['kick'];S.hits=S.hits.filter(h=>h.k!=id);for(const x of S.sec)x.hits=x.hits.filter(h=>h.k!=id);for(const k in S.lanes){if(S.lanes[k].inst==id)S.lanes[k].inst=DI[k];for(const x of S.sec)if(x.inst&&x.inst[k]==id)setSecInst(x,k,null)}
+  BIN[id]={u:USER[id],h:hist[hist.length-1]};delete USER[id];delSamp(id);changed();list();jam()}}
 // removed sounds stay here until the app closes, so Undo can bring one back
 const BIN={};
 function sampBack(h){const u=userRefs(S);for(const id in BIN)if(!USER[id]&&(BIN[id].h===h||u.includes(id))){USER[id]=BIN[id].u;delete BIN[id];saveSamp(id)}}
