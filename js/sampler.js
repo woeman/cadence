@@ -23,7 +23,7 @@ function samplerView(P){
  <ul class="list" id="ulist"></ul><p class="hint" style="margin-top:12px">Your sounds and patterns are saved on this device.</p>`;
  $('#more').ontoggle=e=>{smOpen=e.target.open;if(!micOn())wave()};
  $('#recBtn').onpointerdown=()=>{micTap=performance.now()};
- $('#recBtn').onclick=()=>{unlock();if(mr&&mr.state=='recording')micEnd(true);else micStart()};
+ $('#recBtn').onclick=()=>{unlock();if(mr&&mr.state=='recording'){if(performance.now()-micAt>400)micEnd(true)}else micStart()};
  $('#file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;micDrop();
   if(f.size>150e6){$('#msg').textContent='That file is too big. Trim it to under 150 MB first.';return}
   $('#msg').textContent='Reading '+f.name+'…';const ok=await decode(await f.arrayBuffer());
@@ -58,7 +58,7 @@ function samplerView(P){
  function need(){$('#msg').textContent='Upload or record a sound first.'}
  setSl();wave();list();micUI();jam()}
 // ---------- the mic: tap once, make a sound, and it stops by itself a moment after the sound does
-let micTap=0;
+let micTap=0,micAt=0;
 const micOn=()=>!!(mr&&mr.state=='recording');
 function micUI(t){const b=$('#recBtn');if(!b)return;const on=micOn();b.classList.toggle('live',on);b.textContent=on?'Stop':raw?'Again':'Record';
  $('#got').hidden=on||!raw;if(on)$('#jam').hidden=true;
@@ -74,7 +74,7 @@ async function micStart(){if(micAsk||micOn())return;unlock();if(playing)stop();i
   $('#msg').textContent='';const ok=await decode(await new Blob(ch).arrayBuffer(),m.tail||0);if(tab!='sampler'||micOn())return;
   if(ok&&peak(raw)<.004){raw=null;wave();micUI('That was too quiet to hear. Hold the phone closer and try again.');return}
   micUI(ok?'':'Nothing came through. Try again.');if(ok)setTimeout(()=>{if(raw&&!micOn()&&!playing&&tab=='sampler')hearCut()},200)};
- m.start();FRESH=[];$('#msg').textContent='';awake('mic',true);meterOn(st);micUI();recTimer=setTimeout(()=>micEnd(false),8000)}
+ m.start();micAt=performance.now();FRESH=[];$('#msg').textContent='';awake('mic',true);meterOn(st);micUI();recTimer=setTimeout(()=>micEnd(false),8000)}
 // stopped by hand: leave out the thump of the finger landing on the screen
 function micEnd(tapped){if(!micOn())return;mr.tail=tapped&&micTap?Math.min(.4,(performance.now()-micTap)/1000+.04):0;mr.stop()}
 function micDrop(){if(micOn()){mr.drop=true;mr.stop()}}
