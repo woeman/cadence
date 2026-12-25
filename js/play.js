@@ -64,11 +64,11 @@ function skip(e,i,k){const c=e.f=='n'?e.n.c:e.f=='d'?e.h.c:0;return !!c&&hh(i+50
 function tick(){if(!playing)return;late(cursor)&&(cursor=ctx.currentTime);AHD_=true;if(AHD.length>400)AHD=AHD.filter(x=>x[1]>ctx.currentTime);try{tick_()}finally{AHD_=false}}
 function tick_(){const end=Math.min(ctx.currentTime+look(),playUntil),L=plen()*spBeat(),ev=events(),sb=spBeat();
  let k=Math.floor((cursor-t0)/L);
- const fa=feelAmt()*2,F=FEELS[S.fs]||FEELS.straight;
+ const fa=feelAmt()*2,F=FEELS[S.fs]||FEELS.straight,mx=.25+fa*.22*sb; // mx: the furthest a note can lean
  while(t0+k*L<end){const base=t0+k*L;for(let i=0;i<ev.length;i++){const e=ev[i];
    if(skip(e,i,k))continue;
    let w=base+(e.nw?e.t:warp(e.t))*sb,v=e.f=='n'?e.n.v:e.f=='d'?e.h.v:0;
-   if(fa&&e.f!='c'){if(w<cursor-.25||w>=end+.25)continue;const h=hum(F,fa,e.r,e.t,e.o,e.rk,i,k,sb,v);w=Math.min(Math.max(w+h[0],base),base+L-1e-4);v=h[1]}
+   if(fa&&e.f!='c'){if(w<cursor-mx||w>=end+mx)continue;const h=hum(F,fa,e.r,e.t,e.o,e.rk,i,k,sb,v);w=Math.min(Math.max(w+h[0],base),base+L-1e-4);v=h[1]}
    if(w>=cursor&&w<end){
    if(e.f=='n'){const d=(warp(e.t+e.n.d)-warp(e.t))*sb*.98;playNote(e.inst||S.lanes[e.k].inst,e.n.p,w,d,v,lvl(bus[e.k],e.g),e.n.lg)}
    else if(e.f=='d'){playDrum(e.h.k,w,v,e.g);if(e.r=='kick')duck(w)}else clickAt(w,e.acc)}}k++}

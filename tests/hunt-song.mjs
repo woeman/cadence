@@ -55,6 +55,11 @@ const sections = {
     const twice = await p.evaluate(() => { const h = _heard(); return h.filter((x, i) => h.some((y, j) => j > i && x[0] === y[0] && Math.abs(x[1] - y[1]) < .1)).length; });
     check(twice === 0, `changing the tempo while playing never plays a note twice: ${twice}`);
     await p.click('#play');
+    // a late snare in a loose, slow beat leans more than a quarter of a second
+    await load(p, beat({ bpm: 60, feel: 1, fs: 'dilla', lanes: {}, hits: [[0, 'kick'], [.5, 'snare', .12], [1, 'snare'], [1.5, 'snare', .12]].map(([t, k, o]) => ({ t, k, v: 90, o })) }));
+    await p.click('#play'); await p.waitForTimeout(2100); const slow = (await p.evaluate(() => _heard())).filter(x => x[0] === 'snare').length;
+    check(slow === 3, `a slow, loose beat keeps every hit: ${slow} of 3 snares`);
+    await p.click('#play');
     await c.close();
   },
 };
