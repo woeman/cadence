@@ -164,10 +164,9 @@ textarea{width:100%;min-height:90px;border:1.5px solid rgba(245,219,174,.35);bor
 .toast small{display:block;font-weight:500;color:var(--ash)}
 @media (prefers-reduced-motion: reduce){.toast{transition:none}}
 .chcard{margin:0 0 14px;padding:14px;border:1.5px dashed rgba(217,162,59,.55);border-radius:var(--r);background:rgba(0,0,0,.2)}.chcard .meter{float:right;font-size:26px;margin-left:10px}.chcard h3{margin:0 0 6px;font-size:21px}.chcard p,.chbody p{margin:0 0 10px;line-height:1.4}.chcard .tools{margin-bottom:0}
-.chlist{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:8px}.chlist li{display:flex;gap:10px;align-items:flex-start;line-height:1.3}.chlist i{flex:none;width:22px;height:22px;border:2px solid var(--ash);border-radius:4px;display:grid;place-items:center;font:700 15px/1 "Archivo Narrow",sans-serif}.chlist .ok i{background:var(--fl);border-color:var(--fl);color:#012a28}.chlist .ok span{color:var(--ash)}.chlist small{display:block;color:var(--fl);font-size:14px}
+.chlist{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:8px}.chlist li{display:flex;gap:10px;align-items:flex-start;line-height:1.3}.chlist i{flex:none;width:22px;height:22px;border:2px solid var(--ash);border-radius:4px;display:grid;place-items:center}.chlist .ic{width:18px;height:18px;stroke-width:3.2}.chlist .ok i{background:var(--fl);border-color:var(--fl);color:#012a28}.chlist .ok span{color:var(--ash)}.chlist small{display:block;color:var(--fl);font-size:14px}
 #chTakes .more{margin-bottom:14px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.chbody{overflow-y:auto}
-.chweek{display:flex;align-items:flex-end;gap:9px;margin:20px 0 14px}.chweek i{position:relative;width:5px;height:30px;border-radius:1px;background:#d8c9a4}.chweek i::before{content:"";position:absolute;left:-2px;top:-5px;width:9px;height:12px;border-radius:50%;background:#8a4a3c}.chweek .lit::before{left:-4px;top:-14px;width:13px;height:20px;border-radius:50% 50% 50% 50%/70% 70% 30% 30%;background:radial-gradient(circle at 50% 75%,#f5dbae 25%,var(--fl) 60%)}.chweek .now{outline:1.5px dashed rgba(245,219,174,.45);outline-offset:5px}.chweek span{margin-left:8px;font-weight:700;color:var(--ash)}
 .awards{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:12px;margin:8px 0 0;padding:0;list-style:none}
 .awards li{text-align:center;font-size:13px;line-height:1.25;color:var(--ash)}
 .awards img{display:block;width:84px;height:84px;margin:0 auto 4px}
@@ -298,8 +297,19 @@ details.fine{margin:6px 0}details.fine summary{list-style:none;min-height:44px;d
 .sheet .find{width:100%;box-sizing:border-box;min-height:44px;margin:0 0 8px;padding:8px 12px;border-radius:var(--r);border:1.5px solid rgba(245,219,174,.35);background:var(--well);color:var(--bone);font:inherit;font-size:16px;flex:none}
 .fams.dim{opacity:.45}.snds .none{color:var(--ash);padding:10px 4px}
 /* sound packs */
-.packtabs{margin-bottom:10px}.packsay{margin:0 0 4px;font-size:16px}.packsnd .chip{min-height:44px}#packs .row2:disabled{opacity:.6}
+.packsay{margin:0 0 4px;font-size:16px}.packsnd .chip{min-height:44px}#packs .row2:disabled{opacity:.6}
 /* ===== labels, packs, challenges, play-along ===== */
+/* what follows a badge starts under it, not squeezed in beside it; the title, the intro and the week of matches may sit alongside */
+.panel:not(#panel)>.badge~:is(h3,div:not(.chweek),details,ul,ol){clear:right}
+.panel:not(#panel)>.badge{margin-bottom:-4px}
+/* one drawing of a match: unlit, or lit with .on or .lit */
+.chweek i,.pa-lit i{flex:none;width:12px;aspect-ratio:20/52;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 52'%3E%3Cpath d='M8 16h4v34H8z' fill='%23f5dbae'/%3E%3Cpath d='M10.500 16H12v34h-1.500z' fill='%23d9a23b'/%3E%3Cellipse cx='10' cy='15' rx='4.500' ry='6.500' fill='%23c0402b'/%3E%3C/svg%3E") center/contain no-repeat}.chweek .lit,.pa-lit .on{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 52'%3E%3Cpath d='M8 16h4v34H8z' fill='%23f5dbae'/%3E%3Cpath d='M10.500 16H12v34h-1.500z' fill='%23d9a23b'/%3E%3Cpath d='M10.500 0C13 6 18 9 17.500 15.500A7.500 8 0 0 1 2.500 15.500C2.500 11 5.500 10 6 6.500 7.500 8 8 9 8 10 9.800 7 11 4 10.500 0z' fill='%23f2c868'/%3E%3Cpath d='M10.500 8c1 3.500 4 5 3.700 8.500a4.200 4.500 0 0 1-8.400 0C6 13 9.500 12 10.500 8z' fill='%23f5dbae'/%3E%3Cellipse cx='10' cy='18' rx='2.600' ry='4' fill='%23c0402b'/%3E%3C/svg%3E")}
+.chweek{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:10px 0 14px}.chweek i{width:16px}.chweek .now{outline:1.5px dashed rgba(245,219,174,.55);outline-offset:2px;border-radius:2px}.chweek span{font-weight:700;color:var(--ash)}
+#challenge .more+.hint{margin-top:14px}
+/* the pack picker: four small matchboxes in a row, the chosen one on gold */
+.packtabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:12px}
+.pkbox{display:flex;flex-direction:column;align-items:center;padding:4px 4px 6px;border:1.5px solid var(--line);border-radius:var(--r);background:var(--well);color:var(--bone);font-weight:700;font-size:14px;line-height:1.15}.pkbox img{display:block;width:100%;aspect-ratio:1;margin-bottom:5px}
+.pkbox.on{background:var(--emb);border-color:var(--emb);color:var(--coal);box-shadow:0 0 0 2px var(--emb)}
 
 /* ===== makers, remixes, AI songs, library ===== */
 

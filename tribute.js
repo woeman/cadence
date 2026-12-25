@@ -305,7 +305,7 @@ document.head.append(css);
 
 function render() {
   const el = $('#tribute'), r = BY[PF.a];
-  el.innerHTML = `<h2>Tribute maker</h2><p class="hint">Pick an artist and tap Make it. You get a new beat in the style of their music: the tempo, the drum feel, the chords and the sounds. Every one is different, so keep going until one grabs you.</p>
+  el.innerHTML = `<img class="badge" src="art/labels/tribute.svg" alt=""><h2>Tribute maker</h2><p class="hint">Pick an artist and tap Make it. You get a new beat in the style of their music: the tempo, the drum feel, the chords and the sounds. Every one is different, so keep going until one grabs you.</p>
   <div class="trb-list" id="trbList">${R.map(x => `<button class="row2" data-a="${x.id}" aria-pressed="${x.id == PF.a}"><i class="gl" aria-hidden="true">${x.id == PF.a ? '★' : '☆'}</i><span>${esc(x.name)}<small>${esc(x.style)} · ${esc(x.blurb)}</small></span></button>`).join('')}</div>
   <div class="row"><label>Key <select id="trbKey"><option value="-1">Any</option>${NN.map((n, i) => `<option value="${i}"${i == PF.key ? ' selected' : ''}>${n}</option>`).join('')}</select></label>
   ${r.texture ? `<button class="chip${PF.tex ? ' on' : ''}" id="trbTex" aria-pressed="${!!PF.tex}">Background texture</button>` : ''}</div>
