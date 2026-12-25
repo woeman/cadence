@@ -99,8 +99,8 @@ const sections = {
     check(inSong === '12 bars' && inSetup === '12', `a 12 bar section says so: ${inSong}, ${inSetup}`);
     await load(p, song()); await tab(p, 'song');
     await tap(p, '[data-nm="A"]'); await p.keyboard.type('Verse'); await p.waitForTimeout(700); await tap(p, '[data-nm="B"]'); await p.waitForTimeout(200); await p.keyboard.type('Bridge'); await tap(p, '[data-ed="B"]');
-    const said = await p.evaluate(() => [S.sec[S.cur].id, document.querySelector('#form').textContent, document.querySelector('#secbar .secs').textContent]);
-    check(same(await sec(), ['A:Verse', 'B:Bridge']) && same(said, ['B', 'AVerse×BBridge×', 'AVerseBBridge+']), `naming one section, then another, then tapping Edit all work: ${await sec()} ${said}`);
+    const said = await p.evaluate(() => [S.sec[S.cur].id, document.querySelector('#form').textContent, document.querySelector('#secbar .secs').textContent, document.querySelectorAll('#form [data-rm] svg').length, document.querySelectorAll('#secAdd svg').length]);
+    check(same(await sec(), ['A:Verse', 'B:Bridge']) && same(said, ['B', 'AVerseBBridge', 'AVerseBBridge', 2, 1]), `naming one section, then another, then tapping Edit all work: ${await sec()} ${said}`);
     await load(p, song({ order: Array(32).fill('A') })); await tab(p, 'song'); await tap(p, '#secCopy'); const full = await p.textContent('#sgmsg');
     check(full.includes('not in the song yet'), `a new section says when the form has no room for it: ${full}`);
     // a track with nothing written yet can still be told to sit out, and its block is as long as its section

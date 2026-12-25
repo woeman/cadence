@@ -259,9 +259,9 @@ const chordNow = (B, p) => B.at(mod(p, B.len));
 // ---------- style lessons
 const ST = { id: null, B: null, step: 0, solo: null, mute: new Set(), bpm: null, sel: null };
 function stylesView() { stopPlay(); if (ST.id) return styleLesson(); const el = $('#styles');
-  el.innerHTML = `<h2>Style lessons</h2><p class="hint">Build a track in a style one layer at a time. Each step adds one part and says what it does. Solo or mute any layer to hear it on its own.</p>
-  <div class="lsn-list">${LESSONS.map(L => `<button class="row2" data-lsn="${L.id}"><i class="gl" aria-hidden="true">${PF.done[L.id] ? '✓' : L.layers.length}</i><span>${L.name}<small>${L.blurb}</small></span></button>`).join('')}</div>
-  <div class="tools"><button class="btn" data-go="home">Back</button></div>`;
+  el.innerHTML = `<img class="badge" src="art/labels/styles.svg" alt=""><h2>Style lessons</h2><p class="hint">Build a track in a style one layer at a time. Each step adds one part and says what it does. Solo or mute any layer to hear it on its own.</p>
+  <div class="lsn-list">${LESSONS.map(L => `<button class="row2" data-lsn="${L.id}"><i class="gl" aria-hidden="true">${PF.done[L.id] ? '<svg class="ic"><use href="#i-check"/></svg>' : L.layers.length}</i><span>${L.name}<small>${L.blurb}</small></span></button>`).join('')}</div>
+  <div class="tools"><button class="btn" data-go="home">Home</button></div>`;
   for (const b of el.querySelectorAll('[data-lsn]')) b.onclick = () => { C.unlock(); const L = LBY[b.dataset.lsn]; ST.id = L.id; ST.B = build(L, PF.keys[L.id]); preload(ST.B.layers.flatMap(l => l.ev)); ST.step = 0; ST.solo = null; ST.mute = new Set(); ST.bpm = L.bpm; ST.sel = 0; styleLesson(); scrollTo(0, 0); };
 }
 function styleSrc() {
@@ -275,9 +275,9 @@ function styleSrc() {
 function styleLesson() {
   const B = ST.B, L = B.L, el = $('#styles'), n = B.layers.length, last = ST.step >= n - 1, cur = B.layers[ST.sel != null ? ST.sel : ST.step];
   const keyName = B.kn + (B.ch[0].pc === B.key && ['m9', 'm7', 'm'].includes(B.ch[0].q) ? ' minor' : '');
-  el.innerHTML = `<h2>${L.name}</h2><p class="hint">${L.blurb}. ${L.num}/${L.den}${L.num == 7 ? ' (2+2+3)' : ''} in ${keyName}.</p>
+  el.innerHTML = `<img class="badge" src="art/labels/styles.svg" alt=""><h2>${L.name}</h2><p class="hint">${L.blurb}. ${L.num}/${L.den}${L.num == 7 ? ' (2+2+3)' : ''} in ${keyName}.</p>
   <div class="lsn-bar"><button class="btn red" id="stPlay">${PL.on ? 'Stop' : 'Play'}</button><span class="lsn-lights" id="stLights" aria-hidden="true">${lightsHTML(B)}</span><span class="lsn-where" id="stWhere">${B.bars} bars · ${B.ch[0].name}</span></div>
-  <div class="lsn-now" role="status"><small>Step ${ST.step + 1} of ${n}</small><b>${cur.name}</b>${cur.why}</div>
+  <div class="lsn-now lsn-card" role="status"><small>Step ${ST.step + 1} of ${n}</small><b>${cur.name}</b>${cur.why}</div>
   <ol class="lsn-layers">${B.layers.map((l, i) => i > ST.step ? '' : `<li class="${i == (ST.sel != null ? ST.sel : ST.step) ? 'sel' : ''}${ST.solo && ST.solo !== l.id || !ST.solo && ST.mute.has(l.id) ? ' off' : ''}">
     <button class="lname" data-i="${i}"><b>${l.name}</b><small>${l.lane == 'drums' ? 'Drums' : C.instName(l.inst)}</small></button>
     <button class="chip sm${ST.solo === l.id ? ' on' : ''}" data-solo="${l.id}" aria-pressed="${ST.solo === l.id}">Solo</button>
@@ -359,7 +359,7 @@ function soloView() {
   const L = soloL(), key = PF.solo.key != null && PF.solo.l === PF.solo.kl ? PF.solo.key : L.key; SO.B = build(L, key); SO.phrases.clear();
   const bpm = PF.solo.bpm && PF.solo.l === PF.solo.kl ? PF.solo.bpm : L.bpm; SO.B.bpm = bpm;
   const sk = soloScale(), el = $('#solo');
-  el.innerHTML = `<h2>Soloing practice</h2><p class="hint">Pick a backing track and a scale, press Play, then play along on the keys or the neck. The lit notes all fit. Notes with a ring are in the chord playing now.</p>
+  el.innerHTML = `<img class="badge" src="art/labels/solo.svg" alt=""><h2>Soloing practice</h2><p class="hint">Pick a backing track and a scale, press Play, then play along on the keys or the neck. The lit notes all fit. Notes with a ring are in the chord playing now.</p>
   <h3>Backing track</h3><div class="row" id="soL">${LESSONS.map(x => `<button class="chip${x.id == L.id ? ' on' : ''}" data-l="${x.id}" aria-pressed="${x.id == L.id}">${x.name}</button>`).join('')}</div>
   <div class="row"><label>Key <select id="soKey">${KN.map((k, i) => `<option value="${i}"${i == key ? ' selected' : ''}>${keyN(L, i)}</option>`).join('')}</select></label><label>Tempo <input type="range" id="soBpm" min="${Math.round(L.bpm * .5)}" max="${Math.round(L.bpm * 1.2)}" value="${bpm}"></label><output id="soBpmO">${bpm}</output></div>
   <h3>Scale</h3><div class="row" id="soS">${L.scales.map(s => `<button class="chip${s == sk ? ' on' : ''}" data-s="${s}" aria-pressed="${s == sk}">${s == 'chord' ? 'Chord tones' : SO.B.kn + ' ' + (s == 'dor' || s == 'mix' ? SC[s][0] : SC[s][0].toLowerCase())}</button>`).join('')}</div>
@@ -372,8 +372,8 @@ function soloView() {
   <p class="hint">The ${C.instName(inst(LEADS[PF.solo.lead] ? LEADS[PF.solo.lead][1] : SND.sax)).toLowerCase()} plays a short phrase for a bar, then you get a bar to reply. <b>Echo it</b> means copy it back. <b>Answer it</b> means make up your own reply.</p>
   <div class="row"><button class="chip${PF.solo.cr ? ' on' : ''}" id="soCR" aria-pressed="${!!PF.solo.cr}">Call and response</button><button class="chip" id="soMic" aria-pressed="false">Use the mic</button></div>
   <div class="row" id="soCRrow"><span class="seg big" id="soMode"><button data-v="echo">Echo it</button><button data-v="answer">Answer it</button></span><button class="chip" id="soKeep" aria-pressed="false">Repeat this phrase</button></div>
-  <div class="lsn-cr" id="soCRbox" role="status" hidden><b id="soTurn">Press Play</b><span id="soFeed"></span><small id="soScore"></small></div>
-  <div class="tools"><button class="btn" data-go="home">Back</button></div>`;
+  <div class="lsn-cr lsn-card" id="soCRbox" role="status" hidden><b id="soTurn">Press Play</b><span id="soFeed"></span><small id="soScore"></small></div>
+  <div class="tools"><button class="btn" data-go="home">Home</button></div>`;
   const seg = (id, key, cb) => { for (const b of $(id).children) { const on = PF.solo[key] === b.dataset.v; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); b.onclick = () => { PF.solo[key] = b.dataset.v; save(); cb(); }; } };
   seg('#soView', 'view', () => soloView());
   seg('#soLead', 'lead', () => soloView());
@@ -522,15 +522,15 @@ function earSound() { const k = PF.ear.snd === 'mix' ? rnd(['piano', 'vibes', 's
 function earView() {
   stopPlay(); micStop(); clearInterval(EQ.timer); EQ.n = 0; EQ.done = false; EQ.q = null;
   const d = PF.ear.d, D = DRILLS[d], lv = earLv(), el = $('#ear');
-  el.innerHTML = `<h2>Ear training</h2><p class="hint">Ten questions a round. Your best score for each drill is kept on this phone.</p>
+  el.innerHTML = `<img class="badge" src="art/labels/ear.svg" alt=""><h2>Ear training</h2><p class="hint">Ten questions a round. Your best score for each drill is kept on this phone.</p>
   <div class="row" id="eaD">${Object.entries(DRILLS).map(([k, v]) => `<button class="chip${k == d ? ' on' : ''}" data-d="${k}" aria-pressed="${k == d}">${v.name}</button>`).join('')}</div>
   <p class="lsn-tip">${D.how}</p>
   <div class="row"><span class="seg big" id="eaLv">${D.levels.map(([k, n]) => `<button data-v="${k}" class="${k == lv ? 'on' : ''}" aria-pressed="${k == lv}">${n}</button>`).join('')}</span></div>
   ${d == 'sing' ? '' : `<div class="row">${d == 'chord' ? '' : `<label>Sound <select id="eaSnd">${Object.entries(EAR_SND).map(([k, v]) => `<option value="${k}"${k == PF.ear.snd ? ' selected' : ''}>${v[0]}</option>`).join('')}</select></label>`}
-   ${d == 'int' ? `<span class="seg" id="eaDir">${[['up', 'Up'], ['down', 'Down'], ['both', 'Together'], ['mix', 'Mix']].map(([k, n]) => `<button data-v="${k}" class="${k == PF.ear.dir ? 'on' : ''}">${n}</button>`).join('')}</span>` : ''}
+   ${d == 'int' ? `<span class="seg big" id="eaDir">${[['up', 'Up'], ['down', 'Down'], ['both', 'Together'], ['mix', 'Mix']].map(([k, n]) => `<button data-v="${k}" class="${k == PF.ear.dir ? 'on' : ''}">${n}</button>`).join('')}</span>` : ''}
    ${d == 'note' ? `<button class="chip${PF.ear.ref ? ' on' : ''}" id="eaRef" aria-pressed="${!!PF.ear.ref}">Play a C first</button>` : ''}</div>`}
-  <div class="lsn-q" id="eaQ"><p class="ebig" id="eaBig">Ready?</p><p class="msg" id="eaMsg" role="status"></p><div id="eaAns"></div><div class="lsn-tuner" id="eaTun" hidden><i id="eaNeedle"></i><span id="eaHeard"></span></div><p class="eprog" id="eaProg">${bestText()}</p></div>
-  <div class="tools"><button class="btn red" id="eaGo">Start a round</button><button class="btn" id="eaAgain" hidden>Play it again</button><button class="btn" id="eaNext" hidden>Next</button><button class="btn" data-go="home">Back</button></div>`;
+  <div class="lsn-q lsn-card" id="eaQ"><p class="ebig" id="eaBig">Ready?</p><p class="msg" id="eaMsg" role="status"></p><div id="eaAns"></div><div class="lsn-tuner" id="eaTun" hidden><i id="eaNeedle"></i><span id="eaHeard"></span></div><p class="eprog" id="eaProg">${bestText()}</p></div>
+  <div class="tools"><button class="btn red" id="eaGo">Start a round</button><button class="btn" id="eaAgain" hidden>Play it again</button><button class="btn" id="eaNext" hidden>Next</button><button class="btn" data-go="home">Home</button></div>`;
   for (const b of $('#eaD').children) b.onclick = () => { PF.ear.d = b.dataset.d; save(); earView(); };
   for (const b of $('#eaLv').children) b.onclick = () => { PF.ear.lv[d] = b.dataset.v; save(); earView(); };
   if ($('#eaSnd')) $('#eaSnd').onchange = e => { PF.ear.snd = e.target.value; save(); };
@@ -608,6 +608,7 @@ function earEnd() {
 const css = document.createElement('style');
 css.textContent = `
 .lsn-list{display:grid;gap:8px}
+.lsn-card:not(:empty){border:1.5px dashed rgba(217,162,59,.45);border-radius:var(--r);background:rgba(0,0,0,.2)}
 .lsn-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:6px 0 12px}
 .lsn-bar .btn{min-width:84px}
 .lsn-lights{display:flex;gap:5px;align-items:center}
@@ -615,15 +616,15 @@ css.textContent = `
 .lsn-lights i.grp{width:13px;height:13px}.lsn-lights i.one{width:16px;height:16px}
 .lsn-lights i.on{background:var(--fl);box-shadow:0 0 8px var(--emb)}
 .lsn-where{font-weight:700;color:var(--ash);font-size:15px}.lsn-where b{color:var(--fl);font-size:20px;margin-right:4px}
-.lsn-now{border:1.5px dashed rgba(245,219,174,.35);border-radius:8px;padding:10px 12px;margin:0 0 10px;font-size:16px;line-height:1.35}
+.lsn-now{padding:10px 12px;margin:0 0 10px;font-size:16px;line-height:1.35}
 .lsn-now small{display:block;color:var(--emb);font-weight:700;letter-spacing:.08em;text-transform:uppercase;font-size:12px}
 .lsn-now b{display:block;font-size:19px;color:var(--fl);margin:2px 0}
 .lsn-layers{list-style:none;margin:0;padding:0;display:grid;gap:6px}
-.lsn-layers li{display:flex;align-items:center;gap:6px;border:1.5px solid rgba(245,219,174,.2);border-radius:8px;padding:4px 6px 4px 4px;background:rgba(0,0,0,.18)}
+.lsn-layers li{display:flex;align-items:center;gap:6px;border:1.5px solid var(--line);border-radius:var(--r);padding:4px 6px 4px 4px;background:rgba(0,0,0,.18)}
 .lsn-layers li.sel{border-color:var(--emb)}.lsn-layers li.off{opacity:.5}
 .lsn-layers .lname{flex:1;min-width:0;min-height:44px;text-align:left;background:none;border:0;color:var(--bone);padding:2px 6px}
 .lsn-layers .lname b{display:block;font-size:16px}.lsn-layers .lname small{color:var(--ash);font-size:13px}
-.chip.sm{min-height:40px;padding:0 10px;font-size:14px}
+.chip.sm{padding:0 10px;font-size:14px}
 .lsn-layers li.more-l{justify-content:center;color:var(--ash);border-style:dashed;min-height:40px;font-weight:600}
 .lsn-done{align-self:center;color:var(--ash);font-weight:600;font-size:15px}
 .lsn-tip{margin:0 0 12px;font-size:15px;color:var(--bone);border-left:3px solid var(--emb);padding-left:10px}
@@ -631,8 +632,8 @@ css.textContent = `
 .lk button{border:0;padding:0;display:flex;align-items:flex-end;justify-content:center;font:700 11px/1 "Archivo Narrow",sans-serif;-webkit-tap-highlight-color:transparent}
 .lk .w{flex:none;height:100%;background:linear-gradient(#f5dbae,#e9c991);color:#5a4a2c;border-right:1px solid #8a7550;padding-bottom:7px}
 .lk .b{position:absolute;top:0;height:60%;background:linear-gradient(#0a3a37,#011f1d);color:var(--bone);border-radius:0 0 4px 4px;z-index:1;padding-bottom:5px;box-shadow:0 3px 0 #000}
-.lk .w.sc{background:linear-gradient(#f2c868,#d9a23b);color:#012a28}.lk .b.sc{background:linear-gradient(#b4842f,#7a5a1f);color:#fff}
-.lk .sc.rt{background:linear-gradient(#e86a4c,#c0402b);color:#fff}
+.lk .w.sc{background:linear-gradient(var(--fl),var(--emb));color:var(--coal)}.lk .b.sc{background:linear-gradient(#b4842f,#7a5a1f);color:#fff}
+.lk .sc.rt{background:linear-gradient(#e86a4c,var(--red));color:#fff}
 .lk .sc.ct span{outline:2px solid currentColor;outline-offset:2px;border-radius:50%;padding:2px}
 .lk button.hit{filter:brightness(1.35)}
 .lfb{margin:4px 0 10px;overflow-x:auto;touch-action:pan-x;user-select:none;-webkit-user-select:none}
@@ -644,19 +645,19 @@ css.textContent = `
 .lfs button{height:34px;border:0;border-right:2px solid rgba(245,219,174,.3);background:transparent;padding:0;display:grid;place-items:center;-webkit-tap-highlight-color:transparent;position:relative;z-index:1}
 .lfs button.open{border-right:5px solid var(--bone)}
 .lfs button span{font:700 11px/1 "Archivo Narrow",sans-serif;min-width:22px;height:22px;border-radius:50%;display:grid;place-items:center}
-.lfs button.sc span{background:var(--emb);color:#012a28}.lfs button.rt span{background:var(--red);color:#fff}
+.lfs button.sc span{background:var(--emb);color:var(--coal)}.lfs button.rt span{background:var(--red);color:#fff}
 .lfs button.ct span{box-shadow:0 0 0 2px var(--bone)}
-.lfs button.hit span{background:var(--bone);color:#012a28}
-.lsn-cr{display:flex;flex-direction:column;gap:4px;border:1.5px solid rgba(245,219,174,.3);border-radius:8px;padding:10px 12px;margin:4px 0}
+.lfs button.hit span{background:var(--bone);color:var(--coal)}
+.lsn-cr{display:flex;flex-direction:column;gap:4px;padding:10px 12px;margin:4px 0}
 .lsn-cr b{font-size:20px;color:var(--ash)}.lsn-cr b.you{color:var(--fl)}
 .lsn-cr span{font-size:15px}.lsn-cr small{color:var(--ash);font-weight:600}
-.lsn-q{border:1.5px solid rgba(245,219,174,.25);border-radius:8px;padding:12px;margin:6px 0;min-height:120px}
+.lsn-q{padding:12px;margin:6px 0}.lsn-q>:last-child{margin-bottom:0}
 .ebig{font:400 30px/1.1 "Rubik Distressed","Archivo Narrow",sans-serif;color:var(--fl);margin:0 0 4px}
-.eprog{color:var(--ash);font-weight:600;margin:8px 0 0}
-.egrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.egrid.four{grid-template-columns:repeat(4,1fr)}
+.eprog{color:var(--ash);font-weight:600;margin:8px 0 0}.eprog:empty{display:none}
+.egrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.egrid.four{grid-template-columns:repeat(4,1fr)}.egrid:has(>:nth-child(4):last-child){grid-template-columns:1fr 1fr}#eaAns:not(:empty){margin-top:8px}
 .egrid .btn{padding:0 4px}
-.egrid .btn.good{background:var(--emb);border-color:var(--emb);color:#012a28}.egrid .btn.bad{background:var(--red);border-color:var(--red);color:#fff;opacity:.8}
-.lsn-tuner{position:relative;height:46px;border-radius:6px;background:linear-gradient(90deg,rgba(192,64,43,.25),rgba(242,200,104,.35) 35%,rgba(242,200,104,.6) 50%,rgba(242,200,104,.35) 65%,rgba(192,64,43,.25));margin:6px 0}
+.egrid .btn.good{background:var(--emb);border-color:var(--emb);color:var(--coal)}.egrid .btn.bad{background:var(--red);border-color:var(--red);color:#fff;opacity:.8}
+.lsn-tuner{position:relative;height:46px;border-radius:var(--r);background:linear-gradient(90deg,rgba(192,64,43,.25),rgba(242,200,104,.35) 35%,rgba(242,200,104,.6) 50%,rgba(242,200,104,.35) 65%,rgba(192,64,43,.25));margin:6px 0}
 .lsn-tuner::after{content:"";position:absolute;left:50%;top:0;bottom:0;border-left:2px dashed var(--bone)}
 .lsn-tuner i{position:absolute;left:50%;top:4px;bottom:4px;width:6px;margin-left:-3px;border-radius:3px;background:var(--ash);transition:left .08s}
 .lsn-tuner i.near{background:var(--fl)}.lsn-tuner i.good{background:#7fe08a;box-shadow:0 0 10px #7fe08a}

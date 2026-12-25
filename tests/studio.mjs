@@ -304,7 +304,7 @@ const sections = {
     check(/^\d of \d$/.test(part) && part !== full && full[0] === full.slice(-1) && !early, `the count moves as you build (${part}, then ${full}), and it is not done until it has played through`);
     await p.click('#play'); await p.waitForFunction(d => JSON.parse(localStorage.getItem('cadence.challenge') || '{"done":{}}').done[d] === 1, day, { timeout: 12000 }); await p.click('#play');
     await p.waitForTimeout(600);
-    check((await text('#chalBtn')).startsWith('✓') && await p.evaluate(() => !!JSON.parse(localStorage.getItem('cadence.badges'))['challenge-1']), 'one full play finishes it and earns the badge');
+    check((await text('#chalBtn')) === 'Challenge' && !!(await p.$('#chalBtn use[href="#i-check"]')) && await p.evaluate(() => !!JSON.parse(localStorage.getItem('cadence.badges'))['challenge-1']), 'one full play finishes it and earns the badge');
     await p.click('#chalBtn');
     if (process.env.SHOTS) await p.screenshot({ path: process.env.SHOTS + '/done.png' });
     check(await p.isVisible('#chShare'), 'a finished challenge offers to share it'); await p.keyboard.press('Escape');

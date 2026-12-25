@@ -13,29 +13,29 @@ function setupView(P){
  <p class="hint" id="feelHint">Tight keeps every note on the grid. Slide toward Loose and each part leans ahead of or behind the beat the way players do${S.fs&&S.fs!='straight'&&FEELS[S.fs]?' in this style':''}, and no two hits come out quite the same.</p></div>
  <div class="row"><label>Bars <select id="bars">${barOpts(S.bars).map(n=>`<option${n==S.bars?' selected':''}>${n}</option>`).join('')}</select></label>
  <label>Room <input type="range" id="rev" min="0" max=".7" step=".01" value="${S.rev}"></label></div></div>
- <h2 style="margin-top:10px">Your pattern</h2><p class="hint">Copy the pattern to keep it or send it, and paste one back in to load it. A share link opens the pattern straight in Cadence.</p>
- <div class="tools" style="margin:0 0 8px"><button class="btn mus" id="copy">Copy pattern</button><button class="btn mus" id="share">Copy share link</button><button class="btn" id="load2">Load pasted pattern</button><button class="btn" id="saveJ" hidden>Save pattern file</button><button class="btn red" id="reset">Start a new beat</button></div>
+ <h3>Your pattern</h3><p class="hint">Copy the pattern to keep it or send it, and paste one back in to load it. A share link opens the pattern straight in Cadence.</p>
+ <div class="tools" style="margin:0 0 8px"><button class="btn mus" id="copy">Copy pattern</button><button class="btn red" id="share">Copy share link</button><button class="btn" id="load2">Load pasted pattern</button><button class="btn" id="saveJ" hidden>Save pattern file</button><button class="btn" id="reset">Start a new beat</button></div>
  <textarea id="pat" placeholder="Paste a pattern or a share link here" aria-label="Pattern text"></textarea><div class="msg" id="smsg" role="status"></div>
- <h2 style="margin-top:18px">Saved songs</h2><p class="hint">Keep as many patterns as you like on this device and come back to them any time.</p>
+ <h3>Saved songs</h3><p class="hint">Keep as many patterns as you like on this device and come back to them any time.</p>
  <div class="row" id="songCur" hidden><span>Loaded: <b id="songCurName"></b></span><button class="btn red" id="songUpd">Save changes</button></div>
- <div class="row"><input class="field" id="songName" placeholder="Song name" maxlength="40" aria-label="Song name" style="flex:1 1 160px"><button class="btn mus" id="songSave">Save as new song</button></div>
+ <div class="row"><input class="field" id="songName" placeholder="Song name" maxlength="40" aria-label="Song name" style="flex:1 1 160px"><button class="btn red" id="songSave">Save as new song</button></div>
  <div class="msg" id="songMsg" role="status"></div>
  <ul class="list songs" id="songs"></ul>
- <h2 style="margin-top:18px">Back up</h2><p class="hint">One file with your beat, every saved song and every sound you recorded or uploaded. Keep it in your Drive or email it to yourself; Restore adds it back on this phone or another. <span class="bakWhen"></span></p>
+ <h3>Back up</h3><p class="hint">One file with your beat, every saved song and every sound you recorded or uploaded. Keep it in your Drive or email it to yourself; Restore adds it back on this phone or another. <span class="bakWhen"></span></p>
  <div class="tools"><button class="btn" data-bak>Back up everything</button><label class="btn upl">Restore a backup<input type="file" accept="application/json,.json" data-restore hidden></label></div>
- <h2 style="margin-top:18px">Play offline</h2><p class="hint">Cadence opens without a connection, with every sound you have already used. To have all of them, download the rest while you are on wifi (about 130 MB).</p>
+ <h3>Play offline</h3><p class="hint">Cadence opens without a connection, with every sound you have already used. To have all of them, download the rest while you are on wifi (about 130 MB).</p>
  <div class="tools" style="margin-top:0"><button class="btn" id="offAll">Download all sounds</button></div><div class="msg" id="offMsg" role="status"></div>
- <h2 style="margin-top:18px">AI songs</h2><p class="hint" id="aiVerHint"></p>
+ <h3>AI songs</h3><p class="hint" id="aiVerHint"></p>
  <div class="row"><input class="field" id="aiWho" placeholder="Your name" maxlength="20" aria-label="Your name, shown on your version" style="flex:1 1 120px"><button class="btn red" id="aiVerSave">Save my version</button></div>
  <div class="msg" id="aiVerMsg" role="status"></div>
  <div id="libShareSetup" class="libshare"></div>
- <details class="fine" id="aiTokBox"><summary>Connect GitHub so Cadence can save</summary>
+ <details class="why" id="aiTokBox"><summary>Connect GitHub so Cadence can save</summary><div class="fxin">
  <p class="hint">Cadence saves songs as files in the ${AIREPO} repository, so it needs a GitHub key that can write there. You make it once; it stays on this device only. <span id="aiTokState"></span></p>
  <ol class="hint"><li>Open <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHub: new fine-grained token</a> (sign in if asked).</li><li>Name it Cadence. Under Repository access pick <b>Only select repositories</b> and choose <b>cadence</b>.</li><li>Under Permissions, Repository permissions, set <b>Contents</b> to <b>Read and write</b>. Leave the rest.</li><li>Tap Generate token, copy it and paste it here.</li></ol>
- <div class="row"><input class="field" id="aiTok" type="password" autocomplete="off" placeholder="Paste the key" aria-label="GitHub key" style="flex:1 1 160px"><button class="btn mus" id="aiTokSave">Save key</button><button class="btn" id="aiTokDel">Forget key</button></div></details>
- <h2 style="margin-top:18px">Export audio or video</h2><p class="hint">Plays the whole mix from bar 1 and saves it as a file, with its effects and a moment for the echoes to ring out. The click is left out. WAV is full quality for other music apps; MP3 is smaller for sending; Video shows the notes scrolling past, with the sound.</p>
+ <div class="row"><input class="field" id="aiTok" type="password" autocomplete="off" placeholder="Paste the key" aria-label="GitHub key" style="flex:1 1 120px"><button class="btn red" id="aiTokSave">Save key</button><button class="btn" id="aiTokDel">Forget key</button></div></div></details>
+ <h3>Export audio or video</h3><p class="hint">Plays the whole mix from bar 1 and saves it as a file, with its effects and a moment for the echoes to ring out. The click is left out. WAV is full quality for other music apps; MP3 is smaller for sending; Video shows the notes scrolling past, with the sound.</p>
  <div class="row"><label>Format <span class="seg big" id="bFmt">${BFMTS.map(([v,n])=>`<button data-f="${v}" class="${v==bFmt?'on':''}" aria-pressed="${v==bFmt}">${n}</button>`).join('')}</span></label></div>
- <div class="row"><label>Loops <span class="seg big" id="bLoops">${[1,2,4].map(n=>`<button data-n="${n}" class="${n==bLoops?'on':''}">${n}</button>`).join('')}</span></label><button class="btn mus" id="bnc">Save as audio</button></div>
+ <div class="row"><label>Loops <span class="seg big" id="bLoops">${[1,2,4].map(n=>`<button data-n="${n}" class="${n==bLoops?'on':''}">${n}</button>`).join('')}</span></label><button class="btn red" id="bnc">Save as audio</button></div>
  <div class="msg" id="bmsg" role="status"></div><div id="blink"></div>`;
  const re=()=>{changed();$('#meterTxt').textContent=S.num+'/'+S.den},m=t=>{const e=$('#smsg');if(e)e.textContent=t};
  $('#num').onchange=e=>{snap();retime(()=>{S.num=+e.target.value;S.group=defGroup(S.num)});re();view()};
