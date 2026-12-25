@@ -70,6 +70,10 @@ await beat('piano'); await p.evaluate(() => { CT.on = true; }); await tap(1.2, 2
 check(chord === 4 && (await lane('piano')).length === 0, 'one Undo takes back a chord tapped twice');
 const alt = await p.evaluate(() => CHORDS.filter(x => x[2]).map(x => [x[0], voiceIt(x[2], 'rlB')]).filter(([, v]) => v[v.length - 1] - v[0] > 12).map(x => x[0]));
 check(!alt.length, 'every Rootless B voicing sits within an octave ' + alt);
+await beat('bass', [0, 1, 2, 3].map(t => ({ t, d: .5, p: 40, v: 80, o: .12 })), { bars: 1, bpm: 50, feel: 1, fs: 'dilla', click: false });
+const heard = await p.evaluate(() => { const real = playNote; let n = 0, now = ctx.currentTime; playNote = () => { n++; }; Object.defineProperty(ctx, 'currentTime', { configurable: true, get: () => now });
+  try { playing = true; t0 = cursor = now + .08; const end = t0 + plen() * spBeat(); while (cursor < end - .01) { tick_(); now += .02; } } finally { playing = false; delete ctx.currentTime; playNote = real; } return n; });
+check(heard === 4, 'a loose, slow bass line plays all four notes: ' + heard);
 // CHECKS
 
 check(!errors.length, 'no page errors' + (errors.length ? ': ' + errors.join(' | ') : ''));
