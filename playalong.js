@@ -12,8 +12,8 @@ const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 // ---------- saved: how far you got in each lesson, your best full run, and the lag of this phone's sound
 let PF; try { PF = JSON.parse(localStorage.getItem('cadence.playalong')); } catch (e) {}
 PF = Object.assign({ step: {}, best: {}, lag: 0 }, PF && typeof PF == 'object' ? PF : {});
-for (const k of ['step', 'best']) if (!PF[k] || typeof PF[k] != 'object') PF[k] = {};
-if (!Number.isFinite(PF.lag)) PF.lag = 0;
+for (const k of ['step', 'best']) { const a = PF[k] && typeof PF[k] == 'object' ? PF[k] : {}; PF[k] = {}; for (const L of LIST) if (Number.isInteger(a[L.id]) && a[L.id] > 0) PF[k][L.id] = Math.min(a[L.id], k == 'best' ? 3 : L.steps.length); }
+PF.lag = Number.isFinite(PF.lag) ? Math.max(-.2, Math.min(.5, PF.lag)) : 0;
 const save = () => { try { localStorage.setItem('cadence.playalong', JSON.stringify(PF)); } catch (e) {} };
 
 // ---------- a lesson's parts as timed notes. t is in beats on the grid, w the same after swing, which is when it sounds
@@ -58,7 +58,8 @@ function lagOf(taps, rows, T, loops, start) {
   if (taps.length < 6) return 0;
   const fit = s => { let g = 0; for (const t of taps) { const m = nearest(rows[t.r], T, loops, start, t.b - s * t.bpm / 60, t.bpm); if (m) g += Math.max(0, 1 - Math.abs(m[1]) / .07); } return g / taps.length; };
   const now = fit(0); let best = 0, bf = now;
-  for (let s = -.1; s <= .32; s += .01) { const f = fit(s); if (f > bf + 1e-9) { bf = f; best = s; } }
+  // a lag fitted to a wireless speaker makes every tap early once the phone's own speaker is back, so look that far back too
+  for (let s = -.1 - Math.max(0, PF.lag); s <= .32; s += .01) { const f = fit(s); if (f > bf + 1e-9) { bf = f; best = s; } }
   return bf > .5 && bf > now + .2 ? Math.round(best * 100) / 100 : 0;
 }
 
@@ -77,12 +78,14 @@ function src(turn) {
   }
   if (turn) { const g = new Set(); let a = 0; for (const x of L.group) { g.add(a); a += x; } for (let b = 0; b < L.num; b++) ev.push({ t: b, f: 'd', k: 'stick', v: b == 0 ? 112 : g.has(b) ? 88 : 56, ln: 'drums' }); }
   return { bpm: S.bpm, len: start + loops * T, swing: L.swing, fs: L.feel, events: k => turn && k ? [] : ev,
-    onFrame: () => { if (turn && P.pos() - PF.lag * S.bpm / 60 > start + loops * T + .15 * S.bpm / 60) finish(); },
-    onStop: () => { S.mode = null; if (S.L) controls(); } };
+    onFrame: () => { if (turn && heard() > start + loops * T + .15 * S.bpm / 60) finish(); },
+    onStop: () => { S.mode = null; if (S.L) { dry(); controls(); } } };
 }
+// the pads and the band are heard as they are, whatever the beat in the Studio has muted or put effects on
+const dry = () => { C.bus.drums.gain.value = 1; C.fxFlat(); };
 function start(turn) {
   P.stop(); S.res = null; S.taps = []; S.extra = 0; S.rows = rowsOf(S.L, step()); S.hit = S.rows.map(() => new Map());
-  P.play(src(turn)); S.mode = turn ? 'turn' : 'listen'; result(); controls(); loop();
+  P.play(src(turn)); S.at = performance.now(); S.mode = turn ? 'turn' : 'listen'; result(); controls(); loop();
   // on a small phone, bring the strip and the pads on screen together
   const pads = $('#paPads').getBoundingClientRect(); if (pads.bottom > innerHeight || $('#paStrip').getBoundingClientRect().top < 0) $('#paStrip').scrollIntoView({ block: 'start', behavior: reduced.matches ? 'auto' : 'smooth' });
 }
@@ -111,6 +114,7 @@ function tap(r) {
   S.taps.push({ r, b, bpm: S.bpm });
   const m = nearest(row, T, loopsOf(), L.num, b, S.bpm, S.hit[r]); let say, c = '';
   if (m) { S.hit[r].set(m[0], m[1]); S.flash[r] = performance.now(); say = Math.abs(m[1]) <= TIGHT ? 'On it' : m[1] < 0 ? 'Early' : 'Late'; c = say == 'On it' ? 'good' : ''; }
+  else if (nearest(row, T, loopsOf() + 1, L.num, b, S.bpm, S.hit[r])) say = ''; // carried on into the next time round: that is no mistake
   else { S.extra++; say = 'Extra'; c = 'bad'; }
   const f = $('#paSay'); f.textContent = say; f.className = c;
 }
@@ -138,7 +142,7 @@ function draw() {
       if (got) { const c = g.createRadialGradient(q, y, 1, q, y, R * 2.1); c.addColorStop(0, '#fff3cf'); c.addColorStop(.45, 'rgba(242,200,104,.8)'); c.addColorStop(1, 'rgba(242,200,104,0)'); g.fillStyle = c; g.beginPath(); g.arc(q, y, R * 2.1, 0, 7); g.fill(); }
       g.beginPath(); g.ellipse(q, y, R * .82, R, 0, 0, 7); if (soft && !got) { g.strokeStyle = col; g.lineWidth = 2; g.stroke(); } else { g.fillStyle = got ? '#fff3cf' : col; g.fill(); } g.globalAlpha = 1; });
     const since = performance.now() - S.flash[r]; if (since < 160 && !reduced.matches) { g.fillStyle = `rgba(242,200,104,${.5 * (1 - since / 160)})`; g.fillRect(X - 9, y - RH / 2 + 2, 18, RH - 4); } });
-  if (S.mode) { P.lightUp($('#paLights'), { num: L.num }, p); const w = $('#paWhere'); if (w) { const c = turn && p < L.num ? 'Count in' : `Bar ${Math.floor(Math.max(0, p - b0) / L.num) % (turn ? 1e9 : L.bars) + 1}${turn ? ` of ${loopsOf() * L.bars}` : ''}`; if (w.textContent != c) w.textContent = c; } }
+  if (S.mode) { P.lightUp($('#paLights'), { num: L.num }, p); const w = $('#paWhere'); if (w) { const c = P.pos() == -1 && performance.now() - S.at > 300 ? 'Loading sounds…' : turn && p < L.num ? 'Count in' : `Bar ${Math.floor(Math.max(0, p - b0) / L.num) % (turn ? 1e9 : L.bars) + 1}${turn ? ` of ${loopsOf() * L.bars}` : ''}`; if (w.textContent != c) w.textContent = c; } }
 }
 
 // ---------- screens
@@ -151,8 +155,8 @@ function listView() {
   for (const b of el.querySelectorAll('[data-pa]')) b.onclick = () => { C.unlock(); open(b.dataset.pa); };
 }
 function open(id, i) {
-  const L = LIST.find(x => x.id === id); if (!L) return; P.stop(); S.L = L; const ps = Object.values(L.parts);
-  if (C.load) C.load([...new Set(ps.filter(p => p.i).map(p => p.i))], ['stick', ...new Set(ps.filter(p => p.k).map(p => p.k))]).catch(() => {});
+  const L = LIST.find(x => x.id === id); if (!L) return; P.stop(); S.L = L; dry(); const ps = Object.values(L.parts);
+  if (C.load) C.load([...new Set(ps.filter(p => p.i).map(p => p.i))], ['stick', ...new Set(ps.filter(p => p.k).map(p => p.k))]).then(bad => { if (bad && S.L === L) C.note('Some sounds couldn\'t be loaded. Check you\'re online, then open the lesson again.'); });
   const done = PF.step[id] || 0; go(i != null ? i : done >= L.steps.length ? 0 : done); scrollTo(0, 0);
 }
 function go(i) { P.stop(); S.i = i; S.res = null; S.idle = null; S.help = false; S.bpm = Math.round(S.L.bpm * step().pace); S.rows = rowsOf(S.L, step()); S.hit = S.rows.map(() => new Map()); lessonView(); }
@@ -223,6 +227,6 @@ css.textContent = `
 `;
 document.head.append(css);
 
-function show(v) { if (v !== 'playalong') { S.L = null; cancelAnimationFrame(S.raf); S.mode = null; return; } S.L = null; listView(); }
+function show(v) { if (v !== 'playalong') { if (S.L) C.setBus(); S.L = null; cancelAnimationFrame(S.raf); S.mode = null; return; } S.L = null; listView(); }
 window.cadencePlayalong = { show, open, LIST, notesOf, eventsOf, toStudio, lagOf, rowsOf, len, tap, state: () => ({ mode: S.mode, step: S.i, res: S.res, bpm: S.bpm, pos: S.mode ? heard() + PF.lag * S.bpm / 60 : -1, loops: S.L ? loopsOf() : 0 }), saved: () => PF };
 })();

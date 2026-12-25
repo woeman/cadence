@@ -95,7 +95,7 @@ const $ = q => document.querySelector(q), esc = t => String(t).replace(/[&<>"]/g
 const KEY = 'cadence.challenge', APPSC = { majpent: 'pmaj', minpent: 'pmin' };
 // done[day] is 1 when it was finished on its own day and 2 when it was caught up later: only the first kind makes a streak
 let P; try { P = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
-if (!P || typeof P != 'object') P = {}; if (!P.done || typeof P.done != 'object') P.done = {};
+const obj = x => !!x && typeof x == 'object' && !Array.isArray(x); if (!obj(P)) P = {}; if (!obj(P.done)) P.done = {};
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(P)); } catch (e) {} };
 const role = k => { const d = root.CadenceSoundLib.DR[k]; return d ? d[2] : ''; };
 const dayName = n => { const d = today() - n; return d == 0 ? 'Today' : d == 1 ? 'Yesterday' : new Date(n * 864e5).toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'short', timeZone: 'UTC' }); };
@@ -132,7 +132,7 @@ async function takes(ch) {
 }
 async function begin(day) {
   const ch = forDay(day), a = active(); if (!ch) return;
-  if (a && a.day == day && !(P.done[day] && !a.S.hits.length)) { C.go('studio'); return; }
+  if (a && a.day == day) { C.go('studio'); return; }
   const s = C.blank(ch.num, ch.den, ch.bpm), has = k => ch.rules.find(r => r[0] == k), sc = has('scale'), only = has('only');
   s.bars = s.sec[0].bars = ch.bars; if (ch.spb) s.spb = ch.spb; if (ch.group) s.group = ch.group.slice(); if (ch.rows) s.drumRows = ch.rows.slice();
   for (const k in ch.inst || {}) s.lanes[k].inst = ch.inst[k];
@@ -148,7 +148,7 @@ const chip = document.createElement('button'); chip.className = 'chip'; chip.id 
 $('.topbar').insertBefore(chip, $('#meterBtn')); chip.onclick = () => sheet();
 let last = '';
 function look() { // runs twice a second while a challenge beat is open; cheap, and it never touches the grid
-  const a = $('#studio').hidden ? null : active(); chip.hidden = !a; if (!a) { last = ''; return; }
+  const a = $('#studio').hidden ? null : active(); chip.hidden = !a; if (!a) { shut(); last = ''; return; }
   const r = judge(a.ch, a.S, role), n = r.filter(x => x.ok).length, all = n == r.length;
   if (all && !P.done[a.day] && C.playing() && C.passes() >= 1) finish(a);
   const s = JSON.stringify([a.day, r, P.done[a.day]]); if (s == last) return; last = s;
@@ -180,10 +180,13 @@ function sheet() {
 function shut() { const d = $('#chSheet'); if (d) { d.remove(); if (back && back.isConnected) back.focus(); } }
 document.addEventListener('keydown', e => { if (e.key == 'Escape' && $('#chSheet')) { e.stopPropagation(); shut(); } }, true);
 addEventListener('popstate', shut);
-setInterval(() => { if (!document.hidden || C.playing()) look(); }, 500);
+setInterval(() => { if (!document.hidden || C.playing()) look(); if (!document.hidden) turn(); }, 500);
 
 function row() { const ch = forDay(today()), e = $('#chalToday'); if (ch && e) e.textContent = (P.done[today()] ? 'Done today: ' : 'Today: ') + ch.t; }
 api.show = v => { if (v != 'studio') { shut(); look(); } if (v == 'home') row(); if (v == 'challenge') screen(); };
-document.addEventListener('visibilitychange', () => { if (document.hidden) return; row(); if (!$('#challenge').hidden && shown != today()) screen(); });
+// past midnight the title page and the Challenge screen move on to the new day, also when they were left open
+let day = today();
+function turn() { if (day != today()) { day = today(); row(); } if (!$('#challenge').hidden && shown != day) screen(); }
+document.addEventListener('visibilitychange', () => { if (!document.hidden) turn(); });
 row();
 })();
