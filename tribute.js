@@ -323,6 +323,7 @@ async function make() {
   if (!g) return;
   b.disabled = true; $('#trbMsg').textContent = 'Loading sounds…';
   try { await C.load(Object.values(g.S.lanes).map(l => l.inst), g.S.drumRows); } catch (e) { }
+  if (!b.isConnected || $('#tribute').hidden) { b.disabled = false; return; } // left, or picked again, while it loaded
   b.disabled = false; $('#trbMsg').textContent = '';
   await C.openBeat(g.S, 'bass');
 }
