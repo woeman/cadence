@@ -37,6 +37,7 @@
   <button class="row2" data-go="newbeat"><i class="gl" aria-hidden="true">+</i>New beat</button>
   <button class="row2" data-go="songs"><img src="art/batch-4/icon-history.png" alt="" width="28" height="28">Saved songs</button>
   <button class="row2 wide" data-go="library" id="libBtn" hidden><i class="gl" aria-hidden="true">♫</i><span>Library<small>Songs everyone shared, and the top songs</small></span></button>
+  <button class="row2 wide" data-go="packs"><i class="gl" aria-hidden="true">◆</i><span>Sound packs<small>Dub, flamenco, jazz brushes and kitchen</small></span></button>
   <button class="row2 wide" data-go="aisongs"><i class="gl" aria-hidden="true">▶</i><span>AI songs<small id="aiCount">Songs Grok and other AIs wrote for you</small></span></button>
  </div>
  <h2 class="hgrp">Practise and explore</h2>
@@ -57,6 +58,7 @@
 </section>
 
 <section id="challenge" class="label panel" hidden></section>
+<section id="packs" class="label panel" hidden></section>
 <section id="makers" class="label panel" hidden>
  <h2>Make one for me</h2><p class="hint">Pick a maker and it writes a beat for you, ready to play and change in the Studio.</p>
  <div class="more one">
@@ -305,5 +307,6 @@
 <script src="prompt.js"></script>
 <script src="challengelist.js"></script>
 <script src="challenges.js"></script>
+<script src="packs.js"></script>
 </body>
 </html>
