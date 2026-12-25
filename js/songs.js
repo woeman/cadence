@@ -58,7 +58,7 @@ async function checkHash(){if(!location.hash.startsWith('#p='))return;let pat;
  document.body.append(a);requestAnimationFrame(()=>requestAnimationFrame(()=>a.classList.add('on')));
  const close=()=>{clearHash();a.classList.remove('on');setTimeout(()=>a.remove(),450)};
  $('#askNo').onclick=close;
- $('#askYes').onclick=()=>{close();
+ $('#askYes').onclick=()=>{$('#askYes').onclick=null;close();
   if(!isEmpty()&&JSON.stringify(S)!==JSON.stringify(demo())&&!addSong('Before shared link ('+new Date().toLocaleString(undefined,{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})+')',S)){note('Your pattern could not be saved first, so the shared one was not loaded.');return}
   snap();retime(()=>{S=pat});curSong=null;saveCur();setBus();changed();sync();note('Shared pattern loaded. Undo or Saved songs bring yours back.');go('studio')}}
 
