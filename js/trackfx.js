@@ -73,8 +73,8 @@ function laneView(P,k){const L=S.lanes[k],D=LANES[k];
   for(const n of L.notes){const i=D.hi-n.p;if(i<0||i>=pitches.length||n.t>=total())continue;
    const X=n.t*S.spb*g.cw,Wd=Math.max(6,n.d*S.spb*g.cw-2);x.globalAlpha=(.55+.45*n.v/100)*(n.c?.45+.4*n.c:1);x.fillStyle=D.col;x.strokeStyle='#011f1d';x.lineWidth=1.5;
    x.beginPath();x.roundRect(X+1,i*26+3,Wd,20,4);x.fill();x.stroke();x.globalAlpha=1;if(n.c)chanceMark(x,X+Math.min(Wd/2,14),i*26+13,n.c)}},
- (col,row,mode)=>{let p=pitches[row];if(p==null)return;const t=col/S.spb,eps=1e-6;
-   const i=L.notes.findIndex(n=>n.p==p&&n.t<=t+eps&&t<n.t+n.d-eps);snap();
+ (col,row,mode,n)=>{let p=pitches[row];if(p==null)return;const t=col/S.spb,eps=1e-6;
+   let i=L.notes.findIndex(n=>n.p==p&&n.t<=t+eps&&t<n.t+n.d-eps);if(i<0&&n)i=L.notes.indexOf(n);snap();
    if(i>=0){L.notes.splice(i,1);changed();g.redraw();return null}
    if(CT.snap&&keyOf())p=toScale(p);
    const ps=CT.on?chordAt(p,k):[p],add=[];

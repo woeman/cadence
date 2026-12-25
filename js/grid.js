@@ -91,7 +91,7 @@ function gridEdit(g,ed,hit){const {c,cw,rh,sc}=g,st=()=>1/S.spb;let dn=null,raf=
   drop();if(d.mode=='box'||d.held){selDraw();return}
   if(d.res)return;if(d.moved)return;
   if(SEL.on){SEL.bars=null;if(d.g&&!d.g.past)SEL.set.has(d.g.n)?SEL.set.delete(d.g.n):SEL.set.add(d.g.n);else SEL.set.clear();selDraw();return}
-  hit(d.col,d.row,'tap')});
+  hit(d.col,d.row,'tap',d.g&&!d.g.past?d.g.n:null)});
  c.addEventListener('pointercancel',e=>{if(mine(e))cancel()})}
 function mkGrid(host,rows,rh,draw,hit,ed){
  const cw=S.spb==4?24:S.spb==3?30:S.spb==1?48:34;

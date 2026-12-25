@@ -95,6 +95,6 @@ function hitGrid(host,ks){
   // polyrhythm pulses: small diamonds, evenly across each bar
   if(S.poly)for(const k in S.poly){const i=ks.indexOf(k),n=S.poly[k];if(i<0)continue;x.fillStyle='#f2c868';x.strokeStyle='#011f1d';x.lineWidth=1.5;
    for(let b=0;b<S.bars;b++)for(let j=0;j<n;j++){const X=(b*S.num+j*S.num/n)*S.spb*g.cw,Y=i*40+20,r=j?6:8;x.beginPath();x.moveTo(X,Y-r);x.lineTo(X+r,Y);x.lineTo(X,Y+r);x.lineTo(X-r,Y);x.closePath();x.fill();x.stroke()}}},
- (col,row,mode)=>{const k=ks[row];if(k==null)return;const t=col/S.spb;const i=S.hits.findIndex(h=>h.k==k&&Math.abs(h.t-t)<1e-6);snap();
+ (col,row,mode,n)=>{const k=ks[row];if(k==null)return;const t=col/S.spb;let i=S.hits.findIndex(h=>h.k==k&&Math.abs(h.t-t)<1e-6);if(i<0&&n)i=S.hits.indexOf(n);snap();
    if(i>=0)S.hits.splice(i,1);else{const h={t,k,v:hitVel};if(hitChance<1)h.c=hitChance;S.hits.push(h);unlock();playDrum(k,ctx.currentTime+.01,hitVel)}changed();grids[0].redraw();return null},
  {list:()=>S.hits,set:a=>{S.hits=a},row:h=>ks.indexOf(h.k),setRow:(h,i)=>{h.k=ks[i]},stretch:false,direct:false,hear:h=>{unlock();if(!playing)playDrum(h.k,ctx.currentTime+.01,h.v)}})}

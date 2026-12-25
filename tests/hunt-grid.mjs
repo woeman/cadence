@@ -1,0 +1,50 @@
+// Bugs found by playing with the drum grid and the piano rolls: one short check each, at phone size.
+// Run with `node tests/hunt-grid.mjs`; set CHROME_PATH to use a specific Chrome.
+import { chromium } from 'playwright-core';
+import http from 'node:http';
+import { readFile } from 'node:fs/promises';
+import { extname, join, normalize } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const root = fileURLToPath(new URL('..', import.meta.url));
+const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.mp3': 'audio/mpeg', '.png': 'image/png', '.webp': 'image/webp', '.json': 'application/json' };
+const server = http.createServer(async (req, res) => {
+  let path = normalize(decodeURIComponent(new URL(req.url, 'http://x').pathname));
+  if (path.endsWith('/')) path += 'index.html';
+  try { const body = await readFile(join(root, path)); res.writeHead(200, { 'content-type': types[extname(path)] || 'application/octet-stream' }); res.end(body); }
+  catch { res.writeHead(404); res.end(); }
+});
+await new Promise(r => server.listen(0, '127.0.0.1', r));
+const failures = [], errors = [], same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+const check = (ok, msg) => { console.log((ok ? 'ok   ' : 'FAIL ') + msg); if (!ok) failures.push(msg); };
+const browser = await chromium.launch({ ...(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : { channel: 'chrome' }), args: ['--autoplay-policy=no-user-gesture-required'] });
+const c = await browser.newContext({ viewport: { width: 360, height: 700 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true, serviceWorkers: 'block' }), p = await c.newPage(), cdp = await c.newCDPSession(p);
+p.on('pageerror', e => errors.push(e.message)); p.setDefaultTimeout(8000);
+await p.goto(`http://127.0.0.1:${server.address().port}/`); await p.waitForFunction(() => window.cadenceCore && !document.querySelector('#load'));
+await p.click('[data-go="newbeat"]'); await p.click('#nbGo'); await p.waitForSelector('#studio', { state: 'visible' });
+
+// a clean 4/4 beat on one tab, with some notes or hits already in it
+const beat = (t, items = [], o = {}) => p.evaluate(([t, items, o]) => { selMode(false); S = Object.assign(blank(4, 4, 100), o); if (t == 'drums' || t == 'sampler') S.hits = items; else S.lanes[t].notes = items; stash(); hist.length = histSong.length = 0; tab = t; tabs(); sync(); changed(); }, [t, items, o]);
+// a point on the grid: beats across, rows down from the first row in sight
+const at = (t, row) => p.evaluate(([t, row]) => { const g = grids[0], R = g.c.getBoundingClientRect(), top = Math.ceil(Math.max(0, g.sc.getBoundingClientRect().top - R.top) / g.rh); return [R.left + t * S.spb * g.cw, R.top + (top + row + .5) * g.rh]; }, [t, row]);
+const tap = async (t, row) => { await p.touchscreen.tap(...await at(t, row)); await p.waitForTimeout(40); };
+const finger = async (from, to, hold = 0) => {
+  const go = (type, pts) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: pts });
+  await go('touchStart', [{ x: from[0], y: from[1], id: 1 }]); if (hold) await p.waitForTimeout(hold);
+  for (let i = 1; i <= 6; i++) { await go('touchMove', [{ x: from[0] + (to[0] - from[0]) * i / 6, y: from[1] + (to[1] - from[1]) * i / 6, id: 1 }]); await p.waitForTimeout(16); }
+  await go('touchEnd', []); await p.waitForTimeout(60);
+};
+const slide = (q, v) => p.evaluate(([q, v]) => { const r = document.querySelector(q); r.value = v; r.dispatchEvent(new Event('input')); r.dispatchEvent(new Event('change')); }, [q, v]);
+const lane = k => p.evaluate(k => S.lanes[k].notes.map(n => [n.t, n.d, n.p]), k), hits = () => p.evaluate(() => S.hits.map(h => [h.t, h.k]));
+const press = q => p.evaluate(q => document.querySelector(q).click(), q);
+
+await beat('drums', [{ t: .25, k: 'chh', v: 90 }]); await tap(.35, 0);
+check(same(await hits(), []), 'tapping a hit that sits between the steps removes it');
+await beat('lead', [{ t: 1.13, d: .7, p: 77, v: 80 }]); await p.touchscreen.tap(...await p.evaluate(() => { const g = grids[0], R = g.c.getBoundingClientRect(); return [R.left + 1.3 * 68, R.top + 11.5 * 26]; }));
+check(same(await lane('lead'), []), 'tapping a freely recorded note removes it');
+// CHECKS
+
+check(!errors.length, 'no page errors' + (errors.length ? ': ' + errors.join(' | ') : ''));
+await browser.close(); server.close();
+console.log(failures.length ? `\n${failures.length} failed` : '\nAll good.');
+process.exit(failures.length ? 1 : 0);
