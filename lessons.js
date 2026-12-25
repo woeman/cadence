@@ -244,7 +244,7 @@ function tick() {
   PL.cur = end;
 }
 const beatPos = () => PL.on ? (ctx.currentTime - PL.t0) * PL.src.bpm / 60 : -1; // beats since the start
-function setTempo(bpm) { if (!PL.on) { if (PL.src) PL.src.bpm = bpm; return; } const p = beatPos(); PL.src.bpm = bpm; PL.t0 = ctx.currentTime - p * 60 / bpm; PL.cur = ctx.currentTime; }
+function setTempo(bpm) { if (!PL.on) { if (PL.src) PL.src.bpm = bpm; return; } const p = beatPos(), c = (PL.cur - PL.t0) * PL.src.bpm / 60; PL.src.bpm = bpm; PL.t0 = ctx.currentTime - p * 60 / bpm; PL.cur = PL.t0 + c * 60 / bpm; } // carry on after the notes already laid down
 function frame() { if (!PL.on) return; if (PL.src.onFrame) PL.src.onFrame(beatPos()); PL.raf = requestAnimationFrame(frame); }
 document.addEventListener('visibilitychange', () => { if (document.hidden) { stopPlay(); micStop(); } });
 
