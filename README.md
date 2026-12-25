@@ -66,6 +66,7 @@ It is a static site: open `index.html` through any web server, or turn on GitHub
 - `js/groove.js`: the groove maker, and the scale rule the makers share
 - `js/licks.js`: the bass lick maker, and window.cadenceCore for the other files
 - `js/boot.js`: headless render, opening the first screen, and offline; loads last of these
+- `challenges.js`: the daily challenge: the rules that check a beat, the daily pick, the streak and the screen. The briefs are in `challengelist.js`; a brief's place in the list is its day, so add new ones at the end, with a worked beat in `tests/challenge-answers.mjs`
 
 Beside them, each in a scope of its own and talking to the studio through `window.cadenceCore`: `sounds.js` (the sound library), `songfile.js` (reads song files), `lessons.js`, `tribute.js`, `worked.js` (worked versions), `remix.js` and `prompt.js`. A new feature is best as a new file of this kind, added to `index.html` and to `FILES` in `sw.js`.
 

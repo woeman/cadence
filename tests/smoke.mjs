@@ -510,7 +510,7 @@ try {
   // Lessons: style builds, soloing practice and ear training
   await page.click('#homeBtn');
   await page.waitForSelector('#home', { state: 'visible' });
-  check((await page.$$eval('#lessons [data-go]', b => b.map(x => x.dataset.go).join())) === 'styles,solo,ear', 'Practise and explore starts with Style lessons, Soloing practice and Ear training');
+  check((await page.$$eval('#lessons [data-go]', b => b.map(x => x.dataset.go).join())) === 'challenge,styles,solo,ear', 'Practise and explore starts with the Daily challenge, then Style lessons, Soloing practice and Ear training');
   await page.click('#home [data-go="styles"]');
   await page.waitForSelector('#styles', { state: 'visible' });
   check((await page.$$eval('#styles [data-lsn]', b => b.length)) === 8, 'there are eight style lessons');

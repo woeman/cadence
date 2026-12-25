@@ -278,6 +278,53 @@ const sections = {
     await p.evaluate(() => _ms.stop()); check((await p.textContent('#pGo')) === 'Start' && !(await loop()), 'and stops from the lock screen');
     await c.close();
   },
+  async challenge() {
+    const [p, c] = await open(), W = 412;
+    const day = await p.evaluate(() => cadenceChallenge.today()), text = q => p.textContent(q);
+    // open a chosen brief as if it were today's, whatever the real date is
+    const pick = id => p.evaluate(i => { const C = cadenceChallenge, n = C.LIST.findIndex(x => x.id == i), t = C.today(), L = C.LIST.length, at = (((t - C.DAY1) % L) + L) % L, was = C.LIST[at]; C.LIST[at] = C.LIST[n]; C.LIST[n] = was; }, id);
+    await pick('one-stick-six-hits'); await p.evaluate(() => { cadenceChallenge.show('home'); });
+    check((await text('#chalToday')).includes('One stick'), 'the title page names today\'s challenge');
+    await p.evaluate(() => { const f = window.fetch, J = x => Promise.resolve(new Response(JSON.stringify(x))); window.fetch = (u, o) => String(u).endsWith('workers.dev/songs') ? J({ songs: [{ id: 'a1', title: 'One stick, six hits', by: 'Sam', likes: 2 }, { id: 'a2', title: 'Something else', by: 'Jo' }] }) : f(u, o); });
+    await p.click('[data-go="challenge"]'); await p.waitForSelector('#chTakes .row2');
+    check((await p.$$('#chTakes .row2')).length === 1 && (await text('#chTakes')).includes('Sam'), 'songs others shared under the same name show below it');
+    const card = await p.evaluate(() => ({ t: document.querySelector('.chcard h3').textContent, n: document.querySelectorAll('.chcard li').length, wide: document.documentElement.scrollWidth, ok: document.querySelectorAll('.chcard .ok').length }));
+    check(card.t === 'One stick, six hits' && card.n >= 3 && !card.ok && card.wide <= W, 'the Challenge screen shows the brief and its rules');
+    if (process.env.SHOTS) await p.screenshot({ path: process.env.SHOTS + '/challenge.png' });
+    await p.click('[data-chgo]'); await p.waitForSelector('#chSheet');
+    if (process.env.SHOTS) await p.screenshot({ path: process.env.SHOTS + '/checklist.png' });
+    await p.click('#chShut');
+    const grid = await p.evaluate(() => document.querySelector('.gridbox').getBoundingClientRect().top);
+    check(await p.isVisible('#chalBtn') && !(await p.$('#chSheet')) && grid < 740 * .4, 'the Studio opens in the right meter with the count in the top bar, and the grid stays put');
+    const put = a => p.evaluate(a => { const S = cadenceCore.song(); S.hits.length = 0; S.hits.push(...a.map(([t, k, v]) => ({ t, k, v: v || 70 }))); }, a);
+    const { ANSWERS } = await import('./challenge-answers.mjs');
+    await put(ANSWERS['one-stick-six-hits'].hits.slice(0, 1)); await p.waitForTimeout(700);
+    const part = await text('#chalBtn'); await put(ANSWERS['one-stick-six-hits'].hits); await p.waitForTimeout(700);
+    const full = await text('#chalBtn'), early = await p.evaluate(d => !!JSON.parse(localStorage.getItem('cadence.challenge') || '{"done":{}}').done[d], day);
+    check(/^\d of \d$/.test(part) && part !== full && full[0] === full.slice(-1) && !early, `the count moves as you build (${part}, then ${full}), and it is not done until it has played through`);
+    await p.click('#play'); await p.waitForFunction(d => JSON.parse(localStorage.getItem('cadence.challenge') || '{"done":{}}').done[d] === 1, day, { timeout: 12000 }); await p.click('#play');
+    await p.waitForTimeout(600);
+    check((await text('#chalBtn')).startsWith('✓') && await p.evaluate(() => !!JSON.parse(localStorage.getItem('cadence.badges'))['challenge-1']), 'one full play finishes it and earns the badge');
+    await p.click('#chalBtn');
+    if (process.env.SHOTS) await p.screenshot({ path: process.env.SHOTS + '/done.png' });
+    check(await p.isVisible('#chShare'), 'a finished challenge offers to share it'); await p.keyboard.press('Escape');
+    check(!(await p.$('#chSheet')), 'Escape closes the checklist');
+    await p.waitForTimeout(400); await p.reload(); await p.waitForFunction(() => window.cadenceCore && !document.querySelector('#load')); await pick('one-stick-six-hits'); await p.click('#mainGo'); await p.waitForTimeout(700);
+    check(await p.isVisible('#chalBtn'), 'the beat still knows its challenge after a reload');
+    await p.click('#homeBtn'); await p.click('[data-go="challenge"]');
+    if (process.env.SHOTS) await p.screenshot({ path: process.env.SHOTS + '/screen-done.png' });
+    await p.click('#challenge [data-go="home"]'); await p.click('[data-go="demo"]'); await p.waitForTimeout(700);
+    check(!(await p.isVisible('#chalBtn')), 'another beat has no challenge chip');
+    // every brief opens: the Studio keeps its meter, groups, grid and sounds, and nothing is already done for you
+    const bad = await p.evaluate(async () => { const C = cadenceChallenge, out = [], t = C.today(), L = C.LIST.length, at = (((t - C.DAY1) % L) + L) % L, real = C.LIST[at], wait = ms => new Promise(r => setTimeout(r, ms));
+      for (const b of C.LIST.slice()) { C.LIST[at] = b; cadenceCore.song().chal = undefined; cadenceCore.go('challenge'); C.show('challenge'); document.querySelector('[data-chgo]').click(); for (let i = 0; i < 40 && !document.querySelector('#chSheet'); i++) await wait(10);
+        const S = cadenceCore.song(), sh = document.querySelector('#chSheet');
+        if (!sh || S.num != b.num || S.den != b.den || S.bpm != b.bpm || S.bars != b.bars || S.spb != (b.spb || 2) || (b.group && b.group.join() != S.group.join()) || (b.rows && b.rows.join() != S.drumRows.join()) || Object.keys(b.inst || {}).some(k => S.lanes[k].inst != b.inst[k])) out.push(b.id);
+        if (sh) document.querySelector('#chShut').click(); if (document.documentElement.scrollWidth > innerWidth) out.push(b.id + ' runs wide'); }
+      C.LIST[at] = real; return out; });
+    check(!bad.length, 'every challenge opens in the Studio as written' + (bad.length ? ': ' + bad.join(', ') : ''));
+    await c.close();
+  },
   async offline() { // last: it switches the server off
     const sw = await readFile(join(root, 'sw.js'), 'utf8'), html = await readFile(join(root, 'index.html'), 'utf8');
     const lost = [...html.matchAll(/<(?:script src|link rel="stylesheet" href)="([^":]+)"/g)].map(m => m[1]).filter(f => !sw.includes(`'${f}'`));
