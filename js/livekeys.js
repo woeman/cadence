@@ -16,19 +16,22 @@ function keyOff(p,when){const h=REC.held.get(p);if(!h)return;REC.held.delete(p);
 // what you heard is late by the output latency, so a press lines up with the beat that came out of the speaker earlier
 const lat=()=>ctx.outputLatency||ctx.baseLatency||0;
 function evTime(e){return ctx.currentTime-Math.max(0,Math.min(.1,(performance.now()-e.timeStamp)/1000))-lat()}
+// in song play, a press up to half a step (q) before a section starts belongs to that section's first beat. free: only when it would be lost otherwise
+function landing(x,q,free){const w=where(x);if(!S.songPlay||free&&w.mine)return w;const base=x-w.local,n=where((base+unwarp(w.local)+q/2)%plen());
+ if(n.oi===w.oi)return w;let b=0;playSecs().slice(0,n.oi).forEach(d=>b+=d.bars*S.num);return{oi:n.oi,mine:n.mine,local:0,base:b}}
 function place(h,tEnd){const T=total(),sb=spBeat(),st=1/S.spb;
  if(h.t<t0-.5*st*sb)return null; // pressed during the count-in, well before beat one
  // only the section being edited records; in song play the others just play along
- const x=playBeat(h.t),w=where(x);if(!w.mine)return null;
+ const x=playBeat(h.t),w=landing(x,REC.q=='beat'?1:st,!REC.q);if(!w.mine)return null;
  const b0=unwarp(w.local)%T;let d=unwarp(w.local+Math.max(0,tEnd-h.t)/sb)-unwarp(w.local);
  let t=b0;if(REC.q){const q=REC.q=='beat'?1:st;t=Math.round(t/q)*q;d=Math.max(st,Math.round(d/st)*st)}else{t=Math.round(t*1000)/1000;d=Math.max(.05,Math.round(d*1000)/1000)}
- if(t>=T-1e-6)t=0;d=Math.min(d,T-t);return{t,d,p:h.p,v:88,base:x-w.local}}
+ if(t>=T-1e-6)t=0;d=Math.min(d,T-t);return{t,d,p:h.p,v:88,base:w.base??x-w.local}}
 // seconds until the scheduler is past the slot nearest a press: t is the slot, base where its section starts, at when it was pressed
 function slotWait(t,base,at){const Ls=plen()*spBeat(),off=(base+warp(t))*spBeat(),k=Math.round((at-t0-off)/Ls);return t0+k*Ls+off-(ctx.currentTime+.15)+.06}
 function take(h,tEnd){const n=place(h,tEnd);if(!n)return;const base=n.base;delete n.base;
  // if the loop hasn't reached this note's slot yet, add it after the scheduler passes it so it doesn't play twice
  const wait=slotWait(n.t,base,h.t);
- const go=()=>{REC.pend=REC.pend.filter(x=>x!==n);addNote(n)};
+ const go=()=>{if(wait>0&&!REC.pend.includes(n))return;REC.pend=REC.pend.filter(x=>x!==n);addNote(n)};
  if(wait>0&&playing){REC.pend.push(n);REC.tm.push(setTimeout(go,wait*1000))}else go()}
 function addNote(n){const L=S.lanes[REC.k],eps=1e-6;if(!L)return;
  L.notes=L.notes.filter(m=>!(m.p==n.p&&m.t<n.t+n.d-eps&&n.t<m.t+m.d-eps));L.notes.push(n);REC.added++;changed();
@@ -43,12 +46,13 @@ function recUI(){const b=$('#lrec');if(!b)return;const on=REC.on&&REC.k==tab,cnt
 function recStart(k){unlock();REC.k=k;REC.added=0;snap();REC.snap=hist[hist.length-1];REC.on=true;
  if(!playing){const sb=spBeat(),n=REC.count?S.num:0,c0=ctx.currentTime+.12;
   if(n){const gs=new Set();let a=0;for(const g of S.group){gs.add(a);a+=g}
-   for(let i=0;i<n;i++){clickAt(c0+i*sb,i==0?2:gs.has(i)?1:0);REC.tm.push(setTimeout(()=>{const st=$('#lstat');if(st&&REC.on)st.textContent='Count-in: '+(n-i)},(c0+i*sb-ctx.currentTime)*1000))}
+   for(let i=0;i<n;i++){AHD_=true;clickAt(c0+i*sb,i==0?2:gs.has(i)?1:0);AHD_=false;REC.tm.push(setTimeout(()=>{const st=$('#lstat');if(st&&REC.on)st.textContent='Count-in: '+(n-i)},(c0+i*sb-ctx.currentTime)*1000))}
    REC.tm.push(setTimeout(recUI,(c0+n*sb-ctx.currentTime)*1000+20))}
   start(c0+n*sb-ctx.currentTime-.08)}
  recUI()}
-function recStop(){if(!REC.on)return;const now=ctx.currentTime;for(const h of [...REC.held.values()])keyOff(h.p,now);
- REC.tm.forEach(clearTimeout);REC.tm=[];const pend=REC.pend;REC.pend=[];pend.forEach(addNote);REC.on=false;
+// finish the notes still held or waiting for their slot, in the section they were played in
+function recFlush(){if(!REC.on)return;const now=ctx.currentTime;for(const h of [...REC.held.values()])keyOff(h.p,now);const pend=REC.pend;REC.pend=[];pend.forEach(addNote)}
+function recStop(){if(!REC.on)return;recFlush();REC.tm.forEach(clearTimeout);REC.tm=[];REC.on=false;
  // an empty take shouldn't leave a dead step on the Undo stack
  if(!REC.added&&hist[hist.length-1]===REC.snap)unsnap()
  ghosts();recUI()}

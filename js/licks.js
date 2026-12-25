@@ -138,7 +138,7 @@ function lick(o){
   lanes:{piano:{inst:'piano',vol:.55,mute:false,notes:piano},bass:{inst:'bass',vol:1,mute:false,notes:bassN},lead:{inst:'sax',vol:.8,mute:false,notes:[]}},
   drumRows:DR.length?DR:['chh','snare','kick'],hits,sec:[{id:'A',name:st.name+' lick',bars,notes:{piano,bass:bassN,lead:[]},hits}],cur:0,feel:.5,fs:own(FEELS,sk)?sk:'straight'};
  const prog_=ch.map(cname).filter((x,i,a)=>i==0||x!=a[i-1]).join(' · ');
- s.why=whyLick({sk,st,P,ch,cname,nm,key,qk,group,num,den,spb,N,GS,isG,lvl,locked,beat,eighth,drums:o.drums!==false});
+ s.why=whyLick({sk,st,P,ch,cname,nm,key,qk,group,num,den,spb,N,GS,isG,lvl,locked,beat,eighth,half,drums:o.drums!==false});
  return{S:songify(s),style:sk,info:`${st.name} lick in ${num}/${den} over ${prog_} at ${bpm} bpm`,why:s.why,notes:P,chords:prog_,
   harm:ch.map(x=>({t:x.s/spb,pc:x.pc,q:x.q})),len:T/spb,strong:t=>strong(Math.round(t*spb)),chrom:TIGHT.chromOK(sk),key,qk}}
 // the pitch half. slots: [{s,d,role,v}], c: {lo, hi, chordAt, nextChord, pick, chance}. Returns {s, d, p, v, role, how} with s and d still in steps.
@@ -185,18 +185,18 @@ function pitchLine(slots,c){const out=[];let prev=null;
  slots.forEach((x,i)=>{out.push({s:x.s,d:x.d,p:res[i],v:x.role=='ghost'?Math.min(x.v,52):x.v,role:x.role,how:x.how})});
  return out}
 // a few plain sentences on why the lick works, from what the engine actually did
-function whyLick(k){const{sk,P,ch,cname,nm,group,num,den,spb,N,GS,isG,lvl,locked}=k,out=[];
+function whyLick(k){const{sk,P,ch,cname,nm,group,num,den,spb,N,GS,isG,lvl,locked,drums}=k,out=[];
  const where=s=>{s=((s%N)+N)%N;if(den==8){const e=Math.floor(s/spb)+1;return s%spb?`just after eighth ${e}`:`eighth ${e}`}
   const b=Math.floor(s/spb)+1,f=s%spb;if(!f)return`beat ${b}`;if(spb==3)return f==1?`the triplet after ${b}`:`the last triplet of ${b}`;
   return f*2==spb?`the "and" of ${b}`:f*4==spb?`the "e" of ${b}`:`the "a" of ${b}`};
  const c0=ch[0],chs=[...new Set(ch.map(cname))];
- out.push(chs.length==1?`Over ${cname(c0)}, so the notes come from ${nm(c0.pc)} ${LQ[c0.q].mode}.`:`Over ${chs.join(' to ')}: each chord starts on its root, and the note before a change points at the new root.`);
+ out.push(chs.length==1?`Over ${cname(c0)}, so the notes come from ${nm(c0.pc)} ${LQ[c0.q].mode}.`:ch.every((c,i)=>{const f=P.find(x=>x.s>=c.s&&x.role!='ghost');return f&&f.p%12==c.pc&&f.s<(i<ch.length-1?ch[i+1].s:1e9)})?`Over ${chs.join(' to ')}: each chord starts on its root, and the note before a change points at the new root.`:`Over ${chs.join(' to ')}: the line moves to each new chord's own notes as it comes.`);
  const grp=group.length>1&&group.some(g=>g!=group[0])||num%2==1||den==8;
  const gs=P.filter(x=>isG(x.s)&&x.role!='ghost').length,gtot=GS.length*Math.round(Math.max(...P.map(x=>x.s),0)/N+.5);
- if(sk=='reggae'){const h=P.find(x=>x.s%N>0&&locked.has(x.s));out.push(`It leaves the 1 empty, the one-drop way, and lands ${h?'on '+nm(h.p)+' ':''}with the kick and rim on ${where(h?h.s:GS[1]||0)}.`)}
+ if(sk=='reggae'){const h=P.find(x=>x.s%N==k.half);out.push(`It leaves the 1 empty, the one-drop way, and lands ${h?'on '+nm(h.p)+' ':''}${drums?'with the kick and rim ':''}on ${where(h?h.s:k.half)}.`)}
  else if(sk=='latin'){const n=P.find(x=>x.role=='next');if(n)out.push(`It plays the next chord's root, ${nm(n.p)}, early on ${where(n.s)} and lets it ring over the bar line: that push is the tumbao.`)}
- else if(sk=='walk')out.push(`One note a beat: the root on the 1, chord tones and scale steps after it, always heading for the next chord.`);
- else{const r=P.find(x=>x.s==0);if(r)out.push(`It starts on the root, ${nm(r.p)}, on the 1${grp?` and plays on ${gs>1?'the start of the groups':'the downbeat'} of the ${group.join('+')}, where the kick hits with it, so you can feel the shape of the bar`:', with the kick'}.`)}
+ else if(sk=='walk')out.push(`${den==8?'A steady walk':'One note a beat'}: the root on the 1, chord tones and scale steps after it, always heading for the next chord.`);
+ else{const r=P.find(x=>x.s==0);if(r)out.push(`It starts on the root, ${nm(r.p)}, on the 1${grp?` and plays on ${gs>1?'the start of the groups':'the downbeat'} of the ${group.join('+')}${drums?', where the kick hits with it':''}, so you can feel the shape of the bar`:drums?', with the kick':''}.`)}
  const a=P.find(x=>x.role=='app'&&x.how),ai=P.indexOf(a),tgt=a?P[ai+1]||P[0]:null;
  if(a&&tgt){const iv=tgt.p-a.p,st=Math.abs(iv),dir=iv>0?'below':'above',kind=st==1?'a half step':st==2?'a whole step':'';
   if(st==7||st==5)out.push(`${nm(a.p)} on ${where(a.s)} is the fifth of ${nm(tgt.p)}, so it pulls back home like V to I.`);
@@ -229,7 +229,15 @@ function lkInit(){ // the Bass only choices on the groove maker screen (time sig
  for(const[id,k]of[['#lDrums','drums'],['#lKeys','keys']]){$(id).classList.toggle('on',!!LO[k]);$(id).setAttribute('aria-pressed',!!LO[k]);$(id).onclick=()=>{LO[k]=!LO[k];saveLO();lkInit()}}}
 chipLbl();
 // lessons.js (style lessons, soloing practice, ear training) plays through these same sounds
-window.cadenceCore={awake,micMode,ctx,master,bus,playNote,playDrum,unlock,setBus,note,noteBuf,drumBuf,drumFiles,instFiles,
+window.cadenceCore={awake,
+ // a note's proper name in a key: rn is the root's name, and the letter comes from how far up the scale the note is (A♯, not B♭, in B major)
+ spell:(pc,rn)=>{const L='CDEFGAB',P=[0,2,4,5,7,9,11],w=(a,n)=>((a%n)+n)%n,root=P[L.indexOf(rn[0])]+(rn[1]=='♯'?1:rn[1]=='♭'?-1:0),l=(L.indexOf(rn[0])+[0,1,1,2,2,3,4,4,5,5,6,6][w(pc-root,12)])%7,a=w(pc-P[l]+6,12)-6;
+  return Math.abs(a)>1?NN[w(pc,12)]:L[l]+(a==1?'♯':a==-1?'♭':'')}, // a double sharp or flat gets its plain name
+ 
+ // an output for a player of its own; hush() fades out what is still ringing on it, room and all
+ channel:v=>{const o=ctx.createGain(),r=ctx.createGain();o.gain.value=v;o.connect(master);r.connect(vsend);RSEND.set(o,r);
+  o.hush=()=>{for(const g of [o,r])g.gain.setTargetAtTime(0,ctx.currentTime,.03);RSEND.delete(o);DRN.delete(o);setTimeout(()=>{o.disconnect();r.disconnect()},400)};return o},
+ micMode,ctx,master,bus,playNote,playDrum,unlock,setBus,note,noteBuf,drumBuf,drumFiles,instFiles,
  hasDrum:k=>has(DR,k),hasInst:i=>has(INST,i),instName:iname,load:(ids,drums)=>ensure([...new Set([...(ids||[]).flatMap(instFiles),...(drums||[]).flatMap(drumFiles)])]),
  song:()=>S,tab:()=>tab,blank,go,award,say:note,playing:()=>playing,passes:()=>passes,
  // for the daily challenge: shared songs that carry its name, and the way to Share or Save as audio in Setup

@@ -23,7 +23,7 @@ function swapKit(id){const K=KITS.find(x=>x.id==id);if(!K)return;stash();snap();
 // ed tells the grid about its track: list() and set(a) for the items, row(n)/setRow(n,i), stretch (notes have a length), direct (drag without Select on)
 const SEL={on:false,tab:null,set:new Set(),bars:null};let CLIP=null;
 const edNow=()=>{const g=grids[0];return g&&g.ed};
-const selItems=()=>{const E=edNow();return E?E.list().filter(n=>SEL.set.has(n)):[]};
+const selItems=()=>{const E=edNow();return E?E.list().filter(n=>SEL.set.has(n)&&E.row(n)>=0):[]};
 const barOf=n=>Math.floor((n.t+1e-6)/S.num);
 function selMode(on){SEL.on=on;SEL.set.clear();SEL.bars=null;selDraw()}
 function selDraw(){if(grids[0])grids[0].redraw();selBar()}
@@ -44,8 +44,10 @@ function showBar(b){const g=grids[0];if(g){lastTouch=Date.now();g.sc.scrollLeft=
 const selChip=()=>`<button class="chip${SEL.on?' on':''}" id="selBtn" aria-pressed="${SEL.on}">Select</button>`;
 function selBar(){const el=$('#selbar');if(!el)return;el.hidden=!SEL.on;const nb=$('#nbar');if(nb)nb.hidden=SEL.on;$('#selBtn').classList.toggle('on',SEL.on);$('#selBtn').setAttribute('aria-pressed',SEL.on);if(!SEL.on)return;
  const E=edNow(),n=selItems().length,bars=Array.from({length:S.bars},(_,i)=>i),paste=CLIP&&E&&CLIP.kind==(E.stretch?'notes':'hits'),all=SEL.bars&&SEL.bars.size==S.bars,w=E&&E.stretch?'note':'hit';
+ const sx=['#selB','#selP'].map(q=>[q,$(q)?$(q).scrollLeft:0]);
  el.innerHTML=`<div class="selr"><span class="lab">Bar</span><span class="seg" id="selB" role="group" aria-label="Select whole bars">${bars.map(b=>`<button data-b="${b}" class="${SEL.bars&&SEL.bars.has(b)?'on':''}" aria-pressed="${!!(SEL.bars&&SEL.bars.has(b))}" aria-label="Bar ${b+1}">${b+1}</button>`).join('')}<button data-b="all" class="${all?'on':''}" aria-pressed="${!!all}">All</button></span><button class="chip" id="selDone">Done</button></div>
  <div class="selr"><button class="chip" id="selCopy"${n?'':' disabled'}>Copy</button><button class="chip" id="selDel"${n?'':' disabled'}>Delete</button>${paste?`<span class="lab">Paste to</span><span class="seg" id="selP" role="group" aria-label="Paste to a bar">${bars.map(b=>`<button data-b="${b}" aria-label="Paste to bar ${b+1}">${b+1}</button>`).join('')}</span>`:`<small role="status">${n?`${n} ${w}${n==1?'':'s'} selected. Drag one to move ${n==1?'it':'them'}.`:`Tap ${w}s, or hold and drag a box.`}</small>`}</div>`;
+ for(const[q,l]of sx)if($(q))$(q).scrollLeft=l;
  for(const b of $('#selB').children)b.onclick=()=>{const cur=SEL.bars?[...SEL.bars]:[];if(b.dataset.b=='all'){selBars(all?[]:bars);return}const x=+b.dataset.b,on=cur.includes(x);selBars(on?cur.filter(y=>y!=x):cur.concat(x));if(!on)showBar(x)};
  if($('#selP'))for(const b of $('#selP').children)b.onclick=()=>selPaste(+b.dataset.b);
  $('#selDone').onclick=()=>selMode(false);$('#selCopy').onclick=selCopy;$('#selDel').onclick=selDel}
@@ -56,7 +58,7 @@ function gridEdit(g,ed,hit){const {c,cw,rh,sc}=g,st=()=>1/S.spb;let dn=null,raf=
  const grab=(x,y,touch)=>{const row=Math.floor(y/rh);let near=null;for(const n of ed.list()){if(ed.row(n)!==row)continue;const X=n.t*S.spb*cw,W=ed.stretch?Math.max(14,n.d*S.spb*cw):cw;
    if(x>=X&&x<X+W)return{n,edge:ed.stretch&&x>X+W-Math.min(touch?16:9,W*.4)};if(touch&&ed.stretch&&x>=X+W&&x<X+W+10)near={n,edge:true,past:true}}return near};
  const begin=mode=>{const n=dn.g.n;if(SEL.on&&!SEL.set.has(n)){SEL.set=new Set([n]);SEL.bars=null}
-  const its=SEL.on?ed.list().filter(m=>SEL.set.has(m)):[n];dn.mode=mode;dn.its=its.map(m=>({n:m,t:m.t,d:m.d,row:ed.row(m)}));dn.dc=dn.dr=0;dn.snap=false;dn.lead=n;loop()};
+  const its=SEL.on?ed.list().filter(m=>SEL.set.has(m)&&ed.row(m)>=0):[n];dn.mode=mode;dn.its=its.map(m=>({n:m,t:m.t,d:m.d,row:ed.row(m)}));dn.dc=dn.dr=0;dn.snap=false;dn.lead=n;loop()};
  const apply=()=>{const[x,y]=at(dn.e),T=total(),I=dn.its;let dc=Math.round((x-dn.px)/cw),dr=Math.round((y-dn.py)/rh);
   if(dn.mode=='size'){dr=0;dc=Math.min(dc,...I.map(o=>Math.max(0,Math.floor((T-o.t-o.d)*S.spb+1e-6))))}
   else{dc=Math.max(dc,...I.map(o=>-Math.floor(o.t*S.spb+1e-6)));dc=Math.min(dc,...I.map(o=>Math.max(0,Math.floor((T-o.t-(o.d||st()))*S.spb+1e-6))));dr=Math.max(dr,...I.map(o=>-o.row));dr=Math.min(dr,...I.map(o=>g.rows.length-1-o.row))}
@@ -76,7 +78,7 @@ function gridEdit(g,ed,hit){const {c,cw,rh,sc}=g,st=()=>1/S.spb;let dn=null,raf=
   dn={id:e.pointerId,x:e.clientX,y:e.clientY,px,py,col:Math.floor(px/cw),row:Math.floor(py/rh),mouse,e,g:grab(px,py,!mouse)};
   if(mouse){c.setPointerCapture(e.pointerId);if(SEL.on&&!dn.g){dn.mode='box';box();loop()}else if(!dn.g)dn.res=hit(dn.col,dn.row,'down')||{};return}
   // hold still: a note is picked up into Select, an empty spot starts a box
-  dn.hold=setTimeout(()=>{if(!dn||dn.mode)return;try{navigator.vibrate&&navigator.vibrate(12)}catch(x){}const was=SEL.on;SEL.on=true;dn.held=true;
+  dn.hold=setTimeout(()=>{if(!dn||dn.mode||!$('#selbar'))return;try{navigator.vibrate&&navigator.vibrate(12)}catch(x){}const was=SEL.on;SEL.on=true;dn.held=true;
    if(dn.g&&!dn.g.past){SEL.set.add(dn.g.n);SEL.bars=null;g.redraw()}else{if(!was)SEL.set.clear();dn.mode='box';box();loop()}},420)});
  const mine=e=>dn&&e.pointerId===dn.id;
  c.addEventListener('pointermove',e=>{if(!mine(e))return;dn.e=e;if(dn.res){if(dn.res.drag)dn.res.drag(Math.floor(at(e)[0]/cw));return}
@@ -91,7 +93,7 @@ function gridEdit(g,ed,hit){const {c,cw,rh,sc}=g,st=()=>1/S.spb;let dn=null,raf=
   drop();if(d.mode=='box'||d.held){selDraw();return}
   if(d.res)return;if(d.moved)return;
   if(SEL.on){SEL.bars=null;if(d.g&&!d.g.past)SEL.set.has(d.g.n)?SEL.set.delete(d.g.n):SEL.set.add(d.g.n);else SEL.set.clear();selDraw();return}
-  hit(d.col,d.row,'tap')});
+  hit(d.col,d.row,'tap',d.g&&!d.g.past?d.g.n:null)});
  c.addEventListener('pointercancel',e=>{if(mine(e))cancel()})}
 function mkGrid(host,rows,rh,draw,hit,ed){
  const cw=S.spb==4?24:S.spb==3?30:S.spb==1?48:34;
@@ -99,7 +101,7 @@ function mkGrid(host,rows,rh,draw,hit,ed){
  const keys=document.createElement('div');keys.className='keys';
  rows.forEach(rw=>{const b=document.createElement('button');b.textContent=rw.label;if(rw.ico){const im=document.createElement('img');im.src=rw.ico;im.alt='';im.className='rico';im.onerror=()=>im.remove();b.prepend(im)}b.style.height=rh+'px';b.style.width=rw.w||'84px';if(rw.blk)b.className='blk';b.onclick=()=>{unlock();rw.aud()};keys.append(b)});
  const sc=document.createElement('div');sc.className='scroll';const inner=document.createElement('div');inner.className='inner';
- const c=document.createElement('canvas'),W=total()*S.spb*cw,H=rows.length*rh,dpr=Math.min(2,devicePixelRatio||1);
+ const c=document.createElement('canvas'),W=total()*S.spb*cw,H=rows.length*rh,dpr=Math.min(2,devicePixelRatio||1,Math.sqrt(16777216/(W*H)));
  c.width=W*dpr;c.height=H*dpr;c.style.width=W+'px';c.style.height=H+'px';
  const head=document.createElement('div');head.className='head';head.style.transform='translateX(-10px)';
  inner.append(c,head);sc.append(inner);box.append(keys,sc);host.append(box);

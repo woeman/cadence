@@ -14,15 +14,16 @@ async function libBase(){if(libURL!==null)return libURL;try{const r=await fetch(
 (()=>{try{const u=new URL(location.href);if(u.searchParams.has('code')){u.searchParams.delete('code');history.replaceState(history.state,'',u.pathname+u.search+u.hash)}}catch(e){}})();
 function libSrcs(){try{return JSON.parse(localStorage.getItem(LIBSRC))||{}}catch(e){return{}}}
 const libDay=t=>new Date(t).toLocaleDateString(undefined,{day:'numeric',month:'short'});
-async function libShow(more){const box=$('#libList'),m=t=>{$('#libMsg').textContent=t},base=await libBase(),adm=lsGet(LIBADM);
+let libAsk=0; // a newer request takes over from one still on its way, so two answers never pile up in one list
+async function libShow(more){const ask=++libAsk,box=$('#libList'),m=t=>{$('#libMsg').textContent=t},base=await libBase(),adm=lsGet(LIBADM);
  $('#libAdmBox').open=false;if(!more){libRows=[];libEnd=false;m('');box.innerHTML='<p class="hint">Looking for songs…</p>'}
  if(!base){box.innerHTML='<p class="hint">The library isn\'t switched on yet.</p>';$('#libMore').hidden=true;return}
  try{const top=libSort=='top'&&!adm,before=more&&libRows.length?libRows[libRows.length-1].created:0;
   const q=top?'?sort=top'+(more?'&skip='+libRows.length:''):before?'?before='+before:'';
   const r=await fetch(base+(adm?'/admin/songs':'/songs')+q,{cache:'no-store',headers:adm?{Authorization:'Bearer '+adm}:{}});
-  if(r.status==401){lsSet(LIBADM,'');m('That admin key didn\'t work, so you\'re seeing the normal library.');return libShow()}
-  if(!r.ok)throw 0;const L=(await r.json()).songs||[];libRows=libRows.concat(L);libEnd=L.length<(adm?200:50)}
- catch(e){box.innerHTML='<p class="hint">The library couldn\'t be reached. Check you\'re online, then try again.</p>';return}
+  if(ask!=libAsk)return;if(r.status==401){lsSet(LIBADM,'');m('That admin key didn\'t work, so you\'re seeing the normal library.');return libShow()}
+  if(!r.ok)throw 0;const L=(await r.json()).songs||[];if(ask!=libAsk)return;libRows=libRows.concat(L);libEnd=L.length<(adm?200:50)}
+ catch(e){if(ask!=libAsk)return;box.innerHTML='<p class="hint">The library couldn\'t be reached. Check you\'re online, then try again.</p>';return}
  $('#libMore').hidden=libEnd;
  if(!libRows.length){box.innerHTML='<p class="hint">No songs yet. Be the first: save a song in Setup, then tap Share it with everyone.</p>';return}
  const liked=libLiked(),top=libSort=='top'&&!adm,cnt=(n,w)=>n?n+' '+w+(n>1?'s':''):'';
@@ -37,17 +38,18 @@ async function libShow(more){const box=$('#libList'),m=t=>{$('#libMsg').textCont
  const H={Authorization:'Bearer '+adm,'Content-Type':'application/json'};
  for(const b of box.querySelectorAll('[data-libh]'))b.onclick=async()=>{const x=libRows[+b.dataset.libh];await fetch(base+'/songs/'+x.id+'/hide',{method:'POST',headers:H,body:JSON.stringify({hidden:!x.hidden})}).catch(()=>{});libShow()};
  for(const b of box.querySelectorAll('[data-libd]'))b.onclick=async()=>{const x=libRows[+b.dataset.libd];if(!await modal(`Delete "${x.title}" by ${x.by} from the library for everyone? This can't be undone.`,'Delete'))return;await fetch(base+'/songs/'+x.id,{method:'DELETE',headers:H}).catch(()=>{});libShow()}}
-async function libPlay(x){if(!x)return;unlock();const m=t=>{$('#libMsg').textContent=t};m('Opening '+x.title+'…');
- let text;try{const r=await fetch((await libBase())+'/songs/'+x.id,{cache:'no-store',headers:lsGet(LIBADM)?{Authorization:'Bearer '+lsGet(LIBADM)}:{}});if(!r.ok)throw 0;text=await r.text()}catch(e){m('That song couldn\'t be loaded. Try again.');return}
+async function libPlay(x){if(!x)return;unlock();const me=++opening,at=view_;const m=t=>{$('#libMsg').textContent=t};m('Opening '+x.title+'…');
+ let text;try{const r=await fetch((await libBase())+'/songs/'+x.id,{cache:'no-store',headers:lsGet(LIBADM)?{Authorization:'Bearer '+lsGet(LIBADM)}:{}});if(!r.ok)throw 0;text=await r.text()}catch(e){if(me==opening)m('That song couldn\'t be loaded. Try again.');return}
+ if(me!=opening)return;if(view_!=at){m('');return}
  const r=window.cadenceSongFile.read(text,LIB,{feels:Object.keys(FEELS),scales:Object.keys(SCALES)});let n=null;
  if(!r.errors.length){try{n=dup(r.song);n.label=x.title;n=clean(n)}catch(e){n=null}}
  if(!n){m('"'+x.title+'" won\'t play: '+(r.errors[0]||'Cadence couldn\'t open it.'));return}
  m('');aiSong={S:n,title:x.title};libPost('/songs/'+x.id+'/play',{me:libMe()}).then(j=>{x.plays=j.plays}).catch(()=>{});await aiOpen(true);
- const a=libSrcs();a[curSong]={id:x.id,title:x.title};try{localStorage.setItem(LIBSRC,JSON.stringify(a))}catch(e){}
+ const a=libSrcs();if(curSong){a[curSong]={id:x.id,title:x.title};try{localStorage.setItem(LIBSRC,JSON.stringify(a))}catch(e){}}
  note(`${x.title}, by ${x.by}. Change anything you like, then share your version from Setup.`)}
 // the beat in the studio, for Share to the library in Setup
 function libSetupSong(){if(S.sec)stash();const src=aiSrc(curSong),ls=libSrcs()[curSong];
- const title=(ls&&ls.title)||(src&&src.title)||$('#songName').value.trim()||S.label||(curSong&&(songs().find(x=>x.id==curSong)||{}).name)||'';
+ const title=(ls&&ls.title)||(src&&src.title)||$('#songName').value.trim()||(curSong&&(songs().find(x=>x.id==curSong)||{}).name)||S.label||'';
  return{S,title,basedOn:ls&&ls.id}}
 // after Save as new song: offer to share it, in one tap if we know the person's name
 async function libOffer(name){if(!await libBase()||!$('#libShareSetupGo'))return;const e=$('#songMsg');
@@ -55,7 +57,7 @@ async function libOffer(name){if(!await libBase()||!$('#libShareSetupGo'))return
  $('#libOfferGo').onclick=()=>{$('#libShareSetupAi').value='A person';$('#libShareSetup').scrollIntoView({behavior:'smooth',block:'center'});e.textContent='Saved as '+name+'.';
   if($('#libShareSetupBy').value.trim())$('#libShareSetupGo').click();else{$('#libShareSetupMsg').textContent='Type your name, then tap Share to the library.';$('#libShareSetupBy').focus()}}}
 // a small form: name, who made it, and Share to the library
-async function libForm(sel,get){const box=$(sel);if(!box)return;const base=await libBase();if(!base){box.innerHTML='';return}
+async function libForm(sel,get){const box=$(sel);if(!box)return;const base=await libBase();if(!base){box.innerHTML='';return}if(!box.isConnected)return;
  const k=box.id;box.innerHTML=`<h3 class="step">Share it with everyone</h3><p class="hint">Puts it in the Library, where anyone with Cadence can play and like it. No sign-up: just your name.</p>
  <div class="row"><input class="field" id="${k}By" placeholder="Your name" maxlength="40" aria-label="Your name, shown with the song" style="flex:1 1 120px"><select class="field" id="${k}Ai" aria-label="Who wrote it">${LIBAIS.map(a=>`<option>${a}</option>`).join('')}</select></div>
  <div class="tools"><button class="btn mus" id="${k}Go">Share to the library</button></div><div class="msg" id="${k}Msg" role="status"></div>`;

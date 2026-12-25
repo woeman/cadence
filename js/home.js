@@ -2,7 +2,7 @@
 // One of the js/ files index.html loads in order; they share one scope (see README, "Where things are").
 // ---------- title page, modes and guide
 function isEmpty(){const has=x=>x&&(x.hits&&x.hits.length||Object.values(x.notes||{}).some(n=>n&&n.length));
- return !S.hits.length&&!Object.values(S.lanes).some(l=>l.notes.length)&&!(S.sec||[]).some(has)}
+ return !S.hits.length&&!S.poly&&!Object.values(S.lanes).some(l=>l.notes.length)&&!(S.sec||[]).some(has)}
 const VIEWS=['home','studio','challenge','makers','newbeat','groove','tribute','remix','aisong','aisongs','aiprompt','library','practice','styles','solo','ear','guide'];let view_='home';
 function show(v){document.body.classList.toggle('instudio',v=='studio');if(v=='licks'){GO.part='bass';saveGO();v='groove'} // the bass lick maker is now the groove maker's Bass part
  if(!VIEWS.includes(v))v='home';view_=v;for(const id of VIEWS)$('#'+id).hidden=id!=v;
@@ -12,16 +12,19 @@ function show(v){document.body.classList.toggle('instudio',v=='studio');if(v=='l
  if(v=='studio'){tabs();sync()}if(v=='newbeat')nbInit();if(v=='groove'){gM=null;grInit()}if(v=='practice')pInit();if(v=='aisong')aiInit();if(v=='aisongs')aiShelf(true);if(v=='library')libShow();if(window.cadenceLessons)cadenceLessons.show(v);if(window.cadenceChallenge)cadenceChallenge.show(v);if(window.cadenceTribute)cadenceTribute.show(v);if(window.cadenceRemix)cadenceRemix.show(v);if(window.cadencePrompt)cadencePrompt.show(v);scrollTo(0,0)}
 // views live in history state, not the hash, because #p= is the share link
 function go(v){if(v!=view_){try{history.pushState({v},'')}catch(e){}}show(v)}
-addEventListener('popstate',e=>{if($('#modal').hidden)show(e.state&&e.state.v||'home');else{$('#mNo').click();try{history.pushState({v:view_},'')}catch(x){}}});
+addEventListener('popstate',e=>{const x=$('#modal').hidden?$('#shDone'):$('#mNo');if(!x)show(e.state&&e.state.v||'home');else{x.click();try{history.pushState({v:view_},'')}catch(x){}}});
 function modal(text,ok){return new Promise(res=>{$('#mText').textContent=text;$('#mOk').textContent=ok;$('#modal').hidden=false;$('#mOk').focus();
  const end=v=>{$('#modal').hidden=true;res(v)};$('#mOk').onclick=()=>end(true);$('#mNo').onclick=()=>end(false)})}
 // no "are you sure": swap it straight away and offer Undo for a few seconds
 async function replaceBeat(fn){const had=!isEmpty();snap();retime(fn);curSong=null;saveCur();setBus();changed();
  if(had)undoToast('Your old beat is swapped out.',undoLast);return true}
-function undoLast(){$('#undo').click();if(view_=='home')show('home')}
+// takes back everything since the note came up, so a tap on the grid in between does not use up the Undo
+function undoLast(){const i=hist.lastIndexOf($('#undoT')._h);if(i>=0)for(let n=hist.length-i;n>0;n--)$('#undo').click();if(view_=='home')show('home')}
+// once Undo has already taken it back, the note goes
+function undoStale(){const t=$('#undoT');if(t&&t._h&&!hist.includes(t._h)){t._h=null;clearTimeout(t._t);t.classList.remove('on');t.lastChild.onclick=null}}
 function undoToast(text,fn){const n=$('#note');if(n)n.classList.remove('on');
  let t=$('#undoT');if(!t){t=document.createElement('div');t.id='undoT';t.className='toast undo';t.setAttribute('role','status');t.innerHTML='<span></span><button class="btn red">Undo</button>';document.body.append(t)}
- t.firstChild.textContent=text;clearTimeout(t._t);const b=t.lastChild;
+ t.firstChild.textContent=text;t._h=fn===undoLast?hist[hist.length-1]:null;clearTimeout(t._t);const b=t.lastChild;
  b.onclick=()=>{clearTimeout(t._t);t.classList.remove('on');b.onclick=null;fn()};
  requestAnimationFrame(()=>requestAnimationFrame(()=>t.classList.add('on')));t._t=setTimeout(()=>{t.classList.remove('on');b.onclick=null},6000)}
 // the big Delete on the title page: clears the beat at once; a saved copy in Saved songs stays
@@ -47,18 +50,18 @@ $('#nbGo').onclick=async()=>{const n=+$('#nbNum').value,d=+$('#nbDen').value,t=M
  if(await replaceBeat(()=>{S=blank(n,d,t)})){tab='drums';go('studio')}};
 // reset everything: the beat, saved songs and every sound added; badges stay
 $('#resetAll').onclick=async()=>{if(!await modal('Delete your beat, your saved songs and every sound you have uploaded or recorded? Your badges stay. This cannot be undone.','Delete everything'))return;
- stop();for(const k of ['cadence.v1','cadence.song','cadence.songs'])try{localStorage.removeItem(k)}catch(e){}
+ stop();for(const k of ['cadence.v1','cadence.song','cadence.songs','cadence.uid'])try{localStorage.removeItem(k)}catch(e){}
  const db=await dbp;if(db){try{db.transaction('samples','readwrite').objectStore('samples').clear()}catch(e){}}
- for(const k in USER)delete USER[k];uid=0;raw=null;hist.length=0;histSong.length=0;redoH.length=redoSong.length=0;histUI();curSong=null;S=blank(4,4,100);setBus();changed();tab='drums';
+ for(const k in USER)delete USER[k];for(const k in BIN)delete BIN[k];uid=0;raw=null;hist.length=0;histSong.length=0;redoH.length=redoSong.length=0;histUI();curSong=null;S=blank(4,4,100);setBus();changed();tab='drums';
  show('home');$('#homeMsg').textContent='Everything is cleared.'};
 // meter practice
 let pPlay=false,pTimer=null,pNext=0,pBeat=0,pQ=[],pN=5,pD=4,pG=[3,2],pT=120;
 const PPRE=[[5,4,[3,2]],[7,8,[2,2,3]],[7,4,[4,3]],[9,8,[2,2,2,3]],[11,8,[3,3,3,2]],[6,8,[3,3]]];
-function pInit(){$('#pNum').innerHTML=Array.from({length:14},(_,i)=>i+2).map(n=>`<option${n==pN?' selected':''}>${n}</option>`).join('');$('#pDen').value=pD;$('#pGrp').value=pG.join('+');$('#pBpm').value=pT;$('#pBpmO').textContent=pT+' bpm';
+function pInit(){$('#pMsg').textContent='';$('#pNum').innerHTML=Array.from({length:14},(_,i)=>i+2).map(n=>`<option${n==pN?' selected':''}>${n}</option>`).join('');$('#pDen').value=pD;$('#pGrp').value=pG.join('+');$('#pBpm').value=pT;$('#pBpmO').textContent=pT+' bpm';
  $('#pPresets').innerHTML=PPRE.map(([n,d,g],i)=>`<button class="chip${n==pN&&d==pD&&g.join()==pG.join()?' on':''}" data-i="${i}"><span class="meter">${n}/${d}</span> ${g.join('+')}</button>`).join('');
  for(const c of $('#pPresets').children)c.onclick=()=>{const was=pPlay;pStop();const[n,d,g]=PPRE[c.dataset.i];pN=n;pD=d;pG=g.slice();pInit();if(was)$('#pGo').click()};
- $('#pNum').onchange=e=>{pStop();pN=+e.target.value;pG=defGroup(pN);pInit()};$('#pDen').onchange=e=>{pD=+e.target.value};
- $('#pGrp').onchange=e=>{const g=e.target.value.split(/[^0-9]+/).map(Number).filter(Boolean);if(g.reduce((a,b)=>a+b,0)==pN){pStop();pG=g;$('#pMsg').textContent='';pDraw()}else $('#pMsg').textContent='The groups need to add up to '+pN+'.'};
+ $('#pNum').onchange=e=>{pStop();pN=+e.target.value;pG=defGroup(pN);pInit()};$('#pDen').onchange=e=>{pD=+e.target.value;pInit()};
+ $('#pGrp').onchange=e=>{const g=e.target.value.split(/[^0-9]+/).map(Number).filter(Boolean);if(g.reduce((a,b)=>a+b,0)==pN){pStop();pG=g;pInit()}else $('#pMsg').textContent='The groups need to add up to '+pN+'.'};
  $('#pBpm').oninput=e=>{pT=+e.target.value;$('#pBpmO').textContent=pT+' bpm'};pDraw()}
 function pDraw(){let i=0;$('#pBeats').innerHTML=pG.map(g=>'<span class="grp">'+Array.from({length:g},(_,j)=>`<i data-b="${i++}" class="${j==0?'g':''}${i==1?' b1':''}">${j+1}</i>`).join('')+'</span>').join('');$('#pCount').textContent=''}
 const pStarts=()=>{const s=new Set;let a=0;for(const g of pG){s.add(a);a+=g}return s};

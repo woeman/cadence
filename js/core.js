@@ -51,7 +51,8 @@ function oldIds(n){if(!n||typeof n!='object')return n;const hk=h=>{if(h&&typeof 
 function defGroup(n){if(n==5)return[3,2];if(n==7)return[2,2,3];if(n%3==0)return Array(n/3).fill(3);if(n%2==0)return Array(n/2).fill(2);const g=Array((n-3)/2).fill(2);g.push(3);return g}
 function secInstTidy(x){if(!x.inst||typeof x.inst!='object'||Array.isArray(x.inst)){delete x.inst;return}const o={};for(const k of ['piano','bass','lead'])if(typeof x.inst[k]=='string'&&x.inst[k])o[k]=x.inst[k];if(Object.keys(o).length)x.inst=o;else delete x.inst}
 function secVolTidy(x){if(!x.vol||typeof x.vol!='object'||Array.isArray(x.vol)){delete x.vol;return}const o={};for(const k of ['piano','bass','lead','drums']){const g=x.vol[k];if(typeof g=='number'&&isFinite(g)){const r=Math.round(Math.min(2,Math.max(0,g))*100)/100;if(r!==1)o[k]=r}}if(Object.keys(o).length)x.vol=o;else delete x.vol}
-function songify(s){const top={id:'A',name:'',bars:s.bars,notes:{},hits:s.hits};for(const k in s.lanes)top.notes[k]=s.lanes[k].notes;
+// own: this phone's own beat reopening, so notes hidden by a shorter length or meter stay to come back, as they do before a reload
+function songify(s,own){const top={id:'A',name:'',bars:s.bars,notes:{},hits:s.hits};for(const k in s.lanes)top.notes[k]=s.lanes[k].notes;
  const seen=new Set();let sec=(Array.isArray(s.sec)?s.sec:[]).filter(x=>x&&typeof x=='object'&&typeof x.id=='string'&&'ABCDEFGH'.includes(x.id)&&x.id.length==1&&!seen.has(x.id)&&seen.add(x.id)).slice(0,8);
  let cur=Number.isInteger(s.cur)&&sec[s.cur]?s.cur:0;
  if(!sec.length)sec=[top];else{top.id=sec[cur].id;top.name=sec[cur].name;if(sec[cur].inst)top.inst=sec[cur].inst;if(sec[cur].vol)top.vol=sec[cur].vol;sec[cur]=top}
@@ -68,7 +69,7 @@ function songify(s){const top={id:'A',name:'',bars:s.bars,notes:{},hits:s.hits};
   i+=add.length}
  for(const x of sec){x.name=typeof x.name=='string'?x.name.slice(0,20):'';secInstTidy(x);secVolTidy(x);x.bars=Number.isInteger(x.bars)?Math.min(16,Math.max(1,x.bars)):4;
   if(!x.notes||typeof x.notes!='object')x.notes={};for(const k of ['piano','bass','lead'])if(!Array.isArray(x.notes[k]))x.notes[k]=[];if(!Array.isArray(x.hits))x.hits=[];
-  const end=x.bars*bpb;for(const k of ['piano','bass','lead'])if(x.notes[k].some(q=>!(q.t<end))){x.notes[k]=x.notes[k].filter(q=>q.t<end);if(x===top&&s.lanes[k])s.lanes[k].notes=x.notes[k]}
+  const end=own?Infinity:x.bars*bpb;for(const k of ['piano','bass','lead'])if(x.notes[k].some(q=>!(q.t<end))){x.notes[k]=x.notes[k].filter(q=>q.t<end);if(x===top&&s.lanes[k])s.lanes[k].notes=x.notes[k]}
   if(x.hits.some(h=>!(h.t<end))){x.hits=x.hits.filter(h=>h.t<end);if(x===top)s.hits=x.hits}}
  const om=Array.isArray(s.omute)&&Array.isArray(s.order)&&s.omute.length==s.order.length?s.omute:[],keep=[];
  s.sec=sec;s.cur=cur;s.order=(Array.isArray(s.order)?s.order:[]).filter((i,oi)=>sec.some(x=>x.id===i)&&keep.push(om[oi])).slice(0,32);if(!s.order.length)s.order=sec.map(x=>x.id);
@@ -79,12 +80,15 @@ function blank(num,den,bpm){return songify({v:1,bpm,num,den,group:defGroup(num),
  lanes:{piano:{inst:'piano',vol:.8,mute:false,notes:[]},bass:{inst:'bass',vol:.9,mute:false,notes:[]},lead:{inst:'sax',vol:.8,mute:false,notes:[]}},
  drumRows:['chh','ohh','snare','kick','k808'],hits:[]})}
 let S;try{const raw=localStorage.getItem('cadence.v1');S=oldIds(JSON.parse(raw));if(S&&JSON.stringify(S)!==raw)localStorage.setItem('cadence.v1',JSON.stringify(S))}catch(e){}
-if(!S||S.v!==1)S=blank(4,4,100);else S=songify(S);
+if(!S||S.v!==1)S=blank(4,4,100);else S=songify(S,true);
 const hist=[],histSong=[];let saveT;
 // which saved song is loaded right now (kept alongside undo so Undo puts it back too)
 let curSong=null;try{curSong=localStorage.getItem('cadence.song')}catch(e){}
 const redoH=[],redoSong=[];
 function snap(){hist.push(JSON.stringify(S));histSong.push(curSong);if(hist.length>60){hist.shift();histSong.shift()}redoH.length=redoSong.length=0;histUI()}
+// one undo step for a run of the same small change, such as tempo taps or a slider being dragged (k: which control)
+let runK='',runT=0,runH=null;
+function snapRun(k){const now=Date.now();if(runK!==k||now-runT>1500||redoH.length||hist[hist.length-1]!==runH)snap();runK=k;runT=now;runH=hist[hist.length-1]}
 function unsnap(){hist.pop();histSong.pop();histUI()}
 function histUI(){const u=$('#undo'),r=$('#redo');if(u){u.setAttribute('aria-disabled',!hist.length);r.setAttribute('aria-disabled',!redoH.length)}}
 function changed(){if(S.sec)stash();if(typeof fxApply=='function')fxApply();bgLoad();clearTimeout(saveT);saveT=setTimeout(saveNow,300)}
