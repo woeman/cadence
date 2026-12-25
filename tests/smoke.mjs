@@ -28,6 +28,9 @@ const browser = await chromium.launch({
   ...(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : { channel: 'chrome' }),
   args: ['--autoplay-policy=no-user-gesture-required', '--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream'],
 });
+// these checks use the tracks' Settings drawer all the time, so it starts open here (tests/studio.mjs checks it starts shut)
+const newContext = browser.newContext.bind(browser);
+browser.newContext = async o => { const c = await newContext({ serviceWorkers: 'block', ...o }); await c.addInitScript(() => { try { if (!localStorage.getItem('cadence.drawer')) localStorage.setItem('cadence.drawer', '1'); } catch (e) {} }); return c; };
 try {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, permissions: ['microphone'] });
   const page = await ctx.newPage();
