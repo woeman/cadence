@@ -37,6 +37,8 @@ await p.goto(`http://127.0.0.1:${server.address().port}/`); await p.waitForFunct
 { // two copies of a hit on one square: a tap cleared one and the square stayed lit
   const twice = await p.evaluate(() => window.cadenceWorked.LIST.flatMap(w => { const S = window.cadenceWorked.make(w.id).S; return S.sec.some(x => new Set(x.hits.map(h => h.k + h.t)).size < x.hits.length) || S.hits !== S.sec[0].hits ? [w.id] : []; }));
   check(!twice.length, 'worked versions put one hit on a square, so one tap clears it' + (twice.length ? ': ' + twice.join() : ''));
+  const fast = await p.evaluate(() => cadenceWorked.LIST.filter(w => { const b = w.make().bpm; return !(b >= 30 && b <= 320); }).map(w => w.id));
+  check(!fast.length, 'worked versions keep to tempos the app can play' + (fast.length ? ': ' + fast.join() : ''));
 }
 
 { // "Mute my guitar" over a Wurlitzer, and "Mute my keys" over a muted guitar
