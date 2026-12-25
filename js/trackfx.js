@@ -78,10 +78,10 @@ function laneView(P,k){const L=S.lanes[k],D=LANES[k];
    if(i>=0){L.notes.splice(i,1);changed();g.redraw();return null}
    if(CT.snap&&keyOf())p=toScale(p);
    const ps=CT.on?chordAt(p,k):[p],add=[];
-   for(const q of ps){if(L.notes.some(n=>n.p==q&&n.t<=t+eps&&t<n.t+n.d-eps))continue;const n={t,d:noteLen/S.spb,p:q,v:CT.on?78:85};if(hitChance<1)n.c=hitChance;L.notes.push(n);add.push(n)}
+   for(const q of ps){if(L.notes.some(n=>n.p==q&&n.t<=t+eps&&t<n.t+n.d-eps))continue;const n={t,d:Math.min(noteLen/S.spb,total()-t),p:q,v:CT.on?78:85};if(hitChance<1)n.c=hitChance;L.notes.push(n);add.push(n)}
    unlock();for(const n of add)playNote(secInst(k),n.p,ctx.currentTime+.01,Math.min(.6,n.d*spBeat()),n.v,bus[k]);changed();g.redraw();
    if(CT.on&&add.length)$('#chordSay').textContent='Placed '+chordName(p,k)+': '+add.map(n=>nname(n.p)).join(' ');
-   return{drag:c2=>{const d=Math.max(1,c2-col+1)/S.spb;if(add.length&&d!==add[0].d){for(const n of add)n.d=d;g.redraw();changed()}}}},
+   return{drag:c2=>{const d=Math.min(Math.max(1,c2-col+1)/S.spb,total()-t);if(add.length&&d!==add[0].d){for(const n of add)n.d=d;g.redraw();changed()}}}},
  {list:()=>L.notes,set:a=>{L.notes=a},row:n=>{const i=D.hi-n.p;return i>=0&&i<pitches.length?i:-1},setRow:(n,i)=>{n.p=D.hi-i},stretch:true,direct:true,
   fit:n=>{while(n.p>D.hi)n.p-=12;while(n.p<D.lo)n.p+=12},hear:n=>{unlock();playNote(secInst(k),n.p,ctx.currentTime+.01,.3,n.v,bus[k])}});
  // start scrolled near the middle of the range

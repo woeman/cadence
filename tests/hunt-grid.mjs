@@ -44,6 +44,8 @@ await beat('lead', [{ t: 1.13, d: .7, p: 77, v: 80 }]); await p.touchscreen.tap(
 check(same(await lane('lead'), []), 'tapping a freely recorded note removes it');
 await beat('piano'); await tap(.2, 4);
 check((await lane('piano')).length === 1 && !(await p.$('.empty')), 'the "Nothing here yet" hint goes once there is a note');
+await beat('piano', [], { num: 7, den: 8, group: [2, 2, 3], bars: 1 }); await press('#len [data-n="8"]'); await p.evaluate(() => { grids[0].sc.scrollLeft = 999; }); await tap(6.1, 4); await press('#len [data-n="2"]');
+check((await lane('piano')).map(n => n[0] + n[1]).join() === '7', 'a long note added near the end stops at the end of the bar');
 // CHECKS
 
 check(!errors.length, 'no page errors' + (errors.length ? ': ' + errors.join(' | ') : ''));
