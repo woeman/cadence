@@ -39,6 +39,13 @@ await p.goto(`http://127.0.0.1:${server.address().port}/`); await p.waitForFunct
   check(!twice.length, 'worked versions put one hit on a square, so one tap clears it' + (twice.length ? ': ' + twice.join() : ''));
 }
 
+{ // "Mute my guitar" over a Wurlitzer, and "Mute my keys" over a muted guitar
+  const bad = await p.evaluate(() => { const R = window.cadenceRemix, I = window.cadenceSounds.lib.I, out = new Set;
+    for (const s of R.STYLES) for (let seed = 1; seed <= 25; seed++) { const S = R.build('ode', s.id, { seed, part: 'chords' }).S; if ((I[S.lanes.piano.inst].f == 'guitar') != (S.part == 'gtr')) out.add(s.id + ' ' + S.lanes.piano.inst + ' is my ' + S.part); }
+    return [...out]; });
+  check(!bad.length, 'practising the chords of a remix names the instrument this take uses' + (bad.length ? ': ' + bad.join(', ') : ''));
+}
+
 check(errors.length === 0, 'no page errors' + (errors.length ? ': ' + errors.join('; ') : ''));
 await browser.close(); server.close();
 console.log(failures.length ? `\n${failures.length} failed` : '\nAll passed');

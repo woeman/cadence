@@ -627,7 +627,7 @@ function build(tid, sid, opt) {
     sec, cur: 0, order: sec.map(x => x.id), songPlay: true, fx };
   for (const k in lanes) lanes[k].notes = sec[0].notes[k];
   // the part being practised goes out front
-  const part = opt.part && opt.part != 'listen' ? partOf(s, opt.part) : null;
+  const part = opt.part && opt.part != 'listen' ? partOf(s, opt.part, lanes.piano.inst) : null;
   if (part) { for (const k in lanes) lanes[k].vol = +(lanes[k].vol * .8).toFixed(2); S.drumVol = .75; if (part == 'drums') S.drumVol = 1; else lanes[PL[part]].vol = 1; S.part = part; }
   const why = (`Remix of ${t.name}, public domain. ${t.by}: ${t.src}. ` + s.why.replace('{bpm}', bpm) + (F.mt > 1 ? ' ' : ' ') + 'Tap Spin again for new drums, chords and fills over the same tune.').slice(0, 900);
   S.why = why; S.label = `Remix of ${t.name}, public domain`; S.remix = { tune: t.id, style: s.id, seed };
@@ -636,11 +636,11 @@ function build(tid, sid, opt) {
 // which track a practised part plays on, in this style
 const PL = { bass: 'bass', keys: 'piano', gtr: 'piano', lead: 'lead', drums: 'drums' }, PW = { bass: 'bass', keys: 'keys', gtr: 'guitar', lead: 'melody', drums: 'drums' };
 const GTR = ['jazzgtr', 'gtrchorus', 'gtrmute', 'gtrtrem', 'gtrdrive', 'hofner', 'gretsch'];
-function partOf(s, p) {
+function partOf(s, p, chords) { // chords: the sound this take puts on the chords
   if (p == 'drums') return 'drums';
   if (p == 'melody') return s.mel.on == 'bass' ? 'bass' : 'lead';
   if (p == 'bass') return 'bass';
-  if (p == 'chords') return s.harm && GTR.includes(s.harm.snd[0]) ? 'gtr' : 'keys';
+  if (p == 'chords') return GTR.includes(chords) ? 'gtr' : 'keys';
   return null;
 }
 
