@@ -79,6 +79,8 @@ check(await p.evaluate(() => { const b = document.querySelector('#selB .on').get
 await beat('piano', [], { num: 11, den: 8, group: [3, 3, 3, 2], spb: 4, bars: 8 });
 const big = await p.evaluate(() => { const g = grids[0].c; return [g.width * g.height, g.getBoundingClientRect().width]; });
 check(big[0] <= 16777216 && big[1] === 11 * 4 * 8 * 24, 'a long grid stays within the canvas size iPhones can draw: ' + big);
+await beat('piano'); await p.click('#trkBtn');
+check(await p.evaluate(() => [...document.querySelectorAll('#chance button')].every(b => b.scrollWidth <= b.clientWidth && b.getBoundingClientRect().right <= innerWidth) && document.querySelector('#chance').scrollWidth <= document.querySelector('#chance').clientWidth + 1), 'the Chance buttons show in full at 360 wide');
 // CHECKS
 
 check(!errors.length, 'no page errors' + (errors.length ? ': ' + errors.join(' | ') : ''));
