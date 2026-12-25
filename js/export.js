@@ -25,6 +25,8 @@ async function getTap(){if(TAP)return TAP;const sink=ctx.createGain();sink.gain.
  if(!ctx.createScriptProcessor)return null;
  const n=ctx.createScriptProcessor(4096,2,2);n.onaudioprocess=e=>{if(!T.on)return;const b=e.inputBuffer;T.on(Math.round(e.playbackTime*ctx.sampleRate),[b.getChannelData(0).slice(),b.getChannelData(b.numberOfChannels>1?1:0).slice()])};
  lim.connect(n);n.connect(sink);return TAP=T}
+// the tempo or form changed under a recording, so the end is no longer where it was
+const cutOff=(L,n)=>!playing||Math.abs(plen()*spBeat()*n-L)>1e-6;
 // let what was just playing ring out first, or its long notes and echoes land at the start of the file
 async function hush(say){const a=ctx.createAnalyser(),d=new Float32Array(a.fftSize),t=Date.now();lim.connect(a);
  for(let q=0;q<4&&Date.now()-t<8000&&!savLeft();){if(playing)stop();a.getFloatTimeDomainData(d);if(d.some(x=>Math.abs(x)>.001)){q=0;say('Letting the last notes fade…')}else q++;await new Promise(z=>setTimeout(z,60))}
@@ -43,10 +45,10 @@ async function bouncePCM(){const fmt=bFmt;const say=t=>{const e=$(bOut.msg);if(e
  const T=await getTap();if(!T){say('This browser cannot record audio, so saving as audio is not available here.');return}
  if(fmt=='mp3'){say('Getting the MP3 maker…');try{await loadLame()}catch(e){say('The MP3 maker could not load. Check your connection, or save as WAV.');return}}
  await hush(say);if(savLeft()){say('Stopped before the end, so nothing was saved.');return}
- const B=bouncing={},parts=[],sr=ctx.sampleRate,L=plen()*spBeat()*bLoops,base='cadence-'+(S.songPlay?'song-':'')+S.num+'-'+S.den+'-'+S.bpm+'bpm';
+ const B=bouncing={},parts=[],sr=ctx.sampleRate,nl=bLoops,L=plen()*spBeat()*nl,base='cadence-'+(S.songPlay?'song-':'')+S.num+'-'+S.den+'-'+S.bpm+'bpm';
  T.on=(f,ch)=>parts.push([f,ch]);bounceUI();
  start();const ts=t0,pe=t0+L,endRec=pe+1.5;playUntil=pe;
- await new Promise(res=>{const step=()=>{const now=ctx.currentTime;if(now<pe&&!playing){B.cancel=true;clearInterval(B.iv);res();return}
+ await new Promise(res=>{const step=()=>{const now=ctx.currentTime;if(now<pe&&cutOff(L,nl)){if(playing)stop();B.cancel=true;clearInterval(B.iv);res();return}
   if(now>=pe&&playing&&playUntil===pe)stop();if(now>=endRec+.15){clearInterval(B.iv);res();return}say('Recording… '+Math.ceil(endRec-now)+' s left')};B.iv=setInterval(step,100);step()});
  T.on=null;bouncing=null;playUntil=Infinity;
  if(B.cancel||!parts.length){bounceUI();say(B.cancel?'Stopped before the end, so nothing was saved.':'Nothing was recorded. Try again.');return}
@@ -69,7 +71,7 @@ async function bounce_(){if(bFmt=='video')return bounceVideo();if(bFmt!='small')
  if(playing)stop();await hush(say);
  const type=['audio/mp4','audio/webm;codecs=opus','audio/webm','audio/ogg'].find(t=>{try{return MediaRecorder.isTypeSupported(t)}catch(e){return false}});
  let r;try{r=new MediaRecorder(rec.stream,type?{mimeType:type}:undefined)}catch(e){say('Recording audio is not available in this browser.');return}
- const ch=[],L=plen()*spBeat()*bLoops,base='cadence-'+(S.songPlay?'song-':'')+S.num+'-'+S.den+'-'+S.bpm+'bpm',B=bouncing={};
+ const ch=[],nl=bLoops,L=plen()*spBeat()*nl,base='cadence-'+(S.songPlay?'song-':'')+S.num+'-'+S.den+'-'+S.bpm+'bpm',B=bouncing={};
  r.ondataavailable=e=>{if(e.data&&e.data.size)ch.push(e.data)};
  r.onstop=()=>{clearInterval(B.iv);bouncing=null;playUntil=Infinity;
   if(B.cancel||!ch.length){bounceUI();say(B.cancel?'Stopped before the end, so nothing was saved.':'Nothing was recorded. Try again.');return}
@@ -83,7 +85,7 @@ async function bounce_(){if(bFmt=='video')return bounceVideo();if(bFmt!='small')
  if(B.cancel||B.stopping)return;if(savLeft()){B.cancel=B.stopping=true;try{r.stop()}catch(e){}return}
  if(playing)stop();start();const pe=t0+L,endRec=pe+1.5;playUntil=pe;
  const step=()=>{if(B.stopping)return;const now=ctx.currentTime;
-  if(now<pe&&!playing){B.cancel=B.stopping=true;try{r.stop()}catch(e){}return}
+  if(now<pe&&cutOff(L,nl)){if(playing)stop();B.cancel=B.stopping=true;try{r.stop()}catch(e){}return}
   if(now>=pe&&playing&&playUntil===pe)stop();
   if(now>=endRec){B.stopping=true;try{r.stop()}catch(e){}return}
   say('Recording… '+Math.ceil(endRec-now)+' s left')};

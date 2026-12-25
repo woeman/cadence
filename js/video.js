@@ -37,7 +37,7 @@ async function bounceVideo(){const say=t=>{const e=$(bOut.msg);if(e)e.textConten
  const vs=cv.captureStream(30),stream=new MediaStream([...vs.getVideoTracks(),...rec.stream.getAudioTracks()]);
  const type=['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'].find(t=>{try{return MediaRecorder.isTypeSupported(t)}catch(e){return false}});
  let r;try{r=new MediaRecorder(stream,Object.assign({videoBitsPerSecond:3e6},type?{mimeType:type}:{}))}catch(e){say('This browser cannot record video. Try Chrome, or save as MP3.');return}
- const ch=[],L=plen()*spBeat()*bLoops,base='cadence-'+(S.songPlay?'song-':'')+S.num+'-'+S.den+'-'+S.bpm+'bpm',B=bouncing={keepLink:true};
+ const ch=[],nl=bLoops,L=plen()*spBeat()*nl,base='cadence-'+(S.songPlay?'song-':'')+S.num+'-'+S.den+'-'+S.bpm+'bpm',B=bouncing={keepLink:true};
  r.ondataavailable=e=>{if(e.data&&e.data.size)ch.push(e.data)};
  const done=new Promise(res=>{r.onstop=()=>{clearInterval(B.iv);bouncing=null;playUntil=Infinity;for(const t of vs.getTracks())t.stop();
   if(B.cancel||!ch.length){bounceUI();say(B.cancel?'Stopped before the end, so nothing was saved.':'Nothing was recorded. Try again.');res();return}
@@ -49,7 +49,7 @@ async function bounceVideo(){const say=t=>{const e=$(bOut.msg);if(e)e.textConten
  bounceUI();say('Getting ready…');await started;if(savLeft()){B.cancel=true;try{r.stop()}catch(e){}return}
  if(playing)stop();start();const pe=t0+L,endRec=pe+1.5;playUntil=pe;
  const step=()=>{if(B.stopping)return;const now=ctx.currentTime;vidDraw(g,V,(now-t0)/spBeat());
-  if(now<pe&&!playing){B.cancel=B.stopping=true;try{r.stop()}catch(e){}return}
+  if(now<pe&&cutOff(L,nl)){if(playing)stop();B.cancel=B.stopping=true;try{r.stop()}catch(e){}return}
   if(now>=pe&&playing&&playUntil===pe)stop();
   if(now>=endRec){B.stopping=true;try{r.stop()}catch(e){}return}
   say('Recording video… '+Math.ceil(endRec-now)+' s left. Keep this screen open.')};
