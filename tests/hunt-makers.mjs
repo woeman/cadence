@@ -34,6 +34,11 @@ await p.goto(`http://127.0.0.1:${server.address().port}/`); await p.waitForFunct
   check(!bad.groove && !bad.remix, `a chord stops where the same chord is struck again, in grooves and remixes (${JSON.stringify(bad)})`);
 }
 
+{ // two copies of a hit on one square: a tap cleared one and the square stayed lit
+  const twice = await p.evaluate(() => window.cadenceWorked.LIST.flatMap(w => { const S = window.cadenceWorked.make(w.id).S; return S.sec.some(x => new Set(x.hits.map(h => h.k + h.t)).size < x.hits.length) || S.hits !== S.sec[0].hits ? [w.id] : []; }));
+  check(!twice.length, 'worked versions put one hit on a square, so one tap clears it' + (twice.length ? ': ' + twice.join() : ''));
+}
+
 check(errors.length === 0, 'no page errors' + (errors.length ? ': ' + errors.join('; ') : ''));
 await browser.close(); server.close();
 console.log(failures.length ? `\n${failures.length} failed` : '\nAll passed');
