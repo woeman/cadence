@@ -11,7 +11,7 @@ A pocket music studio for the phone that runs in the browser: a drum step sequen
 - Practice-first: the Groove maker first asks what you're practising (Bass, Keys, Guitar, Drums, Melody or Just the band). Your part comes out front with a band that suits the style behind it (a jazzy style gets grand piano, double bass and the jazz kit; funk gets clav, electric bass and a studio kit), and the studio shows a one-tap "Mute my keys" (or bass, guitar, drums, melody) chip so you can play the part yourself. The Drums track has its own Mute too.
 - Human (Setup): from Tight, every note on the grid, to Loose. Each note can carry a small lean off the grid (`o`, in beats, saved with the note), and each style has a lean per part (`FEELS` in `index.html`): J Dilla's snare and bass sit well behind, a swing ride sits ahead, house keeps the kick locked. On top, every hit wanders a few milliseconds and changes loudness from pass to pass, and chord notes roll up from the bottom. Notes stay on the grid for editing and for the scale checks. The makers, lessons and tributes start at Natural; old songs have no Feel and play exactly as before.
 - Groove maker, Bass (the old bass lick maker): writes a bass line on electric bass (double bass for a jazz walk), out front of drums and chords on keys, that locks to the beat, with a "Why it works" dropdown on the Bass track (chord tones, approach notes, ghost notes and how it sits on the groups of the bar). Pick a key, m7, 7 or maj7, one, two or four chords, a groove (funk, jam rock, soul, reggae, Latin tumbao or a jazz walk), any time signature with its groups, 1, 2 or 4 bars and how busy it is. Drums to lock to and Chords on piano are switches. The ✦ Lick chip in the studio spawns another. The engine lays out the rhythm and the jobs of each note first and fills in the pitches after, so it can later write solo lines too
-- Scale rule (shared by the makers, `window.cadenceTight` in index.html): every note comes from its chord's scale (the key's scale where the chord fits it, else the chord's own mode: Dorian on minor 7, Mixolydian on dominant 7), strong beats take chord tones, and chromatic notes appear only in styles that use them (soul, swing, jazz walk, jazz-funk), off the beat, a half step from the next note. Never in funk. The smoke test checks hundreds of licks and grooves against it
+- Scale rule (shared by the makers, `window.cadenceTight` in js/groove.js): every note comes from its chord's scale (the key's scale where the chord fits it, else the chord's own mode: Dorian on minor 7, Mixolydian on dominant 7), strong beats take chord tones, and chromatic notes appear only in styles that use them (soul, swing, jazz walk, jazz-funk), off the beat, a half step from the next note. Never in funk. The smoke test checks hundreds of licks and grooves against it
 - Tribute maker: a new beat in the style of an artist you pick (LTJ Bukem's liquid drum and bass, Herbie Hancock, J Dilla, Larry Heard, Dave Brubeck in 5/4, Booker T. & the M.G.'s, Bob Marley and the Wailers, Daft Punk, Bill Evans). Each artist is a recipe of tempo, drum feel, chord colours, bass and comping moves and sounds from the library; every part is generated fresh, and nothing is copied from any record. It uses the same scale rule as the makers (`window.cadenceTight`): notes keep to each chord's scale with chord tones on the strong beats, and chromatic notes only as weak-beat half-step approaches in the two jazz recipes
 - Remix maker (`remix.js`): 18 public-domain tunes, each in three styles (18 styles: liquid, ambient and jungle drum and bass, lo-fi, trap, trip-hop, slap funk, boogaloo, neo-soul, bossa, reggaeton, Afrobeat, dub, deep house, gospel house, synthwave, surf rock and 7/8 folk rock), with mood and style filters. Tunes are data (melody bars and chords) written from the composer's score or the traditional tune, never a modern recording or arrangement. The engine fits each tune into the style's bar (half or quarter speed for fast styles, a longer or shorter held note where the meters differ, so tune downbeats land on bar downbeats), then generates drums, bass, chords and fills from a seed; ✦ Spin again in the Studio is a new seed. Bass lines go through the shared scale rule; chord colours that rub against the tune are dropped. Every remix carries the label "Remix of …, public domain" and works with practice-first (pick your part, Mute my part)
 - Style lessons: build a track one layer at a time in eight styles (house, funk, a blues shuffle, rock, reggae, drum and bass, jazz swing and funk in 7/8). Each step adds one part with a one-line note on what it does; solo or mute any layer, change the tempo and key, and open what you have in the Studio
@@ -36,9 +36,38 @@ A pocket music studio for the phone that runs in the browser: a drum step sequen
 
 ## Run it
 
-Cadence installs to the home screen and opens offline: `sw.js` keeps the app's files (network first, so a new version shows straight away) and every sound once it has been used, and Setup can download the rest. New app files loaded by `index.html` belong in its `FILES` list.
+Cadence installs to the home screen and opens offline: `sw.js` keeps the app's files (network first, so a new version shows straight away) and every sound once it has been used, and Setup can download the rest. New app files loaded by `index.html` belong in its `FILES` list (`node tests/studio.mjs offline` checks).
 
 It is a static site: open `index.html` through any web server, or turn on GitHub Pages for this repository (Settings > Pages > Deploy from a branch > `main` / root). The microphone needs an `https` address.
+
+## Where things are
+
+`index.html` holds the screens' markup, `css/app.css` the look, and `js/` the app, one file per part. There is no build step. The `js/` files are plain scripts that share one scope, so a function in one can call a function in any other, and a top-level name may be used only once across them all. `index.html` loads them in this order, and code that runs while the page loads can only use files above its own:
+
+- `js/core.js`: the state S, undo and redo, saving, and the helpers everything uses
+- `js/audio.js`: the audio graph, channel effects, sound file loading and the voice engine
+- `js/play.js`: the scheduler, feel, practice stats and badges, and background play
+- `js/grid.js`: drawing the grids, and moving, stretching, selecting and copying notes and hits
+- `js/views.js`: the studio's tabs and views
+- `js/chords.js`: chords and scales in the piano rolls
+- `js/arranger.js`: the form as a timeline, and automation
+- `js/trackfx.js`: the effects box under each track, and the Drums tab's groove tools
+- `js/picker.js`: the sound picker sheet
+- `js/livekeys.js`: playing a track on piano keys and recording it
+- `js/sampler.js`: the Sampler: recording, trimming, chopping, and keep my rhythm
+- `js/setup.js`: the Setup tab
+- `js/video.js`: export as video
+- `js/aisongs.js`: Song from an AI, the AI songs shelf and Save my version
+- `js/library.js`: the public song library
+- `js/songs.js`: checking a pattern from outside, share links, saved songs and backup
+- `js/export.js`: export as WAV or MP3
+- `js/songmode.js`: song mode: sections and their order; the play bar's buttons
+- `js/home.js`: the title page, modes, guide and practice click
+- `js/groove.js`: the groove maker, and the scale rule the makers share
+- `js/licks.js`: the bass lick maker, and window.cadenceCore for the other files
+- `js/boot.js`: headless render, opening the first screen, and offline; loads last of these
+
+Beside them, each in a scope of its own and talking to the studio through `window.cadenceCore`: `sounds.js` (the sound library), `songfile.js` (reads song files), `lessons.js`, `tribute.js`, `worked.js` (worked versions), `remix.js` and `prompt.js`. A new feature is best as a new file of this kind, added to `index.html` and to `FILES` in `sw.js`.
 
 ## Sounds
 

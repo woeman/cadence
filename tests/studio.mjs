@@ -7,7 +7,7 @@ import { extname, join, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
-const types = { '.html': 'text/html', '.js': 'text/javascript', '.mp3': 'audio/mpeg', '.png': 'image/png', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.json': 'application/json', '.webmanifest': 'application/manifest+json' };
+const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.mp3': 'audio/mpeg', '.png': 'image/png', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.json': 'application/json', '.webmanifest': 'application/manifest+json' };
 const server = http.createServer(async (req, res) => {
   let path = normalize(decodeURIComponent(new URL(req.url, 'http://x').pathname));
   if (path.endsWith('/')) path += 'index.html';
@@ -279,6 +279,9 @@ const sections = {
     await c.close();
   },
   async offline() { // last: it switches the server off
+    const sw = await readFile(join(root, 'sw.js'), 'utf8'), html = await readFile(join(root, 'index.html'), 'utf8');
+    const lost = [...html.matchAll(/<(?:script src|link rel="stylesheet" href)="([^":]+)"/g)].map(m => m[1]).filter(f => !sw.includes(`'${f}'`));
+    check(!lost.length, 'every script and stylesheet index.html loads is in the FILES list of sw.js' + (lost.length ? ', but not ' + lost.join(', ') : ''));
     const [p, c] = await open();
     await p.evaluate(() => { window._wl = []; Object.defineProperty(navigator, 'wakeLock', { configurable: true, value: { request: async () => { _wl.push('on'); return { addEventListener() {}, release: async () => { _wl.push('off'); } }; } } }); });
     await p.click('[data-go="demo"]'); await p.click('#play'); await p.waitForFunction(() => _wl.join() === 'on'); await p.click('#play'); await p.waitForFunction(() => _wl.join() === 'on,off');

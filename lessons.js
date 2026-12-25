@@ -1,6 +1,6 @@
 // Cadence lessons: style builds, soloing practice and ear training.
 // Everything here is original or generated: no copyrighted tunes or lyrics.
-// It plays through the studio's own sounds via window.cadenceCore (set up at the end of index.html).
+// It plays through the studio's own sounds via window.cadenceCore (set up at the end of js/licks.js).
 (() => {
 'use strict';
 const C = window.cadenceCore; if (!C) return;
