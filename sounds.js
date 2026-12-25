@@ -765,6 +765,19 @@ const DR={
  "fl_stomp":["Foot stomp",0.406,'tomlo','flamenco',{v:[0],rr:6,st:1}],
  "fl_snap":["Finger snap",0.719,'perc','flamenco',{v:[0],rr:6,st:1}],
  "fl_cast":["Castanets",0.62,'bell','flamenco',{v:[0],rr:6}],
+ "kt_bowl":["Wooden bowl thump",1.098,'kick','kitchen',{v:[0,88],rr:4,st:1}],
+ "kt_pan":["Frying pan",0.802,'snare','kitchen',{v:[0,62,98],rr:4,st:1}],
+ "kt_panhi":["Small pan",0.449,'perc','kitchen',{v:[0],rr:4,st:1}],
+ "kt_skillet":["Skillet edge",0.351,'perc','kitchen',{v:[0,85],rr:2,st:1}],
+ "kt_knock":["Table knock",0.943,'tomhi','kitchen',{v:[0],rr:2}],
+ "kt_cork":["Cork pop",0.283,'tomlo','kitchen',{v:[0],rr:4,st:1}],
+ "kt_spoon":["Wooden spoon on bowl",1.055,'rim','kitchen',{v:[0],rr:4,st:1}],
+ "kt_cup":["Spoon on cup",1.594,'chh','kitchen',{v:[0,60,96],rr:4}],
+ "kt_held":["Glass, held",0.408,'ride','kitchen',{v:[0,80],rr:4}],
+ "kt_glass":["Glass, ringing",0.38,'ohh','kitchen',{v:[0],rr:3}],
+ "kt_wine":["Wine glass",0.402,'bell','kitchen',{v:[0],rr:4}],
+ "kt_beans":["Coffee beans in a bottle",0.367,'perc','kitchen',{v:[0],rr:4,st:1}],
+ "kt_drawer":["Cutlery drawer",0.609,'clap','kitchen',{v:[0],rr:2}],
  k808:['808 kick (shape it yourself)',1,'boom','808']};
 const DGRP=[['jazz',"Jazz kit"],['st',"Studio kit"],['rm',"Room kit"],['lf',"Lo-fi kit"],['pw',"Rock kit"],['rb',"Big 80s kit"],['br',"Brush kit"],['sw',"Indie brush kit"],['dub',"Dub kit"],
  "jb_tap":["Brush tap",0.668,'snare','brushes',{v:[0,50,80,105],rr:4,st:1}],
@@ -785,6 +798,7 @@ const DGRP=[['jazz',"Jazz kit"],['st',"Studio kit"],['rm',"Room kit"],['lf',"Lo-
 const DGRP=[['jazz',"Jazz kit"],['st',"Studio kit"],['rm',"Room kit"],['lf',"Lo-fi kit"],['pw',"Rock kit"],['rb',"Big 80s kit"],['br',"Brush kit"],['sw',"Indie brush kit"],['brushes',"Jazz brushes"],
  ['808',"808"],['909',"909"],['club',"House and club"],['el',"Electronic kit"],['dn',"Dance kit"],['cr',"Rhythm box"],
  ['perc',"Percussion"],['world',"World percussion"],['orch',"Orchestral percussion"],['tex',"Textures and effects"],['flamenco',"Flamenco kit"]];
+ ['kitchen',"Kitchen kit"],['perc',"Percussion"],['world',"World percussion"],['orch',"Orchestral percussion"],['tex',"Textures and effects"]];
 
 // Kits: role -> sound, and the rows a fresh beat with this kit starts with.
 const K=(id,n,map,rows)=>({id,n,map,rows});
@@ -800,6 +814,7 @@ const KITS=[
  K('house','House kit',{kick:'house_kick',snare:'909_snare',ghost:'909_rim',clap:'909_clap',rim:'909_rim',chh:'909_chh',ohh:'909_ohh',pedal:'909_chh',ride:'909_ride',bell:'909_ride',crash:'909_crash',tom:'909_tomhi',tomhi:'909_tomhi',tomlo:'909_tomlo',perc:'shaker_syn',boom:'808_boom'},['909_chh','909_ohh','shaker_syn','909_clap','house_kick','808_boom']),
  K('trap','Trap kit',{kick:'808_punch',snare:'trap_snare',ghost:'808_rim',clap:'808_clap',rim:'808_rim',chh:'808_chh',ohh:'808_ohh',pedal:'808_chh',ride:'808_cym',crash:'808_cym',tom:'808_tommid',tomhi:'808_tomhi',tomlo:'808_tomlo',perc:'808_cowbell',boom:'808_long'},['808_chh','808_ohh','808_clap','trap_snare','808_long']),
  K('perc','Hand percussion',{kick:'cajon',snare:'cajonslap',ghost:'cajonslap',clap:'clap',rim:'claves',chh:'shaker',ohh:'tamb',pedal:'cabasa',ride:'cowbell',bell:'agogo',crash:'triangle',tom:'conga',tomhi:'bongohi',tomlo:'tumba'},['shaker','tamb','bongohi','conga','tumba','cajon']),
+ K('kitchen','Kitchen kit',{kick:'kt_bowl',snare:'kt_pan',ghost:'kt_pan',clap:'kt_drawer',rim:'kt_spoon',chh:'kt_cup',ohh:'kt_glass',pedal:'kt_beans',ride:'kt_held',bell:'kt_wine',crash:'kt_skillet',tom:'kt_knock',tomhi:'kt_knock',tomlo:'kt_cork',perc:'kt_panhi'},['kt_cup','kt_glass','kt_beans','kt_spoon','kt_pan','kt_cork','kt_bowl']),
  // added kits. gm() maps the GeneralUser GS kits, whose sounds share one naming scheme
  K('rock','Rock kit',gm('pw'),['pw_chh','pw_ohh','pw_snare','pw_kick','pw_crash']),
  K('big80','Big 80s kit',{kick:'rb_kick',snare:'rb_snare',ghost:'rb_xstick',rim:'rb_rim',chh:'rb_chh',ohh:'rb_ohh',pedal:'rb_pedal',ride:'rb_ride',bell:'rb_bell',crash:'rb_crash',tom:'rb_tom',tomhi:'rb_tomhi',tomlo:'rb_tomlo'},['rb_chh','rb_ohh','rb_snare','rb_kick','rb_tomhi','rb_tomlo','rb_crash']),

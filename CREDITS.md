@@ -33,6 +33,10 @@ Every recorded sound in Cadence comes from a freely licensed sample library. The
 | [Wood Footstep Leather Boot](https://freesound.org/s/405112/), from the FSD50K copy in [Rez SFX](https://github.com/RezAIT00/rezsfx) | monte32 | CC0 1.0 | Flamenco kit: `fl_heel`, the heel strikes only |
 | [VCSL](https://github.com/sgossner/VCSL), added in the big expansion | Versilian Studios and contributors | CC0 1.0 | `kenyakal`, `balafon`, `handchime`, `folkharp`, `bluesharp`, `dantranh`, and in `dr`: one of the five clappers in `fl_group`, `wd_darb2`, `wd_frame`, `wd_framemute`, `wd_slithi`, `wd_slitlo`, `or_sleigh`, `or_marktree`, `or_anvil`, `or_gong`, `or_fingercym`, `or_brake`, `tx_oceandrum`, `wd_didgedrone`, `wd_didgebark`, `wd_nepalbell` |
 | [Ethan Winer Collection](https://github.com/sfzinstruments/EthanWiner.Soundfonts) | Ethan Winer | Public domain | `or_temple1`, `or_temple2`, `or_temple3`, `or_temple4`, `or_temple5`, `wd_turtle`, `fx_slideup`, `fx_slidedown`, `or_windchime`, `sw_brushroll` in `dr` |
+| [33 metal clang sounds from cast iron pans](https://opengameart.org/content/33-metal-clang-sounds-cast-iron-pans) | bart (OpenGameArt) | CC0 1.0 | Kitchen kit in `dr`: `kt_pan`, `kt_panhi`, `kt_skillet` |
+| [Fantasy Accessory SFX Library](https://opengameart.org/content/fantasy-accessory-sfx-library) and [Fantasy Sound Effects (Tinysized SFX)](https://opengameart.org/content/fantasy-sound-effects-tinysized-sfx) | Vehicle (Jan Schupke, OpenGameArt) | CC0 1.0 | Kitchen kit in `dr`: `kt_bowl`, `kt_cork`, `kt_spoon`, `kt_beans` (`kt_spoon` uses both, the others the first) |
+| Freesound 429494, "Colher na Xícara // Spoon hit cup (Studio)", from [FSD50K](https://doi.org/10.5281/zenodo.4060432) (Fonseca et al.) | Cabelin_Brabo | CC0 1.0 | Kitchen kit in `dr`: `kt_cup` |
+| [FoleySet](https://doi.org/10.5281/zenodo.20735877) | Sunshiyu Wang and Alexander Lerch, from CC0 Freesound recordings | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | Kitchen kit in `dr`: `kt_knock`, `kt_held`, `kt_glass`, `kt_wine`, `kt_drawer` |
 
 Made in Cadence: the 808, 909, House and Trap kit sounds, the Rhythm box (`cr_*`) sounds, the lo-fi and tape instruments (which play recorded sets through filters and tape wobble), the textures and effects (`tx_*`, `fx_*`) in `s/dr`, and every synth, organ, pad and synth bass instrument, which are played by code rather than samples.
 
@@ -45,6 +49,12 @@ The Rhodes sounds (`s/rhodes`, `s/rhodes2`, `s/rhodes5`) are from jRhodes3d by J
 ## Attribution for Greg Sullivan's E-Pianos (CC BY 3.0)
 
 The Wurlitzer, CP-80 and Pianet sounds (`s/wurli`, `s/cp80`, `s/pianett`) are from Greg Sullivan's E-Pianos, http://www.sullivang.net/, as mapped to SFZ by kinwie at https://github.com/sfzinstruments/GregSullivan.E-Pianos, licensed under the Creative Commons Attribution 3.0 Unported licence, https://creativecommons.org/licenses/by/3.0/. Changes: selected notes at one velocity were trimmed, mixed to mono, level-matched and encoded as MP3.
+
+## Attribution for FoleySet (CC BY 4.0)
+
+Five Kitchen kit sounds are from FoleySet by Sunshiyu Wang and Alexander Lerch (2026), https://doi.org/10.5281/zenodo.20735877, licensed under the Creative Commons Attribution 4.0 International licence, https://creativecommons.org/licenses/by/4.0/. Changes: single hits were cut out, some retuned by up to 55 cents, level-matched and encoded as MP3. The original Freesound recordings, which the FoleySet authors list as CC0, are: `kt_knock` 549338 by Dr.ake; `kt_held` 530240, `kt_glass` 530235 and `kt_wine` 530241 and 530243 by tbsounddesigns; `kt_drawer` 347788 by ZoraGr. FoleySet gives their ids and descriptions but not their titles.
+
+All the Kitchen kit clips were fetched from the [Rez SFX](https://github.com/RezAIT00/rezsfx) catalogue, which records the source of each one.
 
 ## Rendered from GeneralUser GS
 
