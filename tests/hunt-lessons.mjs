@@ -123,7 +123,7 @@ const sections = {
     await p.tap('#pPresets [data-i="1"]'); const after = await p.textContent('#pMsg'); await p.selectOption('#pDen', '4');
     check(said.includes('add up to 5') && !after && !(await p.locator('#pPresets .on').count()), 'meter practice clears its message and lights only the preset you are on');
     await back(p); await p.tap('[data-go="makers"]'); await p.tap('[data-go="tribute"]'); slow = 200; const had = await beat(p);
-    await p.evaluate(() => { const l = cadenceCore.load; cadenceCore.load = (...a) => l(...a).finally(() => { window._in = 1; }); }); await p.tap('#trbGo'); await back(p); await p.waitForFunction(() => window._in); await p.waitForTimeout(150); slow = 0;
+    await p.evaluate(() => { const l = cadenceCore.loadSong; cadenceCore.loadSong = (...a) => l(...a).finally(() => { window._in = 1; }); }); await p.tap('#trbGo'); await back(p); await p.waitForFunction(() => window._in); await p.waitForTimeout(150); slow = 0;
     check(await p.isVisible('#home') && (await beat(p)) === had, 'leaving the tribute maker while it loads keeps your beat');
     await c.close();
   },

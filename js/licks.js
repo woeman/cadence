@@ -241,6 +241,9 @@ window.cadenceCore={awake,
  hasDrum:k=>has(DR,k),hasInst:i=>has(INST,i),instName:iname,load:(ids,drums)=>ensure([...new Set([...(ids||[]).flatMap(instFiles),...(drums||[]).flatMap(drumFiles)])]),
  // loadSong: just the recordings one song plays
  loadSong:s=>ensure(songFiles(s)),
+ // loadNotes: the same for a list of events {f,k,i,p,v} played at Natural feel in the style fs
+ loadNotes:(evs,fs)=>{const m=Math.ceil(((FEELS[fs]||FEELS.straight).v||8)*1.75)+1,f=new Set();
+  for(const e of evs){const v=e.v||90,a=Math.max(1,v-m),b=Math.min(127,v+m);for(const u of e.f=='d'?hitFiles(e.k,a,b):noteFiles(e.i,e.p,a,b))f.add(u)}return ensure([...f])},
  song:()=>S,tab:()=>tab,blank,start,go,award,say:note,playing:()=>playing,passes:()=>passes,
  // for the daily challenge: shared songs that carry its name, and the way to Share or Save as audio in Setup
  libPlay,libFind:async t=>{const b=await libBase();if(!b)return[];const r=await fetch(b+'/songs',{cache:'no-store'});if(!r.ok)return[];return((await r.json()).songs||[]).filter(x=>String(x.title).toLowerCase().startsWith(t.toLowerCase()))},

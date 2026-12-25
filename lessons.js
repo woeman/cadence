@@ -220,12 +220,13 @@ const PL = { on: false, t0: 0, cur: 0, timer: 0, src: null, raf: 0 };
 const LFEEL = { house: 'house', funk: 'funk', blues: 'blues', rock: 'rock', reggae: 'reggae', dnb: 'dnb', jazz: 'swing', odd: 'funk' };
 const warp = (t, sw) => { if (sw <= .5) return t; const b = Math.floor(t + 1e-9), f = t - b; return b + (f < .5 ? f * 2 * sw : sw + (f - .5) * 2 * (1 - sw)); };
 // samples load per sound, so fetch what a lesson uses before it starts
-const preload = evs => C.load ? C.load([...new Set(evs.filter(e => e.f != 'd').map(e => e.i))], [...new Set(evs.filter(e => e.f == 'd').map(e => e.k))]) : Promise.resolve(0);
+// a style lesson's notes are all written down (fs: its feel), so only their recordings load; a solo wanders, so it gets whole instruments
+const preload = (evs, fs) => fs ? C.loadNotes(evs, fs) : C.load ? C.load([...new Set(evs.filter(e => e.f != 'd').map(e => e.i))], [...new Set(evs.filter(e => e.f == 'd').map(e => e.k))]) : Promise.resolve(0);
 function play(src) {
   stopPlay(); C.unlock(); C.awake('lesson', true); PL.src = src; PL.on = true; PL.timer = 0; PL.t0 = ctx.currentTime + .12; PL.cur = PL.t0;
   C.bus.drums.gain.value = src.drumVol || 1; if (C.fxFlat) C.fxFlat(); // lessons play dry, without the studio's track effects
   const go = () => { if (!PL.on || PL.src !== src) return; PL.t0 = ctx.currentTime + .12; PL.cur = PL.t0; tick(); PL.timer = setInterval(tick, 25); };
-  preload(src.events(0)).then(go, go); frame();
+  preload(src.events(0), src.written && src.fs).then(go, go); frame();
 }
 function stopPlay() { if (!PL.on) return; PL.on = false; hush(); C.awake('lesson', false); clearInterval(PL.timer); cancelAnimationFrame(PL.raf); C.setBus(); if (PL.src && PL.src.onStop) PL.src.onStop(); }
 function tick() {
@@ -262,11 +263,11 @@ function stylesView() { stopPlay(); if (ST.id) return styleLesson(); const el = 
   el.innerHTML = `<h2>Style lessons</h2><p class="hint">Build a track in a style one layer at a time. Each step adds one part and says what it does. Solo or mute any layer to hear it on its own.</p>
   <div class="lsn-list">${LESSONS.map(L => `<button class="row2" data-lsn="${L.id}"><i class="gl" aria-hidden="true">${PF.done[L.id] ? '✓' : L.layers.length}</i><span>${L.name}<small>${L.blurb}</small></span></button>`).join('')}</div>
   <div class="tools"><button class="btn" data-go="home">Back</button></div>`;
-  for (const b of el.querySelectorAll('[data-lsn]')) b.onclick = () => { C.unlock(); const L = LBY[b.dataset.lsn]; ST.id = L.id; ST.B = build(L, PF.keys[L.id]); preload(ST.B.layers.flatMap(l => l.ev)); ST.step = 0; ST.solo = null; ST.mute = new Set(); ST.bpm = L.bpm; ST.sel = 0; styleLesson(); scrollTo(0, 0); };
+  for (const b of el.querySelectorAll('[data-lsn]')) b.onclick = () => { C.unlock(); const L = LBY[b.dataset.lsn]; ST.id = L.id; ST.B = build(L, PF.keys[L.id]); preload(ST.B.layers.flatMap(l => l.ev), LFEEL[L.id]); ST.step = 0; ST.solo = null; ST.mute = new Set(); ST.bpm = L.bpm; ST.sel = 0; styleLesson(); scrollTo(0, 0); };
 }
 function styleSrc() {
   const B = ST.B;
-  return { bpm: ST.bpm, len: B.len, swing: B.swing, fs: LFEEL[B.L.id], events: () => {
+  return { written: true, bpm: ST.bpm, len: B.len, swing: B.swing, fs: LFEEL[B.L.id], events: () => {
     const on = B.layers.filter((l, i) => i <= ST.step && (ST.solo ? l.id === ST.solo : !ST.mute.has(l.id)));
     return on.flatMap(l => l.ev);
   }, onFrame: p => { lightUp($('#stLights'), B, p); const c = chordNow(B, p), bar = Math.floor(mod(p, B.len) / B.num) + 1, e = $('#stWhere'); if (e) e.textContent = `Bar ${bar} of ${B.bars} · ${c.name}`; },
