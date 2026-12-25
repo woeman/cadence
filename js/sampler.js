@@ -138,7 +138,7 @@ function addUser(b,name){uid++;const id='u'+uid;USER[id]={name:(name||'Sample '+
 function list(){const U=Object.keys(USER);if(!U.length){$('#ulist').innerHTML='<li class="uempty"><img src="art/empty/no-grooves-yet.webp" alt="" onerror="this.remove()">No sounds of your own yet. Record or upload one above to start.</li>';return}
  $('#ulist').innerHTML=Object.keys(USER).map(k=>`<li><span>${esc(USER[k].name)} · ${USER[k].cuts?USER[k].cuts.length+' slices on the keys':nname(USER[k].root)}</span><span><button class="btn" data-k="${k}">Hear</button> <button class="btn" data-del="${k}" aria-label="Remove ${esc(USER[k].name)}">Remove</button></span></li>`).join('');
  for(const b of $('#ulist').querySelectorAll('[data-k]'))b.onclick=()=>{unlock();voice(USER[b.dataset.k].buf,ctx.currentTime+.01,1,.9,null,master,0,0)};
- for(const b of $('#ulist').querySelectorAll('[data-del]'))b.onclick=()=>{const id=b.dataset.del,DI={piano:'piano',bass:'bass',lead:'sax'};snap();
+ for(const b of $('#ulist').querySelectorAll('[data-del]'))b.onclick=()=>{const id=b.dataset.del;try{localStorage.setItem('cadence.uid',uid)}catch(e){}const DI={piano:'piano',bass:'bass',lead:'sax'};snap();
   S.drumRows=S.drumRows.filter(k=>k!=id);if(!S.drumRows.length)S.drumRows=['kick'];S.hits=S.hits.filter(h=>h.k!=id);for(const x of S.sec)x.hits=x.hits.filter(h=>h.k!=id);for(const k in S.lanes){if(S.lanes[k].inst==id)S.lanes[k].inst=DI[k];for(const x of S.sec)if(x.inst&&x.inst[k]==id)setSecInst(x,k,null)}
   BIN[id]={u:USER[id],h:hist[hist.length-1]};delete USER[id];delSamp(id);changed();list();jam()}}
 // removed sounds stay here until the app closes, so Undo can bring one back
@@ -217,5 +217,6 @@ async function delSamp(id){const db=await dbp;if(!db)return;try{db.transaction('
  // that made room: try again with whatever didn't fit before
  if(BADSAVE.sound)for(const k in USER)await saveSamp(k)}
 async function loadSamps(){const db=await dbp;if(!db)return;const all=await new Promise(res=>{try{const q=db.transaction('samples').objectStore('samples').getAll();q.onsuccess=()=>res(q.result||[]);q.onerror=()=>res([])}catch(e){res([])}});
+ try{uid=Math.max(uid,+localStorage.getItem('cadence.uid')||0)}catch(e){} // a removed sound's id is never used again: saved songs may still name it
  for(const r of all){if(!r.ch||!r.ch.length)continue;const b=ctx.createBuffer(r.ch.length,r.ch[0].length,r.sr);r.ch.forEach((d,c)=>b.getChannelData(c).set(d));USER[r.id]={name:r.name,buf:b,root:r.root};if(Array.isArray(r.cuts)&&r.cuts.length)USER[r.id].cuts=r.cuts;OFF.set(b,0);uid=Math.max(uid,+String(r.id).slice(1)||0)}
  if(all.length&&tab!='sampler')view()}

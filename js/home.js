@@ -47,7 +47,7 @@ $('#nbGo').onclick=async()=>{const n=+$('#nbNum').value,d=+$('#nbDen').value,t=M
  if(await replaceBeat(()=>{S=blank(n,d,t)})){tab='drums';go('studio')}};
 // reset everything: the beat, saved songs and every sound added; badges stay
 $('#resetAll').onclick=async()=>{if(!await modal('Delete your beat, your saved songs and every sound you have uploaded or recorded? Your badges stay. This cannot be undone.','Delete everything'))return;
- stop();for(const k of ['cadence.v1','cadence.song','cadence.songs'])try{localStorage.removeItem(k)}catch(e){}
+ stop();for(const k of ['cadence.v1','cadence.song','cadence.songs','cadence.uid'])try{localStorage.removeItem(k)}catch(e){}
  const db=await dbp;if(db){try{db.transaction('samples','readwrite').objectStore('samples').clear()}catch(e){}}
  for(const k in USER)delete USER[k];for(const k in BIN)delete BIN[k];uid=0;raw=null;hist.length=0;histSong.length=0;redoH.length=redoSong.length=0;histUI();curSong=null;S=blank(4,4,100);setBus();changed();tab='drums';
  show('home');$('#homeMsg').textContent='Everything is cleared.'};
