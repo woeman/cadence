@@ -27,8 +27,8 @@ async function libShow(more){const ask=++libAsk,box=$('#libList'),m=t=>{$('#libM
  $('#libMore').hidden=libEnd;
  if(!libRows.length){box.innerHTML='<p class="hint">No songs yet. Be the first: save a song in Setup, then tap Share it with everyone.</p>';return}
  const liked=libLiked(),top=libSort=='top'&&!adm,cnt=(n,w)=>n?n+' '+w+(n>1?'s':''):'';
- box.innerHTML=libRows.map((x,i)=>`<button class="row2${x.hidden?' bad':''}" data-lib="${i}"><i class="gl" aria-hidden="true">${top?i+1:'▶'}</i><span>${esc(x.title)}<small>${esc([String(x.summary||'').split(',').slice(0,2).join(','),'by '+x.by+(x.ai&&x.ai!='A person'?' with '+x.ai:''),cnt(x.plays,'play'),libDay(x.created)].filter(Boolean).join(' · '))}</small></span></button>`
-  +`<div class="aivers"><button class="chip${liked[x.id]?' on':''}" data-libl="${i}" aria-pressed="${!!liked[x.id]}" aria-label="Like ${esc(x.title)}">♥ <span>${x.likes||0}</span></button>${adm?`<button class="chip" data-libh="${i}">${x.hidden?'Show':'Hide'}</button><button class="chip" data-libd="${i}">Delete</button>${x.reports?`<span class="hint">${x.reports} report${x.reports>1?'s':''}</span>`:''}`:`<button class="chip" data-libr="${i}">Report</button>`}</div>`).join('');
+ box.innerHTML=libRows.map((x,i)=>`<button class="row2${x.hidden?' bad':''}" data-lib="${i}"><i class="gl" aria-hidden="true">${top?i+1:'<svg class="ic"><use href="#i-play"/></svg>'}</i><span>${esc(x.title)}<small>${esc([String(x.summary||'').split(',').slice(0,2).join(','),'by '+x.by+(x.ai&&x.ai!='A person'?' with '+x.ai:''),cnt(x.plays,'play'),libDay(x.created)].filter(Boolean).join(' · '))}</small></span></button>`
+  +`<div class="aivers"><button class="chip${liked[x.id]?' on':''}" data-libl="${i}" aria-pressed="${!!liked[x.id]}" aria-label="Like ${esc(x.title)}"><svg class="ic" aria-hidden="true"><use href="#i-heart"/></svg><span>${x.likes||0}</span></button>${adm?`<button class="chip" data-libh="${i}">${x.hidden?'Show':'Hide'}</button><button class="chip" data-libd="${i}">Delete</button>${x.reports?`<span class="hint">${x.reports} report${x.reports>1?'s':''}</span>`:''}`:`<button class="chip" data-libr="${i}">Report</button>`}</div>`).join('');
  for(const b of box.querySelectorAll('[data-lib]'))b.onclick=()=>libPlay(libRows[+b.dataset.lib]);
  for(const b of box.querySelectorAll('[data-libl]'))b.onclick=async()=>{const x=libRows[+b.dataset.libl],L=libLiked(),on=!L[x.id];
   b.disabled=true;try{const j=await libPost('/songs/'+x.id+'/like',{me:libMe(),on});x.likes=j.likes;if(on)L[x.id]=1;else delete L[x.id];try{localStorage.setItem(LIBLIKED,JSON.stringify(L))}catch(e){}
@@ -60,7 +60,7 @@ async function libOffer(name){if(!await libBase()||!$('#libShareSetupGo'))return
 async function libForm(sel,get){const box=$(sel);if(!box)return;const base=await libBase();if(!base){box.innerHTML='';return}if(!box.isConnected)return;
  const k=box.id;box.innerHTML=`<h3 class="step">Share it with everyone</h3><p class="hint">Puts it in the Library, where anyone with Cadence can play and like it. No sign-up: just your name.</p>
  <div class="row"><input class="field" id="${k}By" placeholder="Your name" maxlength="40" aria-label="Your name, shown with the song" style="flex:1 1 120px"><select class="field" id="${k}Ai" aria-label="Who wrote it">${LIBAIS.map(a=>`<option>${a}</option>`).join('')}</select></div>
- <div class="tools"><button class="btn mus" id="${k}Go">Share to the library</button></div><div class="msg" id="${k}Msg" role="status"></div>`;
+ <div class="tools"><button class="btn red" id="${k}Go">Share to the library</button></div><div class="msg" id="${k}Msg" role="status"></div>`;
  $('#'+k+'By').value=lsGet(AIWHO);
  $('#'+k+'Go').onclick=async()=>{const m=t=>{$('#'+k+'Msg').textContent=t},g=get(),by=$('#'+k+'By').value.trim();
   if(!g||!g.S){m('Check a song first.');return}if(!by){m('Type your name first.');$('#'+k+'By').focus();return}if(!g.title){m('Give the song a name in Song name first.');return}
