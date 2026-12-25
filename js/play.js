@@ -61,19 +61,19 @@ function events(){const ev=[];let T=0;
  return ev}
 // chance: on this pass (k) the dice say leave this note or hit out
 function skip(e,i,k){const c=e.f=='n'?e.n.c:e.f=='d'?e.h.c:0;return !!c&&hh(i+5003,k*3+11)>=c}
-function tick(){if(!playing)return;late(cursor)&&(cursor=ctx.currentTime);AHD_=document.hidden;try{tick_()}finally{AHD_=false}}
+function tick(){if(!playing)return;late(cursor)&&(cursor=ctx.currentTime);AHD_=true;if(AHD.length>400)AHD=AHD.filter(x=>x[1]>ctx.currentTime);try{tick_()}finally{AHD_=false}}
 function tick_(){const end=Math.min(ctx.currentTime+look(),playUntil),L=plen()*spBeat(),ev=events(),sb=spBeat();
  let k=Math.floor((cursor-t0)/L);
- const fa=feelAmt()*2,F=FEELS[S.fs]||FEELS.straight;
+ const fa=feelAmt()*2,F=FEELS[S.fs]||FEELS.straight,mx=.25+fa*.22*sb; // mx: the furthest a note can lean
  while(t0+k*L<end){const base=t0+k*L;for(let i=0;i<ev.length;i++){const e=ev[i];
    if(skip(e,i,k))continue;
    let w=base+(e.nw?e.t:warp(e.t))*sb,v=e.f=='n'?e.n.v:e.f=='d'?e.h.v:0;
-   if(fa&&e.f!='c'){if(w<cursor-1||w>=end+1)continue;const h=hum(F,fa,e.r,e.t,e.o,e.rk,i,k,sb,v);w=Math.min(Math.max(w+h[0],base),base+L-1e-4);v=h[1]}
+   if(fa&&e.f!='c'){if(w<cursor-mx||w>=end+mx)continue;const h=hum(F,fa,e.r,e.t,e.o,e.rk,i,k,sb,v);w=Math.min(Math.max(w+h[0],base),base+L-1e-4);v=h[1]}
    if(w>=cursor&&w<end){
    if(e.f=='n'){const d=(warp(e.t+e.n.d)-warp(e.t))*sb*.98;playNote(e.inst||S.lanes[e.k].inst,e.n.p,w,d,v,lvl(bus[e.k],e.g),e.n.lg)}
    else if(e.f=='d'){playDrum(e.h.k,w,v,e.g);if(e.r=='kick')duck(w)}else clickAt(w,e.acc)}}k++}
  autoRun();
- cursor=end;if(ctx.currentTime>=t0){const p=pos();if(p<lastP){passes++;ST.loops++}lastP=p}if(Date.now()-lastCk>1000){lastCk=Date.now();checkAwards()}}
+ cursor=Math.max(cursor,end);if(ctx.currentTime>=t0){const p=pos();if(p<lastP){passes++;ST.loops++}lastP=p}if(Date.now()-lastCk>1000){lastCk=Date.now();checkAwards()}}
 let timer,passes=0,lastP=0,lastCk=0,playUntil=Infinity,bouncing=null;
 const AWARDS=[['first-spark','First spark','Press Play for the first time'],['night-owl','Night owl','Play between 11 pm and 4 am'],['odd-meter','Odd meter','Play in 7, 9, 11, 13 or 15'],['tempo-climber','Tempo climber','Play at 220 bpm or faster'],['ten-in-a-row','Ten in a row','Let the loop run ten times without stopping'],['first-week','First week','Play on seven different days'],['ten-sessions','Ten sessions','Play ten separate sessions'],['hundred-club','Hundred club','Play the loop a hundred times in all'],['comeback','Comeback','Come back and play after a week or more away'],['streak-3','3 day streak','Play three days in a row'],['streak-7','7 day streak','Play seven days in a row'],['streak-30','30 day streak','Play thirty days in a row'],['streak-100','100 day streak','Play a hundred days in a row'],
  ['challenge-1','Challenge lit','Finish a daily challenge'],['challenge-5','Five down','Finish five daily challenges'],['challenge-week','Week alight','Finish the daily challenge seven days in a row'],['challenge-30','Full box','Finish thirty daily challenges'],['challenge-own','Homemade','Finish a challenge with a sound you recorded']];
@@ -83,7 +83,7 @@ function saveST(){try{localStorage.setItem('cadence.stats',JSON.stringify(ST))}c
 function startStats(){const now=Date.now(),day=new Date().toDateString();
  if(ST.last&&now-ST.last>=7*864e5)award('comeback');
  if(!ST.last||now-ST.last>30*6e4)ST.sessions++;
- if(!ST.days.includes(day)){const y=new Date(Date.now()-864e5).toDateString();ST.streak=ST.days.includes(y)?ST.streak+1:1;ST.days.push(day);if(ST.days.length>60)ST.days.shift()}
+ if(!ST.days.includes(day)){const d=new Date();d.setDate(d.getDate()-1);const y=d.toDateString();ST.streak=ST.days.includes(y)?ST.streak+1:1;ST.days.push(day);if(ST.days.length>60)ST.days.shift()}
  ST.last=now;saveST()}
 let GOT;try{GOT=JSON.parse(localStorage.getItem('cadence.badges'))||{}}catch(e){GOT={}}
 function award(id){if(GOT[id])return;GOT[id]=Date.now();try{localStorage.setItem('cadence.badges',JSON.stringify(GOT))}catch(e){}
@@ -94,7 +94,7 @@ function showToast(){const id=TQ[0];if(!id)return;const a=AWARDS.find(x=>x[0]==i
  requestAnimationFrame(()=>requestAnimationFrame(()=>t.classList.add('on')));
  setTimeout(()=>{t.classList.remove('on');setTimeout(()=>{TQ.shift();showToast()},450)},3800)}
 function checkAwards(){award('first-spark');const h=new Date().getHours();if(h>=23||h<4)award('night-owl');
- if(S.num>=7&&S.num%2)award('odd-meter');if(S.bpm>=220)award('tempo-climber');if(passes>=10)award('ten-in-a-row');if(ST.days.length>=7)award('first-week');if(ST.sessions>=10)award('ten-sessions');if(ST.loops>=100)award('hundred-club');for(const n of [3,7,30,100])if(ST.streak>=n)award('streak-'+n);if(playing){ST.last=Date.now();saveST()}}
+ if(S.num>=7&&S.num%2)award('odd-meter');if(S.bpm>=220)award('tempo-climber');if(passes>=10)award('ten-in-a-row');if(ST.days.length>=7)award('first-week');if(ST.sessions>=10)award('ten-sessions');if(ST.loops>=100)award('hundred-club');for(const n of [3,7,30,100])if(ST.streak>=n)award('streak-'+n);if(playing)startStats()}
 function awardsHTML(){return `<div id="awards"><h2 style="margin-top:18px">Badges</h2><p class="hint">${AWARDS.filter(a=>GOT[a[0]]).length} of ${AWARDS.length} earned. Badges are kept on this device.</p><ul class="awards">${AWARDS.map(([k,n,d])=>`<li class="${GOT[k]?'got':''}"><img src="art/achievements/${k}.webp" alt="" onerror="this.remove()"><b>${n}</b>${d}</li>`).join('')}</ul></div>`}
 // keep the screen on while something plays or records, so the phone doesn't sleep and cut the music off
 const AWAKE=new Set();let wakeL=null,wakeP=false;
@@ -106,10 +106,10 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&AWAKE.siz
 // controls, only for an <audio> element of five seconds or more, not for Web Audio. So a silent one loops while the music plays.
 // Hidden pages also get slow, uneven timers, so notes are laid down further ahead, with a worker's timer to help.
 const AHEAD=1.2,look=()=>document.hidden&&!bouncing?AHEAD:.15,late=t=>t<ctx.currentTime-.25; // late: the phone froze us, so skip what was missed
-// the notes laid down ahead, so a pause can take back the ones that have not sounded yet
+// the notes laid down ahead, so a pause, or a change while playing, can take back the ones that have not sounded yet
 let AHD=[],AHD_=false;
 for(const C of [window.AudioBufferSourceNode,window.OscillatorNode])if(C){const go=C.prototype.start;C.prototype.start=function(w,...a){if(AHD_&&w>ctx.currentTime)AHD.push([this,w]);return go.call(this,w,...a)}}
-function takeBack(){const now=ctx.currentTime;let n=0;for(const[x,w] of AHD)if(w>now){n++;try{x.stop(0)}catch(e){}x.disconnect()}AHD=[];if(n)DRN.clear()}
+function takeBack(){const now=ctx.currentTime,cut=new Set();for(const[x,w] of AHD)if(w>now){cut.add(x);try{x.stop(0)}catch(e){}x.disconnect()}AHD=[];for(const[k,d] of DRN)if(d.os.some(o=>cut.has(o)))DRN.delete(k)}
 const MS=navigator.mediaSession,OFFL=typeof OfflineAudioContext!='undefined'&&ctx instanceof OfflineAudioContext;
 let CAR=null,carURL='',PAUSED=null,beatW=null; // PAUSED: what the lock screen's Play button brings back
 function carOn(){if(OFFL||bouncing)return;PAUSED=null;
@@ -137,7 +137,7 @@ document.addEventListener('visibilitychange',()=>{const h=document.hidden;
  else if((playing||pPlay)&&ctx.state!='running')ctx.resume();
  bgBeat(h&&(playing||pPlay))});
 function start(delay,at){unlock();if(playing)return;micEnd(false);if(!isReady())ready();playUntil=Infinity;playing=true;t0=ctx.currentTime+.08+(delay||0);cursor=t0;if(at)t0-=at*spBeat();passes=0;lastP=0;tick();timer=setInterval(tick,25);setPlayIco();anim();startStats();checkAwards();awake('play',true);carOn()}
-function stop(){recStop();playing=false;takeBack();carOff();awake('play',false);if(autoOn){autoOn=false;setBus()}clearInterval(timer);setPlayIco();$('#blaze').style.transform='';for(const h of document.querySelectorAll('.head'))h.style.transform='translateX(-10px)';markNow(-1)}
+function stop(){recStop();playing=false;takeBack();if(ctx.currentTime<playUntil)letGo();carOff();awake('play',false);if(autoOn){autoOn=false;setBus()}clearInterval(timer);setPlayIco();$('#blaze').style.transform='';for(const h of document.querySelectorAll('.head'))h.style.transform='translateX(-10px)';markNow(-1)}
 function setPlayIco(){$('#playIco').innerHTML=playing?'<rect x="6" y="5" width="12" height="14" rx="1" fill="#012a28"/>':'<path d="M7 4l14 8-14 8z" fill="#012a28"/>';$('#play').setAttribute('aria-label',playing?'Stop':'Play')}
 function pos(){const L=plen()*spBeat();return(((ctx.currentTime-t0)%L)+L)%L/spBeat()}
 let lastTouch=0;const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;

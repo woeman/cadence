@@ -45,18 +45,24 @@ function delSec(id){const i=secIx(id);if(i<0||S.sec.length<2)return;stash();snap
 function setOrder(o,om){const was=omPad();snap();retime(()=>{S.order=o.slice(0,32);if(!S.order.length)S.order=[S.sec[S.cur].id];S.omute=S.order.map((_,i)=>(om?om[i]:was[i])||'')});changed();if(tab=='song')view();secbar()}
 function setPlayMode(on){if(!!S.songPlay==on)return;if(!on&&autoOn){autoOn=false;setBus()}retime(()=>S.songPlay=on);changed();secbar()}
 const mmss=s=>Math.floor(s/60)+':'+String(Math.round(s%60)).padStart(2,'0');
-function secbar(){const el=$('#secbar');if(!el)return;nowOi=-2;const me=S.sec[S.cur];
+// the strip stays where you had scrolled it, moved only as far as it takes to show the section being edited
+function secSee(at){const s=$('#secbar .secs'),b=s&&s.querySelector('.on');if(!b)return;s.scrollLeft=at;const r=s.getBoundingClientRect(),q=b.getBoundingClientRect();
+ if(q.left<r.left+2)s.scrollLeft+=q.left-r.left-2;else if(q.right>r.right-2)s.scrollLeft+=q.right-r.right+2}
+function secbar(){const el=$('#secbar');if(!el)return;nowOi=-2;const me=S.sec[S.cur],at=el.querySelector('.secs')?.scrollLeft||0;
  el.innerHTML=`<span class="lbl">Section</span><span class="secs">${S.sec.map(x=>`<button class="sec${x.id==me.id?' on':''}" data-sec="${x.id}" aria-pressed="${x.id==me.id}" aria-label="Edit section ${x.id}${x.name?' '+esc(x.name):''}">${x.id}${x.name?`<small>${esc(x.name)}</small>`:''}</button>`).join('')}${S.sec.length<SIDS.length?`<button class="sec add" id="secAdd" aria-label="New section, a copy of ${me.id}">+</button>`:''}</span>
  <span class="seg" id="pmode"><button data-m="0" class="${S.songPlay?'':'on'}" aria-pressed="${!S.songPlay}">Loop ${me.id}</button><button data-m="1" class="${S.songPlay?'on':''}" aria-pressed="${!!S.songPlay}">Play song</button></span>`;
  for(const b of el.querySelectorAll('[data-sec]'))b.onclick=()=>goSec(b.dataset.sec);
+ secSee(at);
  if($('#secAdd'))$('#secAdd').onclick=()=>{newSec(true)};
  for(const b of $('#pmode').children)b.onclick=()=>setPlayMode(b.dataset.m=='1')}
+// the lengths to pick from, with the one it has now if a loaded song uses another (up to 16)
+const barOpts=b=>[...new Set([1,2,3,4,6,8,b])].sort((x,y)=>x-y);
 function songView(P){const me=S.sec[S.cur],beats=S.order.reduce((a,id)=>{const i=secIx(id);return a+(i==S.cur?S.bars:S.sec[i].bars)*S.num},0),bars=beats/S.num;
  P.innerHTML=`<h2>Song</h2><p class="hint">A song is a chain of sections, such as A A B A. Each section is its own pattern with its own length; the tempo and meter are shared. Tracks keep their sound all song unless a section picks its own: open a track's Sound and choose Only in that section. Pick a section on the strip above to edit it, and Play song to hear the whole form.</p>
  <h3>Form</h3><ol class="form" id="form">${S.order.map((id,oi)=>{const x=S.sec[secIx(id)];return `<li data-oi="${oi}"><b>${id}</b>${x&&x.name?`<i>${esc(x.name)}</i>`:''}<button class="x" data-rm="${oi}" aria-label="Remove ${id}, number ${oi+1} in the form">×</button></li>`}).join('')}</ol>
  <p class="hint">${bars} bar${bars==1?'':'s'} · ${mmss(beats*spBeat())} at ${S.bpm} bpm</p>
  <div class="tools" style="margin-top:0;align-items:center"><span>Add to the end:</span>${S.sec.map(x=>`<button class="btn" data-addo="${x.id}" aria-label="Add ${x.id} to the end">${x.id}</button>`).join('')}${S.sec.length>=2?`<button class="btn mus" id="aaba">Make it ${S.sec[0].id} ${S.sec[0].id} ${S.sec[1].id} ${S.sec[0].id}</button>`:''}</div>
- <h3>Sections</h3><ul class="list secl">${S.sec.map((x,i)=>{const cur=i==S.cur,b=cur?S.bars:x.bars;return `<li${cur?' class="cur"':''}><span class="slet">${x.id}</span><input class="field" data-nm="${x.id}" value="${esc(x.name)}" maxlength="20" placeholder="Name, e.g. Bridge" aria-label="Name of section ${x.id}">${x.inst||x.vol?`<small class="sswap">${secTags(x)}</small>`:''}<select data-bars="${x.id}" aria-label="Bars in section ${x.id}">${[1,2,3,4,6,8].map(n=>`<option value="${n}"${n==b?' selected':''}>${n} bar${n==1?'':'s'}</option>`).join('')}</select><span class="sbtns">${cur?'<button class="btn" disabled>Editing</button>':`<button class="btn mus" data-ed="${x.id}">Edit</button>`}${S.sec.length>1?`<button class="btn" data-del="${x.id}">Delete</button>`:''}</span></li>`}).join('')}</ul>
+ <h3>Sections</h3><ul class="list secl">${S.sec.map((x,i)=>{const cur=i==S.cur,b=cur?S.bars:x.bars;return `<li${cur?' class="cur"':''}><span class="slet">${x.id}</span><input class="field" data-nm="${x.id}" value="${esc(x.name)}" maxlength="20" placeholder="Name, e.g. Bridge" aria-label="Name of section ${x.id}">${x.inst||x.vol?`<small class="sswap">${secTags(x)}</small>`:''}<select data-bars="${x.id}" aria-label="Bars in section ${x.id}">${barOpts(b).map(n=>`<option value="${n}"${n==b?' selected':''}>${n} bar${n==1?'':'s'}</option>`).join('')}</select><span class="sbtns">${cur?'<button class="btn" disabled>Editing</button>':`<button class="btn mus" data-ed="${x.id}">Edit</button>`}${S.sec.length>1?`<button class="btn" data-del="${x.id}">Delete</button>`:''}</span></li>`}).join('')}</ul>
  ${arrHTML()}
  <div class="tools">${S.sec.length<SIDS.length?`<button class="btn red" id="secCopy">Copy ${me.id} to a new section</button><button class="btn" id="secNew">New empty section</button>`:'<span class="hint">Eight sections is the most a song can have.</span>'}</div><div class="msg" id="sgmsg" role="status"></div>`;
  const say=t=>{const e=$('#sgmsg');if(e)e.textContent=t};
@@ -64,23 +70,30 @@ function songView(P){const me=S.sec[S.cur],beats=S.order.reduce((a,id)=>{const i
  for(const b of P.querySelectorAll('[data-addo]'))b.onclick=()=>{if(S.order.length>=32){say('The form is full at 32 sections.');return}setOrder(S.order.concat(b.dataset.addo))};
  if($('#aaba'))$('#aaba').onclick=()=>{const a=S.sec[0].id,b=S.sec[1].id;setOrder([a,a,b,a],['','','',''])};
  arrWire(P);
- for(const i of P.querySelectorAll('[data-nm]'))i.onchange=()=>{const x=S.sec[secIx(i.dataset.nm)];if(!x)return;snap();x.name=i.value.trim().slice(0,20);changed();secbar();view()};
+ // a name shows as you type it, written in place: a redraw when you leave the box would swallow the tap that left it
+ for(const i of P.querySelectorAll('[data-nm]')){let nd=0;i.oninput=()=>{const x=S.sec[secIx(i.dataset.nm)];if(!x)return;if(!nd){snap();nd=1}x.name=i.value.trim().slice(0,20);changed();
+   const put=(e,t)=>{let n=e.querySelector(t);if(!x.name){if(n)n.remove();return}if(!n){n=document.createElement(t);e.insertBefore(n,e.children[1]||null)}n.textContent=x.name};
+   for(const li of $('#form').children)if(S.order[li.dataset.oi]==x.id)put(li,'i');
+   const b=document.querySelector(`#secbar [data-sec="${x.id}"]`);if(b){put(b,'small');b.setAttribute('aria-label','Edit section '+x.id+(x.name?' '+x.name:''))}};
+  i.onchange=()=>{nd=0}}
  for(const sl of P.querySelectorAll('[data-bars]'))sl.onchange=()=>{const i=secIx(sl.dataset.bars);if(i<0)return;snap();retime(()=>{if(i==S.cur)S.bars=+sl.value;else S.sec[i].bars=+sl.value});changed();view()};
  for(const b of P.querySelectorAll('[data-ed]'))b.onclick=()=>goSec(b.dataset.ed);
  let armed=null,armT;
  for(const b of P.querySelectorAll('[data-del]'))b.onclick=()=>{const id=b.dataset.del;clearTimeout(armT);
   armed=null;const n=S.sec.length;delSec(id);if(S.sec.length<n)undoToast('Section '+id+' deleted.',undoLast)};
- if($('#secCopy'))$('#secCopy').onclick=()=>{const from=S.sec[S.cur].id,id=newSec(true);if(id)say(id+' is a copy of '+from+' and is added to the end of the form.')};
- if($('#secNew'))$('#secNew').onclick=()=>{const id=newSec(false);if(id)say(id+' is empty and added to the end of the form. Drum rows are shared, and it plays the song\'s sounds.')};
+ const inForm=id=>S.order.includes(id)?' and is added to the end of the form.':'. The form is full at 32 sections, so it is not in the song yet.';
+ if($('#secCopy'))$('#secCopy').onclick=()=>{const from=S.sec[S.cur].id,id=newSec(true);if(id)say(id+' is a copy of '+from+inForm(id))};
+ if($('#secNew'))$('#secNew').onclick=()=>{const id=newSec(false);if(id)say(id+' is empty'+inForm(id)+' Drum rows are shared, and it plays the song\'s sounds.')};
  nowOi=-2}
 
 function sync(){bgLoad();$('#bpm').value=S.bpm;$('#meterTxt').textContent=S.num+'/'+S.den;$('#click').classList.toggle('on',S.click);$('#click').setAttribute('aria-pressed',S.click);secbar();view()}
 $('#play').onclick=()=>playing?stop():playGo();
 // start once this song's sounds have loaded (most are already here; a new sound may take a moment)
 async function playGo(){unlock();if(!isReady()){$('#play').setAttribute('aria-busy','true');note('Loading sounds…');await ready();$('#play').removeAttribute('aria-busy')}if(!playing)start()}
-$('#bpm').onchange=e=>{const v=Math.max(30,Math.min(320,+e.target.value||S.bpm));retime(()=>S.bpm=v);e.target.value=v;changed()};
-$('#tdn').onclick=()=>{retime(()=>S.bpm=Math.max(30,S.bpm-2));$('#bpm').value=S.bpm;changed()};
-$('#tup').onclick=()=>{retime(()=>S.bpm=Math.min(320,S.bpm+2));$('#bpm').value=S.bpm;changed()};
+const setBpm=v=>{v=Math.max(30,Math.min(320,v||S.bpm));if(v!=S.bpm){snapRun('bpm');retime(()=>S.bpm=v);changed()}$('#bpm').value=v};
+$('#bpm').onchange=e=>setBpm(+e.target.value);
+$('#tdn').onclick=()=>setBpm(S.bpm-2);
+$('#tup').onclick=()=>setBpm(S.bpm+2);
 $('#meterBtn').onclick=()=>{tab='setup';tabs();view();$('#panel').scrollIntoView({behavior:'smooth',block:'start'})};
 $('#click').onclick=()=>{S.click=!S.click;changed();sync()};
 function stepHist(from,fromS,to,toS){recStop();const h=from.pop();if(!h)return;stash();to.push(JSON.stringify(S));toS.push(curSong);curSong=fromS.pop()??null;saveCur();retime(()=>S=JSON.parse(h));sampBack(h);setBus();changed();sync();histUI();undoStale()}

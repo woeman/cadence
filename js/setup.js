@@ -11,7 +11,7 @@ function setupView(P){
  <div class="row"><label>Swing <input type="range" id="sw" min=".5" max=".75" step=".01" value="${S.swing}"></label><small id="swv">${Math.round(S.swing*100)}%</small></div>
  <div><div class="row"><label>Human <span class="feelL">Tight</span><input type="range" id="feel" min="0" max="1" step=".05" value="${feelAmt()}" aria-label="Human feel, from tight to loose"><span class="feelL">Loose</span></label><small id="feelv">${FEELNAME(feelAmt())}</small></div>
  <p class="hint" id="feelHint">Tight keeps every note on the grid. Slide toward Loose and each part leans ahead of or behind the beat the way players do${S.fs&&S.fs!='straight'&&FEELS[S.fs]?' in this style':''}, and no two hits come out quite the same.</p></div>
- <div class="row"><label>Bars <select id="bars">${[1,2,3,4,6,8].map(n=>`<option${n==S.bars?' selected':''}>${n}</option>`).join('')}</select></label>
+ <div class="row"><label>Bars <select id="bars">${barOpts(S.bars).map(n=>`<option${n==S.bars?' selected':''}>${n}</option>`).join('')}</select></label>
  <label>Room <input type="range" id="rev" min="0" max=".7" step=".01" value="${S.rev}"></label></div></div>
  <h2 style="margin-top:10px">Your pattern</h2><p class="hint">Copy the pattern to keep it or send it, and paste one back in to load it. A share link opens the pattern straight in Cadence.</p>
  <div class="tools" style="margin:0 0 8px"><button class="btn mus" id="copy">Copy pattern</button><button class="btn mus" id="share">Copy share link</button><button class="btn" id="load2">Load pasted pattern</button><button class="btn" id="saveJ" hidden>Save pattern file</button><button class="btn red" id="reset">Start a new beat</button></div>
@@ -39,13 +39,13 @@ function setupView(P){
  <div class="msg" id="bmsg" role="status"></div><div id="blink"></div>`;
  const re=()=>{changed();$('#meterTxt').textContent=S.num+'/'+S.den},m=t=>{const e=$('#smsg');if(e)e.textContent=t};
  $('#num').onchange=e=>{snap();retime(()=>{S.num=+e.target.value;S.group=defGroup(S.num)});re();view()};
- $('#den').onchange=e=>{S.den=+e.target.value;re()};
- $('#grp').onchange=e=>{const g=e.target.value.split(/[^0-9]+/).map(Number).filter(Boolean);if(g.reduce((a,b)=>a+b,0)==S.num){S.group=g;re();$('#gmsg').textContent='Groups set to '+g.join('+')}else $('#gmsg').textContent='The groups need to add up to '+S.num+'.'};
- for(const b of $('#spb').children)b.onclick=()=>{S.spb=+b.dataset.v;re();view()};
- $('#sw').oninput=e=>{S.swing=+e.target.value;$('#swv').textContent=Math.round(S.swing*100)+'%';re()};
+ $('#den').onchange=e=>{snap();S.den=+e.target.value;re()};
+ $('#grp').onchange=e=>{const g=e.target.value.split(/[^0-9]+/).map(Number).filter(Boolean);if(g.reduce((a,b)=>a+b,0)==S.num){if(g.join()!=S.group.join())snap();S.group=g;re();$('#gmsg').textContent='Groups set to '+g.join('+')}else $('#gmsg').textContent='The groups need to add up to '+S.num+'.'};
+ for(const b of $('#spb').children)b.onclick=()=>{if(S.spb==+b.dataset.v)return;snap();S.spb=+b.dataset.v;re();view()};
+ $('#sw').oninput=e=>{snapRun('sw');S.swing=+e.target.value;$('#swv').textContent=Math.round(S.swing*100)+'%';re()};
  let fd=0;$('#feel').oninput=e=>{if(!fd){snap();fd=1}S.feel=+e.target.value;if(!S.fs)S.fs='straight';$('#feelv').textContent=FEELNAME(S.feel);re()};$('#feel').onchange=()=>{fd=0};
  $('#bars').onchange=e=>{snap();retime(()=>S.bars=+e.target.value);re()};
- $('#rev').oninput=e=>{S.rev=+e.target.value;setBus();re()};
+ $('#rev').oninput=e=>{snapRun('rev');S.rev=+e.target.value;setBus();re()};
  $('#copy').onclick=()=>{const t=JSON.stringify(S);$('#pat').value=t;navigator.clipboard?.writeText(t).then(()=>m('Copied.'),()=>m('Copy the text in the box below.'))||m('Copy the text in the box below.')};
  $('#share').onclick=async()=>{const lp=packPat(dup(S)).then(d=>location.origin+location.pathname+'#p='+d);let ok=false;
   // Safari only allows a clipboard write inside the tap, so hand it the link as a promise first
