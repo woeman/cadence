@@ -25,6 +25,10 @@ async function getTap(){if(TAP)return TAP;const sink=ctx.createGain();sink.gain.
  if(!ctx.createScriptProcessor)return null;
  const n=ctx.createScriptProcessor(4096,2,2);n.onaudioprocess=e=>{if(!T.on)return;const b=e.inputBuffer;T.on(Math.round(e.playbackTime*ctx.sampleRate),[b.getChannelData(0).slice(),b.getChannelData(b.numberOfChannels>1?1:0).slice()])};
  lim.connect(n);n.connect(sink);return TAP=T}
+// let what was just playing ring out first, or its long notes and echoes land at the start of the file
+async function hush(say){const a=ctx.createAnalyser(),d=new Float32Array(a.fftSize),t=Date.now();lim.connect(a);
+ for(let q=0;q<4&&Date.now()-t<8000&&!savLeft();){if(playing)stop();a.getFloatTimeDomainData(d);if(d.some(x=>Math.abs(x)>.001)){q=0;say('Letting the last notes fade…')}else q++;await new Promise(z=>setTimeout(z,60))}
+ lim.disconnect(a)}
 function wavOf(L,R,sr){const n=L.length,b=new ArrayBuffer(44+n*4),v=new DataView(b),w=(o,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i))};
  w(0,'RIFF');v.setUint32(4,36+n*4,true);w(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,2,true);v.setUint32(24,sr,true);v.setUint32(28,sr*4,true);v.setUint16(32,4,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*4,true);
  const s=x=>Math.max(-32768,Math.min(32767,Math.round(x*32767)));for(let i=0,o=44;i<n;i++,o+=4){v.setInt16(o,s(L[i]),true);v.setInt16(o+2,s(R[i]),true)}return new Blob([b],{type:'audio/wav'})}
@@ -38,7 +42,7 @@ async function bouncePCM(){const fmt=bFmt;const say=t=>{const e=$(bOut.msg);if(e
  unlock();try{await ctx.resume()}catch(e){}if(playing)stop();
  const T=await getTap();if(!T){say('This browser cannot record audio, so saving as audio is not available here.');return}
  if(fmt=='mp3'){say('Getting the MP3 maker…');try{await loadLame()}catch(e){say('The MP3 maker could not load. Check your connection, or save as WAV.');return}}
- if(savLeft()){say('Stopped before the end, so nothing was saved.');return}
+ await hush(say);if(savLeft()){say('Stopped before the end, so nothing was saved.');return}
  const B=bouncing={},parts=[],sr=ctx.sampleRate,L=plen()*spBeat()*bLoops,base='cadence-'+(S.songPlay?'song-':'')+S.num+'-'+S.den+'-'+S.bpm+'bpm';
  T.on=(f,ch)=>parts.push([f,ch]);bounceUI();
  start();const ts=t0,pe=t0+L,endRec=pe+1.5;playUntil=pe;
@@ -62,7 +66,7 @@ async function bounce_(){if(bFmt=='video')return bounceVideo();if(bFmt!='small')
  if(!rec||!window.MediaRecorder){bounceUI();return}
  if(!isReady()){say('Loading sounds…');if(await ready()){say('Some sounds could not load. Check your connection, then try again.');return}}
  unlock();try{await ctx.resume()}catch(e){}
- if(playing)stop();
+ if(playing)stop();await hush(say);
  const type=['audio/mp4','audio/webm;codecs=opus','audio/webm','audio/ogg'].find(t=>{try{return MediaRecorder.isTypeSupported(t)}catch(e){return false}});
  let r;try{r=new MediaRecorder(rec.stream,type?{mimeType:type}:undefined)}catch(e){say('Recording audio is not available in this browser.');return}
  const ch=[],L=plen()*spBeat()*bLoops,base='cadence-'+(S.songPlay?'song-':'')+S.num+'-'+S.den+'-'+S.bpm+'bpm',B=bouncing={};

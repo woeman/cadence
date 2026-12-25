@@ -26,7 +26,7 @@ function vidDraw(g,V,p){const W=1280,H=720,num=S.num,ppb=(W-360)/(num*2),X=t=>30
 async function bounceVideo(){const say=t=>{const e=$(bOut.msg);if(e)e.textContent=t};
  if(!canVideo()){say('This browser cannot record video. Try Chrome, or save as MP3.');return}
  if(!isReady()){say('Loading sounds…');if(await ready()){say('Some sounds could not load. Check your connection, then try again.');return}}
- unlock();try{await ctx.resume()}catch(e){}if(playing)stop();
+ unlock();try{await ctx.resume()}catch(e){}if(playing)stop();await hush(say);
  const cv=document.createElement('canvas');cv.width=1280;cv.height=720;cv.className='vidprev';cv.setAttribute('aria-label','Video preview');const g=cv.getContext('2d');
  if(!g){say('This browser cannot record video. Try Chrome, or save as MP3.');return}
  const lk=$(bOut.link);if(lk){lk.innerHTML='';lk.append(cv)}
