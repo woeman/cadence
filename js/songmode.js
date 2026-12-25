@@ -45,10 +45,14 @@ function delSec(id){const i=secIx(id);if(i<0||S.sec.length<2)return;stash();snap
 function setOrder(o,om){const was=omPad();snap();retime(()=>{S.order=o.slice(0,32);if(!S.order.length)S.order=[S.sec[S.cur].id];S.omute=S.order.map((_,i)=>(om?om[i]:was[i])||'')});changed();if(tab=='song')view();secbar()}
 function setPlayMode(on){if(!!S.songPlay==on)return;if(!on&&autoOn){autoOn=false;setBus()}retime(()=>S.songPlay=on);changed();secbar()}
 const mmss=s=>Math.floor(s/60)+':'+String(Math.round(s%60)).padStart(2,'0');
-function secbar(){const el=$('#secbar');if(!el)return;nowOi=-2;const me=S.sec[S.cur];
+// the strip stays where you had scrolled it, moved only as far as it takes to show the section being edited
+function secSee(at){const s=$('#secbar .secs'),b=s&&s.querySelector('.on');if(!b)return;s.scrollLeft=at;const r=s.getBoundingClientRect(),q=b.getBoundingClientRect();
+ if(q.left<r.left+2)s.scrollLeft+=q.left-r.left-2;else if(q.right>r.right-2)s.scrollLeft+=q.right-r.right+2}
+function secbar(){const el=$('#secbar');if(!el)return;nowOi=-2;const me=S.sec[S.cur],at=el.querySelector('.secs')?.scrollLeft||0;
  el.innerHTML=`<span class="lbl">Section</span><span class="secs">${S.sec.map(x=>`<button class="sec${x.id==me.id?' on':''}" data-sec="${x.id}" aria-pressed="${x.id==me.id}" aria-label="Edit section ${x.id}${x.name?' '+esc(x.name):''}">${x.id}${x.name?`<small>${esc(x.name)}</small>`:''}</button>`).join('')}${S.sec.length<SIDS.length?`<button class="sec add" id="secAdd" aria-label="New section, a copy of ${me.id}">+</button>`:''}</span>
  <span class="seg" id="pmode"><button data-m="0" class="${S.songPlay?'':'on'}" aria-pressed="${!S.songPlay}">Loop ${me.id}</button><button data-m="1" class="${S.songPlay?'on':''}" aria-pressed="${!!S.songPlay}">Play song</button></span>`;
  for(const b of el.querySelectorAll('[data-sec]'))b.onclick=()=>goSec(b.dataset.sec);
+ secSee(at);
  if($('#secAdd'))$('#secAdd').onclick=()=>{newSec(true)};
  for(const b of $('#pmode').children)b.onclick=()=>setPlayMode(b.dataset.m=='1')}
 // the lengths to pick from, with the one it has now if a loaded song uses another (up to 16)

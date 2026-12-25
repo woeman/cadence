@@ -100,6 +100,10 @@ const sections = {
     await load(p, song({ bars: 16 })); await tab(p, 'song'); const wide = await p.evaluate(() => [...document.querySelectorAll('[data-clip="0"]')].map(b => b.offsetWidth));
     await tap(p, '[data-clip="1"][data-tr="b"]'); const out = await p.evaluate(() => S.omute[1]);
     check(out === 'b' && new Set(wide).size === 1, `an empty block on the arrangement takes a tap and shows its full length: ${out || '-'}, ${wide}`);
+    await load(p, song({ sec: [...'ABCDEFGH'].map(id => ({ id, bars: 1, notes: {}, hits: [] })) }));
+    await p.evaluate(() => { document.querySelector('#secbar .secs').scrollLeft = 150; }); await tap(p, '#secbar [data-sec="E"]');
+    const strip = await p.evaluate(() => { const s = document.querySelector('#secbar .secs'), r = s.getBoundingClientRect(), b = s.querySelector('.on').getBoundingClientRect(); return [S.sec[S.cur].id, s.scrollLeft > 0 && b.left >= r.left && b.right <= r.right]; });
+    check(same(strip, ['E', true]), `the section strip stays put when you pick a section further along: ${strip}`);
     await c.close();
   },
   async undo() {
