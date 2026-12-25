@@ -1,5 +1,5 @@
 # Safari's engine (WebKit), as an iPhone 13: walks every screen, plays, records and saves (tests/webkit.mjs).
-# Kept apart from the smoke test because it needs WebKit, which is only ever installed here on the runner.
+# Kept apart from the smoke test because it needs WebKit, which most computers don't have.
 name: Safari (WebKit)
 on:
   pull_request:
@@ -27,17 +27,18 @@ jobs:
         with:
           node-version: 22
       - run: npm install --no-audit --no-fund
-      - run: npx playwright-core install --with-deps webkit
-      - name: Give Linux a pretend speaker, so sound runs
+      # Linux: the WebKit that GNOME's browser uses, because Playwright's Linux build can't record sound. Mac: Playwright's
+      - name: Get WebKit (Linux)
         if: runner.os == 'Linux'
-        run: |
-          sudo apt-get install -y pulseaudio
-          pulseaudio --start --exit-idle-time=-1
-          pactl load-module module-null-sink sink_name=out
-          pactl set-default-sink out
+        run: sudo apt-get update && sudo apt-get install -y webkit2gtk-driver xvfb pulseaudio gstreamer1.0-libav gstreamer1.0-plugins-good gstreamer1.0-plugins-bad gstreamer1.0-plugins-ugly
+      - name: Get WebKit (Mac)
+        if: runner.os == 'macOS'
+        run: npx playwright-core install webkit
+      # the runner doesn't allow WebKit's own sandbox; the only pages it opens here are this app's
       - run: node tests/webkit.mjs
         env:
-          WEBKIT_DRIVER: playwright
+          WEBKIT_DRIVER: ${{ runner.os == 'Linux' && 'webdriver' || 'playwright' }}
+          WEBKIT_DISABLE_SANDBOX_THIS_IS_DANGEROUS: 1
           WEBKIT_SHOTS: shots
       - uses: actions/upload-artifact@v4
         if: failure()
