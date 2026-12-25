@@ -116,7 +116,7 @@ function carOn(){if(OFFL||bouncing)return;PAUSED=null;
  if(!CAR){if(!carURL){const n=80000,v=new DataView(new ArrayBuffer(44+n)),w=(o,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i))}; // ten seconds of silence
    w(0,'RIFF');v.setUint32(4,36+n,true);w(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,8000,true);v.setUint32(28,8000,true);v.setUint16(32,1,true);v.setUint16(34,8,true);w(36,'data');v.setUint32(40,n,true);
    new Uint8Array(v.buffer,44).fill(128);carURL=URL.createObjectURL(new Blob([v.buffer],{type:'audio/wav'}))}
-  const a=CAR=new Audio(carURL);a.loop=true;
+  const a=CAR=quietEl||(quietEl=new Audio());a.src=carURL;a.loop=true;
   // the phone pauses it for a call, another app's sound or unplugged headphones, and may start it again after
   a.onpause=()=>{if(CAR==a&&a.paused)bgPause()};a.onplay=()=>{if(CAR==a&&!a.paused)bgPlay()}}
  CAR.play().catch(()=>{});carInfo()}
@@ -134,7 +134,7 @@ function bgBeat(on){if(!on){if(beatW)beatW.postMessage(0);return}
 function bgTick(){const now=ctx.currentTime;if(AHD.length>400)AHD=AHD.filter(x=>x[1]>now);if(playing)tick();if(pPlay)pTick()}
 document.addEventListener('visibilitychange',()=>{const h=document.hidden;
  if(h){recStop();if(playing&&bouncing)stop();if(saveT)saveNow();if(playing||pPlay){carInfo();bgTick()}} // a file being saved still needs the screen
- else if((playing||pPlay)&&ctx.state!='running')ctx.resume();
+ else if(playing||pPlay)wake();
  bgBeat(h&&(playing||pPlay))});
 function start(delay,at){unlock();if(playing)return;micEnd(false);if(!isReady())ready();playUntil=Infinity;playing=true;t0=ctx.currentTime+.08+(delay||0);cursor=t0;if(at)t0-=at*spBeat();passes=0;lastP=0;tick();timer=setInterval(tick,25);setPlayIco();anim();startStats();checkAwards();awake('play',true);carOn()}
 function stop(){recStop();playing=false;takeBack();if(ctx.currentTime<playUntil)letGo();carOff();awake('play',false);if(autoOn){autoOn=false;setBus()}clearInterval(timer);setPlayIco();$('#blaze').style.transform='';for(const h of document.querySelectorAll('.head'))h.style.transform='translateX(-10px)';markNow(-1)}
