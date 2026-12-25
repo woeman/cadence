@@ -9,7 +9,7 @@ const CHORDS=[['auto','From the key',null],['M','Major',[0,4,7]],['m','Minor',[0
 const VOICES=[['close','Close'],['shell','Shell (root, 3rd, 7th)'],['rlA','Rootless A (3-5-7-9)'],['rlB','Rootless B (7-9-3-5)'],['drop2','Drop 2'],['fourths','Fourths (So What)']];
 const CT={on:false,ch:'m7',vo:'rlA',snap:false};
 const keyOf=()=>S.key&&SCALES[S.key.sc]?S.key:null;
-function toScale(p){const K=keyOf();if(!K)return p;const sc=SCALES[K.sc][1];for(let d=0;d<7;d++)for(const q of [p-d,p+d])if(sc.includes((q-K.r+120)%12))return q;return p}
+function toScale(p,K=keyOf()){if(!K)return p;const sc=SCALES[K.sc][1];for(let d=0;d<7;d++)for(const q of [p-d,p+d])if(sc.includes((q-K.r+120)%12))return q;return p}
 // the chord's intervals above its root: a named type, or stacked thirds from the key's scale
 function chordIv(p){if(CT.ch!='auto')return CHORDS.find(c=>c[0]==CT.ch)[2].slice();const K=keyOf();if(!K)return[0,3,7,10];
  const sc=SCALES[K.sc][1];if(sc.length<7)return[0,3,7,10];const deg=sc.indexOf((p-K.r+120)%12);if(deg<0)return[0,4,7];

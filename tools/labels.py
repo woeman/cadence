@@ -142,11 +142,16 @@ def book():
         + pair(126, 232, 1.35, T) + line('M100 268q60-6 120 18', M, 9)
         + line('M312 172C312 128 390 126 388 174C386 204 352 204 350 236', R, 21) + circ(350, 268, 13.5, R))
 
+def bird():  # singing on a wire, the notes coming out of its beak
+    return (line('M30 330H482', C, 7) + path('M128 214L40 268L58 300L150 268z', M) + path('M118 238C126 160 190 138 222 116C240 66 318 62 330 118C338 170 334 296 232 304C160 306 118 282 118 238z', C)
+        + path('M326 96L392 70L334 122z', M) + path('M332 124L378 146L330 142z', M) + path('M226 300C322 292 336 214 331 158C300 176 262 236 226 300z', R) + path('M136 226C176 186 236 190 262 214C246 262 180 276 136 226z', T) + path('M158 228c26-18 54-20 76-10', 'none', M, 7)
+        + circ(288, 108, 9, T) + line('M212 304v26M250 302v28', M, 9) + note(424, 104, .8, C) + note(396, 226, 1, M) + pair(408, 312, .85, C) + spark(84, 92, 24, M) + spark(152, 62, 13, C))
+
 SET = {  # file: (words on the strip, picture, ground)
     'packs-dub': ('DUB', dub, T), 'packs-flamenco': ('FLAMENCO', fan, M), 'packs-brushes': ('BRUSHES', brushes, M), 'packs-kitchen': ('KITCHEN', kitchen, T),
     'packs': ('PACKS', packs, M), 'challenge': ('CHALLENGE', match, T), 'playalong': ('PLAY ALONG', hand, M), 'styles': ('STYLES', styles, M), 'solo': ('SOLO', trumpet, T),
     'ear': ('EAR', ear, M), 'tribute': ('TRIBUTE', tribute, T), 'remix': ('REMIX', gramophone, M), 'library': ('LIBRARY', shelf, T), 'aisongs': ('AI SONGS', robot, M),
-    'makers': ('MAKERS', hat, T), 'newbeat': ('NEW BEAT', grid, T), 'guide': ('GUIDE', book, M)}
+    'makers': ('MAKERS', hat, T), 'newbeat': ('NEW BEAT', grid, T), 'guide': ('GUIDE', book, M), 'hum': ('HUM', bird, T)}
 
 # ---------- lettering, frame and the worn print
 def font():
