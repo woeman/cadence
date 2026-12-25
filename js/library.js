@@ -38,8 +38,9 @@ async function libShow(more){const ask=++libAsk,box=$('#libList'),m=t=>{$('#libM
  const H={Authorization:'Bearer '+adm,'Content-Type':'application/json'};
  for(const b of box.querySelectorAll('[data-libh]'))b.onclick=async()=>{const x=libRows[+b.dataset.libh];await fetch(base+'/songs/'+x.id+'/hide',{method:'POST',headers:H,body:JSON.stringify({hidden:!x.hidden})}).catch(()=>{});libShow()};
  for(const b of box.querySelectorAll('[data-libd]'))b.onclick=async()=>{const x=libRows[+b.dataset.libd];if(!await modal(`Delete "${x.title}" by ${x.by} from the library for everyone? This can't be undone.`,'Delete'))return;await fetch(base+'/songs/'+x.id,{method:'DELETE',headers:H}).catch(()=>{});libShow()}}
-async function libPlay(x){if(!x)return;unlock();const m=t=>{$('#libMsg').textContent=t};m('Opening '+x.title+'…');
- let text;try{const r=await fetch((await libBase())+'/songs/'+x.id,{cache:'no-store',headers:lsGet(LIBADM)?{Authorization:'Bearer '+lsGet(LIBADM)}:{}});if(!r.ok)throw 0;text=await r.text()}catch(e){m('That song couldn\'t be loaded. Try again.');return}
+async function libPlay(x){if(!x)return;unlock();const me=++opening,at=view_;const m=t=>{$('#libMsg').textContent=t};m('Opening '+x.title+'…');
+ let text;try{const r=await fetch((await libBase())+'/songs/'+x.id,{cache:'no-store',headers:lsGet(LIBADM)?{Authorization:'Bearer '+lsGet(LIBADM)}:{}});if(!r.ok)throw 0;text=await r.text()}catch(e){if(me==opening)m('That song couldn\'t be loaded. Try again.');return}
+ if(me!=opening)return;if(view_!=at){m('');return}
  const r=window.cadenceSongFile.read(text,LIB,{feels:Object.keys(FEELS),scales:Object.keys(SCALES)});let n=null;
  if(!r.errors.length){try{n=dup(r.song);n.label=x.title;n=clean(n)}catch(e){n=null}}
  if(!n){m('"'+x.title+'" won\'t play: '+(r.errors[0]||'Cadence couldn\'t open it.'));return}

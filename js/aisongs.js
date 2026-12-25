@@ -58,9 +58,11 @@ async function aiShelf(force){const box=$('#aiShelf');if(!box)return;if(!force&&
   return `<button class="row2${x.error?' bad':''}" data-ai="${at(x)}"><i class="gl" aria-hidden="true">${x.error?'!':'▶'}</i><span>${esc(String(x.title||x.file).slice(0,80))}<small>${esc(sub)}</small></span></button>`
    +(g.v.length>1?`<div class="aivers" aria-label="Older versions">${g.v.slice(1).map(y=>`<button class="chip${y.error?' bad':''}" data-ai="${at(y)}">v${y.ver}${y.by?' '+esc(String(y.by).slice(0,16)):''}</button>`).join('')}</div>`:'')}).join('');
  for(const b of box.querySelectorAll('[data-ai]'))b.onclick=()=>aiShelfPlay(aiShelfList[+b.dataset.ai],b)}
+let opening=0; // the song being opened from the shelf or the Library: a second tap takes over from the first
 // fetch the file and check it as Song from an AI does; a song that won't play says why and leaves the beat alone
-async function aiShelfPlay(x,b){if(!x)return;unlock();const say=t=>{$('#aiShelfMsg').textContent=t};say('Opening '+(x.title||'the song')+'…');
- let text;try{const r=await fetch('songs/ai/'+x.file,{cache:'no-cache'});if(!r.ok)throw 0;text=await r.text()}catch(e){say('That song couldn\'t be loaded. Check you\'re online and try again.');return}
+async function aiShelfPlay(x,b){if(!x)return;unlock();const me=++opening,at=view_;const say=t=>{$('#aiShelfMsg').textContent=t};say('Opening '+(x.title||'the song')+'…');
+ let text;try{const r=await fetch('songs/ai/'+x.file,{cache:'no-cache'});if(!r.ok)throw 0;text=await r.text()}catch(e){if(me==opening)say('That song couldn\'t be loaded. Check you\'re online and try again.');return}
+ if(me!=opening)return;if(view_!=at){say('');return} // they went somewhere else meanwhile
  const r=window.cadenceSongFile.read(text,LIB,{feels:Object.keys(FEELS),scales:Object.keys(SCALES)});let n=null;
  if(!r.errors.length){try{n=dup(r.song);if(r.title&&!n.label)n.label=r.title;n=clean(n)}catch(e){n=null;r.errors.push('Cadence couldn\'t open it.')}}
  if(!n){say('"'+(x.title||x.file)+'" won\'t play: '+r.errors[0]);if(b){b.classList.add('bad');const s=b.querySelector('small');if(s)s.textContent='Won\'t play: '+r.errors[0]}return}
