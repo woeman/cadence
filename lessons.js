@@ -220,7 +220,7 @@ const warp = (t, sw) => { if (sw <= .5) return t; const b = Math.floor(t + 1e-9)
 // samples load per sound, so fetch what a lesson uses before it starts
 const preload = evs => C.load ? C.load([...new Set(evs.filter(e => e.f != 'd').map(e => e.i))], [...new Set(evs.filter(e => e.f == 'd').map(e => e.k))]) : Promise.resolve(0);
 function play(src) {
-  stopPlay(); C.unlock(); C.awake('lesson', true); PL.src = src; PL.on = true; PL.t0 = ctx.currentTime + .12; PL.cur = PL.t0;
+  stopPlay(); C.unlock(); C.awake('lesson', true); PL.src = src; PL.on = true; PL.timer = 0; PL.t0 = ctx.currentTime + .12; PL.cur = PL.t0;
   C.bus.drums.gain.value = src.drumVol || 1; if (C.fxFlat) C.fxFlat(); // lessons play dry, without the studio's track effects
   const go = () => { if (!PL.on || PL.src !== src) return; PL.t0 = ctx.currentTime + .12; PL.cur = PL.t0; tick(); PL.timer = setInterval(tick, 25); };
   preload(src.events(0)).then(go, go); frame();
@@ -243,9 +243,9 @@ function tick() {
   }
   PL.cur = end;
 }
-const beatPos = () => PL.on ? (ctx.currentTime - PL.t0) * PL.src.bpm / 60 : -1; // beats since the start
-function setTempo(bpm) { if (!PL.on) { if (PL.src) PL.src.bpm = bpm; return; } const p = beatPos(), c = (PL.cur - PL.t0) * PL.src.bpm / 60; PL.src.bpm = bpm; PL.t0 = ctx.currentTime - p * 60 / bpm; PL.cur = PL.t0 + c * 60 / bpm; } // carry on after the notes already laid down
-function frame() { if (!PL.on) return; if (PL.src.onFrame) PL.src.onFrame(beatPos()); PL.raf = requestAnimationFrame(frame); }
+const beatPos = () => PL.on && PL.timer ? (ctx.currentTime - PL.t0) * PL.src.bpm / 60 : -1; // beats since the start
+function setTempo(bpm) { if (!PL.on || !PL.timer) { if (PL.src) PL.src.bpm = bpm; return; } const p = beatPos(), c = (PL.cur - PL.t0) * PL.src.bpm / 60; PL.src.bpm = bpm; PL.t0 = ctx.currentTime - p * 60 / bpm; PL.cur = PL.t0 + c * 60 / bpm; } // carry on after the notes already laid down
+function frame() { if (!PL.on) return; const p = beatPos(); if (p >= 0 && PL.src.onFrame) PL.src.onFrame(p); PL.raf = requestAnimationFrame(frame); }
 document.addEventListener('visibilitychange', () => { if (document.hidden) { stopPlay(); micStop(); } });
 
 // beat lights: one dot a beat, bigger at the start of each group
