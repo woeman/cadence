@@ -653,18 +653,21 @@ try { Object.assign(PF, JSON.parse(localStorage.getItem('cadence.remix') || '{}'
 const save = () => { try { localStorage.setItem('cadence.remix', JSON.stringify(PF)); } catch (e) { } };
 const PARTS = [['listen', 'Just listen'], ['melody', 'Melody'], ['bass', 'Bass'], ['chords', 'Chords'], ['drums', 'Drums']];
 const css = document.createElement('style');
-css.textContent = `#remix .fams{margin-bottom:4px}
-.rmx-list{display:grid;gap:8px;margin:8px 0}
-.rmx-tune{border:1.5px solid rgba(245,219,174,.3);border-radius:14px;padding:10px 12px;background:rgba(0,0,0,.25);min-width:0}
-.rmx-tune.on{border-color:var(--emb);box-shadow:inset 0 0 0 2px var(--emb)}
-.rmx-tune h3{margin:0;font-size:17px;line-height:1.25;overflow-wrap:anywhere;text-transform:none;letter-spacing:0}
-.rmx-tune small{display:block;color:var(--ash);font-size:13px;margin:2px 0 8px;overflow-wrap:anywhere}
+css.textContent = `/* the filters scroll sideways and fade out just inside the label's printed rule */
+#remix .fams{margin:0 -11px 4px;padding:0 11px 6px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 11px,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,transparent,#000 11px,#000 calc(100% - 28px),transparent)}
+.rmx-list{display:grid;gap:8px;margin:0 0 12px}
+.rmx-tune{border:1.5px dashed var(--line);border-radius:var(--r);padding:10px 12px;background:var(--well)}
+.rmx-tune.on{border-style:solid;border-color:var(--emb);box-shadow:inset 4px 0 0 var(--emb)}
+.rmx-tune h3{margin:0;font-size:17px;line-height:1.25;overflow-wrap:anywhere}
+.rmx-tune small{display:block;color:var(--ash);font-size:14px;line-height:1.25;margin:2px 0 8px;overflow-wrap:anywhere}
 .rmx-sty{display:flex;flex-wrap:wrap;gap:6px}.rmx-sty .chip{min-height:40px;padding:0 12px}
-.rmx-sty .chip.last{border-color:var(--emb)}
-.rmx-odd{margin-top:6px;align-items:center}.rmx-oddl{font-size:13px;color:var(--ash);font-weight:700;margin-right:2px}
-.rmx-lbl{font-size:13px;color:var(--ash);margin:8px 2px 4px;font-weight:700}
-.rmx-note{font-size:14px;color:var(--ash);margin:10px 2px 0;line-height:1.4}
-.rmx-none{color:var(--ash);margin:12px 2px}`;
+.rmx-sty .chip.last{border-color:var(--emb);color:var(--fl)}
+.rmx-odd{margin-top:6px;align-items:center}.rmx-oddl{font-size:14px;color:var(--ash);font-weight:700;margin-right:2px}
+/* a worked version comes one way only, so its button sits beside the title */
+.rmx-work .rmx-tune{display:flex;align-items:center;gap:10px;padding:8px 8px 8px 12px}.rmx-one{flex:1}.rmx-work{margin-bottom:20px}.rmx-work .chip span{white-space:nowrap}.rmx-work small{margin-bottom:0}
+.rmx-work .rmx-sty{flex:0 0 124px}.rmx-work .chip{width:100%;display:block;min-height:44px;padding:4px 10px;white-space:normal;line-height:1.15}
+.rmx-note{font-size:14px;color:var(--ash);margin:12px 0 0;line-height:1.4}
+.rmx-none{color:var(--ash);margin:0}`;
 document.head.append(css);
 
 const chipS = (t, x) => `<button class="chip${PF.last && PF.last.tune == t.id && PF.last.style == x ? ' last' : ''}" data-t="${t.id}" data-s="${x}" aria-label="Make ${esc(t.name)} as ${esc(SBY[x].name)}">${esc(SBY[x].short)}</button>`;
@@ -678,15 +681,15 @@ function render() {
   el.innerHTML = `<h2>Remix maker</h2><p class="hint">Old tunes in new styles. Tap a style under a tune and it opens in the Studio. Spin again there gives a fresh take on the same style.</p>
   <div class="fams" role="group" aria-label="Mood">${chips([['all', 'All moods'], ...MOODS], PF.mood, 'mood')}</div>
   <div class="fams" role="group" aria-label="Style family">${chips([['all', 'All styles'], ...GENRES], PF.genre, 'genre')}</div>
-  <p class="rmx-lbl" id="rmxPartL">What are you practising?</p>
+  <h3 id="rmxPartL">What are you practising?</h3>
   <div class="fams" role="group" aria-labelledby="rmxPartL">${chips(PARTS, PF.part, 'part')}</div>
   <div class="msg" id="rmxMsg" role="status"></div>
   ${workedHtml()}
-  <div class="rmx-list">${list.length ? list.map(t => `<div class="rmx-tune${PF.last && PF.last.tune == t.id ? ' on' : ''}"><h3>${esc(t.name)}</h3><small>${esc(t.by)} · public domain</small>
+  <div class="rmx-list">${list.length ? list.map(t => `<div class="rmx-tune${PF.last && PF.last.tune == t.id ? ' on' : ''}"><h3 class="plain">${esc(t.name)}</h3><small>${esc(t.by)} · public domain</small>
     <div class="rmx-sty">${(PF.genre == 'all' ? t.styles : [...t.styles.filter(x => SBY[x].genre == PF.genre), ...t.styles.filter(x => SBY[x].genre != PF.genre)]).map(x => chipS(t, x)).join('')}</div>
     <div class="rmx-sty rmx-odd" role="group" aria-label="${esc(t.name)} in odd time"><span class="rmx-oddl">Odd time</span>${ODD.map(x => chipS(t, x)).join('')}</div></div>`).join('')
     : '<p class="rmx-none">No tunes match both. Try All moods.</p>'}</div>
-  <div class="tools"><button class="btn" data-go="home">Back</button></div>
+  <div class="tools"><button class="btn" data-go="home">Home</button></div>
   <p class="rmx-note">Every tune here is public domain, played from the composer's own score or the traditional tune, never from a modern recording or arrangement. The drums, bass, chords and fills are made fresh each time.</p>`;
   for (const b of el.querySelectorAll('[data-mood]')) b.onclick = () => { PF.mood = b.dataset.mood; save(); render(); };
   for (const b of el.querySelectorAll('[data-genre]')) b.onclick = () => { PF.genre = b.dataset.genre; save(); render(); };
@@ -711,9 +714,9 @@ async function open(g, tab, keep) {
 const WK = () => (window.cadenceWorked && window.cadenceWorked.LIST) || [];
 function workedHtml() {
   if (!WK().length) return '';
-  return `<p class="rmx-lbl" id="rmxWorkL">Worked versions, arranged by hand</p>
-  <div class="rmx-list rmx-work" role="group" aria-labelledby="rmxWorkL">${WK().map(w => `<div class="rmx-tune"><h3>${esc(w.tune)}</h3><small>${esc(w.by)} · public domain · ${esc(w.style)}</small>
-    <div class="rmx-sty"><button class="chip" data-w="${w.id}" aria-label="Play ${esc(w.tune)} as ${esc(w.style)}">Play ${esc(w.style)}</button></div></div>`).join('')}</div>`;
+  return `<h3 id="rmxWorkL">Worked versions, arranged by hand</h3>
+  <div class="rmx-list rmx-work" role="group" aria-labelledby="rmxWorkL">${WK().map(w => `<div class="rmx-tune"><div class="rmx-one"><h3 class="plain">${esc(w.tune)}</h3><small>${esc(w.by)} · public domain · ${esc(w.style)}</small></div>
+    <div class="rmx-sty"><button class="chip" data-w="${w.id}" aria-label="Play ${esc(w.tune)} as ${esc(w.style)}">Play ${esc(w.style).replace(/\S+-\S+/g, '<span>$&</span>')}</button></div></div>`).join('')}</div>`;
 }
 async function openWorked(id, b) {
   C.unlock(); const r = window.cadenceWorked && window.cadenceWorked.make(id); if (!r) return false;

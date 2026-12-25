@@ -267,17 +267,7 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none}
 .btn.wipe{display:inline-flex;align-items:center;gap:6px;border-width:2px;font-size:15px}.btn.wipe svg{width:18px;height:18px;flex:none}
 #presets .chip,#pPresets .chip{min-height:52px;padding:0 16px}
 details.fine{margin:6px 0}details.fine summary{list-style:none;min-height:44px;display:flex;align-items:center;color:var(--ash);font-weight:700;cursor:pointer}
-.guide details{border-top:1px solid var(--line);padding:2px 0}
-.guide summary{font:400 22px/1.1 "Rubik Distressed","Archivo Narrow",sans-serif;color:var(--fl);min-height:48px;display:flex;align-items:center;cursor:pointer}
 .guide p,.guide li{max-width:62ch}.guide ul{padding-left:20px}.guide b{color:var(--fl)}
-.guide details>.btn{margin:4px 0 12px}
-.pbeats{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 6px}
-.pbeats .grp{display:flex;gap:6px;padding:6px;border:1.5px dashed rgba(245,219,174,.25);border-radius:30px}
-.pbeats i{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:700;background:#012a28;border:1.5px solid rgba(245,219,174,.3);color:var(--ash);transition:background .06s}
-.pbeats i.g{border-color:var(--fl);color:var(--bone)}
-.pbeats i.on{background:var(--emb);color:#012a28;border-color:var(--emb);box-shadow:0 0 16px rgba(217,162,59,.6)}
-.pbeats i.on.b1{background:var(--fl);border-color:var(--fl)}
-.pcount{font:400 28px "Rubik Distressed","Archivo Narrow",sans-serif;color:var(--bone);min-height:1.2em;margin:4px 0 10px;letter-spacing:.06em}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.65);display:grid;place-items:center;padding:20px;z-index:70}
 .modal[hidden]{display:none}
 .mbox{max-width:420px;padding:18px}.mbox p{margin:0 0 6px;font-weight:600;font-size:17px}
@@ -302,5 +292,25 @@ details.fine{margin:6px 0}details.fine summary{list-style:none;min-height:44px;d
 /* ===== labels, packs, challenges, play-along ===== */
 
 /* ===== makers, remixes, AI songs, library ===== */
+/* every fold on these screens, and each chapter of the guide, is the same dashed box as Why it works */
+.inner .fine,.guide details{margin:12px 0;border:1.5px dashed rgba(217,162,59,.45);border-radius:var(--r);background:rgba(0,0,0,.2)}
+.inner .fine summary,.guide summary{list-style:none;min-height:44px;display:flex;align-items:center;gap:8px;padding:8px 12px;color:var(--fl);font-weight:700;font-size:15px;line-height:1.25;letter-spacing:.04em;cursor:pointer}
+.inner .fine>:not(summary),.guide details>:not(summary){margin-left:12px;margin-right:12px}.inner .fine>.hint{margin-top:0}
+.guide details{margin:8px 0}.guide summary{font-size:17px;min-height:48px}.guide summary+p{margin-top:4px}.guide details>.btn{margin-top:0;margin-bottom:14px}
+/* an icon in a line of words or on a square button */
+.btn>.ic{width:1.3em;height:1.3em;margin-right:4px;vertical-align:-.28em}.hint .ic,.guide b .ic{color:var(--fl)}
+/* meter practice: each beat is a match, red for the start of a group, and it lights as it is counted */
+.pbeats{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}
+.pbeats .grp{display:flex;gap:6px;padding:8px 8px 30px;border:1.5px dashed var(--line);border-radius:var(--r)}
+.pbeats i{position:relative;width:36px;height:40px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:700;background:#5a2a1c;color:var(--bone)}
+.pbeats i::after{content:"";position:absolute;top:calc(100% - 1px);left:50%;width:6px;height:24px;margin-left:-3px;border-radius:0 0 1px 1px;background:#d8c9a4}
+.pbeats i.g{background:radial-gradient(circle at 40% 30%,#b8402a,#9a2f1b)}
+.pbeats i.on{background:var(--emb);color:var(--coal);box-shadow:0 0 16px rgba(217,162,59,.6)}.pbeats i.on.b1{background:var(--fl)}
+.pcount{font:400 28px/44px "Rubik Distressed","Archivo Narrow",sans-serif;margin:0 6px 0 auto}
+.pbpm label{flex:1}.pbpm input{flex:1}.pbpm output{min-width:4.2em;text-align:right}
+/* shelves and the prompt builder */
+.inner .aivers{margin:0 0 6px 59px}#libList .row2.bad{border-style:dashed;opacity:.85}
+.inner .pbrow{margin:20px 0 0}.inner .pbl{margin-bottom:10px}.inner .pbtip{border:1.5px dashed var(--line);background:var(--well);padding:10px 12px;margin:8px 0}
+.inner .pbout{margin:0}#aiAct>.hint{margin-top:12px}#pbNote{margin-top:8px}
 
 /* ===== studio ===== */
