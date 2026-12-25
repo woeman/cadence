@@ -733,7 +733,7 @@ try {
   await page.waitForTimeout(400);
   { const wk = await saved(); check(wk.num === 7 && wk.den === 8 && wk.sec.length === 7 && wk.songPlay && wk.lanes.bass.inst === 'ebass' && wk.sec[1].notes.bass.length > 40 && wk.sec[0].notes.bass.length === 0, 'a worked version opens as a whole 7/8 song, drums alone first and the riff on bass'); }
   { const wl = await page.evaluate(() => window.cadenceWorked.LIST.map(w => { const S = window.cadenceWorked.make(w.id).S; return w.id + ' ' + S.num + '/' + S.den + ' ' + S.sec.length; }).join());
-    check(wl === 'mk78 7/8 7,sf54 5/4 7,fe158 15/8 5,dm118 11/8 7,tf138 13/8 5,gs74 7/4 6,oj98 9/8 5,bb118 11/8 6,hb78 7/8 6,ms54 5/4 5,cb54 5/4 7,sl98 9/8 6,ek78 7/8 7,di108 10/8 6', `fourteen worked versions, each in its own odd meter (${wl})`); }
+    check(wl === 'mk78 7/8 7,sf54 5/4 7,fe158 15/8 5,dm118 11/8 7,tf138 13/8 5,gs74 7/4 6,oj98 9/8 5,bb118 11/8 6,hb78 7/8 6,ms54 5/4 5,cb54 5/4 7,sl98 9/8 6,ek78 7/8 7,di108 10/8 6,ek138 13/8 8,gn98 9/8 8,aq118 11/8 8,lf108 10/8 8,pv54 5/4 7', `nineteen worked versions, each in its own odd meter (${wl})`); }
   { const vl = await page.evaluate(async () => { const fail = await window.cadenceCore.load(['salgrand', 'salwarm'], []);
       const ok = await Promise.all(['salpp', 'salmp', 'salmf', 'salff'].map(s => fetch('s/' + s + '/60.mp3').then(r => r.ok)));
       return [fail, ...ok, window.cadenceCore.instName('salgrand')]; });
