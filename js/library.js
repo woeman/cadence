@@ -57,7 +57,7 @@ async function libOffer(name){if(!await libBase()||!$('#libShareSetupGo'))return
  $('#libOfferGo').onclick=()=>{$('#libShareSetupAi').value='A person';$('#libShareSetup').scrollIntoView({behavior:'smooth',block:'center'});e.textContent='Saved as '+name+'.';
   if($('#libShareSetupBy').value.trim())$('#libShareSetupGo').click();else{$('#libShareSetupMsg').textContent='Type your name, then tap Share to the library.';$('#libShareSetupBy').focus()}}}
 // a small form: name, who made it, and Share to the library
-async function libForm(sel,get){const box=$(sel);if(!box)return;const base=await libBase();if(!base){box.innerHTML='';return}
+async function libForm(sel,get){const box=$(sel);if(!box)return;const base=await libBase();if(!base){box.innerHTML='';return}if(!box.isConnected)return;
  const k=box.id;box.innerHTML=`<h3 class="step">Share it with everyone</h3><p class="hint">Puts it in the Library, where anyone with Cadence can play and like it. No sign-up: just your name.</p>
  <div class="row"><input class="field" id="${k}By" placeholder="Your name" maxlength="40" aria-label="Your name, shown with the song" style="flex:1 1 120px"><select class="field" id="${k}Ai" aria-label="Who wrote it">${LIBAIS.map(a=>`<option>${a}</option>`).join('')}</select></div>
  <div class="tools"><button class="btn mus" id="${k}Go">Share to the library</button></div><div class="msg" id="${k}Msg" role="status"></div>`;
