@@ -1554,6 +1554,1120 @@ function pavane(){
   return out;
 }
 
+// ---------- Anitra's Dance (Grieg, Peer Gynt, op. 23 / op. 46 no. 3), 11/8 boogaloo-funk in A minor, 3+3+2+3.
+// Two of Grieg's 3/4 bars are twelve eighths; the dancer steals one. His running bar fills 3+3, his leap-and-shake bar is
+// squeezed into 2+3, so the hips always arrive an eighth early. In the falling chromatic passage the third group of three
+// loses its last note the same way. Checked against the Mutopia string parts (scores/anitra_*.ly).
+// New here, not Grieg: the bass hook (his A-G#-A and his E-D#-D), the groove, the vibes solo and its changes.
+function anitra(){
+  const {R,J,r4}=kit(1875),N=11,secs=[];
+  const open=(name,n)=>{const S=sec(name,n);secs.push(S);return S;};
+  // 'A4:1! r B3+D4:.5' ... lengths in eighths, a length sticks. ! accent  , ghost  ' short  _ slurred
+  // @80 sets the velocity outright (for samples that jump out)
+  // ~ snap up a whole step and back (his acciaccatura)  ^ the same with a half step  / slide in from a semitone below
+  const line=(S,lane,b0,str,v=88,len=.92)=>str.split('|').forEach((bar,k)=>{const b=b0+k;let t=0,d=1;for(const tok of bar.trim().split(/\s+/)){
+    const m=tok.match(/^((?:[A-G][#b]?\d\+?)+|r)(?::([\d.]+))?([!,'_~^\/]*)(?:@(\d+))?$/);if(!m)throw Error(tok);if(m[2])d=+m[2];const f=m[3],has=c=>f.includes(c);
+    if(m[1]!='r'){const head=[0,3,6,8].includes(t),lay=(R()-.4)*.045,T=b*N+t;
+      const vv=m[4]?+m[4]:v+(has('!')?11:0)-(has(',')?28:0)-(has('_')?9:0)+(head?3:t%1?-6:-1),L=d*(has("'")?.5:len);
+      m[1].split('+').map(PP).sort((a,b)=>a-b).forEach((p,j,all)=>{const o=r4(Math.max(-.1,Math.min(.1,lay+j*.014)));
+        const put=(t,d,p,v,x)=>S.notes[lane].push(Object.assign({t:r4(t),d:r4(d),p,v:J(v-(all.length>1&&j<all.length-1?7:0),3),o},x));
+        if(has('/')&&t>0)put(T-.2,.2,p-1,vv-24);
+        if(has('~')||has('^')){const u=p+(has('~')?2:1);put(T,.23,p,vv-6);put(T+.23,.22,u,vv-12,{lg:1});put(T+.45,L-.45,p,vv,{lg:1});}
+        else put(T,L,p,vv,has('_')||(has('/')&&t>0)?{lg:1}:{});});}
+    t+=d;}
+    if(Math.abs(t-N)>.001)throw Error(S.name+' '+lane+' bar '+(b+1)+' sums to '+t);});
+  // muted guitar chops: pattern in sixteenths, X the chord, x its top two, o one dead inner note
+  const chop=(S,b,segs,v=74)=>segs.forEach(([t0,ch,pat])=>{ch=ch.split(' ').map(PP);[...pat.replace(/ /g,'')].forEach((c,i)=>{if(c=='.')return;
+    const ns=c=='X'?ch:c=='x'?ch.slice(-2):[ch[(i+b)%ch.length]],w=c=='X'?v:c=='x'?v*.8:v*.5;
+    ns.forEach((p,j)=>S.notes.piano.push({t:r4(b*N+t0+i/2),d:c=='X'?.62:.36,p,v:J(w-j,4),o:r4(j*.013+.008)}));});});
+  // drums: 22 sixteenths, groups on 0 6 12 16
+  const K={k:'rm_kick',s:'rm_snare',g:'rm_snare',h:'rm_chh',o:'rm_ohh',r:'rm_ride',b:'rm_bell',x:'rm_xstick',p:'rm_pedal',t:'rm_tomhi',l:'rm_tomlo',c:'cowbell',u:'tumba',m:'congamute',w:'tamb'};
+  const V={k:98,s:92,g:30,h:72,o:66,r:58,b:54,x:66,p:46,t:78,l:82,c:50,u:58,m:46,w:44};
+  const drums=(S,b,pat,lvl=1)=>{for(const q in pat){const s=pat[q].replace(/ /g,'');if(s.length!=22)throw Error(S.name+q+s.length);
+    [...s].forEach((c,i)=>{if(c=='.')return;let v=V[q]*(c=='X'?1.1:c=='x'?.92:.68);if('hr'.includes(q))v*=[0,6,12,16].includes(i)?1.14:i%2?.7:.94;
+      const h={t:r4(b*N+i/2),k:K[q],v:J(v*lvl,q=='g'?6:4)},o=q=='s'?.04:q=='g'?.025:q=='x'?.03:0;if(o)h.o=o;S.hits.push(h);});}};
+  const hit=(S,t,k,v)=>S.hits.push({t:r4(t),k,v:J(v,3)});
+  const D={
+    tip: {k:'X..... ...... X... ......',x:'....x. ...... .... x.....',h:'x...x. x...x. x... x...x.'},
+    tip2:{k:'X....x ...... X... ...x..',x:'....x. ...... .... x.....',h:'x.x.x. x.xxx. x.x. x.x...',u:'...... ....o. .... ..x.X.'},
+    a:   {k:'X....x ...x.. X... ...x..',s:'...... X..... .... X.....',g:'..o... ..o..o ..o. ..o..o',h:'x.x.x. x.x.x. x.x. x.x.x.'},
+    b:   {k:'X..x.. x..... X..x ....x.',s:'....X. ...... .... X.....',g:'.o.... ..oo.. ..o. ...o.o',h:'x.x.x. x.xxx. x.x. x.x...',o:'...... ...... .... ....x.'},
+    c:   {k:'X....x ...x.. .... X..x..',s:'...... X..... ..X. ......',g:'..oo.. ..o... o... ..o.oo',h:'x.x.x. x.x.x. x... x.xxx.'},
+    d:   {k:'X..... ..x..x .... X.....',s:'....X. ...... X... ....X.',g:'..o... .o.o.. ..oo ..o...',h:'x.xxx. x.x.x. x.x. x.x...'},
+    chr: {k:'X..... X..... X... X.....',s:'...... ...... ..x. ....X.',h:'x.xxx. x.xxx. x.x. x.xx..',m:'..x..o ..x..o .... ..o...'},
+    riff:{k:'X...x. ..x... X.x. ......',s:'...... X..... .... X.x...',h:'x.x.x. x.x.x. x.x. x.x.x.'},
+    end: {k:'X..... x..... X... ......',s:'...... ..X... X... ..o.ox',t:'...... ...... .... ......',h:'x.x.x. x..... .... ......'},
+    veil:{k:'X....x ...... X... ...x..',x:'...... x..... ..x. ......',c:'x...o. x..... x... o...x.',m:'..o... ..o.x. .... ..o...',p:'....x. ....x. .... ....x.'},
+    vei2:{k:'X..... ..x... X... .....x',x:'....x. ...... x... ....x.',c:'x..... o...x. x... x.....',u:'...... ...... .... ..o.x.',p:'..x... ..x... ..x. ..x...'},
+    ans: {k:'X..... X..... .... X.....',x:'....x. ...... x... ......',w:'...... x...x. .... ..x...',g:'..o..o ..o... ..o. ....oo'},
+    half:{k:'X....x ...... .... ......',x:'...... ..x... .... ....x.',p:'....x. ...... x... ..x...',w:'...... ..x... ..x. ......',r:'x..... ..x... ..x. ......'},
+    hal2:{k:'X..... .x.... ...x ......',x:'...... ..x... .... ....x.',r:'x...x. ..x.x. ..x. ..x...',g:'..o... ....o. .... o...oo'},
+    up1: {k:'X..... X..... X... ......',l:'...... ...... .... X.x.x.',h:'x.x.x. x.x.x. x.x. ......',g:'..o... ..o... ..o. ......'},
+    up2: {k:'X....x X..... X... x.....',t:'...... ...... .... X.x.xx',h:'x.x.x. x.x.x. x.x. ......',s:'....x. ...... .... ......',g:'..o... ..oo.. ..o. ......'},
+    up3: {k:'X..x.. X..x.. X... X.....',s:'....X. ....X. .... ......',l:'...... ...... .... ..x..x',r:'x.x.x. x.x.x. x.x. x.x...'},
+    up4: {k:'X..... X..... X... ......',s:'...... ..x.x. x.x. XoxxXX',r:'x.x.x. x..... .... ......'},
+    s1:  {k:'X....x ...x.. X... ...x..',s:'...... X..... .... X.....',g:'..o... ..o..o .... ..o..o',r:'x.x.x. x.x.x. x.x. x.x.x.',p:'....x. ....x. .... ....x.'},
+    s2:  {k:'X..x.. ..x..x .... X.....',s:'....X. ...... X... ....X.',g:'.....o .o.... ..o. ..o...',r:'x.x.xx x.x.x. x.x. x.xx..'},
+    s3:  {k:'X....x ..x... X..x ......',s:'...... X..... .... ..X...',g:'..oo.. ..o.oo .... o....o',b:'x..... x..... x... x.....',h:'..x.x. ..x.x. ..x. ..x.x.'},
+    brk: {k:'X..... X..... X... ......',s:'...... ...... X... ......'},
+    r1:  {k:'X....x ...x.. X..x ......',s:'...... X..... .... X.....',g:'..o... ..o..o .... ..oo..',c:'x...x. x...x. x... x...x.',h:'..x... ..x... ..x. ..x...'},
+    r2:  {k:'X..x.. x....x .... X..x..',s:'....X. ...... X... ....X.',g:'..o... ..oo.. ..o. ..o...',h:'x.x.x. x.xxx. x.x. x.x.x.'},
+    fall:{k:'X....x ...x.. X... x.....',s:'...... X..... .... ..X..X',t:'...... ...... .... ...x..',l:'...... ...... .... ....x.',h:'x.x.x. x.x.x. x.x. ......'},
+    cat: {k:'X..... ...... X... ......',x:'...... x..... .... x.....',p:'..x.x. ..x.x. ..x. ..x.x.'},
+    cat2:{k:'X..... ...... X... ......',s:'...... x..... .... X.....',p:'..x.x. ..x.x. ..x. ......',g:'...... ....oo .... ..oooo'},
+  };
+
+  {const S=open('Slink',2);
+    line(S,'bass',0,"A1:1! r A2:.5 G#2 A2:1 r:.5 E2:.5, G2:1' E2:1! D#2:1' D2:1! r:.5 D#2 E2 G#1 | A1:1! r A2:.5 G#2 A2:1 r:.5 E2:.5, G2:1' E2:1! D#2:1' D2:1! r:.5 E2 G2:1!",94);
+    line(S,'piano',0,"r:11 | r:2 A3+C4:1' r B3+D4:1' r r C4+E4:1' r D4+F4:1' r",80);
+    line(S,'lead',1,"r:10 E4:1'",80);
+    drums(S,0,D.tip,.92);drums(S,1,D.tip2);}
+
+  {const S=open('Anitra',8);
+    line(S,'lead',0,"A4:1~! G#4' A4' B4' C5 D5' E5 A5! E5 D5:.5 E5_ D5_ E5_ | C5:1 A5! C5 B4:.5 C5_ B4_ C5_ B4_ C5_ A4:1.6 r:3.4 | "+
+      "A4:1! C5 A4 G4:.5 A4_ G4_ A4_ G4_ A4_ F#4:1 C5! F#4:2.6 r:.4 | F4:1! C5 F4 E4:.5 F4_ E4_ F4_ E4_ F4_ D#4:1 B4! D#4:2.4 r:.6 | "+
+      "B4:1!' A#4 F#4' B4!' A4 F4' B4!' G#4 B4!' G4 D#4' | B4:1!' F#4 D4' B4!' F4 Db4' B4!' E4 B4!' D#4 B3' | E4:1~!' r:10 | E4:1' F#4' G4' A4' B4:2! E5:1.5! r:3.5",94);
+    line(S,'piano',0,"r:2 A3+C4:1' r B3+D4:1' r r C4+E4:1' D4+F4:1' r:2 | r:1.5 C4+E4:.5' r:2 B3+D4:1' r A3+C4:1' r E4:.5! D#4 E4:1' G#3+B3:1' | "+
+      "r:2 A3+F4:1' r G3+E4:1' r r A3+C4:1' r:1.5 A3+D#4:.5' C4+D#4:1' | r:1.5 A3+C4:.5' r:2 G3+C4:1' r:2 F#3+A3:1' r:1.5 F#3:.5 A3 B3 | "+
+      "r:4 A3+F4:1' r G#3+E4:1' r:2 G3+D#4:1' r | D4+F#4:1' r:3 C#4+F4:1' r C4+E4:1' r:2 B3+D#4:1' r | "+
+      "E4:1! D#4' E4 F#4' G4 A4 B4! E5 B4! A4' G4' | E4:1 F#4' G4' A4 G4+B4:2! G4+B4+E5:1! r:4",84);
+    line(S,'bass',0,"A1:1! r A2:.5 G#2 A2:1 r:.5 E2:.5, G2:1' E2:1! D#2:1' D2:1! r:.5 D#2 E2 G#1 | A1:1! r A2:.5 G#2 A2:1' r E2:.5 G2 A2:1' r r:.5 E2, G2 A2 C3:1!' | "+
+      "A1:1.4! r:.6 A2:.5 C3 A2:1' r E2:1 D#2:1.4! r:.6 F#2:.5 A2 C3:1!' A2:.5 F#2, | F2:1! r F2:.5, A2 C3:1' r E2:1 B1:1.4! r:.1 B2:.5' F#2:.5, A2 B2:1!' D#2:1 | "+
+      "B1:1! r B1:.5, B1, B2:1' r B1:1 B1:1! r B2:1' r F#2:.5, A#1 | B1:1! r B2:1' r B1:.5, B1 A2:1' B1:1! r B2:1' A2:.5 F#2 D#2:1 | "+
+      "E2:1! D#2 E2 F#2 G2 A2 B2! E3' B2! A2 G2 | E2:1 F#2 G2 A2 B2:1.8! r:.2 E2:1.4! r:2.6 B1:.5, D2",95);
+    [D.a,D.b,D.a,D.c,D.chr,D.chr,D.riff,D.end].forEach((p,b)=>drums(S,b,p));hit(S,0,'rm_crash',70);}
+
+  {const S=open('Veils',6);
+    line(S,'lead',0,"D5+F5:2.7! r:.3 C5+E5:1 C5+E5:1' B4+D5 B4+D5:1.7! r:.3 C5+E5:1' C5+E5 D5+F5! | D5+F5:5! r:1 D5+E5:1.6 r:2.4 F5:1! | D5:1' C5' B4:1.5 r:2.5 D5:1! B4' A4 G#4:1.5 r:.5 | r:11 | "+
+      "G5+Bb5:2.7! r:.3 F5+A5:1 F5+A5:1' E5+G5 E5+G5:1.7! r:.3 F5+A5:1' F5+A5 G5+Bb5! | Bb5:1! G5' F5' E5:1.5 r:1.5 G5:1! E5' D5 C#5:1.6 r:.4",92);
+    line(S,'piano',0,"r:2 G#3+D4:1' r:1.5 B3+E4:.5' r:1 G#3+D4:1' r:2 G#3:.5, D4 r:1 | r:1.5 G#3+D4:.5' r:1 G#3 B3+D4:1' r r:1 G#3+D4:1' r:3 | "+
+      "r:3 F5:1! D5:.5 C5 B4:1' r:4 D5:1! | B4:1' A4' G#4:1! r B4:1! G#4' F4' E4:1.5! r:2.5 | "+
+      "r:2 G3+C#4:1' r:1.5 A3+C#4:.5' r:1 G3+C#4:1' r:2 C#4:.5, E4 r:1 | r:3 r:1 Bb4:1! G4:.5 F4 E4:1' r:1.5 G4:.5! E4 D4 C#4:1!",86);
+    line(S,'bass',0,"E2:1! r:1.5 E2:.5, G#2:.5 B2 D3:1' r:1 F2:1.4! E2:.6' r:1 B1 D2 | E2:1! r:1 B2:.5 D3 B2:1' r:.5 G#2:.5, F2:1 E2:1.4! r:1.6 G#1:1 B1 | "+
+      "E2:1.5! r:4 B1:.5, E2:1! r:2 D2:1 D#2 | E2:1! r:2.5 E2:.5, G#1:1 r:2 E3:1! D3 C3 B2 | "+
+      "A1:1! r:1.5 A1:.5, C#2:.5 E2 G2:1' r:1 Bb1:1.4! A1:.6' r:1 E2 G2 | A1:1.5! r:2 A1:.5, C#2:.5 E2 G2:1' r A2:1! G2 F2 E2",94);
+    [D.veil,D.vei2,D.ans,D.ans,D.veil,D.vei2].forEach((p,b)=>drums(S,b,p));hit(S,0,'triangle',58);hit(S,4*N,'rm_crash',52);}
+
+  {const S=open('Half light',4);
+    // D major, then the same words in D minor; the tune low on the guitar, Grieg's off-beat thirds high above it
+    line(S,'lead',0,"D4:1~! C#4' D4' E4' F#4 G4' A4 D5! A4 G4:.5 A4_ G4_ A4_ | F#4:1 D5! F#4 E4:.5 F#4_ E4_ F#4_ E4_ F#4_ D4:1.8 r:3.2 | "+
+      "D4:1~! C#4' D4' E4' F4 G4' A4 D5! A4/ G4:.5 A4_ G4_ A4_ | F4:1 D5! F4 E4:.5 F4_ E4_ F4_ E4_ F4_ D4:1.8 r:2.2 C4:1'",96);
+    line(S,'piano',0,"r:2 D5+F#5:1' r E5+G5:1' r:2 F#5+A5:1' r:3 | r:4 E5+G5:1' r D5+F#5:1' r A4:.5! G#4 A4:1' C#5+E5:1' | "+
+      "r:1.5 D5+F5:.5' r:2 E5+G5:1' r:2 F5+A5:1' r:3 | r:2 E5+G5:.5' r:2.5 r:1 D5+F5:1' r:4",74);
+    line(S,'bass',0,"D2:1.6! r:1.4 A2:1, D3:1.4' r:.6 A2:1 D2:1.4! r:.6 E2:1, F#2 | D2:1.6! r:1.4 A2:1, D3:1.4' r:.6 F#2:1 D2:1! r A2:.5 G#2 A2:1' | "+
+      "D2:1.6! r:1.4 A2:1, D3:1.4' r:.6 C3:1 D2:1.4! r:.6 E2:1, F2 | D2:1.6! r:1.4 A2:1, F2:1.4' r:.6 A2:1 D2:1.4! r:.6 D2:1' r",90);
+    [D.half,D.hal2,D.half,D.hal2].forEach((p,b)=>drums(S,b,p));hit(S,0,'triangle',56);}
+
+  {const S=open('Up the stairs',4);
+    line(S,'lead',0,"F4:1~! E4' F4' G4 A4 Bb4 C5! F5 C5:3! | A4:1~! G#4' A4' B4 C5 D5 E5! A5 E5:2.4! r:.6 | F#4:1^! F4' F#4' G4 A4 B4 C5! C4' F#4:2.4! r:.6 | B4:1^! A#4' B4' C5 D5 E5 F5! F4' B4:1.4! r:.6 E4:1!",98);
+    line(S,'piano',0,"r:2 A3+Eb4:1' r A3+C4+F4:1' r:3 G3:.5 A3 Bb3 C4! F4 C4, | C4:1' r A3+C4+E4:1' r C4+E4:1' r:3 B3:.5 C4 D4 E4! A4 E4, | "+
+      "E4:1' r A3+E4:1' A3+D#4:1' r A3+E4:1! A3+D#4' r F#3:.5 G3 A3 B3 C4! F#4 | F4:1' r A3+D4+F4:1' G#3+D4+E4' r A3+D4+F4:1! G#3+D4+E4:1!' r:4",82);
+    line(S,'bass',0,"Eb2:1! r Eb2:.5, Eb3 Eb2:1! r Eb3:.5' C3 Eb2:1! F2' Eb2:1! r:1 Eb2:.5 E2 | F#2:1! r F#2:.5, E3 F#2:1! r A2:.5' C3 F#2:1! E3' F#2:1! r:1 C2:.5 C#2 | "+
+      "B1:1! r B1:.5, A2 B1:1! D#2:.5' F#2 A2:1' C2:1! B1 B1:1! r:.5 B2 A2 F#2 | E2:1! r E2:.5, D3 E2:1! G#2:.5' B2 D3:1' F2:1! E2 E2:1.4! r:.6 G#1:1",96);
+    [D.up1,D.up2,D.up3,D.up4].forEach((p,b)=>drums(S,b,p,.92+b*.04));}
+
+  {const S=open('Vibes let go',8);
+    // the neighbour note, the leap with its shake, and the falling threes are the only material
+    line(S,'lead',0,"r:1 A4:.5 G#4 A4:1! C5:.5 D5 Eb5! D5 C5 A4 G4:1 E4' r E5:.5 D#5 E5:1! | A5:1.5! E5:.5 C5, D5 E5:1! r:.5 B4 C5 B4, A4:1' r G#4:.5 B4 D5 F5 E5:1! | "+
+      "C5+A5:.5! G5 A5 G5, E5:1 C5:.5 D5 E5! C5 A4:1 F#4:.5 A4 C5 E5 Eb5:1! C5:.5 A4, F#4:1 | r:.5 F4 A4 C5 Eb5:1! F5:.5! Eb5 C5 A4, F4:1 F#4+D#5:1! B4' C5:.5! A4 F#4 D#4, B3:1 | "+
+      "B5:.5! A#5 F#5 B5! A5 F5 B5! G#5 E5 G5! E5, D5 G4+C#5:1! Bb4' G5:.5! F5 E5 Bb4, C#5:1 | D5:.5 F5 A5 C6! A5 F5, E5:1.5! D5:.5 C5 A4, B4 E5! F5 B4, F4+D5:1! r A5:.5 G#5 | "+
+      "D5+Bb5:1! F5:.5 D5, Ab5! F5 D5 F5 Bb4, D5 Ab4:1 G#4:.5! B4 D5 F5 B4+G#5:1! F5:.5 D5, B4:1 | D5+E5:.5! D5 E5 D5, E5 D5 E5+G5:1.5! E5:.5 D5 B4, G#4:1.4! r:2.6 E4:1'",97,.95);
+    chop(S,0,[[2,'G3 C4 E4','X...o.x.'],[6,'F#3 C4 E4','..X...o.X.']]);
+    chop(S,1,[[0,'G3 C4 E4','...X....x.o.'],[6,'G#3 D4 F4','..X.o...X.']]);
+    chop(S,2,[[0,'A3 C4 E4','....X...o.x.'],[6,'A3 C4 E4','..X..o..X...']].map(x=>[x[0],x[1],x[2].slice(0,x[0]?10:12)]));
+    chop(S,3,[[0,'A3 C4 Eb4','X.....o.X...'],[6,'A3 C4 D#4','..x.X...oo']]);
+    chop(S,4,[[0,'G#3 D4 G4','...X..o...X.'],[6,'G3 Bb3 C#4','..X...x.X.']],78);
+    chop(S,5,[[0,'F3 C4 E4','X...o..x..X.'],[6,'F3 B3 E4','..X.o...X.']],78);
+    chop(S,6,[[0,'Ab3 D4 F4','....X.o...X.'],[6,'G#3 B3 F4','X...x...X.']],82);
+    chop(S,7,[[0,'G#3 D4 G4','X.....X.....'],[6,'G#3 D4 G4','X.........']],86);
+    line(S,'bass',0,"A1:1! r A2:.5 G#2 A2:1 r:.5 E2:.5, G2:1' D2:1.4! r:.1 D2:.5, F#2:1' A2:.5 C3 G#2:1 | A1:1! r:.5 G2:.5, A2:1' E2:.5 C2 r:1 E2 E2:1.4! r:.1 E2:.5, G#2:.5' B2 D3:1' E2 | "+
+      "F2:1! r:1.5 C2:.5, F2:.5' A2 C3:1' F2 F#2:1.4! r:.1 E3:.5' C3:1 A2:.5, F#2 E2:1 | F2:1! r F2:.5, Eb3 C3:1' r A1:1 B1:1.4! r:.1 A2:.5' F#2:1 D#2:.5, F#2 B1:1 | "+
+      "E2:1! r:1.5 E2:.5, G#2:.5' B2 D3:1' E2 A1:1.4! r:.1 A1:.5, C#2:1' E2:.5 G2 C#2:1 | D2:1! r D2:.5, C3 A2:1' F2:.5, A2 D3:1' G1:1.4! r:.1 G1:.5, B1:1' D2:.5 F2 A1:1 | "+
+      "Bb1:1! r:1 Bb1:.5, Ab2 F2:1' D2:.5, F2 Bb2:1' B1:1.4! r:.1 D2:.5, F2:1' G#2:.5 B2 D2:1 | E2:1.4! r:1.6 E2:1.4! r:1.6 E2:1.4! r:2.1 B1:.5, D2:.5 G#1",96);
+    [D.s1,D.s2,D.s1,D.s3,D.s2,D.s1,D.s3,D.brk].forEach((p,b)=>drums(S,b,p));hit(S,0,'rm_crash',72);hit(S,4*N,'rm_crash',60);}
+
+  {const S=open('Anitra, shadowed',6);
+    // Grieg's cello canon: the pizzicato follows one of his bars (six eighths) behind the tune
+    line(S,'lead',0,"A4:1~! G#4' A4' B4' C5 D5' E5 A5!@92 E5/ D5:.5 E5_ D5_ E5_ | C5:1 E5! C5 B4:.5 C5_ B4_ C5_ B4_ C5_ A4:1.8 r:3.2 | "+
+      "A5:1! C6@80 A5 G5:.5 A5_ G5_ A5_ G5_ A5_ F#5:1 C6!@80 F#5:2.6 r:.4 | F5:1! C6 F5 E5:.5 F5_ E5_ F5_ E5_ F5_ D#5:1 B5!@92 D#5:2.6 r:.4 | "+
+      "D5:1! F5 D5 C5:.5 D5_ C5_ D5_ C5_ D5_ B4:1 F5! B4:2.6 r:.4 | Bb4:1! F5 Bb4 A4:.5 Bb4_ A4_ Bb4_ A4_ Bb4_ G#4:1 E5! G#4:2.4 r:.6",98);
+    line(S,'piano',0,"r:5 E4:1' A3:1! G#3' A3 B3:.5 C4 D4:1 | E4:1 A4! E4 D4:2 r:1 C4:1 E4! C4:1' E4:.5! D#4 E4:1' | "+
+      "r:1 A3+C4+F4:1!' r:2 A3+C4+E4:1' r:2 A3+C4+D#4:1! r:1.5 C4+D#4:.5' r:1 | r:1.5 A3+C4+F4:.5' r:2 G3+C4+E4:1' r:1 A3+D#4+F#4:1! r:1.5 F#4:.5 A4 F#4 D#4:1' | "+
+      "r:1 Bb3+D4+F4:1!' r:2 A3+C4+F4:1' r:2 G3+D4+F4:1! r:1.5 D4+F4:.5' r:1 | r:1.5 Bb3+D4+F4:.5' r:2 A3+C4+F4:1' r:1 G#3+B3+D4:1! r:1 B3:.5 D4 E4 D4 B3:1'",88);
+    line(S,'bass',0,"A1:1! r:.5 A1:.5, A2:.5 G#2 A2:1 r:.5 E2:.5, G2:1' E2:1! D#2:1' D2:1! r:.5 D#2 E2 G#1 | A1:1! r:.5 E2:.5, A2:.5 G#2 A2:1' G2:.5, E2 D2:1 E2:1.4! r:.6 r:.5 G#2, A2 C3 G2:1' | "+
+      "F2:1.4! r:.1 F2:.5, A2:.5 C3 A1:1!' r:.5 A1:.5, E2:1 F#2:1.4! r:.6 D#2:.5 F#2 A2:1!' F#2:.5 E2, | F2:1.4! r:.1 C2:.5, F2:.5 A2 C2:1!' r E2:1 B1:1.4! r:.1 B1:.5, D#2:.5 F#2 A2:1!' C#2 | "+
+      "D2:1.4! r:.1 D2:.5, F2:.5 Bb2 D2:1!' r:.5 A2:.5, F2:1 G2:1.4! r:.1 F2:.5' D2:.5 B1, G1:1!' C#2 | D2:1.4! r:.1 D3:.5' Bb2:.5 F2 D2:1!' r D#2:1 E2:1.4! r:.1 E2:.5, G#2:.5 B2 D3:1!' E2:1'",98);
+    [D.r1,D.r2,D.a,D.r2,D.c,D.fall].forEach((p,b)=>drums(S,b,p,1.03));hit(S,0,'rm_crash',78);hit(S,2*N,'rm_crash',62);}
+
+  {const S=open('Cat and mouse',4);
+    // his last slide down over a pedal E, tossed three notes at a time between guitar and pizzicato
+    line(S,'lead',0,"E5:1!' D#5 B4' r:3 E5:1!' C#5' r:3 | E5:1!' B4 G4' r:3 E5:1!' A4' E5! G#4 E4' | A4:1~!' r:5 E5:1! A5 E5! D5' C5' | A4+A5:1! r:10",96);
+    line(S,'piano',0,"r:3 E5:1!' D5 Bb4' r:2 E5:1!' C5 G#4' | r:3 E5:1!' A#4 F#4' r:2 r:3 | A4:1! G#4' A4 B4' C5 D5 E5! A5 E5! D5' C5' | A4+C5:1! r:10",92);
+    line(S,'bass',0,"E2:1!' r:4 E2:1,' E2:1!' r:4 | E2:1!' r:4 E2:1,' E2:1!' r E2:1!' r:1 G#2:1' | A2:1! G#2' A2 B2' C3 D3 E3! A2 E3! D3' C3' | A1:1.2! r:2.8 E2:1' r:6",96);
+    // Grieg ends with two soft plucks, low E and low A, under a held A minor chord
+    S.notes.bass.push({t:3*N+6,d:12,p:33,v:88});
+    ['A2','E3','A3','C4','E4','B4'].forEach((p,j)=>S.notes.lead.push({t:r4(3*N+6+j*.1),d:r4(12-j*.1),p:PP(p),v:78-j*2+(j==5?6:0)}));
+    drums(S,0,D.cat);drums(S,1,D.cat2);drums(S,2,D.riff);hit(S,3*N,'rm_kick',100);hit(S,3*N,'rm_snare',104);hit(S,3*N+5,'rm_xstick',50);hit(S,3*N+6,'rm_kick',56);}
+
+  const out=finish(secs,{title:"Anitra's Dance (11/8 boogaloo)",bpm:280,num:11,den:8,group:[3,3,2,3],spb:2,swing:.55,rev:.15,drumVol:.28,feel:.4,fs:'jazzfunk',key:{r:9,sc:'harm'},
+    lanes:{piano:{inst:'pizz',vol:.7},bass:{inst:'dbpizz',vol:.22},lead:{inst:'hofner',vol:.95}},
+    fx:{drums:{cmp:.4,rev:.08},bass:{cmp:.4,flt:-.05},piano:{rev:.16,pan:-.22},lead:{rev:.18,dly:.05,dt:1.5,fb:.15,pan:.12}},
+    label:"Anitra's Dance, 11/8 boogaloo-funk in A minor, public domain",worked:'an118',
+    why:"Grieg's 1875 temptress as 11/8 boogaloo, 3+3+2+3. Two of his 3/4 bars make twelve eighths and the dancer steals one, so his leap and shake always land early. The bass hook is his own A G# A and his chromatic E D# D. Vibes and plucked strings trade his call and answer, the D major tune sinks low on the club guitar and turns minor, and when the tune returns the plucked strings shadow it six eighths behind, which is Grieg's own cello canon."});
+  const inst=[{},{},{lead:'vibhard'},{},{piano:'gtrmute',bass:'ebass'},{piano:'gtrmute',bass:'ebass',lead:'vibhard'},{bass:'ebass',lead:'gretsch'},{bass:'ebass',lead:'gretsch'}];
+  const vol=[{lead:1.8,piano:1.2},{lead:2,piano:.7,drums:.66,bass:.94},{lead:1.12,piano:.9},{lead:1.7,piano:1.1},{lead:2,piano:1.1,drums:.78,bass:.92},{lead:1.1,piano:1.4},{lead:2,piano:.78,drums:.86},{lead:2,piano:.75,drums:1.1,bass:1.15}];
+  out.sec.forEach((s,i)=>{if(Object.keys(inst[i]).length)s.inst=inst[i];if(Object.keys(vol[i]).length)s.vol=vol[i];});
+  return out;
+}
+
+// ---------- Caprice No. 24 (Paganini, op. 1, published 1820) as 14/8 funk, 3+3+4+4, in A minor.
+// Two of his 2/4 bars make one bar of fourteen: the first is squeezed into 3+3 (its turn snaps by at double speed), the
+// second keeps his own eight sixteenths as 4+4. So the tune limps, then struts. Each player then takes one of his written
+// variations: muted guitar no. 2, bass no. 5, plucked strings no. 9 with no. 10 sung over it, Rhodes and guitar trade
+// pieces of nos. 1, 4 and 6. At the end the theme, no. 2 and no. 5 are played on top of each other.
+function caprice(){
+  const {R,J,r4}=kit(1820),N=14,GR=[0,3,6,10];
+  const secs=[];let S;const open=(name,n)=>{S=sec(name,n);secs.push(S);};
+  // one bar of a line, groups split by '/': 'A4!:2 A4 / ...' ; ! accent , ghost ' short _ full length; +N adds a second note;
+  // ^N crushed grace just before; lengths stick. Every group must add up to 3 3 4 4.
+  const line=(lane,b,str,v=88,x={})=>{let d=1,t=0;str.split('/').forEach((g,gi)=>{for(const tok of g.trim().split(/\s+/)){
+      const m=tok.match(/^([A-Gr][#b]?\d?)((?:\+[A-G][#b]?\d)*)(?:\^([A-G][#b]?\d))?([!,'_]*)(?::([\d.]+)([!,'_]*))?$/);if(!m)throw Error(S.name+' '+tok);
+      if(m[5])d=+m[5];if(m[1]!='r'){const f=m[4]+(m[6]||''),gr=GR.includes(t);
+        const vv=v+(f.includes('!')?13:0)-(f.includes(',')?30:0)+(t%1?-6:0)+(gr?3:0),len=d*(f.includes("'")?.5:f.includes('_')?1:(x.gate||.88));
+        const o=r4((x.lean||0)+(f.includes('!')?0:.012)+(R()-.5)*.035);
+        [m[1],...m[2].split('+').filter(Boolean)].forEach((n,j)=>S.notes[lane].push({t:r4(b*N+t),d:r4(len),p:PP(n)+(x.oct||0),v:J(vv-j*9,4),o:r4(o+j*.016)}));
+        if(m[3]&&b*N+t>0)S.notes[lane].push({t:r4(b*N+t-.24),d:.22,p:PP(m[3])+(x.oct||0),v:J(vv-24,3),o:x.lean||0});}
+      t+=d;}
+    if(Math.abs(t-[3,6,10,14][gi])>.001)throw Error(`${S.name} ${lane} bar ${b+1} group ${gi+1} ends at ${t}`);});};
+  // comping: 28 half-steps. X whole chord, x top two notes, m bottom two, g dead string. One chord name per group.
+  const V={Am:'G3 C4 E4',Am9:'C4 E4 G4 B4',Amh:'E4 G4 C5',E:'G#3 D4 E4',E9:'G#3 D4 G4',Eh:'D4 G#4 B4',A7:'G3 C#4 E4',A7h:'C#4 G4 Bb4',Dm:'F3 A3 C4',Dmh:'C4 F4 A4',G:'F3 B3 D4',Gh:'B3 F4 A4',
+    C:'E3 G3 D4',Ch:'B3 E4 G4',Bo:'F3 A3 D4',Boh:'D4 F4 A4',Aml:'E3 G3 C4',F7:'Eb3 A3 C4',F7h:'C4 Eb4 A4',El:'D3 G#3 C4',Af:'G3 C#4 F#4'};
+  const comp=(b,chs,pat,v=74,ln=.42)=>{pat=pat.replace(/ /g,'');if(pat.length!=28)throw Error(S.name+' comp '+b+' '+pat.length);chs=chs.split(' ');
+    [...pat].forEach((c,i)=>{if(c=='.')return;const g=i<6?0:i<12?1:i<20?2:3,ch=V[chs[g]].split(' ').map(PP);
+      const ns=c=='X'?ch:c=='x'?ch.slice(-2):c=='m'?ch.slice(0,2):[ch[0]],vv=c=='X'?v+6:c=='g'?v*.5:v*.82,up=i%2;
+      (up?[...ns].reverse():ns).forEach((p,j)=>S.notes.piano.push({t:r4(b*N+i/2),d:c=='X'?ln*1.35:c=='g'?.18:ln,p,v:J(vv-j*3,5),o:r4(.012+j*.017+R()*.012)}));});};
+  // drums
+  const K={k:'lf_kick',s:'lf_snare',g:'lf_snare',x:'lf_xstick',r:'lf_rim',h:'lf_chh',o:'lf_ohh',f:'lf_pedal',c:'lf_ride',b:'lf_bell',T:'lf_tomhi',L:'lf_tomlo',w:'cowbell'};
+  const LV={k:94,s:98,g:30,x:78,r:92,h:66,o:62,f:58,c:62,b:58,T:84,L:88,w:50};
+  const dr=(b,pat,lvl=1)=>{for(const q in pat){const s=pat[q].replace(/ /g,'');if(s.length!=28)throw Error(`${S.name} drums ${b+1} ${q} ${s.length}`);
+    [...s].forEach((c,i)=>{if(c=='.'||(q=='g'&&R()<.24))return;let v=LV[q]*(c=='X'?1.12:c=='x'?.95:.66);if('hc'.includes(q))v*=[0,6,12,20].includes(i)?1.14:i%2?.7:i%4?.9:1;
+      const o={s:.03,r:.03,x:.03,g:.018,h:.01*(i%3)}[q]||0;S.hits.push({t:r4(b*N+i/2),k:K[q],v:J(v*lvl,q=='g'?6:4),...(o?{o:r4(o)}:{})});});}};
+  const hit=(t,k,v)=>S.hits.push({t:r4(t),k:K[k]||k,v:J(v,3)});
+  //            3      3      4        4
+  const D={
+   ft1:{f:'x..... x..... x....... x.......',h:'.......... ..'+'....o.o. ....o.oo'},
+   ft2:{f:'x..... x..... x....... ........',h:'....o. ....o. ....x.o. ........',x:'...... ...... ....x... ........',k:'X..... ...... X....... X..x....',s:'...... ...... ........ ....x.xX',g:'...... ...... ........ ..oo.o..'},
+   t1: {k:'X....x X..... ...x..X. ..x...x.',s:'...... X..... ....X... ....X...',g:'..o.o. ...oo. ..o..o.o .o.o..oo',h:'x.x.x. x.x.x. x.x.x.x. x.x.x.x.'},
+   t2: {k:'X....x X..x.. X......x X..x....',s:'...... X..... ....X... ....X...',g:'...oo. ..o..o .oo..o.. .o....oo',h:'x.xxx. x.x.x. x.x.x.xx x.x.x...',o:'...... ...... ........ ......x.'},
+   t3: {k:'X..x.. ...x.. X.....x. ..x.....',s:'...... X..... ....X... ....X..x',g:'.o..o. ..o.o. .o.o.oo. .o.o.o..',h:'x.x.x. x.x.x. xxx.x.x. x.x.x.x.'},
+   tf: {k:'X....x X..... X....... X.......',s:'...... X..... ....X... ..xx.xxX',g:'..o.o. ..o.o. .o.o.oo. .o......',h:'x.x.x. x.x.x. x.x.x... ........',T:'...... ...... ........ ....x...'},
+   g1: {k:'X...x. ....x. X......x ........',r:'...... ...... ........ X.......',h:'..x..x ..x..x ..x.x... ..x.xxx.',g:'...o.. .o.... .o...oo. ...o...o'},
+   g2: {k:'X..x.. ....x. X....x.. ......x.',r:'...... ...... ........ X.......',h:'..x..x ..xx.x ..x...xx ..x.x...',g:'....o. .o.... .oo.o... ...o.o.o'},
+   g3: {k:'X...x. ...x.. X......x ......x.',r:'...... X..... ........ X.......',h:'..xx.x ..x..x ..x.x.x. ..x.x.x.',g:'.o.... ...oo. .o...o.. .o.o...o'},
+   gf: {k:'X...x. ...x.. X....... ......X.',r:'...... X..... ........ ........',s:'...... ...... ....X... ..X.x...',g:'.o.... ...oo. .oo..oo. .o.o.oo.',h:'..xx.x ..x..x ..x..... ........'},
+   b1: {k:'X..... ....X. X....... ....X...',x:'...... X..... ....X... ........',f:'x..... x..... x....... x.......',w:'...... ...... ........ ......o.'},
+   b2: {k:'X..... ....X. X....... ....X...',x:'...... X..... ....X... ......x.',f:'x..... x..... x....... x.......',h:'..o.o. ..o.o. ..o.o.oo ..o.o...'},
+   b3: {k:'X..... ....X. X....... ....X.x.',x:'...... X..... ....X... ..x.....',c:'x.x.x. x.x.x. x.x.x.x. x.x.x.x.',g:'...o.. ...o.. .o...oo. .o...o.o'},
+   bf: {k:'X..... ....X. X....... ........',s:'...... X..... ........ x..xx.X.',c:'x.x.x. x.x.x. x....... ........',g:'...o.. ...oo. ........ .oo..o..'},
+   z1: {k:'X..... ...... ........ ........',f:'...... x..... ....x... ....x...'},
+   z2: {k:'X..... ...... ...... .. x.......',x:'...... ...... ....x... ........',f:'...... x..... ........ ....x...'},
+   z3: {k:'X..... ....x. X....... ........',x:'...... ...... ....X... ....x...',c:'x...x. x...x. x...x.x. x...x...',f:'...... x..... ....x... ....x...'},
+   z4: {k:'X..... ....x. X....... ........',x:'...... ...... ....X... ........',c:'x...x. x...x. x...x... ........',s:'...... ...... ........ ..x.xxXX',g:'...... ...... ........ oo......'},
+   s1: {k:'X....x ..x... X..x.... ..X.....',s:'...... X..... ....X... ....X...',g:'..oo.. ...oo. .o...oo. .o.o.o.o',c:'x.x.xx x.x.xx x.x.x.x. x.x.x.xx',f:'...x.. ...x.. ..x...x. ..x...x.'},
+   s2: {k:'X..x.. .....x X....... X..x..x.',s:'...... X..... ....X..x ....X...',g:'....o. ..o... .ooo.o.. .o....oo',c:'x.xxx. x.x.x. x.x.xxx. x.x.x.x.',b:'...... ...... ...... .. ........',f:'...x.. ...x.. ..x...x. ..x...x.'},
+   s3: {k:'X....x ...x.. X......x ..x.....',s:'...... X..... ....X... ....X.x.',g:'..o.o. .o..o. .o.o.o.. .o.o...o',b:'x..x.. x..x.. x...x... x...x...',h:'..x..x ..x..x ..x...x. ..x...x.'},
+   sf: {k:'X.X.XX X.X... X....... ........',s:'...... ...... ....X... x.xX.xxX',g:'...... ....oo ........ ....o...',T:'...... ...... ......x. ........',L:'...... ...... .......X .x......',c:'x.x.x. x.x.x. ........ ........'},
+   e1: {k:'X....x X..... X..x..X. ..x...x.',s:'...... X..... ....X... ....X...',g:'..o.o. ...oo. .o...o.o .o.o..oo',h:'x.xxx. x.xxx. x.xxx.x. xxx.x.x.'},
+   e2: {k:'X..x.. X....x X......x X..x....',s:'...... X..... ....X... ....X..x',g:'.o..o. ..oo.. .oo..o.. .o....o.',h:'x.x.x. x.x.x. x.xxx.x. x.x.x...',o:'...... ...... ........ ......x.'},
+   e3: {k:'X....x X..x.. X......x X....x..',s:'...x.. X..... ....X... ....X...',g:'.o..o. .o..o. .oo..oo. .oo...oo',b:'x..x.. x..x.. x...x... x...x...',h:'..x..x ..x..x ..x...x. ..x...x.'},
+   ef: {k:'X..X.. X..X.. X....... ........',s:'...... ...... ....X... xoxxX.XX',g:'.oo.oo .oo.oo .o.o.... ........',h:'x..x.. x..x.. x....... ........',L:'...... ...... ......xX ........'},
+  };
+
+  // A. the wurli has the first word, alone: theme, first strain
+  open('Theme, one player',2);
+  line('lead',0,"A4!:2 A4':1 / A4! C5:.5 B4,:.5 A4:1 / E5!:2.5 r:.5 E4':1 / E4!:1 G#4 F#4 E4",92);
+  line('lead',1,"A4!:2 A4':1 / A4! C5^B4:.5 B4,:.5 A4:1 / E5^D#5!:3.6 r:.4 / E4!:1.4 r:2.6",95);
+  line('bass',0,"r:3 / r:3 / E2!:.8 r:3.2 / r:4",92);
+  line('bass',1,"A1!:.8 r:2.2 / r:3 / E2!:1.5 r:1 E1,:.5 G#1:.5 B1,:.5 / D2!:1' r:1 E2,:.5 D2:.5 B1:.5 G#1:.5",92);
+  dr(0,D.ft1,1.25);dr(1,D.ft2);
+
+  // B. the band falls in: first strain again with crushed notes and an answer, then the second strain
+  open('Theme, the band',6);hit(0,'lf_crash',74);
+  line('lead',0,"A4^G#4!:2 A4':1 / A4! C5:.5 B4,:.5 A4:1 / E5!:2.5 r:.5 E4':1 / E4!:1 G#4 F#4 E4",94);
+  line('lead',1,"A4!:1 r:.5 A4,:.5 A4':1 / A4! C5:.5 B4,:.5 A4:1 / E5+B4!:2.5 r:.5 G4:.5 G#4!:.5 / E4!:1.5 r:2.5",96);
+  line('lead',2,"A5^G#5!:2 A5':1 / A5! Bb5:.5 A5,:.5 G5:1 / F5!:2.5 r:.5 D5':1 / D5!:1 F5 E5 D5",95);
+  line('lead',3,"G5^F#5!:2 G5':1 / G5! A5:.5 G5,:.5 F5:1 / E5!:2.5 r:.5 C5':1 / C5!:1 E5^D#5 D5 C5",95);
+  line('lead',4,"F5!:2 B4':1 / B4! D5:.5 C5,:.5 B4:1 / E5!:2.5 r:.5 A4':1 / A4!:1 C5^B4 B4 A4",94);
+  line('lead',5,"F4!:2 D#5':1 / E4! E5:.5 D5,:.5 B4:1 / A4^G#4!:3 r:1 / A3!:1 r:3",97);
+  comp(0,'Am Am E E','..g.X. g.x... ..g.X.g. ..x.g.X.');comp(1,'Am Am E9 E','...gX. ..g.x. ..g.xg.. ..X.g...');
+  comp(2,'A7 A7 Dm Dm','..g.X. g.x..g ..g.X.g. g.x..gX.');comp(3,'G G C C','..x..g X...x. ..g.X.g. ..x.g.x.');
+  comp(4,'Bo Bo Aml Aml','..g.X. g.x... .g..X.g. ..x..gX.');comp(5,'F7 El Am9 Am9','..X.g. ..x.g. ..g.X... ........');
+  line('bass',0,"A1!:1.5 r:.5 A1,:.5 G1:.5 / A1!:1 r:.5 C2:.5 D2,:.5 D#2:.5 / E2!:1.5 r:.5 E2,:.5 r:.5 D2:.5 E2:.5 / r:.5 G#1!:.5 r:.5 B1:.5 D2:1' E2:.5 G1:.5",92);
+  line('bass',1,"A1!:1 r:.5 A2:.5 r:.5 G2,:.5 / A1!:1 r:.5 E2:.5 G2:.5 G#2,:.5 / E2!:1 r:1 E1,:.5 E1:.5 r:.5 D2!:.5 / r:1 E2!:.5 G2:.5 G#2:.5 B2:.5 r:.5 G#2,:.5",93);
+  line('bass',2,"A1!:1.5 r:.5 A1,:.5 G2:.5 / A2!:1' r:.5 E2:.5 C#2:1 / D2!:1.5 r:.5 D2,:.5 r:.5 C2:.5 C#2:.5 / D2!:1' r:.5 A2:.5 C3:.5 A2,:.5 F2:.5 F#2:.5",93);
+  line('bass',3,"G1!:1.5 r:.5 G2:.5 G1,:.5 / F2!:1' r:.5 D2:.5 B1:1 / C2!:1.5 r:.5 C2,:.5 r:.5 G2:.5 A2:.5 / C3!:1' r:.5 G2:.5 E2:.5 D2,:.5 C2:1",93);
+  line('bass',4,"B1!:1.5 r:.5 B1,:.5 F2:.5 / D2!:1' r:.5 F2:.5 G#1:1 / A1!:1.5 r:.5 A1,:.5 r:.5 E2:.5 G2:.5 / A2!:1' r:.5 G2:.5 E2:.5 C2,:.5 A1:.5 E1:.5",93);
+  line('bass',5,"F1!:1.5 r:.5 F1,:.5 F2:.5 / E2!:1' r:.5 D2:.5 B1:.5 G#1:.5 / A1!:1.5 r:.5 A2:.5 G2:.5 E2:.5 D2:.5 / A1!:1' r:.5 E2,:.5 G2!:.5 E2:.5 D2:.5 C2:.5",95);
+  [D.t1,D.t2,{...D.t1,s:'...... ...X.. ....X... ....X...'},D.t3,D.t2,D.tf].forEach((p,b)=>dr(b,p));
+
+  // C. variation 2 on muted guitar: slippery neighbour notes, first strain an octave down; wurli only pokes the holes
+  open('Guitar: var. 2',6);
+  line('lead',0,"A3!:.5 G#3 A3 G#3, A3^Bb3!:1 / B3 C4 D4 / E4! D#4, E4 D#4, / E4^F4! D4 C4 B3,",96);
+  line('lead',1,"A3!:.5 G#3 A3 G#3, A3^Bb3!:1 / B3 C4 D4 / E4!:.5 D#4 E4 D#4, E4:1 D#4, / E4^F4!:1 r:.5 E4,:.5 E3!:1 r:1",97);
+  line('lead',2,"A4!:.5 G#4 A4 G#4, A4^Bb4!:1 / G4 F4 E4 / D4! C#4, D4 C#4, / D4^Eb4! E4 F4 D4,",97);
+  line('lead',3,"G4!:.5 F#4 G4 F#4, G4^Ab4!:1 / F4 E4 D4 / C4! B3, C4 B3, / C4^Db4! D4 E4 C4,",97);
+  line('lead',4,"F4!:.5 E4 F4 E4, F4^G4!:1 / D4 C4 B3 / E4! D#4, E4 D#4, / E4^F4! C4 B3 A3,",97);
+  line('lead',5,"B3!:.5 A#3 B3 A#3, B3^C4!:1 / F4 E4! G#3 / A3!:.5 G#3 A3 G#3, A3^B3!:1 r:1 / A3+E4!:1 r:3",99);
+  comp(0,'Amh Amh Eh Eh','...... ....x. ........ ...X....',66,.5);comp(1,'Amh Amh Eh Eh','...X.. ...... ........ ..X..x..',66,.5);
+  comp(2,'A7h A7h Dmh Dmh','...X.. ...... ...X.... ........',66,.5);comp(3,'Gh Gh Ch Ch','...X.. ....x. ........ .X.....x',66,.5);
+  comp(4,'Boh Boh Amh Amh','...X.. ...... ...x.... ...X....',66,.5);comp(5,'F7h Eh Amh Amh','...X.. ...X.. ........ .X..X...',72,.5);
+  line('bass',0,"A1!:1' r:2 / r:1 A1,:.5 A1:.5 C2:1 / E2!:1' r:2 E1:1 / r:1 G#1:.5 B1:.5 r:1 E2,:1",88);
+  line('bass',1,"A1!:1' r:1.5 E2:.5 / A2:1' r:1 G2:1 / E2!:1' r:2 D2:.5 D#2:.5 / E2!:1' r:1 G#1:.5 r:.5 G1:1",88);
+  line('bass',2,"A1!:1' r:1 A1,:.5 C#2:.5 / E2:1' r:1 C#2:1 / D2!:1' r:2 A1:1 / D2:1' r:.5 F2:.5 r:1 F#2:1",88);
+  line('bass',3,"G2!:1' r:1.5 D2:.5 / G1:1' r:1 B1:1 / C2!:1' r:2 G1:.5 G1:.5 / C2:1' r:.5 E2:.5 r:1 C2:1",88);
+  line('bass',4,"B1!:1' r:1.5 B1,:.5 / D2:1' r:1 G#1:1 / A1!:1' r:2 E2:1 / A1:1' r:.5 C2:.5 r:1 E2:1",88);
+  line('bass',5,"F2!:1' r:1 F2,:1 / E2!:1' r:1 E1:1 / A1!:1 r:.5 A2:.5 r:1 G2:.5 E2:.5 / A1!:1' r:.5 C3!:.5 B2:.5 A2:.5 G2:.5 G#2:.5",92);
+  [D.g1,D.g2,D.g3,D.g1,D.g3,D.gf].forEach((p,b)=>dr(b,p));
+
+  S.notes.lead.forEach(n=>{if(n.p<60)n.v=Math.round(n.v*.82);});   // the low strings of this guitar speak louder
+
+  // D. variation 5 on the bass: his low note, octave jumps in chromatic pairs, low note. Two octaves down it is slap funk.
+  open('Bass: var. 5',6);
+  line('bass',0,"A1!:1 F3 F2, / E3! E2, A1:1 / G#1!:1.5 r:.5 D#3!:1 D#2, / E3! E2, G#1:1 r:.5 G#1,:.5",97);
+  line('bass',1,"A1!:1 F3 F2, / E3! E2, A1:1 / G#1!:1.5 G#1,:.5 D#3!:1 D#2, / E3! E2,:.5 E3:.5 r:.5 B2,:.5 B1:.5 C2:.5",98);
+  line('bass',2,"C#2!:1 Bb3 Bb2, / A3! A2, C#2:1 / D2!:1.5 r:.5 E3!:1 E2, / F3! F2, C2:1 r:.5 C2,:.5",98);
+  line('bass',3,"B1!:1 Ab3 Ab2, / G3! G2, B1:1 / C2!:1.5 C2,:.5 D#3!:1 D#2, / E3! E2,:.5 E3:.5 r:.5 C#2,:.5 C#2:1",98);
+  line('bass',4,"D2!:1 B3 B2, / Bb3! Bb2, D2:1 / E2!:1.5 r:.5 G#3!:1 G#2, / A3! A2, F2:1 r:.5 F2,:.5",99);
+  line('bass',5,"D2!:1 F3 F2, / E3! E2, E1:1 / A1!:1.5 A1,:.5 C4!:1 C3 / A3! A2:1 r:2",101);
+  comp(0,'Amh Amh Eh Eh','...... ...... ........ .......X',70,.45);comp(1,'Amh Amh Eh Eh','...x.. ...... ...X.... ........',70,.45);
+  comp(2,'A7h A7h Dmh Dmh','...... ...... ...X.... ......x.',70,.45);comp(3,'Gh Gh Ch Ch','...X.. ...... ........ .......X',72,.45);
+  comp(4,'Boh Boh Amh Amh','...X.. ...... ...X.... ......x.',72,.45);comp(5,'Boh Eh Amh Amh','...X.. ...X.. ...X.... ........',74,.45);
+  [D.b1,D.b2,D.b1,D.b2,D.b3,D.bf].forEach((p,b)=>dr(b,p));
+
+  // E. the floor empties: variation 9 on plucked strings; second time round the muted trumpet sings variation 10 over it
+  open('Strings: 9 with 10',4);
+  const nine=(b,k)=>{line('piano',b,"C6!:1 A5:.5 E5:.5 C5:1 / A4 E5!:.5 C5:.5 A4:1 / B5! G#5 E5 D6! / B5 E5, G#5 E5,",k?55:82,{gate:.8});};
+  nine(0);line('piano',1,"C6!:1 A5:.5 E5:.5 C5:1 / A4 E5!:.5 C5:.5 A4:1 / B5! G#5 E5 E5, / B4! G4 E4 r:1",84,{gate:.8});
+  nine(2,1);line('piano',3,"C6!:1 A5:.5 E5:.5 C5:1 / A4 E5!:.5 C5:.5 A4:1 / B5! G#5 B4 G#4, / r:4",55,{gate:.8});
+  line('lead',2,"A4!:3_ / r:.5 E4:.5 C5!:2_ / B4!:1_ A4_ G#4_ F#4_ / E4_ F#4_ G#4!_ E4_",90,{lean:.03});
+  line('lead',3,"A4!:3_ / A4:.5_ B4_ C5:1_ D5!:1_ / D#5!:3_ E5:1_ / E4!:1.6_ r:2.4",93,{lean:.03});
+  line('bass',0,"A1!:2.5 r:.5 / r:3 / E2!:3 r:1 / r:4",80);
+  line('bass',1,"A1!:2.5 r:.5 / r:2 G1:1 / E1!:3 r:1 / r:2 G#1:1 B1",80);
+  line('bass',2,"A1!:2 r:1 / r:2 A1:.5 C2:.5 / E2!:2 r:1.5 E2,:.5 / r:1 D2:1 r:1 B1",84);
+  line('bass',3,"A1!:2 r:1 / r:1.5 A2:.5 G2:1 / E2!:2 r:1.5 E2,:.5 / G#1!:1 B1 D2 E2",88);
+  [D.z1,D.z2,D.z3,D.z4].forEach((p,b)=>dr(b,p));
+
+  // F. cutting contest over the second strain. Guitar: no. 4's chromatic falls. Rhodes: no. 1's arpeggios, no. 6's double notes
+  open('Guitar v Rhodes',4);hit(0,'lf_crash',78);
+  line('piano',0,"A3!:1 A4! G#4:.5 G4, / F#4:.5 F4, E4!:1 D4 / r:4 / r:.5 D4+F4,:.5 r:1 D4+F4!:.5 r:1.5",98);
+  line('lead',0,"r:3 / r:3 / A4^F4!:1 D5 F5 A5! / r:.5 A5!:.5 C6:.5 A5, F5:.5 D5 A4!:1",96);
+  line('piano',1,"G3!:1 G4! F#4:.5 F4, / E4:.5 Eb4, D4!:1 C4 / C4+E4,:.5 r:3.5 / r:4",98);
+  line('lead',1,"r:3 / r:3 / E5+C5!:1 F5+D5' G5+E5! A5+F5' / B5+G5!:1 C6+A5' D6+B5! E6+C6",94);
+  line('lead',2,"F5+D5!:1.5 F5+D5':.5 r:.5 F5+D5:.5 / E5+C5!:1.5 D5+B4!:1.5 / E4!:1 E5! D#5:.5 D5, C#5:1 / C5!:.5 B4 A4! C5 E5 G5! E5:1",90);
+  line('piano',2,"r:1 F3+A3:.5' r:1.5 / r:1 F3+A3:.5' r:1.5 / r:4 / r:2 E4+G4!:.5' r:1.5",84);
+  line('lead',3,"F5!:1 E5 Eb5:.5 D5, / C#5!:.5 C5, B4!:1 G#4 / A4!:.5 C5 E5 A5! r:2 / r:4",101);
+  line('piano',3,"F4!:1 E4 Eb4:.5 D4, / C#4!:.5 C4, B3!:1 G#3 / A3!:1 r:3 / r:4",92);
+  line('bass',0,"A1!:1 r:.5 G2:.5 A2:.5 A1,:.5 / C#2!:1' r:.5 E2:.5 G2:.5 C#2,:.5 / D2!:1' D2,:.5 A2:.5 r:.5 C3:.5 D3!:.5 A2,:.5 / F2:1' D2:.5 F2:.5 r:.5 F#2:.5 F#2,:.5 G2:.5",94);
+  line('bass',1,"G1!:1 r:.5 F2:.5 G2:.5 G1,:.5 / B1!:1' r:.5 D2:.5 F2:.5 B1,:.5 / C2!:1' C2,:.5 G2:.5 r:.5 A2:.5 C3!:.5 G2,:.5 / E2:1' C2:.5 E2:.5 r:.5 C2:.5 C2,:.5 C#2:.5",94);
+  line('bass',2,"D2!:1 r:.5 A2:.5 B1:.5 B1,:.5 / F2!:1' r:.5 D2:.5 G#1:.5 G#1,:.5 / A1!:1' A1,:.5 E2:.5 r:.5 G2:.5 A2!:.5 E2,:.5 / C3:1' A2:.5 G2:.5 r:.5 E2:.5 E2,:.5 E2:.5",95);
+  line('bass',3,"F2!:1 E2 Eb2:.5 D2, / C#2!:.5 C2, B1!:1 G#1 / A1!:1 r:3 / r:3 E1:.5 G#1:.5",98);
+  [D.s1,D.s2,D.s3,D.sf].forEach((p,b)=>dr(b,p));
+  // nobody has the tune while they swap phrases in bars 1-2, so kit (-2.3 dB) and bass (-2 dB) step back there
+  S.hits.forEach(h=>{if(h.t<2*N)h.v=Math.round(h.v*.803);});S.notes.bass.forEach(n=>{if(n.t<2*N)n.v=Math.round(n.v*.848);});
+
+  // G. everybody at once: Rhodes on the theme, guitar on variation 2, bass on variation 5
+  open('All at once',6);hit(0,'lf_crash',86);hit(2*N,'lf_crash',68);
+  line('lead',0,"A4+A5!:2 A4':1 / A4! C5:.5 B4,:.5 A4:1 / E5+B4!:2.5 r:.5 E4':1 / E4!:1 G#4+D4 F#4 E4",98);
+  line('lead',1,"A4+A5!:2 A4':1 / A4! C5:.5 B4,:.5 A4:1 / E5+B4!:2 G#5:.5 B5 E5+B4!:1 / E4+G#4!:1.5 r:2.5",99);
+  line('lead',2,"A5+E5+A4!:2 A5+E5':1 / A5+E5! Bb5+E5!:.5 A5!:.5 G5+E5!:1 / F5+C5!:2.5 r:.5 D5':1 / D5!:1 F5+A4 E5 D5",99);
+  line('lead',3,"G5+G4!:2 G5+G4':1 / G5! A5:.5 G5,:.5 F5:1 / E5+B4!:2.5 r:.5 C5':1 / C5!:1 E5+G4 D5 C5",99);
+  line('lead',4,"F5+A4!:2 B4':1 / B4! D5:.5 C5,:.5 B4:1 / E5+C5!:2.5 r:.5 A4':1 / A4!:1 C5+E4 B4 A4",99);
+  line('lead',5,"F4+A4!:2 D#5+A4':1 / E4+G#4! E5:.5 D5,:.5 B4:1 / A4+A5!:2 r:2 / r:4",102);
+  line('piano',0,"A3!:.5 G#3 A3 G#3, A3!:1 / B3 C4 D4 / E4! D#4, E4 B3, / E4! D4 C4 B3,",84);
+  line('piano',1,"A3!:.5 G#3 A3 G#3, A3!:1 / B3 C4 D4 / E4! D#4, E4 B3, / E4!:1 r:.5 E4,:.5 E3!:1 r:1",84);
+  line('piano',2,"A4!:.5 G#4 A4 G#4, A4!:1 / G4 F4 E4 / D4! C#4, D4 C#4, / D4! E4 F4 D4,",82);
+  line('piano',3,"G4!:.5 F#4 G4 F#4, G4!:1 / F4 E4 D4 / C4! B3, C4 B3, / C4! D4 E4 C4,",82);
+  line('piano',4,"F4!:.5 E4 F4 E4, F4!:1 / D4 C4 B3 / E4! D#4, E4 D#4, / E4! C4 B3 A3,",84);
+  line('piano',5,"B3!:.5 A#3 B3 A#3, B3!:1 / F4 E4! G#3 / A3!:.5 G#3 A3 G#3, A3!:1 r:1 / r:4",88);
+  line('bass',0,"A1!:1 F3 F2, / E3! E2, A1:1 / G#1!:1.5 r:.5 D#3!:1 D#2, / E3! E2, G#1:1 r:.5 G#1,:.5",92);
+  line('bass',1,"A1!:1 F3 F2, / E3! E2, A1:1 / G#1!:1.5 G#1,:.5 D#3!:1 D#2, / E3! E2,:.5 E2:.5 r:.5 B1,:.5 B1:.5 C2:.5",92);
+  line('bass',2,"C#2!:1 Bb3 Bb2, / A3! A2, C#2:1 / D2!:1.5 r:.5 E3!:1 E2, / F3! F2, C2:1 r:.5 C2,:.5",93);
+  line('bass',3,"B1!:1 Ab3 Ab2, / G3! G2, B1:1 / C2!:1.5 C2,:.5 D#3!:1 D#2, / E3! E2,:.5 E2:.5 r:.5 C#2,:.5 C#2:1",93);
+  line('bass',4,"D2!:1 B3 B2, / Bb3! Bb2, D2:1 / E2!:1.5 r:.5 G#3!:1 G#2, / A3! A2, F2:1 r:.5 F2,:.5",94);
+  line('bass',5,"D2!:1 F3 F2, / E3! E2, E1:1 / A1!:1.5 r:2.5 / r:2 E1:.5 F#1 G#1!:1",96);
+  S.notes.lead.forEach(n=>{if(n.p>78)n.v=Math.min(124,n.v+16);});   // the top of the Rhodes speaks softly, so it is hit harder
+  [D.e1,D.e2,D.e3,{...D.e1,s:'...... ...X.. ....X... ....X...'},D.e3,D.ef].forEach((p,b)=>dr(b,p));
+
+  // H. his own finale: one bar of his A major arpeggio really has fourteen notes. Then the trill, and one chord with both thirds
+  open('Fourteen notes',2);hit(0,'lf_crash',82);
+  line('lead',0,"A3!:1 C#4 E4 / A4! C#5 E5 / A5! C#6 A5 E5 / C#5! A4 E4 C#4",96);
+  line('piano',0,"r:.5 C#4:.5 r:.5 E4 r:.5 G3 / r:.5 E4:.5 r:.5 G4 r:.5 C#4 / r:.5 E4+G4:.5 r:3 / r:.5 C#4+G4:.5 r:3",78);
+  line('bass',0,"A1!:1.5 r:1 G1:.5 / A1!:1.5 r:1 C#2:.5 / A1!:1.5 r:1.5 E2:.5 G2:.5 / A2!:1 G2:.5 E2 C#2:.5 B1 A1:.5 G#1",95);
+  dr(0,{k:'X..... X..... X....... X.......',s:'...... ...... ....X... ....X...',g:'..oo.o ..oo.o .oo..oo. .oo.o.oo',h:'x.x.x. x.x.x. x.x.x.x. x.x.x.x.'});
+  for(let i=0;i<12;i++)S.notes.lead.push({t:N+i/2,d:.46,p:i%2?71:69,v:J(82+i*2.6+(i%6?0:8),2),o:r4((R()-.5)*.02)});
+  dr(1,{k:'X..... X..... X....... ........',s:'oooxox oxxoxX X....... ........'},.8);hit(N+6,'lf_crash',88);
+  line('bass',1,"A1!:1' r:2 / G1!:1' r:1.5 G#1:.5",95);
+  S.notes.bass.push({t:N+6,d:7.9,p:PP('A1'),v:104});
+  ['G3','C#4','F#4','C5','E5','A5'].forEach((n,j)=>S.notes.lead.push({t:N+6,d:7.9,p:PP(n),v:J([84,88,86,92,90,98][j],2),o:r4(j*.012)}));
+  ['G3','C#4','E4'].forEach((n,j)=>S.notes.piano.push({t:N+6,d:.8,p:PP(n),v:J(88),o:r4(j*.012)}));
+
+  const byT=(a,b)=>a.t-b.t;for(const s of secs){for(const k in s.notes)s.notes[k].sort(byT);
+    // a grace never lands on a sounding copy of the same key, and no drum is struck twice at once
+    const seen=new Set();s.hits=s.hits.sort((a,b)=>a.t-b.t||b.v-a.v).filter(h=>{const q=h.k+h.t;if(seen.has(q))return false;seen.add(q);return true;});}
+  const O=finish(secs,{title:'Caprice in Fourteen',bpm:312,num:14,den:8,group:[3,3,4,4],spb:2,swing:.5,rev:.1,drumVol:.25,feel:.35,fs:'funk',key:{r:9,sc:'minor'},
+    lanes:{piano:{inst:'gtrmute',vol:.8},bass:{inst:'ebass',vol:.19},lead:{inst:'wurli',vol:.9}},
+    fx:{drums:{cmp:.5,rev:.04},bass:{cmp:.45},piano:{rev:.08,pan:-.24},lead:{rev:.1,pan:.12}},
+    label:'Caprice No. 24, 14/8 funk in A minor, public domain',worked:'cp148',
+    why:"Paganini's 24th Caprice as a cutting contest in 14/8, counted 3+3+4+4. Two of his bars make one: the first is squeezed into the short groups, the second struts through the long ones. Muted guitar plays his 2nd variation, the bass his 5th, plucked strings his 9th with a muted trumpet singing the 10th over it, then guitar and Rhodes trade the 4th, 1st and 6th. At the end theme, 2nd and 5th run together. His finale arpeggio has exactly fourteen notes, so it gets a bar to itself."});
+  const set=(n,o)=>Object.assign(O.sec[n],o);
+  set(1,{vol:{piano:1.25,drums:.9}});
+  set(2,{inst:{lead:'gtrmute',piano:'wurli'},vol:{lead:1.95,piano:.95,drums:.9}});
+  set(3,{inst:{lead:'gtrmute',piano:'wurli'},vol:{bass:1.6,piano:1.05,drums:.85}});
+  set(4,{inst:{lead:'harmon',piano:'pizz'},vol:{piano:.85,lead:1.5,bass:1.2}});
+  set(5,{inst:{lead:'rhodesbark'},vol:{piano:1.75,lead:1.55,drums:.78}});
+  set(6,{inst:{lead:'rhodesbark'},vol:{piano:.85,lead:1.6,drums:.8}});
+  set(7,{inst:{lead:'rhodesbark'},vol:{piano:1,lead:1.6,drums:.78}});
+  return O;
+}
+
+// ---------- Night on Bald Mountain (Mussorgsky 1867, Rimsky-Korsakov's 1886 version) as 13/8 riff-funk, 2+2+2+2+2+3, D minor.
+// The low theme keeps the score's proportions in its held notes, the short ones are tightened: F(4) E(6) then D E F on the closing three; G#(6) A(2) C(2) then C C C on the three.
+// The witches' dance keeps its eighths: E. F E D E F fills four twos, G takes the fifth, A is stretched over the three.
+// At dawn one bar of the clarinet tune is one bar of 13 (6+2+2+3).
+function baldmountain(){
+  const {R,J,r4}=kit(1867),N=13,secs=[];let S;
+  const open=(name,n,inst,vol)=>{S=sec(name,n);S.inst=inst;S.vol=vol;secs.push(S);};
+  // A line that fills whole bars. 'F3:1.5!' ! accent, , ghost, ' clipped, _ slurred, ^X4 a grace before it.
+  const say=(lane,b,str,v=90,o={})=>{let t=0,d=1;
+    for(const tok of str.trim().split(/\s+/)){if(tok=='|')continue;const m=tok.match(/^([A-G][#b]?\d|r)(?::([\d.]+))?([!,'_]*)(?:\^([A-G][#b]?\d))?$/);if(!m)throw Error('token '+tok);
+      if(m[2])d=+m[2];const f=m[3];
+      if(m[1]!='r'){const g=f.includes('!')?11:f.includes(',')?-26:0;
+        const n={t:r4(b*N+t),d:r4(d*(f.includes("'")?.55:o.len||.93)),p:PP(m[1])+(o.oct||0),v:J(v+g,4)};
+        const lean=r4((o.lean||0)+(R()-.5)*.03);if(Math.abs(lean)>.006)n.o=lean;if(f.includes('_'))n.lg=1;S.notes[lane].push(n);
+        if(m[4])S.notes[lane].push({t:r4(b*N+t-.28),d:.26,p:PP(m[4])+(o.oct||0),v:J(v-20,3)});}
+      t+=d;}
+    if(Math.abs(t%N)>.02&&Math.abs(t%N-N)>.02)throw Error(S.name+' '+lane+' bar '+(b+1)+' = '+t);};
+  // the whirl in sixteenths, starting on eighth t0: digits step round A G# A Bb, '.' is a hole
+  const whirl=(b,t0,pat,v=70,tr=0,lane='piano')=>[...pat].forEach((c,i)=>{if(c=='.')return;const up='AHB'.includes(c);
+    const p={a:57,g:56,b:58,A:57,H:56,B:58}[c]+tr;S.notes[lane].push({t:r4(b*N+t0+i/2),d:.44,p,v:J(v+(up?15:0)-(i%2?6:0),4),o:r4((R()-.4)*.03)});});
+  // stabs: [eighth, 'notes', length, velocity], the strings raked from the bottom
+  const stab=(b,list,lane='piano')=>list.forEach(([t,ns,d,v])=>ns.split(' ').forEach((n,j)=>S.notes[lane].push({t:r4(b*N+t),d:r4(d-j*.02),p:PP(n),v:J(v-j*2,4),o:r4(.008+j*.016)})));
+  // drums, 26 sixteenths: groups on 0 4 8 12 16 20
+  const LV={k:104,s:104,g:34,h:62,o:66,r:62,b:66,t:92,l:96,p:46,x:78},ID={k:'kick',s:'snare',g:'snare',h:'chh',o:'ohh',r:'ride',b:'bell',t:'tomhi',l:'tomlo',p:'pedal',x:'xstick'};
+  const beat=(b,pat,lvl=1)=>{for(const k in pat){if(pat[k].length!=26)throw Error(S.name+' bar '+(b+1)+' '+k+' '+pat[k].length);[...pat[k]].forEach((c,i)=>{if(c=='.')return;
+    const h={t:r4(b*N+i/2),k:'rm_'+ID[k],v:J(LV[k]*(c=='X'?1.12:c=='x'?1:.68)*(k=='h'&&i%2?.8:1)*lvl,5)};
+    const o={s:.03,g:.02,h:.01*(i%3)}[k]||0;if(o)h.o=r4(o);S.hits.push(h);});}};
+  const crash=(t,v)=>S.hits.push({t,k:'rm_crash',v});
+
+  // 1. the whirl alone, then its low answer A G# Bb G#, then the two swells, to Eb and to E natural
+  open('The wind gets up',3,{},{piano:.68,lead:2});
+  whirl(0,0,'Agab....Agab....AgabAgabag',62);
+  whirl(1,0,'Agab..agAgab....AgabAgabag',72,12);
+  whirl(2,0,'AgagA.....abA.......Agabag',78,12);
+  say('bass',0,"r:10 A1:1' Bb1:1' G#1:1'",90);
+  say('bass',1,"A1:1! r:1 G#1:1' r:1 Bb1:1! r:1 G#1:1' r:1 A1:1! r:1 Bb1:1' A1:1' G#1:1'",94);
+  say('bass',2,"A1:1.5! r:1.5 A2:1 A1:2! r:1 G2:.5, A2:.5 r:2 E2:1! G#2:1 E2:1",96);
+  say('lead',0,'r:13');
+  say('lead',1,"A3:1! r:1 G#3:1' r:1 Bb3:1! r:1 G#3:1' r:1 A3:1! r:1 Bb3:1' A3:1' G#3:1'",88);
+  say('lead',2,'r:1 A3:2 Bb3:.33_ C4:.33_ D4:.34_ Eb4:3.5! r:.5 D4:.5 C4:.5 Bb3:.5 A3:.5 E4:2.6! r:.4',98);
+  beat(0,{k:'X.........................',s:'....................X.....',g:'......................o.o.'});
+  beat(1,{k:'X.......x...........X.....',s:'........X.......o.........',l:'....................X.x.o.',h:'....x...........x.........'});
+  S.hits=S.hits.filter(h=>!(h.k=='rm_kick'&&h.t==17)&&!(h.k=='rm_kick'&&h.t==23));
+  beat(2,{k:'X.......X.................',s:'....X...........X...xoxxXX',h:'x...x.x.....x.x...........',g:'.............o....o.......'});
+
+  // 2. the low theme as a unison riff; the guitar only speaks in its gaps
+  open('The mountain',4,{},{lead:2,drums:.88});
+  const A='F4 A4',Gs='F4 G#4',C='A4 C5',B='A4 B4',bb='F4 B4',as='F4 A#4';
+  const knock=(b,t,a,c,v)=>stab(b,[[t,a,.6,v],[t+.5,c,.3,v-16],[t+1,c,.3,v-12],[t+1.5,a,.5,v-3]]);
+  say('lead',0,"F3:3! r:1 E3:4.6! r:1.4 D3:1! E3:1 F3:1'",100);
+  say('lead',1,"G#3:4.6! r:1.4 A3:1.7! r:.3 C3:1.7! r:.3 C3:1'! C3:1' C3:1'",102);
+  say('lead',2,"A3:1! G#3:1' G#3:1' A3:1.5! r:2.5 A3:1! G#3:1' G#3:1' D3:1'! D3:1' D3:1'",98);
+  say('lead',3,"Bb3:1.5! r:4.5 Bb3:1.7! r:2.3 A3:1! Bb3:1 A3:1'",100);
+  say('bass',0,"F2:1! r:.5 F2:.5, F2:.5' r:.5 C3:.5, F2:.5 E2:1! r:.5 E2:.5, r:1 E2:1' r:.5 G2:.5, E2:1' D2:1! E2:1 F2:1",98);
+  say('bass',1,"G#2:1! r:.5 G#2:.5, r:1 G#2:1' r:.5 F2:.5, G#2:1 A2:1.5! r:.5 C2:1.5! r:.5 C2:1! C2:1' C2:1",99);
+  say('bass',2,"C2:1.5! r:1 D2:.5 C2:.5, r:.5 D2:1' r:1 C2:1! r:1 D2:.5 C2:.5, r:1 D2:1! D2:1 D2:1",98);
+  say('bass',3,"Bb1:1.5! r:4.5 Bb1:1.5! r:2.5 A2:1! G#2:1 E2:1",98);
+  knock(0,2,A,Gs,84);knock(0,7.5,A,Gs,78);
+  knock(1,2.5,C,B,82);stab(1,[[7,C,.5,74],[8.5,bb,.4,80],[9,as,.3,68]]);
+  stab(2,[[0,'E4 A4 C5',.8,86],[3,'E4 A4 C5',1,80],[8,'F4 A4 D5',.8,84]]);whirl(2,4,'Agab',72,12);
+  stab(3,[[0,'D4 G4 Bb4',1.4,80],[6,'D4 E4 G4 Bb4',1.4,80]]);whirl(3,2,'AgabAgab',66,5);whirl(3,8,'Agab',72,5);
+  beat(0,{k:'X..x....x.....x.....X.x...',s:'........X...............X.',g:'....o......o....o.o.......',h:'x...x.x...x.x...x.x.x.x...'});
+  S.hits=S.hits.filter(h=>!(h.k=='rm_kick'&&h.t==4));
+  beat(1,{k:'X.....x.......x.X...x.....',s:'............X.............',g:'...o....o..........o......',h:'x.x...x.x.x...x...x.......',l:'......................x.X.',t:'....................X.....'});
+  beat(2,{k:'X.....x...x.....X...X...x.',s:'....X.......X.........X...',g:'..o.....o......o...o......',h:'x.x...x.x.x...x.x.x.x...x.'});
+  beat(3,{k:'X...........X.............',s:'X...........X.......x.xoXx',g:'.......o.........o........',h:'....x...x.......x.........'});
+  crash(0,92);crash(39,74);
+
+  // 3. the witches' dance on twang guitar: E phrase over A, A phrase over D, then the turn that drops Bb to E
+  open('Witches dance',6,{lead:'gretsch',piano:'rhodesdirt'},{lead:.72,piano:.96});
+  const dance=(b,s,v=94)=>{say('lead',b,s,v,{lean:.012});const L=S.notes.lead.filter(n=>n.t>=b*N&&n.d>1.5&&n.p>=64).map(n=>({...n,p:n.p-12,v:J(n.v-20,3),o:r4((n.o||0)-.018)}));S.notes.lead.push(...L);};
+  dance(0,"E4:3! F4:1 E4:1' D4:1' E4:1' F4:1' G4:2! A4:3!");
+  dance(1,'E4:4! r:1 E4:.33 F4:.33_ G4:.34_ A4:2! A4:.5 G4:.5 F4:.5 E4:.5 r:3',95);
+  dance(2,"A4:3! Bb4:1 A4:1' G4:1' A4:1' Bb4:1' C5:2! D5:3!",97);
+  dance(3,'A4:5! r:4 D5:.33 E5:.33_ F5:.34_ G5:.5! F5:.5 E5:.5 D5:.5 C5:1\'',93);
+  dance(4,"E4:3!^F4 F4:1 E4:1' D4:1' C4:1' E4:1' Bb3:2! E4:3!",98);S.notes.lead.filter(n=>n.p==58&&n.t>4*N).forEach(n=>n.v=90);
+  dance(5,'A3:2! A4:3!^G#4 r:1 B4:2! C5:1.5 r:.5 C#5:2.6!^D5 r:.4',93);S.notes.lead.filter(n=>n.t>=5*N+10).forEach(n=>n.v-=12);
+  say('bass',0,"A1:1.5! r:1 A2:.5' G2:.5 r:.5 A1:1! r:1 E2:.5 G2:.5, G2:1' r:2 A2:1! G2:1 E2:1",96);
+  say('bass',1,"A1:1.5! r:1 A2:.5' G2:.5, E2:.5 A1:1! r:3 G2:.5, A2:.5' r:1 A1:1! C2:1 C#2:1",97);
+  say('bass',2,"D2:1.5! r:1 D3:.5' C3:.5 r:.5 D2:1! r:1 A2:.5 C3:.5, C3:1' r:2 D3:1! C3:1 A2:1",97);
+  say('bass',3,"D2:1.5! r:.5 F2:.5 D2:.5' C3:.5, D2:.5 D2:1! r:3 D2:.5, D3:.5' r:1 D3:1! C3:1 Bb2:1",97);
+  say('bass',4,"A1:1.5! r:1 A2:.5' G2:.5 r:.5 A1:1! r:1 E2:.5 A2:.5, r:1 G2:2! E2:1 r:.5 E2:.5, C#2:1",97);
+  say('bass',5,"A1:1.5! r:.5 A2:.5' A1:.5, r:1 A1:.5, C#2:.5 E2:1' C2:1.5! r:.5 C2:1' G2:1, A1:1! C#2:1 E2:1",98);
+  const Ab9='G3 Bb3 D4',D9='F3 C4 E4';
+  stab(0,[[2,Ab9,.6,76],[5.5,Ab9,.35,62],[9,Ab9,.5,72]]);
+  stab(1,[[2,Ab9,.6,74],[4.5,Ab9,.4,60]]);whirl(1,10,'Agabag',68);
+  stab(2,[[2,D9,.6,78],[5.5,D9,.35,62],[9,'G3 C4 F4',.6,74]]);
+  stab(3,[[2,D9,.5,74]]);whirl(3,5,'AgabAgab',70,5);
+  stab(4,[[2,'G3 C#4 D4',.6,76],[6.5,'G3 C4 E4',.4,62],[9,'G3 Bb3 C#4',1.6,80]]);
+  stab(5,[[2,'G3 C#4 E4',.5,76],[4,'G3 C#4 E4',.7,70],[7,'G3 D4 E4',.6,78],[11,'G3 C#4 F4',1.2,84]]);
+  const d1={k:'X.....x..x......x...X.....',s:'....X.......X.........X...',g:'..o....o.......o..o.....o.',h:'x.x.x.x.x.x.x.x.x.x.x.x.x.'};
+  const d2={k:'X..x....x.....x.X.....x...',s:'....X.......X.......X.....',g:'.......o..o......oo.......',h:'x.x.x.x.x.xxx.x.x.x.x...x.',o:'......................x...'};
+  beat(0,d1,.94);beat(1,{...d2,s:'....X.......X.......X..x.X',o:'..........................'},.94);beat(2,d1,.97);
+  beat(3,{k:'X.....x.x.......X....x..x.',s:'....X.........X.......X...',g:'..o......o..o......o......',h:'x.x.x.x.x.x.x.x.x.x.x.x.x.'},.97);
+  beat(4,{...d2,g:'..o....o..o......oo....o..'});
+  beat(5,{k:'X.....x.....X...X.........',s:'....X.........o.....xoxoXX',h:'x.x.x.x.x...x...x.........',l:'....................x...x.'});
+  crash(0,80);crash(26,62);
+
+  // 4. the low theme a semitone up, as Rimsky-Korsakov moves it; then squeezed into one bar; then chromatic steps down to D
+  open('A step higher',4,{},{lead:2,drums:.88,bass:.93});
+  say('lead',0,"Gb3:1.6! r:.4 Gb3:1.5! r:.5 F3:2.7! r:.3 F3:2.4! r:.6 Eb3:1! F3:1 Gb3:1'",102);
+  say('lead',1,"A3:4.6!^G#3 r:1.4 Bb3:1.7! r:.3 Db3:1.7! r:.3 Db3:1'! Db3:1' Db3:1'",103);
+  say('lead',2,"Gb3:1.6! r:.4 F3:1.6 r:.4 A3:1.6! r:.4 Bb3:1.6! r:.4 Db3:1.6! r:.4 Db3:1'! Db3:1' Db3:1'",104);
+  say('lead',3,"Bb3:1! A3:1 Ab3:1 G3:1! Gb3:1 F3:1 E3:1! Eb3:1 D3:1.6! r:3.4",105);
+  say('bass',0,"Gb2:1! r:.5 Gb2:.5, Gb2:1' r:.5 Db3:.5, F2:1! r:.5 F2:.5, r:1 F2:1! r:.5 C3:.5, F2:1' Eb2:1! F2:1 Gb2:1",100);
+  say('bass',1,"A2:1! A1:.5, A2:.5' r:1 A2:1' r:.5 Gb2:.5, A2:1 Bb2:1.5! r:.5 Db2:1.5! r:.5 Db2:1! Db2:1' Db2:1",100);
+  say('bass',2,"Gb2:1! r:.5 Gb2:.5, F2:1! r:.5 F2:.5, A2:1! r:.5 A2:.5, Bb2:1! r:.5 Bb2:.5, Db2:1! r:1 Db2:1! Db2:1' Db2:1",101);
+  say('bass',3,"Bb2:1! A2:1 Ab2:1 G2:1! Gb2:1 F2:1 E2:1! Eb2:1 D2:1.6! r:2.4 A2:.5, C3:.5",102);
+  whirl(0,2.5,'gAg',66,13);knock(0,7,'Gb4 Bb4','Gb4 A4',84);stab(0,[[10,'Gb4 A4',.5,80],[12,'Gb4 Bb4',.6,84]]);
+  whirl(1,1,'AgabAg',72,13);knock(1,7,'Bb4 Db5','Bb4 C5',84);
+  stab(2,[[1,'Gb4 Bb4',.7,82],[3,'F4 Cb5',.7,80],[5,'Gb4 C5',.7,84],[7,'F4 Db5',.7,86],[9,'Gb4 Bb4',.7,84]].map(x=>[x[0],x[1].replace('Cb5','B4'),x[2],x[3]]));
+  say('piano',3,"Bb4:.5! r:.5 A4 r Ab4 r G4! r Gb4 r F4 r E4! r Eb4 r D4:1.6! r:3.4",85);
+  beat(0,{k:'X...X.....x...x.....X...x.',s:'........X.............X...',g:'......o......o..o..o......',h:'x.x...x.x.x.x...x.x.x...x.'});
+  beat(1,{k:'X.x...x.........X.........',s:'........X...X.............',g:'....o.........o....o......',h:'x.x.x.x...x...x...x.......',t:'....................X.x...',l:'........................X.'});
+  beat(2,{k:'X.......X.......X...X.x.x.',s:'....X.......X.............',g:'..o...o...o...o...o.......',h:'x.x.x.x.x.x.x.x.x.x.......',o:'........................x.'});
+  beat(3,{k:'X.....X.....X...X.........',s:'....................ooxoXX',h:'x.x.x.x.x.x.x.x...........',l:'..................x...x...'});
+  crash(0,94);crash(26,70);
+
+  // 5. the G minor dance, D C C A C Bb BbAG and its chromatic climb, then a solo cut from it over the low theme in G minor
+  open('Sabbath',6,{lead:'rhodesdirt',piano:'trombone'},{lead:.84,piano:2});
+  say('lead',0,"D5:1! C5:1 C5:1' A4:1 C5:1! Bb4:1 Bb4:.5 A4:.5 G4:1.5! r:1.5 D4:1 E4:1 F#4:1",96);
+  say('lead',1,"G4:1! G#4:1 A4:1 Bb4:1! A4:1' r:1 D5:1.6! r:.4 C5:1' A4:1' Bb4:1!^C5 A4:1 G4:1'",97);
+  say('lead',2,"D5:1! C5:.5 C5:.5' A4:.5 C5:.5! Bb4:1 G4:1! r:.5 D5:.5, G5:.5! F#5:.5 G5:.5 Ab5:.5 G5:.5 F5:.5 D5:1' r:1 Bb4:.5 A4:.5 G4:1'",96);
+  say('lead',3,"r:.5 G4:.5 Bb4:.5 C#5:.5 E5:1.5! D5:.5 E5:.5 G5:.5 Bb5:1! A5:.5! F#5:.5 D5:.5 C5:.5 Eb5:1! C5:.5 A4:.5 F4:1 A4:.5 C5:.5 D5:1'",98);
+  say('lead',4,"A5:1.5!^G#5 Bb5:.5 A5:.5 G5:.5 A5:.5 Bb5:.5 C6:1! D6:1' r:1 C6:.5 A5:.5 G#5:.5! A5:.5 F5:.5 D5:.5 E5:.5! F5:.5 D5:.5 Bb4:.5 A4:1'",101);
+  say('lead',5,"F5:1! r:1 E5:1! r:.5 D5:.5, E5:.5 F5:.5 G#5:1! A5:.5! G#5:.5 A5:.5 Bb5:.5 A5:.5 G#5:.5 A5:.5 C6:.5 C#6:1.2! r:1.8",103);
+  stab(5,[[0,'A4 D5',.8,86],[2,'Bb4 D5',.8,84],[5,'B4 D5',.8,86],[10,'G5 Bb5',1.1,88]].map(x=>x),'lead');
+  say('piano',0,"r:8 F#3:1! r:4",84);say('piano',1,"r:4 F#3:1! D3:1' r:4 F#3:1! D3:1 G3:1'",84);
+  S.notes.piano=S.notes.piano.filter(n=>n.t!=8);
+  say('piano',2,'Bb3:3! r:1 A3:4! r:2 G3:1 A3:1 Bb3:1',84);
+  say('piano',3,"C#4:4.6! r:1.4 D4:1.7! r:.3 F4:1.7! r:.3 F4:1'! F4:1' F4:1'",72);
+  say('piano',4,"r:5 G#3:.5 A3:1'! r:5.5 A2:1'",80);
+  say('piano',5,"F3:1! r:1 E3:1! r:2 G#3:1! r:4 C#3:1.2! r:1.8",94);
+  say('bass',0,"F#2:1.5! r:1 D2:.5, D3:.5' r:.5 G2:1.5! r:1.5 F2:1' G2:1 r:1 D2:1! E2:1 F#2:1",95);
+  say('bass',1,"G2:1! G#2:1 A2:1 Bb2:1! A2:1' r:1 F#2:1.5! r:.5 D2:1! D3:.5' C3:.5 D2:1! F#2:1 G2:1",96);
+  say('bass',2,"G2:1.5! r:.5 G1:.5 r:.5 D2:.5, F2:.5 G2:1! r:1 G2:.5, Bb2:.5 G2:1' r:2 G2:1! F2:1 D2:1",96);
+  say('bass',3,"C#2:1.5! r:1 C#2:.5, E2:1' G2:.5 r:.5 C#2:1 D2:1.5! D3:.5' F2:1.5! r:.5 F2:1! F2:1' F2:1",97);
+  say('bass',4,"D2:1.5! r:.5 D3:.5' C3:.5 A2:1 D2:1! r:1 F2:1! A2:.5 C3:.5' D2:1! r:.5 F2:.5 E2:1! F2:1 D2:1",98);
+  say('bass',5,"F2:1! r:1 E2:1! r:2 G#2:1! A1:1.5! r:.5 E2:1' G2:1 A1:1.2! r:1.8",101);
+  const e1={k:'X.....x.X.......X...x.....',s:'....X.........X.......X...',g:'.......o...o......o.....oo',r:'x.x.x.x.x.x.x.x.x.x.x.x.x.',p:'....x.......x.........x...'};
+  const e2={k:'X....x..x...x...X...x..x..',s:'....X.........X.........X.',g:'..o....o..o......o....o...',r:'x.x.x.x.x.x.x.x.x.x.x.x.x.',p:'....x.......x.......x.....'};
+  beat(0,e1,.92);beat(1,{...e2,s:'....X.........X.......xoXx',g:'..o....o..o......o........'},.92);
+  beat(2,e1,.95);beat(3,{k:'X.....x...x.X...X...X.....',s:'........X.............X...',g:'...o..o......o....o......o',b:'x...x...x...x...x...x...x.',p:'....x.......x.........x...'},.95);beat(4,e2,.98);
+  beat(5,{k:'X...X.....X.X...x...X.....',s:'X...X.....X.....o.oxX.....',h:'............x.x...........'});
+  crash(0,76);crash(26,64);
+
+  // 6. dawn. The church bell on D (the band simply stops) and the clarinet tune, one bar of 13 to each bar of the score
+  open('Six o clock bell',5,{piano:'salgrand',lead:'clarinet',bass:'dbarco'},{lead:.6,piano:.5,bass:1.2,drums:1.9});
+  const tune=(b,s,v)=>say('lead',b,s,v,{len:.99,lean:.02});
+  // the first four-bar phrase runs straight into the cadence: the three repeated Bb of the score's sixth bar lift it from D to A
+  tune(0,'Bb4:6! G4:2 D4:2 Bb4:3',74);tune(1,'A4:2^Bb4 F4:2 D4:2 D5:7!',77);tune(2,'G4:6 F4:1 Eb4:1 Eb4:1 F4:1 G4:3',75);tune(3,"F4:6 D4:3.5 r:.5 Bb4:1 Bb4:1 Bb4:1",74);
+  tune(4,'A4:6! G4:4.5 r:2.5',74);
+  const bell=(b,t,v,ns=[['D2',0],['D3',-14]])=>ns.forEach(([n,x],j)=>S.notes.piano.push({t:r4(b*N+t),d:6.6,p:PP(n),v:J(v+x,2),o:r4(j*.006)}));
+  bell(0,0,84);bell(0,6,72);bell(1,6,78);bell(2,6,70);bell(3,6,76);bell(4,0,64,[['D2',0]]);
+  const veil=(b,t,ns,v=46,end=5.6)=>ns.split(' ').forEach((n,j)=>S.notes.piano.push({t:r4(b*N+t+j*.5),d:r4(end-j*.5),p:PP(n),v:J(v-j*2,3),o:r4(R()*.04)}));
+  veil(0,2,'G3 Bb3');veil(1,0,'F3 A3');veil(2,0,'Eb3 G3 Bb3');veil(2,10,'G3 C4',42);veil(3,0,'F3 Bb3 D4');veil(3,10,'F3 D4',42);veil(4,2,'Eb3 G3 C4',46,4.8);veil(4,7,'G3 Bb3',44,4.3);
+  say('bass',0,'r:6 D2:7',52);say('bass',1,'D2:12.5 r:.5',54);say('bass',2,'D2:9.5 r:.5 C2:3',54);say('bass',3,'D2:12 r:1',52);
+  // under the last bar the whirl's bass figure is already back; it breaks off so the electric bass has a clear entry
+  say('bass',4,"D2:5 r:1 A1:1' r:1 G#1:1' r:1 Bb1:1'! A1:1' r:1",74);
+  beat(4,{l:'............o...o...o.xxXX',k:'....................x...x.'},.8);
+
+  // 7. both themes at once: the witches' dance rides on the mountain's riff; then a fourth higher they swap places, trombones dancing over the guitar's mountain
+  open('Not over',6,{},{piano:.92,lead:2,drums:.82});
+  say('lead',0,"F3:3! r:1 E3:4.6! r:1.4 D3:1! E3:1 F3:1'",104);
+  say('lead',1,"G#3:4.6! r:1.4 A3:1.7! r:.3 C3:1.7! r:.3 C3:1'! C3:1' C3:1'",105);
+  say('lead',4,"F3:1.6! r:.4 E3:1.6 r:.4 G#3:1.6! r:.4 A3:1.6! r:.4 C3:1.6! r:.4 C3:1'! C3:1' C3:1'",106);
+  say('lead',5,"Bb3:1.5! r:2.5 Bb3:1.5! r:2.5 G#3:.5 A3:.5 Bb3:1' A3:1! G#3:1! C#4:1!",108);
+  S.notes.lead=S.notes.lead.filter(n=>!(n.t>=5*N+8&&n.t<5*N+10));
+  say('lead',2,"D4:3! Eb4:1 D4:1' C4:1' D4:1' Eb4:1' F4:2! G4:3!",72);
+  say('lead',3,"E4:3! G4:1 F4:1' E4:1' D4:2! F4:1.5! r:.5 F4:1'! F4:1' F4:1'",88);
+  say('piano',0,"A4:3! Bb4:1 A4:1' G4:1' A4:1' Bb4:1' C5:2! D5:3!",100);
+  say('piano',1,"B4:3! D5:1 C5:1' B4:1' A4:2! C5:1.5! r:.5 C5:1'! C5:1' C5:1'",100);
+  S.notes.piano.push(...S.notes.piano.filter(n=>n.d>1.2).map(n=>({...n,p:n.p-12,v:n.v-22})));
+  const swap=[];for(const [b,str,v] of [[2,"Bb2:3! r:1 A2:4.6! r:1.4 G2:1! A2:1 Bb2:1'",52],[3,"C#3:4.6! r:1.4 D3:1.7! r:.3 F3:1.7! r:.3 F3:1'! F3:1' F3:1'",68]])say('piano',b,str,v);
+  S.notes.piano.forEach(n=>{if(n.t>=2*N&&n.t<4*N)swap.push({...n,p:n.p+12,v:n.v-10,o:r4((n.o||0)+.02)});});S.notes.piano.push(...swap);
+  stab(4,[[1,A,.7,86],[3,'E4 Bb4',.7,84],[5,'D4 B4',.7,86],[7,'E4 C5',.7,88],[9,'E4 A4',.7,86],[10,'E4 G4',.4,84],[11,'E4 G4',.4,78],[12,'E4 G4',.4,82]]);
+  stab(5,[[0,'D4 G4 Bb4',1.4,96],[4,'E4 G4 D5',1.4,96]]);whirl(5,2,'Agab',74,5);whirl(5,6,'AgabAgab',82,12);stab(5,[[10,'E4 A4',.7,90],[11,'E4 G#4',.5,90]]);
+  say('bass',0,"F2:1! r:.5 F2:.5, C3:.5' F2:.5, r:.5 F2:.5 E2:1! E3:.5' E2:.5, r:1 E2:1' G2:.5 r:.5 E2:1' D2:1! E2:1 F2:1",102);
+  say('bass',1,"G#2:1! r:.5 G#2:.5, B2:.5' G#2:.5, r:1 G#2:1! F2:.5, G#2:.5 A2:1! A1:.5, A2:.5' C2:1.5! r:.5 C2:1! C2:1' C2:1",102);
+  say('bass',4,"F2:1! r:.5 F2:.5, E2:1! r:.5 E2:.5, G#2:1! r:.5 G#2:.5, A2:1! r:.5 A2:.5, C2:1! r:1 C2:1! C2:1' C2:1",103);
+  say('bass',5,"Bb1:1.5! r:2.5 Bb1:1.5! r:2.5 r:2 A1:1! E2:1! A1:1!",104);
+  say('bass',2,"Bb1:1! r:.5 Bb1:.5, F2:.5' Bb1:.5, r:.5 Bb1:.5 A1:1! A2:.5' A1:.5, r:1 A1:1' C2:.5 r:.5 A1:1' G1:1! A1:1 Bb1:1",102);
+  say('bass',3,"C#2:1! r:.5 C#2:.5, E2:.5' C#2:.5, r:1 C#2:1! Bb1:.5, C#2:.5 D2:1! D2:.5, D3:.5' F2:1.5! r:.5 F2:1! F2:1' F2:1",102);
+  beat(0,{k:'X..x......x...x.x...X.x...',s:'....X...X...............X.',g:'......o....o......oo......',r:'x...x...x...x...x...x...x.',h:'..x...x...x...x...x...x...'});
+  beat(1,{k:'X.....x..x......X.........',s:'....X.......X.............',g:'..o....o......o...oo......',r:'x...x...x...x...x.........',h:'..x...x...x...x...........',t:'....................X.x...',l:'....................X...X.'});
+  beat(2,{k:'X.....x.X.....x.X...X.....',s:'......X.....X.........X...',g:'..o.......o.....o.......oo',b:'x...x...x...x...x...x...x.',h:'..x...x...x...x...x...x...'});
+  beat(3,{k:'X...x.....x.X...X...X.X.X.',s:'....X.....X...X...........',g:'.o.....o....o.....o.......',b:'x...x...x...x...x.........',h:'..x...x...x...x...........',t:'....................X.X...',l:'....................x...X.'});
+  beat(4,{k:'X...X...X...X...X...X.x.X.',s:'..X...X...X...X...X.....X.',h:'x...x...x...x...x.........'});
+  beat(5,{k:'X.......X...........X.X.X.',s:'X.......X...ooooxxxxX.X.X.'});
+  crash(0,100);crash(26,80);crash(52,86);S.hits=S.hits.filter(h=>!(h.k=='rm_kick'&&h.t==4*N+12));
+
+  // 8. one low D, the bell, and the clarinet remembering the mountain's first three notes
+  open('First light',2,{piano:'salgrand',lead:'clarinet'},{lead:.56,piano:.6,drums:1.3});
+  bell(0,0,104);bell(0,9,66);bell(1,5,74,[['D2',0],['D3',-14],['A3',-26]]);
+  S.notes.piano.filter(n=>n.t>13).forEach(n=>n.d=7.9);
+  say('bass',0,'D2:2.5! r:10.5',104);
+  tune(0,'r:3 F4:4! E4:6',72);tune(1,'D4:12.6 r:.4',66);
+  S.hits.push({t:0,k:'rm_kick',v:118},{t:0,k:'rm_snare',v:100},{t:0,k:'rm_tomlo',v:104},{t:0,k:'rm_crash',v:92});
+
+  // the riff is a whole trombone section: a second one an octave down
+  for(const i of [0,1,3,6]){const L=secs[i].notes.lead;L.push(...L.filter(n=>i!=6||n.t<2*N||n.t>=4*N||n.d>1.2).map(n=>({...n,p:n.p-12,v:Math.max(82,n.v-9),o:r4((n.o||0)+.03)})));}
+  secs[6].notes.lead.push({t:5*N+12,d:.93,p:PP('E4'),v:98,o:.015});
+  // no string is still ringing when the same note is struck again
+  for(const s of secs)for(const k in s.notes){const q=s.notes[k].sort((a,b)=>a.t-b.t);q.forEach((n,i)=>{const m=q.slice(i+1).find(x=>x.p==n.p);if(m&&m.t>n.t&&m.t<n.t+n.d+.03)n.d=r4(Math.max(.2,m.t-n.t-.04));});}
+  const out=finish(secs,{bpm:290,num:13,den:8,group:[2,2,2,2,2,3],spb:2,swing:.5,rev:.13,drumVol:.088,feel:.35,fs:'funk',key:{r:2,sc:'harm'},title:'Night on Bald Mountain',
+    lanes:{piano:{inst:'gretsch',vol:.9},bass:{inst:'ebassdrive',vol:.118},lead:{inst:'trombone',vol:1.2}},
+    fx:{drums:{cmp:.5,rev:.05},bass:{cmp:.4,flt:-.05},piano:{rev:.12,pan:-.2},lead:{rev:.14,pan:.1}},
+    label:'Night on Bald Mountain, 13/8 riff-funk, public domain',worked:'bm138',
+    why:"Mussorgsky's witches' sabbath in Rimsky-Korsakov's version, counted 2+2+2+2+2+3. The mountain's low theme is a two-bar riff: F and E are held, D E F fall on the closing three, and the three hammered Cs of the score land there next time. A step higher, squeezed into one bar, then under a solo. The dawn bell and clarinet stop everything, and when the riff comes back the witches' dance rides on top of it, then the two themes swap instruments a fourth higher."});
+  out.sec.forEach((s,i)=>{if(Object.keys(secs[i].inst).length)s.inst=secs[i].inst;if(Object.keys(secs[i].vol).length)s.vol=secs[i].vol;});
+  return out;
+}
+
+// ---------- Les Sauvages (Rameau, c. 1727), 7/8 Afro-Cuban piano trio with trumpet, G minor, 3+4 at 316.
+// Refrain: Rameau's long note takes the three, his four running eighths fill the four. His bars of plain quarters become
+// dotted strokes on a five-stroke clave (3+3+3+3+2 sixteenths), and the whole band is built on those five strokes.
+// The first couplet turns the bar round to 2+3+2; the last refrain sits on the falling bass of the second couplet.
+function rameau(){
+  const {R,J,r4}=kit(1727),N=7;
+  // text line, bars split by '|': 'Bb4:3! r:1.5 D4,' lengths in eighths. ! accent, , ghost, ' short, ~ rings over the next rest, _ slurred,
+  // % grace a step above (given after the %, e.g. A4:2%Bb4), + stacks notes
+  const line=(S,lane,b0,str,o={})=>{const v0=o.v||88,arc=o.arc||[];str.split('|').forEach((bar,bi)=>{let t=0,d=1;for(const tok of bar.trim().split(/\s+/)){
+      const m=tok.match(/^([A-Gr#b\d+]+?)(?::([\d.]+))?([!,'~_]*)(?:%([A-G][#b]?\d))?$/);if(!m)throw Error(S.name+' '+tok);if(m[2])d=+m[2];
+      const f=m[3],T=(b0+bi)*N+t;
+      if(m[1]!='r'){const strong=t==0||t==3,ps=m[1].split('+');
+        let v=(v0+(f.includes('!')?10:0)-(f.includes(',')?24:0)+(strong?3:0)-(t%1?4:0))*(arc[bi]||1);
+        const len=f.includes('~')?d+1.35:d*(f.includes("'")?.45:f.includes('_')?1.02:(o.len||.9));
+        const lay=(o.lay||0)+(R()-.45)*.05;
+        if(m[4])S.notes[lane].push({t:r4(T),d:.2,p:PP(m[4]),v:J(v-16,3)});
+        const G=m[4]?.2:0;
+        ps.forEach((n,j)=>{const x={t:r4(T+G),d:r4(len-G),p:PP(n),v:J(v-(ps.length>1&&j<ps.length-1?8:0),4),o:r4(Math.max(-.1,Math.min(.1,lay+j*.012)))};
+          if(f.includes('_'))x.lg=1;S.notes[lane].push(x);});
+        (o.oct||[]).forEach(([k,dv])=>S.notes[lane].push({t:r4(T+G),d:r4((len-G)*.96),p:PP(ps[ps.length-1])+k,v:J(v+dv,3),o:r4(Math.max(-.1,Math.min(.1,lay+.014)))}));}
+      t+=d;}
+    if(Math.abs(t-N)>.001)throw Error(`${S.name} ${lane} bar ${b0+bi+1} sums to ${t}: ${bar}`);});};
+  // comp: 'time:length:velocity notes; ...'
+  const comp=(S,b,str,lvl=1)=>{if(!str)return;str.split(';').forEach(s=>{const [h,...ns]=s.trim().split(/\s+/),[t,d,v]=h.split(':').map(Number);const lay=(R()-.3)*.04;
+    ns.forEach((n,j)=>S.notes.piano.push({t:r4(b*N+t),d,p:PP(n),v:J((v-(j&&j<ns.length-1?6:0))*lvl,4),o:r4(lay+j*.014)}));});};
+  // montuno: octaves on the strokes, two inner notes tucked into the gaps between them
+  const ST=[0,1.5,3,4.5,6],GAP=[1,2.5,4,5.5],ST2=[0,2,3.5,5,6],GAP2=[1,3,4.5,5.5];
+  const mont=(S,b,tops,inner,v=74,o={})=>{const a=o.two?ST2:ST,g=o.two?GAP2:GAP;tops.split(' ').forEach((n,i)=>{if(n=='-')return;
+      [0,-12].forEach((k,j)=>S.notes.piano.push({t:r4(b*N+a[i]),d:i<4?.62:.8,p:PP(n)+k,v:J(v+(i==0||i==2?6:0)-j*7,4),o:r4(j*.012+R()*.015)}));});
+    const I=inner.split('/');g.forEach((t,i)=>{const x=I[i%I.length].trim();if(x=='-'||(o.skip||[]).includes(i))return;
+      x.split(' ').forEach((n,j)=>S.notes.piano.push({t:r4(b*N+t),d:.4,p:PP(n),v:J(v-20+j*3,5),o:r4(.01+j*.01+R()*.02)}));});};
+  // drums: fourteen sixteenths
+  const K={k:'st_kick',s:'st_snare',g:'st_snare',x:'st_xstick',h:'st_chh',o:'st_ohh',p:'st_pedal',r:'st_ride',b:'st_bell',w:'cowbell',c:'congamute',C:'conga',T:'tumba',t:'st_tomhi',l:'st_tomlo'};
+  const B={k:68,s:92,g:27,x:64,h:76,o:68,p:46,r:74,b:78,w:52,c:44,C:62,T:62,t:80,l:84};
+  const drums=(S,b,pat,lvl=1)=>{for(const role in pat){const s=pat[role].replace(/ /g,'');if(s.length!=14)throw Error(S.name+' '+role+' '+s.length);
+    [...s].forEach((c,i)=>{if(c=='.')return;let v=B[role]*(c=='X'?1.12:c=='x'?.92:.62);if('hr'.includes(role))v*=[0,6].includes(i)?1.14:i%4==2?.8:.95;
+      const h={t:r4(b*N+i/2),k:K[role],v:J(v*lvl,role=='g'?6:4)},o=role=='s'?.02:'gcCT'.includes(role)?(R()-.3)*.05:role=='x'?.015:0;if(Math.abs(o)>.004)h.o=r4(o);S.hits.push(h);});}};
+  const dry=({g,...p})=>p; // the pattern without its ghost snares
+  const hit=(S,t,k,v)=>S.hits.push({t:r4(t),k:K[k]||k,v:J(v,3)});
+  //            0 . . 3 . . 6 . . 9 . . 12 .
+  const D={
+    in1:{w:'X..x..X..x..x.',p:'....x.....x...'},
+    in2:{k:'X.....X.......',s:'..........xoXx',t:'......X.x.....',l:'.........X....',w:'X..x..........'},
+    a1: {k:'X....x...X....',x:'......X.....x.',h:'x.x.x.x.x.x.x.',C:'..........x.x.'},
+    a2: {k:'X........x..x.',x:'....x.....X...',h:'x.xx..x.x.x..x',c:'.......o....o.'},
+    a3: {k:'X..x..X..x....',x:'......x.......',h:'x..x..x..x..x.',g:'.o..o......oo.'},
+    a4: {k:'X.....X.......',s:'........x.oxXx',h:'x.x.x.x.......'},
+    b1: {k:'X....x...X..x.',s:'......X.......',g:'..o.o...o.oo..',h:'x.x.x.x.x.x.x.',o:'............x.'},
+    b2: {k:'X..x.....x....',s:'....X.....X...',g:'..o....o.o..o.',h:'x.xx..x.xx..x.'},
+    b3: {k:'X..x..X..x..x.',s:'......X.....X.',g:'.o..o...o.o...',h:'x.x.x.x.x.x...'},
+    b4: {k:'X.....x.......',s:'....X...x.X.xx',g:'..o..o.o......',h:'x.x.x.x.......',l:'...........x..'},
+    c1: {k:'X......x..x...',x:'....X.....x...',r:'x.x.x.xx..x.x.',p:'....x.....x...'},
+    c2: {k:'X.....x.......',x:'....x......X..',r:'x..xx.x.x.x..x',p:'....x.....x...',T:'..........x.x.'},
+    c3: {k:'X......x....x.',s:'....X.....X...',g:'..o...o.oo...o',r:'x.x.x..x..x.x.',b:'..........x...'},
+    c4: {k:'X...X..X..X...',s:'.......X..X.xx',g:'..oo..........',r:'x.x.x..x..x...'},
+    st1:{k:'X.............',o:'X.............',c:'....o.xo......',C:'..........x.x.'},
+    st2:{k:'X.............',s:'X.............',C:'......x..x....',T:'............x.',c:'....o..o..o...'},
+    st3:{k:'X.........x...',s:'X.............',l:'.....x.....x..',t:'......X..x....'},
+    d1: {k:'X.............',p:'......x.....x.',c:'..o.x..o.o....',C:'..........x...',T:'............x.'},
+    d2: {k:'X........x....',p:'......x.....x.',c:'.o..x.o...o...',C:'...x.....x....'},
+    d3: {k:'X........x....',p:'......x.......',x:'......x.....x.',r:'x.....x...x...',c:'..o.o...o.....'},
+    s1: {k:'X....x......x.',s:'......X.......',g:'..o.....oo....',r:'x..xx.x.x.x.x.',p:'......x.....x.'},
+    s2: {k:'X..x.....x....',s:'..........X...',g:'.o.....o....o.',r:'x..x..x..x..x.',p:'......x.....x.'},
+    s3: {k:'X....x...x....',s:'....X.....X...',g:'..o...o.....oo',r:'x..x..x..xx.x.'},
+    brk:{k:'X.X.X.........',s:'....X.........',c:'.......o.oo...',C:'........x...x.'},
+    v1: {k:'X..X..X..X..X.',s:'...x..X..x..X.',g:'.o...o..o..o..',b:'x..x..x..x..x.'},
+    v2: {k:'X..x..X..x....',s:'xoxxoxXoxXxoXX',l:'..........x...',h:'x.....x.......'},
+    r1: {k:'X....x...X..x.',s:'......X.....x.',g:'..o.....o.....',b:'X..x..X..x..x.',o:'....x.........'},
+    r2: {k:'X..x....xx....',s:'....X.....X...',g:'..o...o.....oo',r:'x..x..x..x..x.'},
+    r3: {k:'X..X..X..X..x.',s:'......X.....X.',g:'.o..o...o.....',w:'X..x..X..x..x.'},
+    r4: {k:'X..x..x.......',s:'....X...x.xxXX',t:'........x.....',l:'..........x...',r:'x.x.x.x.......'},
+    f1: {k:'X....X...X..X.',s:'......X.....X.',g:'..oo....o.....',b:'X..x..X..x..x.',o:'....x.........'},
+    f2: {k:'X..X.....X....',s:'....X.....X...',g:'..o..o......oo',r:'x.....x.......',w:'X.....x..x....',o:'............x.'},
+    end:{k:'X..X..........',s:'X..X..........'}};
+  const secs=[];
+
+  {const S=sec('Five strokes',2);
+    // the falling line of the second couplet, G F# F E Eb, hidden in the first bar of the montuno
+    mont(S,0,'G4 F#4 F4 E4 Eb4','Bb3 D4/Bb3 D4/G3 Bb3/G3 C4',82);
+    mont(S,1,'D4 Eb4 F#4 A4 -','A3 C4/F#3 C4/C4 Eb4/-',88,{skip:[3]});
+    line(S,'bass',0,"r:4.5 G2:1.5! D2:1!~ | r:1.5 D2:1.5! A2:1.5! D3:1.5! D2:1!",{v:96});
+    line(S,'lead',0,'r:7 | r:7');
+    drums(S,0,D.in1,.95);drums(S,1,D.in2,.95);secs.push(S);}
+
+  {const S=sec('Refrain',16);
+    // first time: one hand, sung in a single line; second time in octaves over the full groove
+    line(S,'lead',0,"Bb4:3! D4:1 G4 Bb4 C5! | A4:1.5! D4 F#4! A4:2.5 | C5:3! D4:1 A4 C5 D5! | Bb4:1.5! D4 G4! Bb4:2.5 | "+
+      "D5:3! G4:1 Bb4 D5 G5! | Eb5:1! Eb5:.5, D5:1! D5:.5, C5:1! C5:.5, Bb4:1! Bb4:1.5 | A4:1! A4:.5, G4:1! G4:.5, F#4:1 G4:1 G4:2!%A4 | A4:1! G4 F#4 E4 D4! r:2",
+      {v:88,arc:[1.06,1.04,1.1,1.06,1.06,1.04,.98,.95],oct:[[12,-22]]});
+    // bars 10 and 12: his first two notes, then a montuno answer in the gaps of the clave, up to the flat nine and then up to the fifth
+    line(S,'lead',8,"Bb4:3! D4:1 G4 Bb4 C5! | A4:1.5! D4:1 F#4:.5, A4:1! C5:.5, Eb5:1! D5:.5, A4:1! | C5:2.5! C5:.5, D4:1 A4 C5 D5! | Bb4:1.5! D4 G4:.5! A4:.5, Bb4:.5 D5:1! C5:.5, Bb4:1! | "+
+      "D5:3! G4:1 Bb4 D5 G5! | Eb5:1! Eb5:.5, D5:1! D5:.5, C5:1! C5:.5, Bb4:1! Bb4:1.5 | A4:1! D5 C5 Bb4! A4:.5 G4 A4:1 F#4 | G4:3! r:4",
+      {v:93,arc:[.98,.96,1.02,.98,1.08,1.05,1.02,1],oct:[[12,-8]]});
+    // Rameau's own left hand, G / D F# A C / F# A D / G Bb D / Bb G Bb D / C D Eb D, moved onto the strokes
+    line(S,'bass',0,"G2:3! D3:1.5 G2:1.5 D2:1!~ | r:1.5 F#2:1.5! A2:1.5 C3:1.5! F#2:1!~ | r:1.5 A2:1.5! D3:1.5 D2:1.5 G2:1!~ | r:1.5 Bb2:1.5! D3:1.5 G2:1.5 Bb2:1!~ | "+
+      "r:1.5 G2:1.5! Bb2:1.5 D3:1.5! B2:1 | C3:1.5! D3:1.5 Eb3:1.5! D3:1.5 r:1 | C3:1.5! D3:1.5 Eb3:1.5! Eb2:2.5 | D2:3! r:1 D3:1.5! A2:.5, D2:1",{v:94});
+    line(S,'bass',8,"G2:1! r:.5 G2:.5, D3:1' G2:1.5! F2:1.5 F#2:1!~ | r:1.5 A2:1.5! C3:1' A2:.5, D3:1.5! D2:1!~ | r:1 F#2:.5, A2:1.5! D3:1.5 A2:1.5 G2:1!~ | r:1.5 D3:1.5! Bb2:1' G2:.5, F2:1.5! Bb2:1!~ | "+
+      "r:1 Bb2:.5, G2:1.5! D3:1.5 Bb2:1.5! B2:1 | C3:1.5! D3:1.5 Eb3:1.5! D3:1.5 D2:1! | C3:1.5! D3:1.5 Eb3:1! Eb2:1 D2:1! D3:.5, D2:.5 | G2:1.5! D2:.5, G2:1 r:.5 F2:1.5! Eb2:1 F2:1!",{v:98});
+    ["1:.4:50 F3 Bb3 D4;2.5:.4:44 F3 Bb3","6:.8:58 C4 Eb4 F#4","1.5:.8:56 F#3 A3 C4","2.5:.4:48 F3 A3 D4;6:.7:56 F3 Bb3 D4","1.5:1.2:58 F3 A3 D4","0:.6:56 G3 C4;3:.6:58 F#3 C4","0:.6:52 G3 C4;3:1:58 G3 C4 Eb4",
+     "0:.5:56 F#3 C4 Eb4;4.5:.5:64 C4 F#4 A4;5.5:.4:50 Bb3 Eb4;6:.8:62 A3 C4 F#4",
+     "1.5:.5:64 F3 Bb3 D4;4.5:.4:58 E3 Bb3 D4","0:.6:64 F#3 C4 Eb4;6:.8:66 F#3 C4 Eb4","1.5:.5:64 F#3 A3 C4;3:.4:54 F#3 C4","0:.6:62 F3 Bb3 D4;4.5:.4:58 E3 Bb3 D4;6:.7:64 F3 Bb3 D4","1.5:.5:66 F3 A3 D4;4.5:.4:58 G3 Bb3 D4",
+     "0:.5:66 G3 Bb3 Eb4;1.5:.5:60 F3 Bb3 D4;3:.5:66 F#3 A3 C4;4.5:.7:62 F3 Bb3","0:.6:66 F#3 A3 C4;3:.5:64 G3 C4 Eb4;5:.4:60 F#3 C4 Eb4",
+     "1.5:.5:66 F3 Bb3 D4;3:.5:72 Bb3 D4 G4;4:.4:56 F3 Bb3;4.5:.5:72 A3 Eb4 F4;6:.8:76 A3 C4 F4"].forEach((s,b)=>comp(S,b,s));
+    [D.a1,D.a2,D.a1,D.a3,D.a2,D.a3,D.a1,D.a4,D.b1,D.b2,D.b1,D.b2,D.b1,D.b3,D.b2,D.b4].forEach((p,b)=>drums(S,b,p,b<8?.88:1));
+    hit(S,0,'st_crash',58);hit(S,8*N,'st_crash',74);secs.push(S);}
+
+  {const S=sec('Couplet in B flat',16);
+    // 2+3+2: the open trumpet sings Rameau's first couplet, piano takes the stop-time bars, trumpet finishes an octave up
+    line(S,'lead',0,"D5:2! F4:1.5 Bb4 D5:1 Eb5_ | C5:2! F4:1.5 A4 C5:2 | Eb5:2! A4:1 C5 Eb5 F5:2! | D5:2! F4:1.5 Bb4 D5:2 | F5:2! Bb4:1 D5 F5 Bb5:2! | "+
+      "G5:1! G5:.9, F5:1.1! F5:.5, Eb5:1! Eb5:.5, D5:1! D5:1 | C5:1! C5:1, Bb4:1! Bb4:.5, A4:.5 Bb4:1 Bb4:2!%C5 | C5:1! Bb4_ A4 G4_ F4 Eb4:.5 D4_ C4:1",
+      {v:95,len:.93,lay:.02,arc:[.95,.93,1,.95,1.03,1,.96,.95]});
+    line(S,'lead',11,"r:5 Eb5:1 F5_ | G5:2! C5:1 Eb5 G5 A5:2! | F5:2! Bb5:3! F5:.5, G5:.5 F5:.5_ D5:.5 | Bb5:2! A5:1 Bb5_ C6! A5:2 | Bb5:4.5!~ r:2.5",{v:93,len:.94,lay:.02,arc:[.95,1,1,1.02,1]});
+    [['F4 D4 Bb4 F4 G4','Bb3 D4/A3 D4',''],['Eb4 C4 A4 G4 F4','A3 C4/G3 C4',''],['F4 Eb4 - C4 Eb4','A3 C4/-/A3 C4/G3 C4',''],['D4 F4 Bb4 A4 F4','A3 D4/Bb3 D4',''],['Bb4 G4 - F4 D4','F3 D4/-/F3 Bb3/F3 D4','']].forEach(([t,i],b)=>mont(S,b,t,i,[58,56,60,58,62][b],{two:1,skip:b%2?[1]:[2]}));
+    comp(S,5,"0:.7:66 G3 Bb3 Eb4;2:.6:62 F3 Bb3 D4;3.5:.6:62 Eb3 G3 C4;5:1:60 D3 F3 Bb3");
+    comp(S,6,"0:.7:60 Eb3 G3 C4;3.5:.4:58 Eb3 A3;5:1.2:62 F3 Bb3 D4");
+    comp(S,7,"0:.6:62 Eb3 A3 C4;3.5:.4:50 Eb3 A3;5:.4:64 A3 Eb4 F4;6:.5:70 A3 Eb4 F4");
+    line(S,'piano',8,"Eb4:2! Bb3:1 Eb4 Bb4 G4:2! | Eb4:2! Bb3:1 Eb4 Bb4:.5 C5:.5 G4:2! | Eb4:2! C4:1 Eb4 C5 Eb4:2! | F4:2! Eb4:.5 D4:2.5! r:2",{v:92,oct:[[12,2]],arc:[.95,1,1.03,1]});
+    comp(S,8,"0:.5:72 G3 Bb3");comp(S,9,"0:.5:74 G3 Bb3 Db4");comp(S,10,"0:.5:76 F3 A3");comp(S,11,"0:.5:72 F3 Bb3;5:.5:60 F3 Ab3 Bb3;6:.5:64 F3 Ab3 Bb3");
+    mont(S,12,'G4 Bb4 Eb4 G4 F4','Bb3 D4/G3 C4',66,{two:1,skip:[1]});mont(S,13,'F4 D4 - Bb4 G4','A3 D4/-/A3 D4/G3 B3',68,{two:1});
+    comp(S,14,"0:.6:70 Eb3 A3 D4;2:.5:62 Eb3 G3 C4;3.5:.4:56 Eb3 A3;5:1:70 Eb3 Gb3 A3 C4");
+    mont(S,15,'- F4 D4 Eb4 F#4','-/Bb3 D4/A3 C4/A3 C4',78,{two:1});
+    line(S,'bass',0,"Bb2:2! F2:1.5 D3:1.5! Bb2:1 A2 | F2:2! C3:1.5 A2:1.5! F2:1 G2 | A2:2! C3:1.5 F2:1.5! A2:1 A2, | Bb2:2! D3:1.5 F2:1.5! Bb2:1 C3 | D3:2! F2:1.5 Bb2:1.5! D3:1 D2 | "+
+      "Eb3:2! D3:1.5 C3:1.5! Bb2:1.5 A2:.5, | Eb2:2! F2:1.5 F3:1.5' G2:2! | F2:2! C3:1.5 F2:.5, F2:1 F2:1! F#2:1! | G2:1.5! r:5.5 | G2:1.5! r:3.5 Bb2:1 G2:1 | A2:1.5! r:5.5 | Bb2:2! F2:1.5 r:1.5 Bb2:1! D2 | "+
+      "Eb2:2! Bb2:1.5 Eb3:1.5! C3:1 Eb2 | D2:2! F2:1.5 Bb2:1.5! D3:1 B2 | F2:2! C3:1.5 F3:1.5'! A2:1 F2 | Bb2:2! D3:1.5 Bb2:1.5! C3:1! D2:1!",{v:92});
+    [D.c1,D.c2,D.c1,D.c2,D.c1,D.c3,D.c2,D.c4,D.st1,D.st2,D.st1,D.st3,D.c3,D.c1,D.c3,D.c4].forEach((p,b)=>drums(S,b,p,b<8?.92:1));
+    hit(S,0,'st_crash',62);hit(S,12*N,'st_crash',70);secs.push(S);}
+
+  {const S=sec('Refrain, harder',8);
+    // the tune leans over the bar line, chords inside the octaves on the four strokes, ride bell on the clave
+    line(S,'lead',0,"Bb4:2! Bb4:1, D4:1 G4 Bb4 C5:1! | F#4+A4:1.5! D4 D4+F#4! F#4+A4:1.5 A4:.5, Bb4:.5 | C5:2! C5:1! D4:1 A4 C5 D5! | G4+Bb4:1.5! D4 D4+G4! G4+Bb4:1.5 C5:.5, C#5:.5 | "+
+      "D5:2! D5:1! G4:1 Bb4 D5 G5! | Eb5:.5! Eb5:1! D5:.5! D5:1 C5:.5! C5:1 Bb4:.5! Bb4:1 r:1 | A4:1! D5 C5 Bb4! A4:.5 G4 A4:1 F#4! | D4+G4:2.5! r:4.5",
+      {v:101,arc:[1,1,1.02,1,1.05,1.05,1.03,1.03],oct:[[12,-3]]});
+    ["1.5:.4:72 F3 A3 D4;6:.6:70 F3 Bb3","0:.5:76 F#3 C4 Eb4;3:.5:72 F#3 C4;4.5:.4:70 F#3 C4","1.5:.4:72 F#3 A3 C4;6:.6:70 F#3 C4","0:.5:74 E3 Bb3 D4;3:.5:72 E3 Bb3;4.5:.4:68 F3 Bb3","1.5:.4:74 F3 A3 D4;6:.6:74 G3 B3 D4",
+     "0:.4:78 G3 Bb3 Eb4;1.5:.4:72 F3 Bb3 D4;3:.4:76 F#3 A3 C4;4.5:.4:72 F3 Bb3;6:.6:80 Eb3 Ab3 C4","0:.5:76 F#3 A3 C4;3:.5:76 G3 C4 Eb4;5:.4:74 F#3 C4 Eb4","1.5:.4:74 F3 Bb3 D4;3:.5:80 G3 Bb3 D4;4.5:.5:78 F3 Bb3 D4;6:.7:72 E3 Bb3 D4"].forEach((s,b)=>comp(S,b,s));
+    line(S,'bass',0,"G2:1! G2:.5, G1:1! G2:.5, F2:1' D2:.5, G2:1.5! F#2:1!~ | r:1 D2:.5, A2:1.5! D3:1' C3:.5, A2:1.5! F#2:1!~ | r:1 D2:.5, D3:1.5! A2:1' F#2:.5, D2:1.5! E2:1!~ | r:1 G2:.5, Bb2:1.5! D3:1' Bb2:.5, G2:1.5! Bb2:1!~ | "+
+      "r:1 F2:.5, Bb2:1.5! D3:1' D3:.5, G2:1.5! B2:1! | C3:1! C3:.5, D3:1.5! Eb3:1! Eb3:.5, D3:1.5! Ab2:1! | D3:1.5! D2:1.5 Eb3:1! Eb2:1 D2:1! D3:.5, D2:.5 | G2:1.5! D2:.5, G1:1.5! r:1 F2:1! F#2:.5, G2:1!",{v:101});
+    [D.r1,D.r2,D.r1,D.r2,D.r1,D.r3,D.r2,D.r4].forEach((p,b)=>drums(S,b,b%2?dry(p):p,1.03));hit(S,0,'st_crash',84);hit(S,4*N,'st_crash',66);secs.push(S);}
+
+  {const S=sec('Falling bass',8);
+    // couplet two as Rameau wrote it, bare: the tune high up, the bass sinking G F# F E, C# C B Bb A into D minor
+    line(S,'lead',0,"Bb5:3! D5:1 G5 Bb5 C6! | Bb5:1! A5 G5 F5! E5 D5 C5:.5 B4:.5 | G5:3! A4:1 C#5 E5 A5! | G5:1! F5 E5 D5! C#5 B4:.5 C#5 A4:1 | F5:3! A4:1 D5 F5 G5! | "+
+      "F5:1! E5 D5 C5! B4 A4 G4:.5 F#4:.5 | D5:3! Eb4:1 G4 Bb4 Eb5! | C#5:3!%D5 A4:1.5 r:2.5",{v:82,len:.96,arc:[.95,.95,1,.97,1.02,1,1,.96],oct:[[-12,-26]]});
+    ["0:2:50 Bb3 D4;3:1.4:44 G3 D4","0:1.3:48 C4 Eb4;1.5:2:46 G3 D4;5:.6:40 G3","0:2:50 G3 D4;3:2.5:50 E3 G3 C#4","0:1.4:48 F3 A3;3:1:48 E3 G3;6:.8:44 G3","0:2:52 F3 A3 D4;4.5:.6:42 F3 A3","0:1.4:50 G3 Bb3;1.5:2:48 F#3 A3 D4;5:.6:42 F#3","0:1.4:52 F3 G3 D4;3:2:54 G3 Bb3","0:2:56 E3 G3 A3;4.5:.5:60 G3 C#4;5.5:.4:50 F3 Bb3;6:.8:64 E3 G3 C#4"].forEach((s,b)=>comp(S,b,s));
+    line(S,'bass',0,"G2:3! G2:3 G2:1, | F#2:1.5! F2:4.5! F2:1, | E2:3! A2:3! E2:1, | D2:3! D2:1.5 A2:1.5 D2:1 | D3:3! D2:2.5 D3:.5, D3:1' | C#3:1.5! C3:4.5! C3:1, | B2:1.5! Bb2:4.5! Bb2:1, | A2:3! E2:1.5 A2:1.5! A2:1!",{v:88,len:.97});
+    [D.d1,D.d2,D.d1,D.d2,D.d3,D.d2,D.d3,D.a4].forEach((p,b)=>drums(S,b,p,b==7?.85:.9));hit(S,0,'st_ride',54);secs.push(S);}
+
+  {const S=sec('Piano solo',10);
+    // starts from Rameau's own bars (the leap E B B and its silence), answers them, and burns up on his repeated notes
+    line(S,'lead',0,"F5:3! A4:1 D5 F5 G5! | E5:1! B4 B5:1! r:4 | A5:1! F5:.5, D5:1! A4:.5, D5 F5 A5:1! G5:.5 F5, G#5:1! | B5:1.5! G#5:.5 F5, D5! r B4, D5 F5 E5:1! B4 | "+
+      "C#5:.5! E5 G5 Bb5! A5 G5 E5:1! C#5:.5 Bb4, A4:1! r | D5:1! A4 A5:1.5! F#5:.5 Eb5 C5! A4, C5 Eb5:1! | A5:1.5! G5:.5 F5! E5, D5:1! E5 F5! C#5 | D5:1! C5 Bb4 A4! G4 F#4 E4:.5 D4:.5",
+      {v:96,arc:[.94,.96,.96,1,1,1.03,1.02,1]});
+    line(S,'lead',8,"A4:1.5! C5! Eb5! F#5! A5:1! | C6:1! C6:.5, Bb5:1! Bb5:.5, A5:1! A5:.5, F#5:1! D5:1.5",{v:103,arc:[1,1.05],oct:[[-12,-6]]});
+    // left hand thickens the phrase ends
+    [[2,6,'D5'],[3,0,'E5'],[4,1.5,'E5'],[5,2,'D5'],[6,0,'D5'],[6,3,'A4']].forEach(([b,t,p])=>S.notes.lead.push({t:b*N+t,d:.7,p:PP(p),v:J(82),o:.012}));
+    ["1.5:.5:60 F3 A3 D4;4.5:.4:52 F3 A3 E4","0:.5:64 F3 B3 D4;1:.5:58 F3 B3 D4;2:.5:72 E3 G#3 D4","1.5:.4:58 F3 A3 E4;6:.6:64 F3 B3 D4","1.5:.4:62 F3 G#3 D4;4.5:.4:58 F3 B3 D4","0:.4:62 E3 Bb3 C#4;3:.4:58 G3 C#4 E4;6:.6:66 F#3 C4 Eb4",
+     "1.5:.4:64 F#3 C4 Eb4;4.5:.4:58 F#3 C4","0:.5:66 F3 A3 E4;1.5:.4:62 F3 B3 D4;3:.4:62 F3 A3 D4;5:.8:66 G3 Bb3 C#4","0:.5:66 F3 A3 C4;3:.5:62 E3 G3 C4;4.5:.4:58 F#3 A3 C4",
+     "0:.5:76 F#3 C4 Eb4;1.5:.5:74 F#3 C4 Eb4;3:.5:78 F#3 Bb3 Eb4;4.5:.5:78 F#3 Bb3 Eb4;6:.6:80 C4 F#4 A4","0:.4:80 F#3 C4 Eb4;1.5:.4:76 F3 B3 Eb4;3:.4:80 E3 Bb3 D4;4.5:.5:84 F#3 C4 Eb4"].forEach((s,b)=>comp(S,b,s));
+    line(S,'bass',0,"A2:1.5! D3:1.5 A2:1.5! F2:1.5 G#2:1!~ | r:3 E2:1! G#2 B2 E3:1! | A2:1' D3:.5, F3:1.5! D3:1.5 A2:1.5! G#2:1!~ | r:1.5 B2:1.5! D3:1' B2:.5, G#2:1.5! G2:1!~ | r:1.5 C#3:1.5! E3:1' C#3:.5, A2:1.5! F#2:1!~ | "+
+      "r:1 A2:.5, C3:1.5! D3:1.5 A2:1.5 F2:1! | F2:1.5! G2:1.5! A2:1! E3:1 A2:1! C#3:1 | D3:1.5! A2:1.5 D2:1! D3:.5, C3:1.5! A2:1 | D2:1! D2:.5, D3:1! D2:.5, D2:1! D2:.5, D3:1! D2:.5, D2:1! | D2:1! D2:.5, D3:1! D2:.5, D2:1! D2:.5, F#2:1! A2:1.5",{v:98});
+    [D.s1,D.brk,D.s2,D.s1,D.s2,D.s3,D.s1,D.s3,D.v1,D.v2].forEach((p,b)=>drums(S,b,p,b>7?1.02:.98));hit(S,0,'st_crash',62);hit(S,2*N,'st_crash',56);secs.push(S);}
+
+  {const S=sec('Refrain on the fall',8);
+    // both couplets come home: trumpet and piano octaves on the tune, the second couplet's falling bass underneath
+    const T="Bb4:3! D4:1 G4 Bb4 C5! | A4:1.5! D4 F#4! A4:2.5 | C5:3! D4:1 A4 C5 D5! | Bb4:1.5! D4 G4! Bb4:1.5 C5:.5 C#5:.5 | D5:3! G4:1 Bb4 D5 G5! | "+
+      "Eb5:1! Eb5:.5 D5:1! D5:.5 C5:1! C5:.5 Bb4:1! Bb4:1.5 | A4:1! D5 C5 Bb4! A4:.5 G4 A4:1 F#4! | G4:3!";
+    const T1=T+" Bb4:1 D5 G5 Bb5!",T2=T+" r:4";
+    line(S,'lead',0,T1,{v:104,len:.92,arc:[1,1,1.02,1,1,1,1.02,1]});
+    // piano: the same tune in open octaves around the trumpet
+    line(S,'piano',0,T2,{v:90,arc:[1,.98,1.02,1,1.04,1.03,1.03,1.03],oct:[[12,8]]});
+    S.notes.piano=S.notes.piano.filter(n=>n.p>=74||n.v>=98); // the low octave only on the accents
+    S.notes.piano=S.notes.piano.filter(n=>n.d>.24);
+    ["1.5:.4:82 F3 Bb3","0:.5:84 F#3 C4;3:.5:80 F#3 C4","1.5:.4:82 F3 A3 E4","0:.5:84 E3 Bb3;3:.5:80 E3 Bb3","1.5:.4:84 Eb3 G3 Bb3","0:.5:86 Eb3 G3 Bb3;3:.5:84 G3 Db4;4.5:.4:80 G3 C#4","0:.5:86 F#3 C4;3:.5:84 F#3 Eb4;5:.4:80 F#3 C4","1.5:.5:86 G3 Bb3 D4;3:.5:84 G3 Bb3 D4;4.5:.5:84 G3 Bb3 D4;6:.7:88 F3 Bb3 D4"].forEach((s,b)=>comp(S,b,s,.92));
+    S.notes.piano.forEach(n=>{if(n.t>=6*N&&n.t<7*N)n.v-=12;}); // bar 7: under the trumpet
+    line(S,'bass',0,"G2:1! G2:.5, D3:1.5! G2:1' G2:.5, G1:1.5! F#2:1!~ | r:1 F#2:.5, D3:1.5! A2:1' F#2:.5, D2:1.5! F2:1!~ | r:1 F2:.5, C3:1.5! F2:1' F2:.5, A2:1.5! E2:1!~ | r:1 E2:.5, Bb2:1.5! D3:1' Bb2:.5, E2:1.5! Eb2:1!~ | "+
+      "r:1 Eb2:.5, Bb2:1.5! Eb3:1' Bb2:.5, G2:1.5! Eb2:1! | C2:1! C3:.5, G2:1.5! A2:1! A2:.5, E2:1.5! A2:1! | D3:1! D2:.5, D3:1.5! C3:1! Eb3:1 D2:1! D3:.5, D2:.5 | Eb2:1! Eb2:.5, Bb2:1.5! Eb3:1! Bb2:.5, G2:1.5! Eb2:1!",{v:104});
+    [D.f1,D.f2,D.f1,D.f2,D.f1,D.r3,D.f2,D.r4].forEach((p,b)=>drums(S,b,b%2?dry(p):p,1.08));hit(S,0,'st_crash',96);hit(S,4*N,'st_crash',84);hit(S,7*N,'st_crash',74);secs.push(S);}
+
+  {const S=sec('Last strokes',5);
+    // the cadence once more by the piano alone, the band answers with the opening strokes, then three hits
+    line(S,'lead',0,"Eb5:1! Eb5:.5, D5:1! D5:.5, C5:1! C5:.5, Bb4:1! Bb4:1.5 | A4:1! D5 C5 Bb4! A4:.5 G4 A4:1 F#4!",{v:90,arc:[.97,1],oct:[[12,-6]]});
+    line(S,'lead',2,"G4:1.5! F#4! F4! E4! Eb4:1! | D4+F#4+C5:1! r:.5 D4+F#4+C5:.7! r:.8 D4+G4+A4:4!",{v:98,oct:[[12,-2]]});
+    comp(S,0,"0:.6:62 G3 C4;3:.6:62 F#3 C4");comp(S,1,"0:.6:66 F#3 C4;3:.6:64 G3 C4 Eb4;5:.5:70 F#3 C4");
+    mont(S,2,'G3 F#3 F3 E3 Eb3','Bb3 D4/Bb3 D4/Bb3 C4/G3 Bb3',86);
+    comp(S,3,"0:.8:88 D3 F#3 Bb3 C4;1.5:.6:90 D3 F#3 Bb3 C4;3:10.5:92 G2 D3 F3 Bb3");
+    line(S,'bass',0,"C3:1.5! D3:1.5 Eb3:1.5! D3:2.5 | C3:1.5! D3:1.5 Eb3:1! Eb2:1 D2:1! D3:.5, D2:.5 | G2:1.5! F#2! F2! E2! Eb2:1! | D2:1! r:.5 D2:.7! r:.8 G1:4!",{v:98});
+    [S.notes.lead,S.notes.bass].forEach(L=>L.filter(n=>n.t>=3*N+3).forEach(n=>n.d=10.5));
+    drums(S,0,{p:'......x.....x.',x:'......x.......'},.9);drums(S,1,{k:'X.....X...X...',s:'..........xoXX',x:'......x.......'},.95);
+    drums(S,2,D.v1,1.04);drums(S,3,D.end,1.05);hit(S,3*N+2.25,'s',58);hit(S,3*N+2.5,'s',74);hit(S,3*N+3,'k',96);hit(S,3*N+3,'st_crash',92);hit(S,2*N,'st_crash',70);secs.push(S);}
+
+  const byT=(a,b)=>a.t-b.t;for(const s of secs){for(const k in s.notes)s.notes[k].sort(byT);
+    const seen=new Set();s.hits=s.hits.sort((a,b)=>a.t-b.t||b.v-a.v).filter(h=>{const q=h.k+h.t;if(seen.has(q))return false;seen.add(q);return true;});}
+  const O=finish(secs,{title:'Rondeau from Les Indes galantes',bpm:316,num:N,den:8,group:[3,4],spb:2,swing:.5,rev:.16,drumVol:.43,feel:.32,fs:'latin',key:{r:7,sc:'harm'},
+    lanes:{piano:{inst:'salgrand',vol:.72},bass:{inst:'dbpizz',vol:.185},lead:{inst:'salgrand',vol:.95}},
+    fx:{drums:{cmp:.4,rev:.1},bass:{cmp:.4,flt:-.05},piano:{rev:.14,pan:-.2},lead:{rev:.18,pan:.1}},
+    label:'Rondeau from Les Indes galantes (Rameau), 7/8 Afro-Cuban piano trio with trumpet, public domain',worked:'rm78',
+    why:"Rameau's 1727 harpsichord rondeau in 7/8. The long note of his refrain takes three, the four running notes fill the four, and his plain quarter-note bars become strokes of a five-stroke clave that bass, montuno and drums all share. The first couplet turns the bar to 2+3+2 for open trumpet. The second sinks on Rameau's own chromatic bass and opens into a piano solo; that falling bass then comes back under the last and loudest refrain."});
+  const set=(n,o)=>Object.assign(O.sec[n],o);
+  set(2,{inst:{lead:'trumpet'},vol:{lead:1.6,piano:.85}});set(6,{inst:{lead:'trumpet'},vol:{lead:1.9,piano:.88}});set(1,{vol:{piano:1.2}});set(4,{vol:{lead:1.25,piano:1.35}});
+  for(const s of O.sec)for(const k in s.notes)for(const n of s.notes[k])if(n.t>=s.bars*N)throw Error('late '+s.name+k+n.t);
+  return O;
+}
+
+// ---------- "Little" Fugue in G minor (J. S. Bach, BWV 578) as a 9/8 jazz-funk fugue, 5+4 (2+3 | 2+2).
+// One bar of Bach (eight eighths) becomes one bar of nine by one rule for every voice: the eighth that starts his second
+// beat is held twice as long. That is where the subject jumps to its high fifth, so G D Bb A falls as 2+3+3+1, and since
+// all voices stretch together his counterpoint survives. bach() takes his bars in eight and stretches them; nine() is new music.
+function littlefugue(){
+  const {R,J,r4}=kit(1707),N=9,secs=[];let S;
+  const open=(name,n)=>{S=sec(name,n);secs.push(S);return S;};
+  const W=x=>x<=2?x:x<=3?2+2*(x-2):x+1;
+  const G5=[0,2,5,7];
+  // 'G4:2! D5 r:1 A4,'  length in eighths (sticky). ! accent, comma ghost, ' short, * trill, ^ mordent, + joins a chord to the note before
+  const run=(lane,b,str,lvl,oct,x,T,total)=>{let t=0,d=1,last=0;const Q=S.notes[lane];
+    for(const tok of str.trim().split(/\s+/)){const m=tok.match(/^(\+?)([A-G][#b]?\d|r)(?::([\d.]+))?([!,'*^]*)$/);if(!m)throw Error('token '+tok);
+      if(m[1]){const t0=T(last),t1=T(last+d);Q.push({t:r4(b*N+t0),d:r4((t1-t0)*.9),p:PP(m[2])+oct,v:J(lvl-7,3),o:.02});continue;}
+      if(m[3])d=+m[3];last=t;
+      if(m[2]!='r'){const t0=T(t),len=T(t+d)-t0,p=PP(m[2])+oct,f=m[4],beat=G5.includes(t0);
+        const v=lvl+(beat?4:t0%1?-9:-2)+(f.includes('!')?10:0)-(f.includes(',')?17:0)+Math.max(-4,Math.min(5,(p-(x.mid||p))*.5));
+        const hold=f.includes("'")?.45:len>=2?.93:len>=1?(x.eighth||.8):.9,o=r4((x.o||0)+(R()-.45)*.03);
+        const note=(t,d,p,v)=>Q.push({t:r4(b*N+t),d:r4(d),p,v:J(v,3),o});
+        const s=x.step||2;
+        if(f.includes('*')){note(t0,.72,p,v+3);note(t0+.75,.22,p+s,v-10);note(t0+1,.45,p,v-7);note(t0+1.5,.22,p+s,v-9);note(t0+1.75,len-1.8,p,v-4);}
+        else if(f.includes('^')){note(t0,.22,p,v-4);note(t0+.25,.22,p-1,v-16);note(t0+.5,(len-.5)*.93,p,v);}
+        else note(t0,len*hold,p,v);}
+      t+=d;}
+    if(Math.abs(t-total)>.001)throw Error(S.name+' '+lane+' bar '+(b+1)+' sums to '+t);};
+  const bach=(lane,b,str,lvl=88,oct=0,x={})=>run(lane,b,str,lvl,oct,x,W,8);
+  const nine=(lane,b,str,lvl=88,oct=0,x={})=>run(lane,b,str,lvl,oct,x,t=>t,9);
+  // ---- drums: 18 sixteenths, groups on 0 4 10 14
+  const K={k:'st_kick',s:'st_snare',g:'st_snare',h:'st_chh',o:'st_ohh',r:'st_ride',b:'st_bell',x:'st_xstick',t:'st_tomhi',l:'st_tomlo',C:'st_crash',p:'st_pedal'};
+  const LV={k:58,s:90,g:26,h:58,o:52,r:54,b:46,x:64,t:78,l:82,C:70,p:40};
+  const hit=(t,k,v,o=0)=>{if(S.hits.some(h=>h.k==k&&Math.abs(h.t-t)<.1))return;S.hits.push({t:r4(t),k,v:J(v,3),...(o?{o}:{})});};
+  const beat=(b,pat,lvl=1)=>{for(const k of 'ksgthlorbxCp')if(pat[k]){const q=pat[k];if(q.length!=18)throw Error(S.name+' drum row '+k+' '+q.length);
+    [...q].forEach((c,i)=>{if(c=='.')return;let v=LV[k]*(c=='X'?1.12:c=='x'?.95:.66)*lvl;if('hr'.includes(k)&&i%2)v*=.72;
+      hit(b*N+i/2,K[k],v,{s:.03,x:.025,g:.02,h:.01}[k]||0);});}};
+  // every entry bar: kick and snare play the subject's own long-short head, 2+3+3+1
+  const E={k:'X.........X.......',s:'....X...........X.',h:'x.x...x.x...x.x...',g:'.......o.....o....'};
+  const D={
+    e:E, er:{...E,h:undefined,r:'x...x.x.x.x...x.x.',p:'....x.......x.....',g:'..o....oo....o....'},
+    a:{k:'X.....x...X..x....',s:'....X.........X...',h:'x.xxx.x.x.x.x.x.xx',g:'..o....oo...o....o'},
+    b:{k:'X..x......x.X.....',s:'....X.........X..x',h:'x.x.x.xxx.x.x.x.x.',g:'.o.....o.o.....o..'},
+    c:{k:'X.....X.....x.....',s:'....X.....X.....X.',h:'x.x.x.x.x.xxx.x...',g:'..o.....o....oo...',o:'................o.'},
+    d:{k:'X..x...x..X....x..',s:'....X.......X.....',h:'x.xxx.x.x.x.x.xxx.',g:'......o..o....o.oo'},
+    r1:{k:'X.....x...X..x....',s:'....X.........X...',r:'x.x.x.xxx.x.x.x.x.',g:'..o....oo...o....o',p:'....x.........x...'},
+    r2:{k:'X..x....x...X.....',s:'....X.........X...',r:'x.x.x.x.x.xxx.x.x.',g:'.o....o..o.....oo.',b:'X.........X.......'},
+    r3:{k:'X.....X...x.......',s:'....X.......X..x..',r:'x.xxx.x.x.x.x.x.x.',g:'..o....oo.....o..o',p:'....x.......x.....'},
+    f1:{k:'X.....x...X.......',s:'....X.......x.xXxX',h:'x.x.x.x.x.x.......',g:'..o....oo..o.o....'},
+    f2:{k:'X.........X.......',s:'....X.....x.......',h:'x.x.x.x.x.........',t:'...........xx.x...',l:'.............x.xXX'},
+    f3:{k:'X..x......X.....X.',s:'....X..o.oX.xx.X..',h:'x.x.x.x...........',g:'..o...............',l:'.................X'},
+  };
+  // the subject as Bach has it, and as each later entry needs it
+  const S1='G4:2! D5:2! Bb4:3^ A4:1',S2='G4:1 Bb4 A4! G4 F#4! A4 D4:2',S3='G4:1! D4, A4! D4, Bb4! A4:.5 G4 A4:1! D4,',
+    S4="G4:1! D4:.5, G4 A4:1! D4:.5, A4 Bb4:1! A4:.5 G4 A4! D4, D5 C5",S5='Bb4:.5! A4 G4 Bb4 A4! G4 F#4 A4 G4! D4, G4 A4 Bb4! C5 D5 E5';
+
+  // A. vibes alone with the kit, which starts by tapping the head of the subject and wakes up as the notes get faster
+  open('First voice',5);
+  [S1,S2,S3,S4,S5].forEach((s,b)=>bach('lead',b,s,[96,93,95,96,98][b],0,{mid:69}));
+  beat(0,{k:'X.........x.......',x:'....X.............',p:'....x.....x...x...'},.85);
+  beat(1,{k:'X.........x..x....',x:'....X.........X...',h:'x...x.x...x...x.x.'},.85);
+  beat(2,{k:'X.....x...X.......',x:'....X.........X..x',h:'x.x.x.xxx.x.x.x.x.',g:'.........o........'},.9);
+  beat(3,{...D.a,s:'....X...........X.',k:'X.....x...X..x....'},.88);beat(4,D.f1,.88);
+
+  // B. electric bass answers a fifth away while the vibes go on with Bach's countersubject
+  open('Bass answers',6);hit(0,K.C,70);
+  ['D2:2! A2:2! F2:3 E2:1','D2:1! F2 E2! D2 C#2! E2 A1:2','D2:1! A1, E2! A1, F2! E2:.5 D2 E2:1! A1,',
+   'D2:1! A1:.5, D2 E2:1! A1:.5, E2 F2:1! E2:.5 D2 E2! A1, A2 G2','F2:.5! E2 D2 F2 E2! D2 C#2 E2 D2! A1, D2 E2 F2! G2 A2 B2',
+   'C3:.5! Bb2 C3 D3 C3! Bb2 A2 C3 A2:1! G2 F#2! D2'].forEach((s,b)=>bach('bass',b,s,98,0,{mid:40,eighth:.72}));
+  ["F5:.5 E5 D5 F5 E5 D5 C#5 E5 D5:1 A4' D5' E5",'F5:.5 G5 F5 G5 G5:1.5* F5:.25 G5 A5:.5! G5 A5 Bb5 A5 G5 F5 E5',
+   'F5:.5! A5, G5, A5, C#5! A5, G5, A5, D5! A5, G5, A5, C#5! A5, G5, A5,','F5:.5! D5, C#5, D5, G5! D5, C#5, D5, A5! D5, C#5, D5, G5! D5, C#5, D5,',
+   "A4:1' F5! G4' E5! F4' A4 D5 F5!",'Eb5:1 A5:2! Eb5:1 C5:.5! Bb4 C5 D5 C5! A5 G5 A5'].forEach((s,b)=>bach('lead',b,s,[78,80,80,82,82,88][b],0,{mid:76}));
+  [D.e,D.a,D.b,D.a,D.d,D.f2].forEach((p,b)=>beat(b,p,b==5?.8:.95));
+
+  // C. archtop guitar has the third entry in Bach's tenor register; the bass drops to a groove, then his D pedal
+  open('Guitar enters',7);hit(0,K.C,72);
+  [S1,S2,S3,S4,'Bb4:.5! A4 G4 Bb4 A4! G4 F#4 A4 G4! Bb4 C5 D5 Eb5! Bb4 A4 G4','F#4:.5! A4 Bb4 C5 D5! A4 G4 F4 Eb4! G4 A4 Bb4 C5! G4 F4 Eb4',
+   'D4:.5! F4 G4 A4 Bb4! D5 C5 Bb4 A4! C5 D5 Eb5 F5! r:1.5'].forEach((s,b)=>bach('piano',b,s,98,-12,{mid:57}));
+  ["Bb4:.5 G5 F#5 G5 A4 F#5 E5 F#5 G5:3! A4:1,",'Bb4:.5 C5 Bb4 C5 C5:1.5* Bb4:.25 C5 D5:.5! C5 D5 Eb5 D5 C5 Bb4 A4',
+   'Bb4:.5! D5, C5, D5, F#4! D5, C5, D5, G4! D5, C5, D5, F#4! D5, C5, D5,'].forEach((s,b)=>bach('lead',b,s,78,0,{mid:73,step:2}));
+  bach('lead',3,'Bb4:2! C5:2! D5:2! C5:2!',80);bach('lead',3,'r:.5 G4 F#4, G4 r G4 F#4, G4 r G4 F#4, G4 r G4 F#4, G4',68);
+  bach('lead',4,'G4:1 Bb4 C5:.5! Bb4 A4 C5 Bb4:2.5! D5:.5 C5 Bb4',80);bach('lead',5,'A4:2.5! C5:.5 Bb4 A4 G4:2.5! Bb4:.5 A4 G4',82);bach('lead',6,'F4:3! E4:1 F4 Eb4 r:.5 G4! F4 Eb4',84);   // the vibes finish the guitar's run, so it is silent before the Wurlitzer
+  ["G1:1! r:.5 D2:.5, F#1:1! A1 r G1 G2' F2","Eb2:1! r:.5 Bb1:.5, C2:1! r D2! D3:.5' D2, A1:1 D2","G1:1! r:.5 G1:.5, D2:1! r:.5 D2:.5, Bb1:1! D2:.5, Bb1 C2:1! A1",
+   "D2:1! r:.5 D3:.5' D2:1! r:.5 C3:.5' D2:1! D3:.5' C3, D2:1! F#2","G2:1! r:.5 G1:.5 D2:1! F#1 G1:1! r:.5 F2:.5 C2:1! r","r:1 C2 Bb1! r:.5 Bb1:.5, Bb1:1 D2 A1! r:.5 A1:.5",
+   "Bb1:1! A1 G1! r:.5 G1:.5, F1:1! F2:.5' F1, r:2"].forEach((s,b)=>bach('bass',b,s,90,0,{mid:38,eighth:.72}));
+  [D.er,D.r1,D.r3,D.r2,D.b,D.c,D.f3].forEach((p,b)=>beat(b,p,.95));
+
+  // D. fourth voice: Wurlitzer in B flat major. Halfway the bass takes over the countersubject and the vibes only ring its trill note;
+  // then Bach's falling arpeggios tip everything back to minor
+  open('Wurli in B flat',6);hit(0,K.C,66);
+  ['Bb3:2! F4:2! D4:3^ C4:1','Bb3:1 D4 C4! Bb3 A3! C4 F3:2','Bb3:1! F3, C4! F3, D4! C4:.5 Bb3 C4:1! F3,','Bb3:1! F3:.5, Bb3 C4:1! F3:.5, C4 D4:1! C4:.5 Bb3 C4! F3, F4 Eb4',
+   "D4:1! F4' D4' Bb3' Eb4! Bb3' G3' Eb3'","r:1 Eb4' C4' A3' D4! A3' F#3' C4"].forEach((s,b)=>bach('piano',b,s,b<4?98:78,0,{mid:60}));
+  ['D5:.5 F5 Eb5 D5 C5 Bb4 A4 C5 Bb4! F4 G4 A4 Bb4! C5 Bb4 C5','D5:.5 E5 D5 E5 E5:1.5* D5:.25 E5 F5:.5! Eb5 F5 G5 F5 Eb5 D5 C5'].forEach((s,b)=>bach('lead',b,s,78,0,{mid:74,step:1}));
+  nine('lead',2,'D5:1 r:1 F5:2.5! F5:.5, r:1 F5:2! r:1',82);nine('lead',3,"F5:1.5! +Bb4 r:.5 F5:1' r:1 F5:2.5! +D5 r:.5 Eb5:.5 D5 C5:1",82);
+  bach('lead',4,'D4:.5, F5! D5 F5 Bb4! D5 F4 A4 G4! Bb4 G4 Bb4 Eb4! G4 Bb3 D4',106);bach('lead',5,'C4:.5, Eb5! C5 Eb5 A4! C5 Eb4 G4 F#4! A4 F#4 A4 D4! F#4 A4 C5',108);
+  ["Bb1:1! r:.5 Bb1:.5, F2:1! r Bb1! C3' Bb2' A2'","G2:1! r:.5 G1:.5, C2:1! r F2! r:.5 F1:.5 A1:1! C2,",'D2:.5! F2, Eb2 F2, A1! F2, Eb2 F2, Bb1! F2, Eb2 F2, A1! F2, Eb2 F2,',
+   'D2:.5! Bb2, A2 Bb2, Eb2! Bb2, A2 Bb2, F2! Bb2, A2 Bb2, Eb2! Bb2, A2 Bb2,',"Bb1:1! r F2 D2' Eb2! r:.5 Eb2:.5, G2:1' Eb2'","A1:1! r Eb2 C2' D2! r:.5 D2:.5, A2:1' F#2'"].forEach((s,b)=>bach('bass',b,s,b>1&&b<4?94:90,0,{mid:39,eighth:.72}));
+  beat(0,D.e,.92);beat(1,D.b,.92);beat(2,{...D.a,h:undefined,x:'..............X...',s:'........X.........',r:'x...x.x...x...x.x.'},.92);
+  beat(3,D.r3,.92);beat(4,{...D.c,s:'.......X..X.....X.'},.95);beat(5,D.f1,.95);
+
+  // E. guitar solo over a falling line G F# F E Eb D. The bass figure is the countersubject's (one moving note against a repeated
+  // one); the solo starts from the subject's head and works through the countersubject and the falling arpeggios
+  open('Guitar solo',8);hit(0,K.C,72);
+  ['G4:1 D5:1.5! Bb4:.5 A4:1 G4 F#4:.5 A4 C5 Eb5! D5:1 r','r:.5 Bb4 D5 F5! G5:1 F5:.5 D5, C5:1 E5! D5:.5 Bb4 G4:1 r','G5:1! +Bb4 F5:.5 D5, Bb4:1 r:.5 G4 Bb4 D5 C5 Eb5! D5 C5, F#4:1! A4',
+   'Bb4:.5! D5, C5, D5 F#4! D5, C5, D5 G4:1 r:.5 B4 D5 F5 Ab5:1! G5:.5 F5,',"Eb5:1.5! +G4 G5:.5 D5:1 C5:.5 Bb4, G4:1 A4:.5 C5 Eb5 G5! F5:1 D5'",'D5:.5 F5 A5! F5 D5 Bb4 A4 F4, D4:1 G4:.5 Bb4 D5 F5 G5:1.5! F5:.5,',
+   'Eb5:.5! C5, A4 C5 Eb5! G5 A5 G5, Eb5:1 F#5:.5! A5 Bb5! A5 F#5 Eb5 C5 A4','G4:1! Bb4 A4:2! G4:1 F#4! A4 D4:2!'].forEach((s,b)=>nine('lead',b,s,[90,92,94,93,96,96,99,100][b],0,{mid:73,eighth:.88}));
+  ['G2:1! D3:.5 C3, D3:1 r:.5 G2, G2:1 F#2:.5! r D3 C3, D3 F#2, A2:1','F2:1! D3:.5 C3, D3:1 r:.5 F2, F2:1 E2:.5! r C3 Bb2, C3 E2, G2:1','Eb2:1! Bb2:.5 G2, Bb2:1 r:.5 Eb2, Eb2:1 D2:.5! r A2 C3, A2 D2, F#2:1',
+   'G1:1! r:.5 G2 F2 D2, G1 r G2:1 G1:.5! r B1 D2 F2 D2, B1:1','C2:1! r:.5 C2, G2:1 Bb2:.5 G2, C3:1 F1:1! A1:.5 C2, Eb2:1 F2:.5 Eb2,','Bb1:1! r:.5 F2 D2:1 Bb1:.5 D2, F2:1 Eb2:1! r:.5 Bb1, G2 F2, Eb2:1',
+   'A1:1! r:.5 Eb2 C2:1 r:.5 A1, C2:1 D2:1! D3:.5 C3, A2 F#2, D2 C2','G1:1! Bb1 A1:2! G1:1 F#1! A1 D2:2!'].forEach((s,b)=>nine('bass',b,s,92,0,{mid:41,eighth:.75}));
+  const V={gm:'F3 Bb3 D4',d9:'F#3 C4 Eb4',gf:'G3 Bb3 D4',c9:'E3 Bb3 D4',eb:'G3 Bb3 D4',g7:'F3 Ab3 B3',cm:'Eb3 Bb3 D4',f13:'Eb3 A3 D4',bb:'D3 A3 C4',e2:'G3 Bb3 F4',a7:'Eb3 G3 C4',dalt:'F#3 C4 F4'};
+  const comp=(b,L)=>L.forEach(([t,d,c,v])=>V[c].split(' ').forEach((n,j)=>S.notes.piano.push({t:r4(b*N+t),d:r4(d),p:PP(n),v:J(v+j*2,3),o:r4(.01+j*.018)})));
+  comp(0,[[2,.5,'gm',72],[6.5,1.4,'d9',68]]);comp(1,[[3.5,.4,'gf',64],[5,1.8,'c9',72]]);comp(2,[[2,1.2,'eb',70],[7,.5,'d9',74]]);comp(3,[[4.5,1.6,'g7',72],[8.5,.4,'g7',60]]);
+  comp(4,[[1.5,.4,'cm',64],[3,1.3,'cm',72],[7,.6,'f13',72]]);comp(5,[[2,.5,'bb',72],[5.5,1.6,'e2',70]]);comp(6,[[0,1.6,'a7',74],[4.5,.4,'a7',62],[5.5,1.2,'dalt',60]]);
+  nine('piano',7,'G3:1! Bb3 A3:2! G3:1 F#3! A3 D3:2!',84);
+  [D.r1,D.r2,{...D.r1,s:'........X.....X...'},D.r3,D.r2,{...D.r1,s:'.......X......X...'},D.f1].forEach((p,b)=>beat(b,p,.97));beat(7,{k:'X...X.....X...X...',s:'..x...x.x...X.....',C:'....x.............'},.95);
+
+  // F. the surprise: the kit takes an entry. Kick, floor tom, high tom and snare stand for D, G, A and B flat
+  open('Drums take it',4);
+  const tune={D4:['k',74],'F#4':['l',74],G4:['l',88],A4:['t',86],Bb4:['s',96],C5:['s',84],D5:['s',104]};
+  [S1,S2,S3,S4].forEach((s,b)=>{let t=0,d=1;for(const tok of s.split(' ')){const m=tok.match(/^([A-G]#?b?\d)(?::([\d.]+))?/);if(m[2])d=+m[2];const [k,v]=tune[m[1]];hit(b*N+W(t),K[k],v*(b==1?.92:1));
+    if(d>=2&&k!='k')hit(b*N+W(t),K.k,62);t+=d;}});
+  beat(0,{p:'....x.....x...x...',g:'.......o.o..oo..o.'});beat(1,{p:'x...x.....x...x...',g:'.....o..o.....oo.o'});beat(2,{h:'x...x.x...x...x...'},.9);beat(3,{h:'x.x.x.x.x.x.x.x...'},.9);
+  hit(0,K.C,60);
+  bach('lead',2,'Bb4:.5 D5, C5, D5, F#4 D5, C5, D5, G4 D5, C5, D5, F#4 D5, C5, D5,',74);bach('lead',3,'Bb4:.5 G4, F#4, G4, C5 G4, F#4, G4, D5! G4, F#4, G4, C5! G4, F#4, G4,',84);
+  nine('bass',2,'r:2 D2:.5! r:2.5 D2:.5 r:2.5 D2:.5, r:.5',82);nine('bass',3,"D2:.5! r:1.5 D2:.5 r:2 C3:.5' D3:.5! r:1 D2:.5 r:.5 C2:.5 D2 r",88);
+
+  // G. the payoff, which Bach did not write but his subject allows: three entries one bar apart, guitar, vibes, then bass.
+  // The bass goes on to the end under his own closing counterpoint (bars 65-67)
+  open('Stretto',7);hit(0,K.C,74);
+  bach('piano',0,S1,108,-12,{mid:57});bach('piano',1,S2,94,-12,{mid:57});bach('piano',2,S3,80,-12,{mid:57});
+  bach('lead',1,S1,106,0,{mid:69});bach('lead',2,S2,90,0,{mid:69});bach('lead',3,S3,84,0,{mid:69});
+  ['G1:2! D2:2! Bb1:3! A1:1','G1:1! Bb1 A1! G1 F#1! A1 D2:2!','G2:1! D2, A2! D2, Bb2! A2:.5 G2 A2:1! D2,','G2:1! D2:.5, G2 A2:1! D2:.5, A2 Bb2:1! A2:.5 G2 A2! D2, D3 C3','Bb2:.5! A2 G2 Bb2 A2! G2 F#2 A2 G2! D2, G2 A2 Bb2! A2 G2 F2']
+    .forEach((s,b)=>bach('bass',b+2,s,b<2?112:104,0,{mid:40,eighth:.78}));
+  bach('piano',3,"D4:.5! C4 D4 Eb4 D4! C4 Bb3 A3 D4:1! F#4 A4! F#4",84);
+  bach('piano',4,"Bb3:1! r C4! r Bb3! r:.5 D4:.5 C4:1! r",84);bach('piano',4,"G3:1 r F#3 r G3 r:.5 Bb3:.5 F#3:1 r",76);
+  bach('piano',5,"D4:1! r F#4! r G4! r:.5 Bb3:.5 F#4:1! r",86);bach('piano',5,"Bb3:1 r C4 r D4 r:.5 G3:.5 C4:1 r",78);
+  bach('lead',4,'Bb4:.5! D5, C5, D5, F#4! D5, C5, D5, G4! D5, C5, D5, F#4! D5, C5, D5,',86);bach('lead',5,'Bb5:.5! G5, F#5, G5, C6! G5, F#5, G5, D6! G5, F#5, G5, C6! G5, F#5, G5,',86);
+  // the end of the subject, all three voices in octaves for the first time
+  bach('lead',6,'Bb5:.5! A5 G5 Bb5 A5! G5 F#5 A5 G5! D5, G5 A5 Bb5! A5 G5 F5',98);bach('piano',6,'Bb4:.5! A4 G4 Bb4 A4! G4 F#4 A4 G4! D4, G4 A4 Bb4! A4 G4 F4',86,-12);
+  beat(0,{k:'X.........X.......',x:'....X...........X.',h:'x...x.x...x...x.x.'},.95);beat(1,{...D.a,k:'X.........X.....x.'},.95);hit(2*N,K.C,86);
+  beat(2,D.er,1.05);beat(3,D.r1,1.03);beat(4,D.r2,1.05);beat(5,D.r3,1.06);beat(6,{k:'X...X.....X...X...',s:'....X.........X.xx',h:'x.x.x.x.x.x.x.x...',g:'......oo.o..oo....'},1);
+
+  // H. Bach's cadence, bass Eb C D, struck in the rhythm of the subject's head; his G major at the end
+  open('Cadence',2);hit(0,K.C,78);
+  nine('lead',0,'G5:2! +D5 Eb5:2.6! +Bb4 r:.4 F#5:2.6! +C5 r:.4 A4:.5 C5',98);nine('piano',0,'D4:2! +Bb3 +G3 C4:2.6! +G3 +Eb3 r:.4 Eb4:2.6! +C4 +F#3 r:.4 F#3:.5 A3',86);
+  nine('bass',0,'Eb2:2! C2:2.6! r:.4 D2:2.6! r:.4 D2:.5 F#1',98);
+  beat(0,{k:'X...X.....X.....x.',s:'....X.....X.x.xXxX',g:'.......oo.........',l:'..............x.x.',C:'..........x.......'},1);
+  ['G4','D5','G5'].forEach((p,j)=>S.notes.lead.push({t:N,d:8.9,p:PP(p),v:[84,86,97][j],o:r4(j*.02)}));
+  ['G3','B3','D4'].forEach((p,j)=>S.notes.piano.push({t:N,d:8.9,p:PP(p),v:88-j*2,o:r4(j*.025)}));
+  S.notes.bass.push({t:N,d:8.9,p:PP('G1'),v:98});hit(N,K.k,68);hit(N,K.C,80);hit(N,K.s,70);
+
+  const byT=(a,b)=>a.t-b.t;for(const s of secs){for(const k in s.notes)s.notes[k].sort(byT);s.hits.sort(byT);}
+  const O=finish(secs,{title:'Little Fugue in Nine',bpm:256,num:N,den:8,group:[2,3,2,2],spb:2,swing:.53,rev:.14,drumVol:.42,feel:.3,fs:'funk',key:{r:7,sc:'harm'},
+    lanes:{piano:{inst:'jazzgtr',vol:.8},bass:{inst:'ebass',vol:.2},lead:{inst:'vibhard',vol:.9}},
+    fx:{drums:{cmp:.45,rev:.07},bass:{cmp:.4,flt:-.05},piano:{rev:.14,pan:-.24},lead:{rev:.18,pan:.18}},
+    label:'Little Fugue, 9/8 jazz-funk, public domain',worked:'fg94',
+    why:"Bach's Little Fugue as 9/8 funk, 5+4. Each of his bars gains one eighth, always where the subject lands on its high fifth, and every voice stretches together, so his counterpoint still fits. Vibes, bass, guitar and Wurlitzer enter one by one, and the drums play the subject's long-short head at each entry. After a guitar solo the kit takes an entry by itself. Then a stretto Bach did not write: guitar, vibes and bass start the subject one bar apart, and the bass carries it home to his G major."});
+  const set=(n,o)=>Object.assign(O.sec[n],o);
+  set(1,{vol:{bass:1.6,lead:.74}});set(2,{vol:{piano:1.12,lead:.78,bass:1.15}});set(6,{vol:{bass:1.5,lead:.86,drums:.92}});set(7,{vol:{bass:1.2}});
+  set(3,{inst:{piano:'wurli'},vol:{lead:.86,bass:1.1,drums:.94}});set(4,{inst:{lead:'jazzgtr',piano:'wurli'}});
+  return O;
+}
+
+// ---------- The Cold Song, "What Power Art Thou" (Purcell, King Arthur, 1691) as 15/8 ice funk in C minor, 3+3+3+2+2+2.
+// Two of Purcell's bars make one bar of fifteen. His first bar takes the nine (chords last 6 and 3), his second takes the
+// six (4 and 2): the same long-short lurch twice, the second time squeezed by a third, like a shiver tightening.
+// The bass hook hits the one, pops the octave late and answers off the beat; the snare moves from bar to bar. Melody, harmony and bass roots follow the Mutopia score
+// (Macfarren's edition): Frost = bars 5-8, What power = 9-16, How stiff = 17-24, Breath = the prelude, 1-8, under a
+// new Rhodes solo, Thaw = 9-16 again with the tune in the tremolo strings, Let me = 25-34, Freeze = 31-36 slowed down.
+function coldsong(){
+  const KIT='rm';
+  const {R,J,r4}=kit(1691),N=15,GS=[0,3,6,9,11,13];
+  const secs=[];let S;
+  const open=(name,n,inst,vol)=>{S=sec(name,n);if(inst)S.inst=inst;if(vol)S.vol=vol;secs.push(S);};
+  // a line in eighths: 'C4:3* r:2 Eb4', ';' between bars, '|' between chords; ! accent, ',' soft, * ends in shivering re-bows
+  const line=(lane,b0,str,{v=86,arc=[],len=.94,oct=0,dbl=0,dv=14,lay=.03}={})=>str.split(';').forEach((bar,bi)=>{let t=0,d=1;
+    for(const tok of bar.replace(/\|/g,' ').trim().split(/\s+/)){const m=tok.match(/^([A-G][#b]?\d|r)(?::([\d.]+))?([!,*]*)$/);if(!m)throw Error('token '+tok);
+      if(m[2])d=+m[2];
+      if(m[1]!='r'){const f=m[3],p=PP(m[1])+oct,T=(b0+bi)*N+t,o=r4((R()-.3)*lay);
+        const lv=v*(arc[bi]||1)+(GS.includes(t)?3:t%1?-7:-3)+(d>=3?4:0)+(f.includes('!')?10:0)-(f.includes(',')?18:0);
+        const put=(t,d,lv)=>{S.notes[lane].push({t:r4(t),d:r4(d),p,v:J(lv,3),o});if(dbl)S.notes[lane].push({t:r4(t),d:r4(d),p:p+dbl,v:J(lv-dv,3),o:r4(Math.min(.11,o+.015))});};
+        if(f.includes('*')){const tail=d>=5?3:d>=3?2:d-1;put(T,(d-tail)*.97,lv);for(let i=0;i<tail;i++)put(T+d-tail+i,.88,lv-13+i*4);}
+        else put(T,d*(d>=2?.96:len),lv);}
+      t+=d;}
+    if(Math.abs(t-N)>.01)throw Error(S.name+' '+lane+' bar '+bi+' sums to '+t+': '+bar);});
+  // ----- the harmony, voiced: [eighth, notes]
+  const H={
+    ice:[[0,[60,63,67]]],
+    // prelude, bars 1-8
+    p1:[[0,[55,60,63]],[6,[56,60,65]],[9,[58,62,65]],[13,[55,58,63]]], p2:[[0,[58,60,64]],[6,[57,60,65]],[8,[57,60,63]],[9,[59,62,65]],[13,[60,63]]],
+    p3:[[0,[60,62,67]],[6,[58,63,67]],[9,[57,62,66]],[13,[56,61,65]]], p4:[[0,[59,62,67]],[6,[60,63,67]],[9,[60,65,68]],[13,[60,62,67]],[14,[59,62,67]]],
+    p4b:[[0,[60,62,67]],[3,[59,62,67]],[6,[60,63,67]],[9,[60,65,68]],[11,[60,66,69]],[13,[60,62,67]],[14,[59,62,67]]], // the B held back as a suspension
+    // bars 9-16
+    a1:[[0,[60,63,67]],[5,[59,63,67]],[6,[60,63,68]],[9,[62,65,68]],[13,[62,65,67]]], a2:[[0,[63,67,72]],[6,[64,67,72]],[9,[65,68,72]],[13,[63,66,72]],[14,[62,66,72]]],
+    a3:[[0,[62,67,71]],[6,[63,66,72]],[9,[67,70,74]],[13,[67,71,74]]], a4:[[0,[64,67,74]],[3,[63,67,72]],[6,[65,69,72]],[8,[65,71,74]],[9,[67,72,75]],[13,[65,68,74]]],
+    // bars 17-24
+    b1:[[0,[57,60,63]],[6,[60,62,67]],[8,[59,62,65]],[9,[60,64,67]],[13,[60,64,68]]], b2:[[0,[60,65,68]],[1,[58,65,68]],[6,[58,60,67]],[10,[57,60,67]],[13,[56,62,65]]],
+    b3:[[0,[55,60,64]],[5,[58,60,64]],[6,[56,60,65]],[8,[58,61,65]],[9,[55,58,60]],[13,[56,62,65]]], b4:[[0,[55,63,65]],[3,[55,60,65]],[5,[55,60,64]],[6,[56,60,65]],[9,[61,65,67]],[13,[60,65,67]],[14,[60,64,67]]],
+    // bars 25-34
+    c1:[[0,[60,65,69]],[6,[62,65,70]],[9,[63,67,70]],[13,[63,69,72]]], c2:[[0,[65,70,73]],[6,[65,71,74]],[9,[67,72,75]],[13,[67,71,74]]],
+    c3:[[0,[67,72,75]],[6,[63,66,72]],[8,[62,66,70]],[9,[62,67,70]],[12,[60,67,70]],[13,[62,65,68]]],
+    c4:[[0,[62,67,71]],[6,[60,64,67]],[8,[60,63,67]],[9,[60,62,65]],[10,[58,62,65]],[13,[58,60,63]],[14,[60,63,68]]],
+    c5:[[0,[62,65,68]],[3,[62,67,70]],[6,[60,63,67]],[8,[60,65,68]],[9,[62,65,71]],[11,[60,63,69]],[13,[60,62,67]],[14,[59,62,65]]],
+    // bars 35, 31-32, 33-34a, 34b-35, stretched
+    f1:[[0,[60,63,67]],[6,[57,60,63]],[9,[60,62,67]],[13,[59,62,67]]], f3:[[0,[62,65,68]],[3,[62,67,70]],[6,[60,63,67]],[8,[60,65,68]],[9,[59,62,67]],[12,[60,63,69]]],
+    f4:[[0,[60,62,67]],[4,[59,62,65]],[6,[60,63,67]],[9,[57,60,63]],[11,[60,62,67]],[13,[59,62,67]]]};
+  const at=(h,t)=>{let c=h[0][1];for(const [u,k] of h)if(u<=t+1e-6)c=k;return c;};
+  // Purcell's repeated notes as a stutter: X the chord spread, x its upper two, o the top note, u the lowest
+  const ST={a:'X...o.X..oo.X...o.X...x.ooX.o.',b:'X.o...x...ooX...o.X.o.x...X.oo',c:'X....oo.x...X.o.o.x...X.o.x.o.',d:'X..o..X...ooX.o...X...o.x.X.X.',
+    hole:'X...o.x...........X.o.....x...',e:'X.o.o.X.x.o.X.o.x.X.o.X.o.x.o.',f:'X..xo.X.x...X.oox.X.x.X..xX.x.',ice1:'o.....o...o.o.o.o.o.o.o.o.o.oo',ice2:'X.o.o.o.o.o.x...o...X...o...x.',ice3:'X.....o...o.x.....X...o...x...',ice4:'X.......o...x.....X.......x...'};
+  
+  const stut=(b,h,k,v,from=0)=>{const s=ST[k];if(s.length!=30)throw Error('stutter '+k+' '+s.length);for(let i=from*2;i<30;i++){const c=s[i];if(c=='.')continue;
+    const t=i/2,vo=at(H[h],t),ns=c=='X'?vo:c=='x'?vo.slice(-2):c=='o'?vo.slice(-1):vo.slice(0,1);let q=i+1;while(q<30&&s[q]=='.')q++;
+    const gap=(q-i)/2,d=c=='X'?Math.min(gap*.8,1.5):Math.min(gap*.7,.75),g=GS.includes(t);
+    ns.forEach((p,j)=>S.notes.piano.push({t:r4(b*N+t),d:r4(d),p,v:J(v+(c=='X'?6:c=='o'?-6:0)+(g?4:t%1?-9:-2)+(p==vo[vo.length-1]?4:0),3),o:r4(j*.022+R()*.02)}));}};
+  // tremolo strings: swells, one per chord, never quite filling it
+  const trem=(b,h,v,cut=99)=>H[h].forEach(([t,ns],i)=>{if(t>=cut)return;const e=Math.min(cut,(H[h][i+1]||[N])[0]);ns.forEach((p,j)=>S.notes.piano.push({t:r4(b*N+t),d:r4((e-t)*(e-t>2?.84:.92)),p,v:J(v-(j==0?6:0)+(e-t>2?0:4),3),o:r4(j*.03)}));});
+  // ----- drums, thirty sixteenths a bar: groups start on 0 6 12 18 22 26
+  const D={
+    ice:{k:'X.....................x.......',r:'............x.............X...',h:'x...x.....x...x...x.....x...x.'},
+    ice2:{k:'X.......x.........X....x......',r:'............x.............X...',g:'.................g.........g.g',h:'x.x...x...x...x.x.x...x.x.x...'},
+    // What power
+    w1:{k:'X....x .x.... ..x... X..x .... ..x.',s:'...... ...... X..... .... .... X...',g:'..g... g..g.. ..g.g. ..g. g..g ..gg',h:'x.x.x. x.x.xx x.x.x. x.x. x.xx x.x.'},
+    w2:{k:'X....x .x.... X..x.. X..x .... X...',s:'...... ....X. ...... .... X... ....',g:'..gg.. g..... ..g..g ..g. ..g. ..g.',h:'x.x.x. xxx.x. x.x.x. x.x. x.x. x.xx'},
+    w3:{k:'X....x ....x. X..x.. X... ..x. ....',s:'...... X..... ...... ..X. .... X...',g:'..g.g. ..g..g ..g.g. g... g..g ..g.',h:'x.xxx. x.x.x. x.x.x. xxx. x.x. x.x.'},
+    w4:{k:'X....x X..... X..... X..x .... X.x.',s:'...... ...... ..X... .... X... ....',g:'..g..g ..g.g. ....g. ..g. ..gg ...g',h:'x.x.x. x.x.x. x.x.xx x.x. x.x. x...',O:'...... ...... ...... .... .... ..x.'},
+    // How stiff
+    h1:{k:'X..x.. ..x..x ...x.. X..x .... ...x',s:'...... ...... X..... .... .... X...',g:'..g..g g..g.. ..g..g ..g. g.g. ..g.',h:'x.x.x. x.xxx. x.x.x. x.x. x.x. xxx.'},
+    h2:{k:'X..x.. ....x. X..x.. X..x .... X...',s:'...... ..X... ...... .... X... ....',g:'..g.g. g...g. ..g.g. ..g. ..gg ..gg',h:'x.x.xx x.x.x. xxx.x. x.x. x.x. x.x.'},
+    h3:{k:'X..x.. ..x..x X..... X..x .... ..x.',s:'...... X..... ....X. .... .... X...',g:'..g..g ...g.. ..g..g ..g. gg.. ..g.',h:'xxx.x. x.x.x. x.x.x. xxx. x.x. x.x.'},
+    h4:{k:'X..x.. ..x..x X..x.. X... x... X...',s:'...... ...... ..X... .... ..X. ....',g:'..g.g. g..g.. ....gg ..g. .g.. ..gg',h:'x.x.x. xxx.x. x.x.x. x.x. x.x. x...',O:'...... ...... ...... .... .... ..x.'},
+    // Breath, on the ride
+    r1:{k:'X..x.x .x.... ..x... X..x .... ..x.',s:'...... ...... X..... .... .... X...',g:'..g... g..g.. ..g..g ..g. g..g ..g.',R:'x...x. x..xx. x...x. x.x. x.x. x.x.',p:'...... x..... ...... ..x. .... ....'},
+    r2:{k:'X..x.x .x.... X..x.. X... ..x. X...',s:'...... ....X. ...... ..X. .... ....',g:'..g... g..g.. ..g.g. g..g ..g. ..gg',R:'x.x... x.x... x.x.x. x... x.x. x...',p:'...... x..... ...... .... x... ....'},
+    r3:{k:'X..x.x ....x. X..x.. X..x .... ..x.',s:'...... X..... ...... .... .... X...',g:'..g.g. ..g..g ..g.g. ..g. g.g. ..g.',R:'x...x. x.x.x. x..xx. x.x. x... x.x.',p:'...... ...... ...... .... x... ....'},
+    r4:{k:'X..x.x ..x... X..... X... ..x. X...',s:'...... ...... ....X. .... X... ..X.',g:'..g..g g...g. ..g... ..gg ..g. .g..',R:'x.x.x. x.x.x. x.x.x. x.x. x.x. x.x.'},
+    // Thaw
+    t1:{k:'X..x.. .x.... X..x.. X..x .... ..x.',s:'...... ..X... ...... .... .... X...',g:'..g... g...g. ..g.g. ..g. g..g ..g.',h:'x.x.x. x.x.x. xxx.x. x.x. x.x. x.x.'},
+    t2:{k:'X..x.. .x..x. ..x... X..x .... X...',s:'...... ...... X..... .... X... ....',g:'..g..g ...g.. ..g..g ..g. ..g. ..gg',h:'x.x.x. xxx.x. x.x.x. x.x. x.xx x...',O:'...... ...... ...... .... .... ..x.'},
+    t3:{k:'X..x.. .x.... X..x.. X... ..x. ..x.',s:'...... ....X. ...... ..X. .... X...',g:'..g... g..g.. ..g..g g... g..g ..g.',h:'x.x.xx x.x.x. x.x.x. x.x. x.x. x.x.'},
+    t4:{k:'X..x.. ..x... X..x.. X... X... X...',s:'...... X..... ...... ..g. g.X. XXXX',g:'..g..g ..g..g ..g.g. .... .... ....',h:'x.x.x. x.x.x. x.x.x. .... .... ....',L:'...... ...... ...... .x.. .x.. ....'},
+    // Let me
+    l1:{k:'X..x.. .x.... ..x... X..x .... ..x.',s:'...... ...... X..... .... .... X...',g:'..g... g..g.. ..g..g ..g. g..g ..g.',h:'..x.x. x.x.x. x.x.x. x.x. x.x. x.x.'},
+    l2:{k:'X..x.. ..x... X..... X..x .... X.x.',s:'...... X..... ....X. .... X... ....',g:'..g..g ....g. ..g... ..g. ..g. ...g',R:'..x.x. x.x.x. x.x.x. x.x. x.x. x.x.'},
+    l3:{k:'X..x.. ....x. X..x.. X..x .... ..x.',s:'...... ..X... ...... .... .... X...',g:'..g... g...g. ..g.g. ..g. g..g ..g.',R:'..x.x. x.x.x. x.x.x. x.x. x.x. x.x.'},
+    l4:{k:'X..x.. .x..x. ..x... X..x .... X...',s:'...... ...... X..... .... ..X. ..X.',g:'..g..g ...g.. ..g..g ..g. g... ....',R:'..x.x. x.x.x. x.x.x. x.x. x.x. x...'},
+    stop:{k:'X..... X..... X..x.. X... X... X...',s:'...... ....X. ...... ..X. ..g. X...',h:''},
+    f1:{k:'X.............................'},f2:{r:'............x.............x...',k:'X.................x...........'},f3:{r:'............x.................',k:'X.................x...........'}};
+  const NM={k:'kick',s:'snare',g:'snare',h:'chh',O:'ohh',R:'ride',r:'xstick',p:'pedal',L:'tomlo'};
+  const drums=(b,k,lv=1)=>{for(const w in D[k]){const raw=D[k][w],s=raw[6]==' '?raw.replace(/ /g,''):raw;if(s&&s.length!=30)throw Error('drum '+k+w+s.length);for(let i=0;i<s.length;i++){const c=s[i];if(c=='.')continue;const g=GS.includes(i/2);
+      if(w=='g'&&R()<.25)continue;if((w=='h'||w=='R')&&i%2&&R()<.25)continue;
+      let v=w=='k'?(c=='X'?92:66):w=='s'?(c=='X'?108:42):w=='g'?26+R()*12:w=='r'?(c=='X'?84:66):w=='O'?74:w=='p'?50:w=='L'?76:(g?98:i%2?52:72);
+      S.hits.push({t:r4(b*N+i/2),k:'KIT_'+NM[w],v:J(v*lv,4),o:r4(w=='s'?.05:w=='g'?.03:w=='h'?R()*.03:0)});}}};
+  const hit=(t,k,v)=>S.hits.push({t,k:'KIT_'+k,v});
+  // ---------------------------------------------------------------- Frost: the shiver, and the prelude's sinking bowed bass
+  open('Frost',3,{bass:'dbarco',piano:'rhodessoft',lead:'cello'},{bass:.83,piano:1.5,drums:.88});
+  stut(0,'ice','ice1',52);stut(1,'p3','a',60);stut(2,'p4','d',62);drums(1,'ice',.85);drums(2,'ice2',1);
+  line('bass',0,'r:6 | C2:8 r:1 ; G2:6 | G2:3 | F#2:4 | F2:2 ; F2:6 | Eb2:3 | F2:4 | G2:.5 r:1.5',{v:78,arc:[.8,1,1.05]});
+  // ---------------------------------------------------------------- What power art thou: the climb, cello at Purcell's own pitch
+  open('What power',4,{lead:'cello'},{lead:.76,piano:1,bass:.83,drums:.54});
+  ['a','c','b','d'].forEach((k,b)=>stut(b,'a'+(b+1),k,56+b*3));['w1','w2','w3','w4'].forEach((k,b)=>drums(b,k,.9+b*.03));
+  // the shiver stays in the Rhodes; the solo cello holds, so no note is bowed twice in a row like a machine
+  line('lead',0,'r:2 C3:7! | D3:3! D3:1 | D3:2 ; Eb3:6! | E3:2 E3:1 | F3:4 | F#3:2 ; G3:5! r:1 | A3:2 A3:1 | Bb3:4 | B3:2 ; C4:8! B3:1 | C4:4 | r:2',{v:88,arc:[.96,.98,1.03,1.08]});
+  line('bass',0,'C2:1.5! r:1 C3:.5, r:.5 C2:.5 r:.5 G1:.5 r:.5 G1:.5 | C2:1! r:.5 C3:.5, G1:.5 C2:.5 | C2:1! r:.5 C3:.5 r:.5 G1:.5 C2:1 | B1:1 r:.5 B1:.5, ;'+
+    'C2:1.5! r:1 C3:.5, r:.5 C2:.5 r:.5 G1:.5 r:.5 C2:.5 | Bb1:1! r:.5 Bb2:.5, G1:.5 Bb1:.5 | Ab1:1! r:.5 Ab2:.5 r:.5 C2:.5 Ab1:1 | A1:1 r:.5 A1:.5, ;'+
+    'G1:1.5! r:1 G2:.5, r:.5 G1:.5 r:.5 D2:.5 r:.5 G1:.5 | G1:1! r:.5 G2:.5, r:.5 G1:.5 | G1:1! r:.5 G2:.5 r:.5 D2:.5 G1:1 | F2:1 r:.5 G1:.5, ;'+
+    'E2:1.5! r:1 C3:.5, Eb2:1! r:.5 Eb3:.5, r:.5 Eb2:.5 | D2:1! r:.5 D3:.5, A1:.5 D2:.5 | C2:1! r:.5 C3:.5 r:.5 G1:.5 C2:1 | F2:.5 F2, r:.5 F2:.5',{v:93});
+  // ---------------------------------------------------------------- See'st thou not how stiff: an octave up, sinking
+  open('How stiff',4,{lead:'cello'},{lead:.98,piano:1.2,bass:.78,drums:.56});
+  line('piano',0,'r:1 C5:.5 C5 C5:1! Eb5:1 C5:1 A4:1 | C5:1 G4:1 B4:1 | C5:.5 C5 E5:1.5 G4:.5 C5:1 | r:2',{v:110});stut(0,'b1','hole',52);
+  S.notes.piano=S.notes.piano.filter((n,i,a)=>!a.some((m,j)=>j<i&&m.p==n.p&&Math.abs(m.t-n.t)<.3));
+  ['c','b','a'].forEach((k,b)=>stut(b+1,'b'+(b+2),k,57));['h1','h2','h3','h4'].forEach((k,b)=>drums(b,k,.96));hit(0,'crash',70);
+  line('lead',0,'r:12 C5:1, C5:1 C5:1 ; C5:1! Bb4:5 | Bb4:2 Bb4:1 | Bb4:1 A4:3 | Ab4:1 Ab4:1 ; G4:3 G4:2 C5:1! | C5:1 F4:2 | E4:4 | F4:1 B3:1 ; C4:6 | F4:3! | r:6',{v:90,arc:[.9,1.02,1,.95]});
+  line('bass',0,'F#2:1! r:.5 F#2:.5, r:.5 A2:.5 r:1 F#2:.5 C3:.5 r:.5 F#2:.5 | G2:1! r:.5 G1:.5, r:.5 G2:.5 | C2:1! r:.5 C3:.5, r:.5 C2:.5 G1:1 | C2:.5 C2, r:.5 C3:.5 ;'+
+    'D2:1! r:.5 D2:.5, r:.5 F2:.5 r:1 D2:.5 F2 r:.5 D2:.5 | E2:1! r:.5 E2:.5, r:.5 G2:.5 | F2:1! r:.5 F2:.5, r:.5 C2:.5 F2:1 | B1:.5 B1, r:.5 D2:.5 ;'+
+    'C2:1! r:.5 C2:.5, r:.5 C3:.5 r:1 C2:.5 G1 r:.5 C2:.5 | Db2:1! r:.5 Db2:.5, r:.5 Ab1:.5 | C2:1! r:.5 C3:.5, r:.5 G1:.5 C2:1 | B1:.5 B1, r:.5 D2:.5 ;'+
+    'C2:1! r:.5 C2:.5, r:.5 C3:.5 r:1 C2:.5 G1 r:.5 C2:.5 | F2:1! r:.5 F2:.5, C2:.5 F2 | Bb1:1! r:.5 Bb2:.5, r:.5 F2:.5 Bb1:1 | C2:.5 C2, r:.5 C3:.5',{v:94});
+  // the Rhodes and cello are done early here: the lanes swap sounds at the next downbeat
+  S.notes.piano=S.notes.piano.filter(n=>n.t<57.9);S.notes.piano.forEach(n=>{n.d=r4(Math.min(n.d,58.2-n.t));});
+  // ---------------------------------------------------------------- Breath: Rhodes solo over Purcell's prelude, strings shivering
+  open('Breath',4,{piano:'trem',lead:'rhodesbark'},{piano:.6,lead:1.2,bass:.8,drums:.62});
+  ['p1','p2','p3','p4b'].forEach((h,b)=>trem(b,h,66+b*3));['r1','r2','r3','r4'].forEach((k,b)=>drums(b,k,.93));hit(0,'crash',62);
+  // the solo is built on Purcell's cell, one note struck three times: stated, sequenced up, turned to fall, then climbing by step
+  line('lead',0,'r:2 C5:.5 C5 C5:1! D5:.5 Eb5 C5:1 | F5:.5 F5 F5:1! r:.5 C5:.5, | D5:.5 D5 D5:1.5! F5:.5 Bb5:1 | G5:1 r:1 ;'+
+    'r:1 E5:.5 E5 G5:1! E5:.5 G5 Bb5:1.5! G5:.5, | A5:.5 A5 A5:1! F5:.5 Eb5 | D5:.5 D5 r:.5 D5:.5! F5 Ab5 G5 F5, | Eb5:1 r:1 ;'+
+    'G5:.5 G5 G5:1! F5:.5 D5 C5:1 r:1 G4:1 | Bb4:.5 Bb4 Eb5:1! G5:1 | A5:.5 A5 A5:1.5! F#5:.5 D5:1 | Ab5:.5 F5 Db5:1, ;'+
+    'r:1 C5:.5 C5 C5:1! D5:.5 D5 D5:2! | Eb5:.5 Eb5 Eb5:1! E5:.5 E5 | F5:.5 F5 r:.5 F5:.5! F#5 F#5 F#5:1! | G5:.5 G5 G5:1!',{v:88,arc:[.92,.98,1.01,1.07],len:.9});
+  line('bass',0,'C2:1.5! C2:.5, r:.5 C3:.5 r:.5 C2:.5 r:.5 Eb2:.5 r:.5 E2:.5 | F2:1! r:.5 F2:.5, C2:.5 F2 | Bb1:1! r:.5 Bb2:.5, r:.5 F2:.5 D2:1 | Eb2:1 r:.5 Bb1:.5, ;'+
+    'C2:1.5! C2:.5, r:.5 C3:.5 r:.5 C2:.5 r:.5 G1:.5 r:.5 Bb1:.5 | A1:1! r:.5 A2:.5, C2:.5 A1 | B1:1! r:.5 B2:.5, r:.5 F2:.5 D2:1 | C2:1 r:.5 G1:.5, ;'+
+    'G1:1.5! G1:.5, r:.5 G2:.5 r:.5 G1:.5 r:.5 D2:.5 r:.5 G1:.5 | G1:1! r:.5 G2:.5, Eb2:.5 G1 | F#2:1! r:.5 F#2:.5, r:.5 A2:.5 D2:1 | F2:1 r:.5 Ab1:.5, ;'+
+    'F2:1.5! F2:.5, r:.5 D2:.5 r:.5 F2:.5 r:.5 D2:.5 r:.5 F2:.5 | Eb2:1! r:.5 G2:.5, r:.5 Eb2:.5 | F2:1! r:.5 F2:.5, r:.5 A2:.5 F#2:1 | G2:1 G1:1',{v:92});
+  // ---------------------------------------------------------------- Thaw: the climb comes back inside the strings, the solo answers it
+  open('Thaw',4,{piano:'trem',lead:'rhodesbark'},{piano:1.35,lead:1.8,bass:.8,drums:.64});
+  line('piano',0,'r:2 C4:1 C4:3 | C4:2 C4:1 | D4:4 | D4:2 ; Eb4:4! r:2 | E4:3 | F4:3 F4:1 | F#4:2 ; G4:5! r:1 | A4:3 | Bb4:3 r:1 | B4:2 ; C5:3! r:3 | C5:2 B4:1 | C5:3 r:3',{v:94,arc:[.95,.97,1,1.05]});
+  line('piano',0,'G3:6 | Ab3:3 | B3:4 | G3:2 ; G3:6 | Bb3:3 | C4:4 | C4:2 ; B3:6 | Eb4:3 | D4:4 | F4:2 ; G4:3 Eb4:3 | F4:3 | Eb4:3 r:3',{v:62,arc:[.85,.92,1,1.05]});
+  ['t1','t2','t3','t4'].forEach((k,b)=>drums(b,k,[.95,.98,1,.86][b]));hit(30,'crash',72);
+  // the Rhodes only speaks where the strings breathe, then takes the climb itself, breaking into octaves
+  line('lead',0,'C6:.5! C6 C6:1 r:4 | r:3 | r:4 | G5:.5 G5 B5 D6! ; r:4 Eb6:.5! Eb6 C6 G5, | r:3 | r:4 | r:2 ;'+
+    'r:5 G5:.5 D6! | r:3 | r:3 G5:.5 Bb5 | r:2 ; r:3 C5:.5 C5 C5! D5 D5 D5! | r:3 | r:6',{v:100,arc:[.98,1.02,1.04,.85],len:.9});
+  line('lead',3,'r:10 Eb5:.5 Eb5 E5 E5 F5! F5 F#5 F#5 G5:1!',{v:70,dbl:12,dv:14,len:.88});
+  line('bass',0,'C2:1.5 C2:.5 r:1 C2:1 r:.5 C2:.5 G2:1 | C2:1.5 C2:.5 C3:1 | C2:1.5 C2:.5 r:1 C2:1 | B1:1 B1:1 ; C2:1.5 C2:.5 r:1 C2:1 r:.5 C2:.5 C3:1 | Bb1:1.5 Bb1:.5 Bb2:1 | Ab1:1.5 Ab1:.5 r:1 Ab2:1 | A1:1 A2:1 ; G1:1.5 G1:.5 r:1 G1:1 r:.5 G1:.5 G2:1 | G1:1.5 G1:.5 F#2:1 | G1:1.5 G1:.5 r:1 G2:1 | F2:1 F2:1 ; E2:1.5 E2:.5 r:1 Eb2:1.5 Eb2:.5 r:1 | D2:1.5 D2:.5 A1:1 | C2:2 r:1 C2:1 | F#2:1 E2:1',{v:95});
+  // ---------------------------------------------------------------- Let me, let me: everything at once, string section in octaves
+  open('Let me',5,{piano:'rhodesbark',lead:'strings'},{lead:2,piano:.9,bass:.64,drums:.56});
+  ['e','f','e','f'].forEach((k,b)=>stut(b,'c'+(b+1),k,68+b*3));stut(4,'c5','e',80);
+  ['l1','l2','l3','l4','stop'].forEach((k,b)=>drums(b,k,b==4?.95:b?1:.92));[0,30].forEach((t,i)=>hit(t,'crash',78+i*8));hit(60,'crash',66);
+  line('lead',0,'C4:1! r:1 F4:1! F4:3*! | F4:2 F4:1 | G4:4*! | A4:1 A4:1 ; Bb4:6*! | B4:2 B4:1 | C5:4*! | D5:1 D5:1 ',{v:112,dbl:12,dv:4,arc:[1.12,1.02]});
+  line('lead',2,'Eb5:6! | r:1 Eb5:1 D5:1 | D5:3! C5:1 | D5:2 ; B4:4! r:2 | r:1 C5:1 C5:1 | C5:1! Bb4:3 | Bb4:1 Ab4:1 ; Ab4:3! G4:3 | G4:2! F4:1 | F4:1 Eb4:3! | D4:1.5! C4:.5',{v:110,dbl:12,dv:8,arc:[1,1.01,1.06]});
+  line('bass',0,'F2:1.5! r:2 F2:.5 r:1 C2:1 | D2:1.5! r:1 D2:.5 | Eb2:1.5! r:1.5 Bb1:1 | C2:1 C3:1 ; Bb1:1 Bb1 r:.5 Bb1:.5 Bb1:1 r:.5 F2:.5 Bb2:1 | D2:1 D2 F2 | C2:1 r:.5 C2:.5 C2:1 Eb2:1 | G1:1 G2:1 ; C2:1 C2 r:.5 C2:.5 C2:1 r:.5 G2:.5 C3:1 | D2:1 D2 A1 | E2:1 r:.5 E2:.5 E2:1 G2:1 | F2:1 F2:1 ;'+
+    'F2:1 F2 r:.5 F2:.5 F2:1 r:.5 D2:.5 F2:1 | E2:2 Eb2:1 | D2:1 r:.5 D2:.5 D2:1 F2:1 | C2:1 C2:1 ; B1:1.5 B1:.5 B2:1 Bb1:1.5 Bb1:.5 Bb2:1 | A1:2 Ab1:1 | G1:1.5 G1:.5 F#2:2 | G1:.5 r:1.5',{v:98,arc:[.8]});
+  // ---------------------------------------------------------------- Freeze again to death: the band stops dead, the shiver slows
+  open('Freeze',5,{piano:'rhodessoft',lead:'cello',bass:'dbarco'},{lead:.88,bass:.71,piano:1.5,drums:1.5});
+  stut(0,'f1','ice2',62);stut(1,'c4','ice3',56);stut(2,'f3','ice3',53);stut(3,'f4','ice4',50);drums(0,'f1',.8);drums(1,'f2',.75);drums(2,'f3',.65);
+  line('lead',1,'r:7 C4:1, C4:1 | C4:1 Bb3:3 | Bb3:1 Ab3:1 ; Ab3:3! G3:3 | G3:2 F3:1 | F3:1 Eb3:5 ; D3:5! C3:1, | C3:8 r:1',{v:84,arc:[.98,.98,.92]});
+  line('bass',0,'C2:6 | F#2:3 | G2:4 | G1:2 ; F2:6 | E2:2 Eb2:1 | D2:4 | C2:2 ; B1:3 Bb1:3 | A1:2 Ab1:1 | G1:3 F#2:3 ; G1:6 | C2:3 | F#2:2 G1:4 ; C2:14 r:1',{v:76,arc:[.95,.95,.95,.92,.95]});
+  [[48,54],[55,50],[60,54],[67,56]].forEach(([p,v],j)=>S.notes.piano.push({t:60,d:14.5,p,v,o:r4(j*.03)}));
+  [[63,44],[64,36],[66,38],[69,30]].forEach(([t,v])=>S.notes.piano.push({t,d:t==69?5.5:.8,p:72,v}));
+  secs.forEach(s=>{s.hits.forEach(h=>h.k=h.k.replace('KIT',KIT));const seen={};s.hits.forEach(h=>{const q=h.t+h.k;if(seen[q])throw Error('double hit '+s.name+q);seen[q]=1;});
+    for(const l in s.notes){s.notes[l].sort((a,b)=>a.t-b.t||a.p-b.p);s.notes[l].forEach(n=>{if(n.t>=s.bars*N)throw Error('late');});}});
+  const out=finish(secs,{title:'Cold Song in Fifteen',bpm:314,num:N,den:8,group:[3,3,3,2,2,2],spb:2,swing:.5,rev:.2,drumVol:.3,feel:.35,fs:'straight',key:{r:0,sc:'harm'},
+    lanes:{piano:{inst:'rhodes',vol:.55},bass:{inst:'ebass',vol:.31},lead:{inst:'cello',vol:1.2}},
+    fx:{drums:{cmp:.5,rev:.08},bass:{cmp:.4},piano:{rev:.25,dly:.08,dt:1.5,fb:.2,pan:-.15},lead:{rev:.25,pan:.08}},
+    label:'What Power Art Thou, 15/8 ice funk, public domain',worked:'cs158',
+    why:"Purcell's shivering frost song from 1691. Two of his bars make one bar of fifteen: the first takes 3+3+3, the second the same shape squeezed into 2+2+2, so the bar tightens like a shiver. The tune climbs by half steps until the whole band is on it, then everything freezes."});
+  secs.forEach((s,i)=>{if(s.inst)out.sec[i].inst=s.inst;if(s.vol)out.sec[i].vol=s.vol;});
+  return out;
+}
+
 const LIST = [{ id: 'mk78', tune: 'In the Hall of the Mountain King', by: 'Edvard Grieg, 1875', style: '7/8 funk', make: mountainKing,
   why: 'Arranged by hand: the drums start alone, the Rhodes creeps in, the bass takes Grieg\'s riff with octave pops and dead notes, a muted guitar doubles it two octaves up, then it climbs into F# on the ride, breaks down to bass and rim, and comes back full. 7/8 counted 2+2+3 at 240 eighths a minute.' },
   { id: 'sf54', tune: 'Scarborough Fair', by: 'Traditional English ballad', style: '5/4 Afrobeat', make: scarborough,
@@ -1591,7 +2705,19 @@ const LIST = [{ id: 'mk78', tune: 'In the Hall of the Mountain King', by: 'Edvar
   { id: 'lf108', tune: 'La Folia', by: 'Traditional theme, 1600s', style: '10/8 funk', make: folia,
   why: 'Arranged by hand in D minor: the old theme\'s moving bars take the short half of the ten and its held bars the long half. Guitar and harp chase each other, the bass takes a variation, the band stops for the harp, then a guitar solo and everybody in for the finish. 10/8 counted 2+2+3+3 at 276 eighths a minute.' },
   { id: 'pv54', tune: 'Pavane', by: 'Gabriel Fauré, 1887', style: '5/4 brushed jazz', make: pavane,
-  why: 'Arranged by hand in F# minor from Fauré\'s score: archtop guitar, clarinet and flute share the tune over brushes, Rhodes and double bass. In the middle the bass is bowed and a long trill winds up to a dead stop, then a guitar solo built from the tune\'s own turn. 5/4 counted 2+3 at 190 a minute.' }];
+  why: 'Arranged by hand in F# minor from Fauré\'s score: archtop guitar, clarinet and flute share the tune over brushes, Rhodes and double bass. In the middle the bass is bowed and a long trill winds up to a dead stop, then a guitar solo built from the tune\'s own turn. 5/4 counted 2+3 at 190 a minute.' },
+  { id: 'an118', tune: 'Anitra\'s Dance', by: 'Edvard Grieg, 1875', style: '11/8 boogaloo-funk', make: anitra,
+  why: 'Arranged by hand in A minor from Grieg\'s score: a club guitar plays the tune with his trills over plucked strings and a skipping bass hook taken from his own notes. Vibes answer in thirds, then take a solo, and when the tune comes back the plucked strings shadow it half a bar behind. It ends as a cat-and-mouse chase. 11/8 counted 3+3+2+3 at 280 eighths a minute.' },
+  { id: 'cp148', tune: 'Caprice No. 24', by: 'Niccolò Paganini, 1820', style: '14/8 funk', make: caprice,
+  why: 'Arranged by hand in A minor from Paganini\'s score as a contest: the Wurlitzer has the theme, then a muted guitar, the bass, plucked strings and a muted trumpet each take one of his own variations. Guitar and Rhodes trade bars, then the theme and two variations run at once. 14/8 counted 3+3+4+4 at 312 eighths a minute.' },
+  { id: 'bm138', tune: 'Night on Bald Mountain', by: 'Modest Mussorgsky, 1867, in Rimsky-Korsakov’s 1886 version', style: '13/8 riff-funk', make: baldmountain,
+  why: 'Arranged by hand in D minor from a piano score: the mountain\'s low theme becomes a heavy riff for trombone and driven bass, with the witches\' dance on a twangy guitar. The dawn bell and a clarinet stop everything, then the riff returns with the dance on top. 13/8 counted 2+2+2+2+2+3 at 290 eighths a minute.' },
+  { id: 'rm78', tune: 'Rondeau from Les Indes galantes', by: 'Jean-Philippe Rameau, 1720s', style: '7/8 Afro-Cuban jazz', make: rameau,
+  why: 'Arranged by hand in G minor from Rameau\'s harpsichord piece: his refrain becomes a Cuban-style piano riff over a tumbao bass, and it comes back harder each time. A trumpet takes the first couplet, a piano solo follows the second, and that couplet\'s falling bass returns under the last refrain. 7/8 counted 3+4 at 316 eighths a minute.' },
+  { id: 'fg94', tune: 'Little Fugue in G minor', by: 'Johann Sebastian Bach, early 1700s', style: '9/8 jazz-funk', make: littlefugue,
+  why: 'Arranged by hand from Bach\'s score, and still a real fugue: vibes, bass, guitar and Wurlitzer enter one by one with the same tune. After a guitar solo the drum kit plays the tune by itself, then guitar, vibes and bass chase each other a bar apart. 9/8 counted 5+4 at 256 eighths a minute.' },
+  { id: 'cs158', tune: 'The Cold Song', by: 'Henry Purcell, 1691', style: '15/8 ice funk', make: coldsong,
+  why: 'Arranged by hand in C minor from Purcell\'s King Arthur: his shivering repeated notes are a stuttering Rhodes, and the cello climbs through his strange harmony over a half-time beat. A Rhodes solo, then the whole band piles in with the strings in octaves, and it all freezes again. 15/8 counted 3+3+3+2+2+2 at 314 eighths a minute.' }];
 window.cadenceWorked = { LIST, make: id => { const w = LIST.find(x => x.id == id); if (!w) return null; const S = w.make(); S.why = w.why;
   // the same drum written twice on one step (a ghost under a backbeat) is one hit, the louder
   for (const x of S.sec) { const at = {}; for (const h of x.hits) { const q = h.k + '@' + h.t; if (!at[q] || h.v > at[q].v) at[q] = h; } x.hits = x.hits.filter(h => at[h.k + '@' + h.t] == h); }
