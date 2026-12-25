@@ -74,15 +74,15 @@ async function aiShelfPlay(x,b){if(!x)return;unlock();const me=++opening,at=view
 // GitHub's API with a key that only this device keeps. Every save is a new version file, so nothing is overwritten.
 const AITOK='cadence.ghkey',AIWHO='cadence.aiwho';
 const lsGet=k=>{try{return localStorage.getItem(k)||''}catch(e){return''}},lsSet=(k,v)=>{try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch(e){}};
-function aiVerView(){const src=aiSrc(curSong),h=$('#aiVerHint');if(!h)return;
+function aiVerView(){const src=aiSrc(curSong),h=$('#aiVerHint'),nm=(songs().find(x=>x.id==curSong)||{}).name||S.label;if(!h)return;
  h.textContent=src?`This came from the AI songs shelf: ${src.title}, version ${src.ver}${src.by?' by '+src.by:''}. Save my version adds yours as the next version beside it, so nothing is overwritten. Then ask Grok to open your version and carry on.`
-  :`Save my version puts this beat on the AI songs shelf as a new song, named after the song name above${S.label?' (or "'+S.label+'")':''}, so Grok can open it and carry on.`;
+  :`Save my version puts this beat on the AI songs shelf as a new song, named after the song name above${nm?' (or "'+nm+'")':''}, so Grok can open it and carry on.`;
  $('#aiWho').value=lsGet(AIWHO);$('#aiTokBox').open=!lsGet(AITOK);$('#aiTokState').textContent=lsGet(AITOK)?'A GitHub key is saved on this device.':'No GitHub key on this device yet.'}
 const b64=t=>{const u=new TextEncoder().encode(t);let s='';for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s)};
 async function aiVerSave(){const m=t=>{$('#aiVerMsg').textContent=t},key=lsGet(AITOK),who=$('#aiWho').value.trim().slice(0,20);
  if(!who){m('Type your name first, so Grok knows whose version it is.');$('#aiWho').focus();return}lsSet(AIWHO,who);
  if(!key){$('#aiTokBox').open=true;m('Connect GitHub first: the steps are just below.');return}
- if(S.sec)stash();const src=aiSrc(curSong),title=(src&&src.title)||$('#songName').value.trim()||S.label||(curSong&&(songs().find(x=>x.id==curSong)||{}).name)||'';
+ if(S.sec)stash();const src=aiSrc(curSong),nm=(songs().find(x=>x.id==curSong)||{}).name,title=(src&&src.title)||$('#songName').value.trim()||nm||S.label||'';
  if(!title){m('Give the song a name in the Song name box above first.');$('#songName').focus();return}
  const body=JSON.parse(JSON.stringify(S));delete body.label;body.title=title;body.by=who;if(src)body.basedOn=src.file;
  // in a song with sections every note lives in sec; the top-level tracks are only the section being edited, so leave them empty

@@ -45,11 +45,11 @@ async function libPlay(x){if(!x)return;unlock();const me=++opening,at=view_;cons
  if(!r.errors.length){try{n=dup(r.song);n.label=x.title;n=clean(n)}catch(e){n=null}}
  if(!n){m('"'+x.title+'" won\'t play: '+(r.errors[0]||'Cadence couldn\'t open it.'));return}
  m('');aiSong={S:n,title:x.title};libPost('/songs/'+x.id+'/play',{me:libMe()}).then(j=>{x.plays=j.plays}).catch(()=>{});await aiOpen(true);
- const a=libSrcs();a[curSong]={id:x.id,title:x.title};try{localStorage.setItem(LIBSRC,JSON.stringify(a))}catch(e){}
+ const a=libSrcs();if(curSong){a[curSong]={id:x.id,title:x.title};try{localStorage.setItem(LIBSRC,JSON.stringify(a))}catch(e){}}
  note(`${x.title}, by ${x.by}. Change anything you like, then share your version from Setup.`)}
 // the beat in the studio, for Share to the library in Setup
 function libSetupSong(){if(S.sec)stash();const src=aiSrc(curSong),ls=libSrcs()[curSong];
- const title=(ls&&ls.title)||(src&&src.title)||$('#songName').value.trim()||S.label||(curSong&&(songs().find(x=>x.id==curSong)||{}).name)||'';
+ const title=(ls&&ls.title)||(src&&src.title)||$('#songName').value.trim()||(curSong&&(songs().find(x=>x.id==curSong)||{}).name)||S.label||'';
  return{S,title,basedOn:ls&&ls.id}}
 // after Save as new song: offer to share it, in one tap if we know the person's name
 async function libOffer(name){if(!await libBase()||!$('#libShareSetupGo'))return;const e=$('#songMsg');
