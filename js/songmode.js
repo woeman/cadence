@@ -89,7 +89,8 @@ function songView(P){const me=S.sec[S.cur],beats=S.order.reduce((a,id)=>{const i
 function sync(){bgLoad();$('#bpm').value=S.bpm;$('#meterTxt').textContent=S.num+'/'+S.den;$('#click').classList.toggle('on',S.click);$('#click').setAttribute('aria-pressed',S.click);secbar();view()}
 $('#play').onclick=()=>playing?stop():playGo();
 // start once this song's sounds have loaded (most are already here; a new sound may take a moment)
-async function playGo(){unlock();if(!isReady()){$('#play').setAttribute('aria-busy','true');note('Loading sounds…');await ready();$('#play').removeAttribute('aria-busy');if(view_!='studio')return}if(!playing)start()}
+async function playGo(){unlock();if(!isReady()){$('#play').setAttribute('aria-busy','true');note('Loading sounds…');const s=S,fail=await ready((d,t)=>{if(view_=='studio'&&!playing)note('Loading sounds… '+d+' of '+t)});$('#play').removeAttribute('aria-busy');if(view_!='studio'||playing)return;
+ if(!isReady()&&S!==s)return playGo();if(fail)note(fail==1?'One sound could not load, so its notes stay silent. Check your connection.':fail+' sounds could not load, so their notes may stay silent. Check your connection.')}if(!playing)start()}
 const setBpm=v=>{v=Math.max(30,Math.min(320,v||S.bpm));if(v!=S.bpm){snapRun('bpm');retime(()=>S.bpm=v);changed()}$('#bpm').value=v};
 $('#bpm').onchange=e=>setBpm(+e.target.value);
 $('#tdn').onclick=()=>setBpm(S.bpm-2);

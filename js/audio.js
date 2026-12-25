@@ -2,7 +2,7 @@
 // One of the js/ files index.html loads in order; they share one scope (see README, "Where things are").
 // ---------- audio
 const AC=window.AudioContext||window.webkitAudioContext;const ctx=new AC();
-const BUF={},OFF=new Map(),USER={};let uid=0;let soundsReady=false;
+const BUF={},OFF=new WeakMap(),USER={};let uid=0;
 const master=ctx.createGain();master.gain.value=.9;
 const comp=ctx.createDynamicsCompressor();comp.threshold.value=-14;comp.ratio.value=3;
 // a last peak limiter, so a loud drum hit or chord never clips the speakers or the bounced file
@@ -49,7 +49,7 @@ let RSOLO=null;const gate=k=>RSOLO==null||RSOLO==k?1:0;
 function setBus(){for(const k in LANES){const L=S.lanes[k];bus[k].gain.value=L.mute?0:L.vol*gate(k)}bus.drums.gain.value=S.drumMute?0:(S.drumVol??1)*gate('drums');for(const k in bus)RSEND.get(bus[k]).gain.value=gate(k);vsend.gain.value=S.rev;fxApply()}
 setBus();
 function onset(b){const d=b.getChannelData(0);let i=0;while(i<d.length&&Math.abs(d[i])<.003)i++;return Math.max(0,i/b.sampleRate-.003)}
-// ---------- sound files: each instrument's notes load the first time a song or the picker needs them
+// ---------- sound files: each recording loads the first time a song, the open screen or a tap needs it
 const NOTES={};
 function notes(s){if(NOTES[s])return NOTES[s];const a=SETS[s][0];let o=a;
  if(a.length==3&&a[1]>a[0]&&a[2]<=12){o=[];for(let i=a[0];i<=a[1];i+=a[2])o.push(i)}return NOTES[s]=o}
@@ -61,13 +61,17 @@ const sopt=s=>SETS[s][2]||null,dopt=k=>DR[k]&&DR[k][4]||null;
 const deepUrl=(base,o,l,r)=>base+'_'+(o.l?o.l[l]:l+1)+'_'+r+'.mp3';
 function deepFiles(base,o){const a=[];for(let l=0;l<(o.v?o.v.length:1);l++)for(let r=1;r<=(o.rr||1);r++)a.push(deepUrl(base,o,l,r));return a}
 const RR={};
-function deepPick(base,o,vel){let l=0;if(o.v)o.v.forEach((lo,i)=>{if(vel>=lo)l=i});const n=o.rr||1;
- // the next take in turn, starting at a random one; a take not loaded yet falls back to any loaded file of this note
- let r=RR[base]=RR[base]==null?Math.floor(Math.random()*n):(RR[base]+1)%n;
- for(let k=0;k<n;k++){const u=deepUrl(base,o,l,(r+k)%n+1);if(BUF[u])return BUF[u]}
- for(const u of deepFiles(base,o))if(BUF[u])return BUF[u];return null}
-function noteBuf(s,n,vel){const o=sopt(s);return o?deepPick('s/'+(o.f||s)+'/'+n,o,vel??90):BUF[surl(s,n)]}
-function drumBuf(k,vel){const o=dopt(k);return o?deepPick('s/dr/'+k,o,vel??90):BUF[durl(k)]}
+const layerAt=(o,v)=>{let l=0;if(o.v)o.v.forEach((lo,i)=>{if(v>=lo)l=i});return l};
+function deepPick(base,o,vel){const l=layerAt(o,vel),n=o.rr||1;
+ // the next take in turn, starting at a random one; a take not loaded yet is sent for, and falls back to any loaded file of this note
+ let r=RR[base]=RR[base]==null?Math.floor(Math.random()*n):(RR[base]+1)%n;want(deepUrl(base,o,l,r+1));
+ for(let k=0;k<n;k++){const b=take_(deepUrl(base,o,l,(r+k)%n+1));if(b)return b}
+ for(const u of deepFiles(base,o))if(BUF[u])return take_(u);return null}
+function plainPick(u){want(u);return take_(u)}
+function noteBuf(s,n,vel){const o=sopt(s),b=o?deepPick('s/'+(o.f||s)+'/'+n,o,vel??90):plainPick(surl(s,n));
+ if(!b&&!WANT[s]){WANT[s]=1;for(const q of notes(s))loadFile(rootFiles(s,q,90,90,1)[0],1.5).catch(()=>{})} // played before it was picked: the other notes follow
+ return b}
+function drumBuf(k,vel){const o=dopt(k);return o?deepPick('s/dr/'+k,o,vel??90):plainPick(durl(k))}
 function setFiles(s){const o=sopt(s);return notes(s).flatMap(n=>o?deepFiles('s/'+(o.f||s)+'/'+n,o):[surl(s,n)])}
 function instFiles(id){const I=INST[id];if(!I||!I.s)return[];return(I.vl?I.vl.map(x=>x[0]):[I.s]).flatMap(setFiles)}
 function drumFiles(k){if(!has(DR,k)||k=='k808')return[];const o=dopt(k);return o?deepFiles('s/dr/'+k,o):[durl(k)]}
@@ -85,23 +89,60 @@ const LVN=new Map();
 function lvl(dest,g){if(g==null||g===1)return dest;let m=LVN.get(dest);if(!m)LVN.set(dest,m=new Map());let n=m.get(g);
  if(!n){n=ctx.createGain();n.gain.value=g;n.connect(dest);const sg=ctx.createGain();sg.gain.value=g;sg.connect(roomIn(dest));RSEND.set(n,sg);m.set(g,n)}return n}
 function allInst(s){const u=new Set();for(const k in s.lanes)u.add(s.lanes[k].inst);for(const x of s.sec||[])if(x&&x.inst)for(const k in x.inst)u.add(x.inst[k]);return[...u]}
-function need(s){s=s||S;const f=new Set();for(const id of allInst(s))for(const u of instFiles(id))f.add(u);for(const k of s.drumRows)for(const u of drumFiles(k))f.add(u);return[...f]}
-const PEND={};
-function loadFile(u){if(BUF[u])return Promise.resolve(BUF[u]);if(PEND[u])return PEND[u];
- return PEND[u]=(async()=>{try{const r=await fetch(u);if(!r.ok)throw 0;const ab=await r.arrayBuffer();const b=await new Promise((res,rej)=>ctx.decodeAudioData(ab,res,rej));BUF[u]=b;OFF.set(b,onset(b));return b}catch(e){console.warn('sound',u);delete PEND[u];throw e}})()}
+// the files a note or hit can pick when it is played between velocities a and b; one: just the first take of each layer
+function pickFiles(base,o,a,b,one){const f=[];for(let l=layerAt(o,a),z=layerAt(o,b);l<=z;l++)for(let r=1;r<=(one?1:o.rr||1);r++)f.push(deepUrl(base,o,l,r));return f}
+function rootFiles(set,n,a,b,one){const o=sopt(set);return o?pickFiles('s/'+(o.f||set)+'/'+n,o,a,b,one):[surl(set,n)]}
+function noteFiles(id,p,a,b,one){const I=INST[id];if(!I||!I.s)return[];
+ const at=v=>{let i=-1;I.vl.forEach((x,j)=>{if(v>=x[1])i=j});return i},sets=I.vl?[...new Set([...(at(a)<0?[I.s]:[]),...I.vl.slice(Math.max(0,at(a)),at(b)+1).map(x=>x[0])])]:[I.s];
+ // the same nearest recording sampVoice() picks, for the note and for each note layered on it
+ return sets.flatMap(set=>[0,...((I.fx&&I.fx.lay)||[]).map(x=>x[0])].flatMap(d=>{const R=notes(set);let r=R[0];for(const x of R)if(Math.abs(x-p-d)<Math.abs(r-p-d))r=x;return rootFiles(set,r,a,b,one)}))}
+function hitFiles(k,a,b,one){if(!has(DR,k)||k=='k808')return[];const o=dopt(k);return o?pickFiles('s/dr/'+k,o,a,b,one):[durl(k)]}
+// every recording a song can play, and no others: a piano has hundreds of megabytes of them, and most songs touch a few notes.
+// Feel moves how hard notes are played by up to 1.75 x the style's v (see hum), so the layers it can reach come too
+function songFiles(s){s=s||S;const f=new Set(),done=new Set(),fv=(FEELS[s.fs]||FEELS.straight).v||8,m=fin(s.feel)&&s.feel>0?Math.ceil(Math.min(1,s.feel)*2*fv*1.75)+1:0;
+ const add=(fn,id,v,p)=>{v=v>=0?+v:90;const key=id+' '+p+' '+v;if(done.has(key))return;done.add(key);const a=Math.max(1,v-m),b=Math.min(127,v+m);for(const u of p==null?fn(id,a,b):fn(id,p,a,b))f.add(u)};
+ for(const x of [{notes:Object.fromEntries(Object.keys(s.lanes).map(k=>[k,s.lanes[k].notes])),hits:s.hits,inst:s.sec&&s.sec[s.cur]&&s.sec[s.cur].inst},...(s.sec||[])]){
+  for(const k in s.lanes)for(const n of x.notes&&x.notes[k]||[])add(noteFiles,x.inst&&x.inst[k]||s.lanes[k].inst,n.v,n.p);
+  for(const h of x.hits||[])if(s.drumRows.includes(h.k))add(hitFiles,h.k,h.v)}
+ for(const k in s.poly||{})if(s.drumRows.includes(k)){add(hitFiles,k,94);add(hitFiles,k,72)}
+ return[...f]}
+// one take of what a tap on the open screen would sound: the drum rows, or the notes of the track being edited
+function tapFiles(k){return[...new Set(k?Array.from({length:LANES[k].hi-LANES[k].lo+1},(_,i)=>noteFiles(secInst(k),LANES[k].lo+i,90,90,1)).flat():S.drumRows.flatMap(d=>[...hitFiles(d,hitVel,hitVel,1),...hitFiles(d,90,90,1)]))]}
+const screenFiles=()=>tapFiles(view_=='studio'&&LANES[tab]?tab:null);
+// loads run a few at a time, the most wanted first (w: 0 a tap is waiting, 1 the song, 2 the open screen)
+const PEND={},FAILED={};let Q=[],busy=0;
+function loadFile(u,w=0){if(BUF[u])return Promise.resolve(BUF[u]);let j=PEND[u];if(j){j.w=Math.min(j.w,w);return j.p}
+ j=PEND[u]={u,w};j.p=new Promise((ok,no)=>{j.ok=ok;j.no=no});j.p.catch(()=>{});Q.push(j);pump();return j.p}
+function pump(){while(busy<8&&Q.length){let j=Q[0];for(const x of Q)if(x.w<j.w)j=x;Q.splice(Q.indexOf(j),1);busy++;fetchBuf(j).finally(()=>{busy--;pump()})}}
+async function fetchBuf(j){const u=j.u;try{const r=await fetch(u);if(!r.ok)throw 0;const ab=await r.arrayBuffer();const b=await new Promise((res,rej)=>ctx.decodeAudioData(ab,res,rej));
+  OFF.set(b,onset(b));BUF[u]=b;delete FAILED[u];USED.set(u,b.length*b.numberOfChannels*4);MEM+=USED.get(u);if(MEM>MEMCAP&&!trimT)trimT=setTimeout(trim,200);j.ok(b)}
+ catch(e){console.warn('sound',u);FAILED[u]=Date.now();j.no(e)}finally{if(PEND[u]===j)delete PEND[u]}}
+// a note picked this file and it is not here: send for it, so the next one has it (one that failed is left alone for a while)
+function want(u){if(!BUF[u]&&!(Date.now()-FAILED[u]<1e4))loadFile(u).catch(()=>{})}
+// ---------- memory: a decoded recording is some 20 times the size of its file, and a phone closes a page that holds too many. Past the cap, the ones
+// unused for longest go; their files stay in the browser's cache. A note already sounding keeps its own hold on its recording.
+// Never dropped: what this song, the open screen, one step of Undo or Redo, or a load still under way needs. Older undo steps go last, and load again if you go back
+const USED=new Map(),HOLD=new Map(),WANT={},MEMCAP=128*1048576;let MEM=0,trimT=0;
+function take_(u){const b=BUF[u];if(b&&USED.has(u)){const n=USED.get(u);USED.delete(u);USED.set(u,n)}return b}
+let HF=new Map();function histFiles(a){const m=new Map();for(const h of a)m.set(h,HF.get(h)||songFiles(JSON.parse(h)));return m}
+function trim(){trimT=0;if(MEM<=MEMCAP)return;const near=[hist[hist.length-1],redoH[redoH.length-1]].filter(Boolean),keep=new Set([...songFiles(),...screenFiles()]);HF=histFiles([...new Set([...hist,...redoH])]);
+ for(const h of near)for(const u of HF.get(h))keep.add(u);
+ const old=new Set([...HF.values()].flat());
+ for(const last of [false,true])for(const[u,n] of [...USED]){if(MEM<=MEMCAP*.9)return;if(keep.has(u)||HOLD.has(u)||!last&&old.has(u))continue;delete BUF[u];USED.delete(u);MEM-=n;for(const k in WANT)delete WANT[k]}}
 // resolves to how many files failed
-function ensure(list,prog){let done=0;return Promise.allSettled(list.map(u=>loadFile(u).finally(()=>{done++;if(prog)prog(done,list.length)}))).then(r=>r.filter(x=>x.status=='rejected').length)}
-const ready=()=>ensure(need().filter(u=>!BUF[u]));
-const isReady=()=>need().every(u=>BUF[u]);
-let bgT;function bgLoad(){clearTimeout(bgT);bgT=setTimeout(()=>{if(!isReady())ready()},60)}
-async function loadAll(){
- const list=need(),tot=list.length;
+function ensure(list,prog){let done=0;for(const u of list)HOLD.set(u,(HOLD.get(u)||0)+1);
+ return Promise.allSettled(list.map(u=>loadFile(u,1).finally(()=>{done++;if(prog)prog(done,list.length)}))).then(r=>{for(const u of list){take_(u);const n=HOLD.get(u)-1;n?HOLD.set(u,n):HOLD.delete(u)}if(MEM>MEMCAP&&!trimT)trimT=setTimeout(trim,200);return r.filter(x=>x.status=='rejected').length})}
+const ready=prog=>ensure(songFiles().filter(u=>!BUF[u]),prog);
+const isReady=()=>songFiles().every(u=>BUF[u]);
+// after a change: this song's sounds, then the open screen's; what an earlier screen was still waiting for is let go
+let booted=false,bgT;function bgLoad(){clearTimeout(bgT);if(booted)bgT=setTimeout(()=>{if(!isReady())ready();const f=new Set(screenFiles());Q=Q.filter(j=>j.w<2||f.has(j.u)||(delete PEND[j.u],false));for(const u of f)loadFile(u,2).catch(()=>{})},60)}
+// js/boot.js calls this once every file is in: the title page is already in use while the sounds arrive
+async function loadAll(){booted=true;
+ const list=[...new Set([...songFiles(),...screenFiles()])],tot=list.length;
  const fail=await ensure(list,(d,t)=>{$('#loadTxt').textContent='Loading sounds '+d+' of '+t;$('#loadBar').style.width=(d/t*100)+'%'});
- soundsReady=true;
  if(!fail){$('#load').remove();return}
  const L=$('#load');L.classList.add('off');L.innerHTML=`<img src="art/empty/offline.webp" alt="" onerror="this.remove()"><span>${fail==tot?'The sounds could not load.':fail+' of '+tot+' sounds could not load.'} Check your connection, then reload.</span><button class="btn" id="reload">Reload</button>`;
  $('#reload').onclick=()=>location.reload()}
-loadAll();
 function voice(buf,when,rate,gain,dur,dest,rel,send){
  if(!buf)return;const s=ctx.createBufferSource(),g=ctx.createGain();s.buffer=buf;s.playbackRate.value=rate;
  g.gain.setValueAtTime(gain,when);s.connect(g);g.connect(dest);
@@ -131,9 +172,8 @@ function trem(v,T,when){if(T[2]&&ctx.createStereoPanner){const p=ctx.createStere
 function outTo(node,dest,send){node.connect(dest);if(send){const sg=ctx.createGain();sg.gain.value=send;node.connect(sg);sg.connect(roomIn(dest))}}
 function startVoice(id,p,when,v,dest,lg){const vg=Math.pow(v/100,1.4);
  if(USER[id])return userVoice(USER[id],p,when,vg,dest);
- const I=INST[id]||INST.piano;if(I.s&&!WANT[I.s]){WANT[I.s]=1;ensure(instFiles(INST[id]?id:'piano'))}
+ const I=INST[id]||INST.piano;
  return I.y?synVoice(I,p,when,vg,dest):sampVoice(I,p,when,vg,dest,lg,v)}
-const WANT={}; // a sound played before it was picked starts loading, so the next notes have it
 function userVoice(u,p,when,vg,dest){const v=V(when),s=v.add(ctx.createBufferSource()),g=ctx.createGain();s.buffer=u.buf;
  g.gain.setValueAtTime(vg*.9,when);s.connect(g);outTo(g,dest,.2);
  // a chop kit: each key plays the next slice at its own pitch, C = slice 1, C sharp = slice 2 ...
@@ -225,11 +265,11 @@ function dpan(r){const x=DPAN[r];if(!x||!ctx.createStereoPanner)return bus.drums
 function playDrum(k,when,v,g){const vg=Math.pow(v/100,1.2)*(g??1);
  if(k=='k808'){kick808(when,vg);return}
  if(USER[k]){voice(USER[k].buf,when,1,vg*.9,null,bus.drums,0,.15);return}
- const d=DR[k],r=d&&d[2],o=dopt(k);if(d&&!WANT[k]&&drumFiles(k).some(u=>!BUF[u])){WANT[k]=1;ensure(drumFiles(k))}
+ const d=DR[k],r=d&&d[2],o=dopt(k);
  // stereo drums were mixed from close and overhead mics with the kit already spread, so they skip the panner
  voice(drumBuf(k,v),when,1,vg*(d?d[1]:.5)*1.6,null,o&&o.st?bus.drums:dpan(r),0,r=='ride'||r=='bell'||r=='crash'?.22:r=='fx'?.3:r=='kick'||r=='boom'?.04:.12)}
 // tap to hear a drum: loads it first if it has not been used yet
-function hearDrum(k,v){unlock();const f=drumFiles(k);if(f.some(u=>!BUF[u])){ensure(f).then(()=>playDrum(k,ctx.currentTime+.01,v||90));return}playDrum(k,ctx.currentTime+.01,v||90)}
+function hearDrum(k,v){unlock();const f=hitFiles(k,v||90,v||90,1);if(f.some(u=>!BUF[u])){ensure(f).then(()=>playDrum(k,ctx.currentTime+.01,v||90));return}playDrum(k,ctx.currentTime+.01,v||90)}
 const SHAPE={};
 function shaper(dr){const k=Math.round(dr*20);if(SHAPE[k])return SHAPE[k];const n=1024,c=new Float32Array(n),a=1+k*1.2;for(let i=0;i<n;i++){const x=i/(n-1)*2-1;c[i]=Math.tanh(a*x)/Math.tanh(a)}const w=ctx.createWaveShaper();w.curve=c;w.connect(bus.drums);return SHAPE[k]=w}
 function kick808(when,vg){const P=Object.assign({},DEF808,S.k808||{}),f0=P.pitch,top=f0*(1+P.depth*7),sw=.03+P.depth*.07;

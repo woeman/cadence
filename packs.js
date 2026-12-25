@@ -45,7 +45,7 @@ async function play(p, b, btn) {
   C.unlock(); btn.disabled = true; say('Loading sounds…');
   try {
     const S = JSON.parse(JSON.stringify(b)); S.label = S.title; delete S.title; delete S.tag;
-    await C.load(Object.values(S.lanes).filter(l => l.notes.length).map(l => l.inst), S.hits.map(h => h.k));
+    await C.loadSong(S);
     if (await C.openBeat(S)) { C.start(); C.note(`${b.title}, from the ${p.name} pack. Change anything you like.`); }
   } catch (e) { say('That beat couldn\'t be loaded. Check you\'re online and try again.'); } finally { btn.disabled = false; }
 }

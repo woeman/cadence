@@ -239,6 +239,8 @@ window.cadenceCore={awake,
   o.hush=()=>{for(const g of [o,r])g.gain.setTargetAtTime(0,ctx.currentTime,.03);RSEND.delete(o);DRN.delete(o);setTimeout(()=>{o.disconnect();r.disconnect()},400)};return o},
  micMode,ctx,master,bus,playNote,playDrum,unlock,setBus,note,noteBuf,drumBuf,drumFiles,instFiles,
  hasDrum:k=>has(DR,k),hasInst:i=>has(INST,i),instName:iname,load:(ids,drums)=>ensure([...new Set([...(ids||[]).flatMap(instFiles),...(drums||[]).flatMap(drumFiles)])]),
+ // loadSong: just the recordings one song plays
+ loadSong:s=>ensure(songFiles(s)),
  song:()=>S,tab:()=>tab,blank,start,go,award,say:note,playing:()=>playing,passes:()=>passes,
  // for the daily challenge: shared songs that carry its name, and the way to Share or Save as audio in Setup
  libPlay,libFind:async t=>{const b=await libBase();if(!b)return[];const r=await fetch(b+'/songs',{cache:'no-store'});if(!r.ok)return[];return((await r.json()).songs||[]).filter(x=>String(x.title).toLowerCase().startsWith(t.toLowerCase()))},
