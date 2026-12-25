@@ -90,6 +90,10 @@ const sections = {
     check(same(await sec(), ['A:Verse', 'B:Bridge']) && same(said, ['B', 'AVerse×BBridge×', 'AVerseBBridge+']), `naming one section, then another, then tapping Edit all work: ${await sec()} ${said}`);
     await load(p, song({ order: Array(32).fill('A') })); await tab(p, 'song'); await tap(p, '#secCopy'); const full = await p.textContent('#sgmsg');
     check(full.includes('not in the song yet'), `a new section says when the form has no room for it: ${full}`);
+    // a track with nothing written yet can still be told to sit out, and its block is as long as its section
+    await load(p, song({ bars: 16 })); await tab(p, 'song'); const wide = await p.evaluate(() => [...document.querySelectorAll('[data-clip="0"]')].map(b => b.offsetWidth));
+    await tap(p, '[data-clip="1"][data-tr="b"]'); const out = await p.evaluate(() => S.omute[1]);
+    check(out === 'b' && new Set(wide).size === 1, `an empty block on the arrangement takes a tap and shows its full length: ${out || '-'}, ${wide}`);
     await c.close();
   },
   async undo() {

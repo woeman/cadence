@@ -113,7 +113,7 @@ textarea{width:100%;min-height:90px;border:1.5px solid rgba(245,219,174,.35);bor
 .arr{overflow-x:auto;border:1.5px solid var(--line);border-radius:8px;background:rgba(0,0,0,.2);padding:6px 0}
 .arow{display:flex;align-items:center;min-height:40px}.arow .alab{position:sticky;left:0;z-index:2;flex:none;width:86px;padding:0 6px;background:#022f2d;font-weight:700;font-size:14px;align-self:stretch;display:flex;align-items:center;gap:4px;line-height:1.1}
 .acells{position:relative;height:40px;flex:none}.ahead .acells{height:24px}.ahd{position:absolute;top:0;height:24px;border-left:1.5px solid rgba(245,219,174,.35);padding-left:4px;font-weight:700;color:var(--fl)}.ahd.now{background:rgba(242,200,104,.25)}
-.clip{position:absolute;top:4px;height:32px;border-radius:5px;border:1.5px solid var(--c);background:transparent;padding:0;min-width:10px}.clip.on{background:var(--c)}.clip.empty{border-style:dashed;opacity:.55}.clip.on.empty{background:transparent}
+.clip{position:absolute;top:4px;height:32px;border-radius:5px;border:1.5px solid var(--c);background:transparent;padding:0;min-width:10px}.clip.on{background:var(--c)}.clip.empty{border-style:dashed;opacity:.55;pointer-events:auto;max-width:none}.clip.empty:not(.on){opacity:.25}.clip.on.empty{background:transparent}
 .alane{display:block;flex:none;height:56px;touch-action:manipulation}.arow .x{min-width:32px;min-height:32px;border:0;background:none;color:var(--bone);font-size:18px}
 .groove{margin-top:18px;padding-top:14px;border-top:1.5px dashed rgba(245,219,174,.25)}
 .k808{margin-top:18px;padding-top:14px;border-top:1.5px dashed rgba(245,219,174,.25)}
