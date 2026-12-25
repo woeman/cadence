@@ -72,13 +72,13 @@ function drumView(P){
  <div class="dials">${[['pitch','Pitch',30,90,1],['depth','Depth',0,1,.01],['decay','Decay',.15,2.5,.01],['punch','Punch',0,1,.01]].map(([k,n,a,b,st])=>`<label class="dial"><span>${n} <output id="o_${k}"></output></span><input type="range" min="${a}" max="${b}" step="${st}" id="k_${k}" value="${(S.k808||DEF808)[k]??DEF808[k]}"></label>`).join('')}</div>
  <div class="tools"><button class="btn mus" id="hear808">Hear it</button>${S.drumRows.includes('k808')?'':'<button class="btn red" id="add808">Add 808 row</button>'}<button class="btn" id="rst808">Reset sound</button></div></div>`;
  const k8=()=>{S.k808=Object.assign({},DEF808,S.k808||{});for(const k in DEF808){const v=S.k808[k];$('#o_'+k).textContent=k=='pitch'?Math.round(v)+' Hz ('+nname(Math.round(69+12*Math.log2(v/440)))+')':k=='decay'?v.toFixed(2)+' s':Math.round(v*100)+'%'}};k8();
- for(const k in DEF808)$('#k_'+k).oninput=e=>{S.k808[k]=+e.target.value;k8();changed()};
- for(const k of ['pitch','depth','decay','punch'])$('#k_'+k).onchange=()=>{unlock();kick808(ctx.currentTime+.02,.85)};
+ let kd=0;for(const k in DEF808)$('#k_'+k).oninput=e=>{if(!kd){snap();kd=1}S.k808[k]=+e.target.value;k8();changed()};
+ for(const k of ['pitch','depth','decay','punch'])$('#k_'+k).onchange=()=>{kd=0;unlock();kick808(ctx.currentTime+.02,.85)};
  $('#hear808').onclick=()=>{unlock();kick808(ctx.currentTime+.02,.85)};
- $('#rst808').onclick=()=>{S.k808=Object.assign({},DEF808);changed();view()};
+ $('#rst808').onclick=()=>{snap();S.k808=Object.assign({},DEF808);changed();view()};
  if($('#add808'))$('#add808').onclick=()=>{snap();S.drumRows.push('k808');changed();view()};
  setBus();trkWire();selWire();
- $('#dv').oninput=e=>{S.drumVol=+e.target.value;setBus();changed()};lvlWire('drums');
+ let vd=0;$('#dv').onchange=()=>{vd=0};$('#dv').oninput=e=>{if(!vd){snap();vd=1}S.drumVol=+e.target.value;setBus();changed()};lvlWire('drums');
  $('#dmute').onclick=()=>{S.drumMute=!S.drumMute;setBus();changed();view()};
  $('#addRow').onchange=e=>{const k=e.target.value;if(!k)return;snap();S.drumRows.push(k);changed();view();if(playing)drumFiles(k).forEach(u=>loadFile(u).catch(()=>{}));else hearDrum(k)};
  $('#kit').onchange=e=>{if(e.target.value)swapKit(e.target.value)};

@@ -54,6 +54,11 @@ await beat('bass', [{ t: 0, d: 1, p: 40, v: 80 }]); await press('#clrTrack'); aw
 check((await lane('bass')).length === 1 && !(await p.$('#undoT.on')), 'and on its own it still brings the track back');
 await beat('drums', [{ t: 0, k: 'chh', v: 90 }]); await tap(.2, 1); await p.click('#selBtn'); await p.click('#selB [data-b="0"]'); await p.click('#undo');
 check(await p.isEnabled('#selCopy') && await p.evaluate(() => selItems().length) === 1, 'a picked bar stays selected after Undo');
+await beat('drums'); await tap(.2, 0); await slide('#gsw', .6); await slide('#dv', .4); await slide('#k_pitch', 60);
+const dials = () => p.evaluate(() => [S.swing, S.drumVol ?? 1, S.k808.pitch, S.hits.length]), dv = [await dials()]; for (let i = 0; i < 3; i++) { await press('#undo'); dv.push(await dials()); }
+check(same(dv, [[.6, .4, 60, 1], [.6, .4, 46, 1], [.6, 1, 46, 1], [.5, 1, 46, 1]]), 'Undo takes back the 808, volume and swing one at a time and leaves the hit: ' + JSON.stringify(dv));
+await beat('bass', [{ t: 0, d: 1, p: 40, v: 80 }]); await slide('#vol', .2); await press('#undo');
+check(await p.evaluate(() => S.lanes.bass.vol) === .9 && (await lane('bass')).length === 1, 'and a track\'s volume the same');
 // CHECKS
 
 check(!errors.length, 'no page errors' + (errors.length ? ': ' + errors.join(' | ') : ''));
