@@ -1,0 +1,65 @@
+{
+  "title": "Soosh: Midnight Snack (chapter 6, midnight)",
+  "source": "ch6-midnight.json",
+  "sections": null,
+  "made": "Cadence tools/render.mjs",
+  "bpm": 76,
+  "meter": "4/4",
+  "sampleRate": 44100,
+  "frames": 2785263,
+  "seconds": 63.158,
+  "loop": {
+    "seamless": true,
+    "startFrame": 0,
+    "endFrame": 2785263,
+    "startSeconds": 0,
+    "endSeconds": 63.157891
+  },
+  "songSeconds": 63.158,
+  "beats": 80,
+  "sounds": {
+    "piano": "felt",
+    "bass": "acbass",
+    "lead": "celesta2",
+    "drums": [
+      "jb_kick",
+      "jb_tap",
+      "jb_pedal",
+      "or_temple5",
+      "or_temple4",
+      "or_windchime"
+    ]
+  },
+  "sectionSounds": {
+    "B": {
+      "lead": "vibmotor"
+    },
+    "C": {
+      "lead": "musicbox2"
+    }
+  },
+  "sectionLevels": {
+    "A": {
+      "drums": 1.2
+    },
+    "B": {
+      "lead": 0.5,
+      "drums": 1.2
+    },
+    "C": {
+      "lead": 1.1,
+      "drums": 1.1
+    }
+  },
+  "vintage": null,
+  "loudness": {
+    "targetLUFS": -16.5,
+    "measuredLUFS": -11.7,
+    "gainDb": -4.8,
+    "heldBackByPeak": false
+  },
+  "files": [
+    "ch6-midnight.mp3"
+  ],
+  "stems": []
+}

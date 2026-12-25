@@ -1,0 +1,59 @@
+{
+  "title": "Soosh: Dinner Service (chapter 5, evening)",
+  "source": "ch5-evening.json",
+  "sections": null,
+  "made": "Cadence tools/render.mjs",
+  "bpm": 150,
+  "meter": "3/4",
+  "sampleRate": 44100,
+  "frames": 2963520,
+  "seconds": 67.2,
+  "loop": {
+    "seamless": true,
+    "startFrame": 0,
+    "endFrame": 2963520,
+    "startSeconds": 0,
+    "endSeconds": 67.2
+  },
+  "songSeconds": 67.2,
+  "beats": 168,
+  "sounds": {
+    "piano": "salgrand",
+    "bass": "dbpizz",
+    "lead": "harmon",
+    "drums": [
+      "jb_kick",
+      "jb_ride",
+      "jb_pedal",
+      "jb_tap",
+      "jb_ghost"
+    ]
+  },
+  "sectionSounds": {
+    "B": {
+      "lead": "jazzgtr"
+    }
+  },
+  "sectionLevels": {
+    "A": {
+      "drums": 1.3
+    },
+    "B": {
+      "drums": 1.3
+    },
+    "D": {
+      "drums": 1.3
+    }
+  },
+  "vintage": null,
+  "loudness": {
+    "targetLUFS": -16.5,
+    "measuredLUFS": -13.1,
+    "gainDb": -3.4,
+    "heldBackByPeak": false
+  },
+  "files": [
+    "ch5-evening.mp3"
+  ],
+  "stems": []
+}
