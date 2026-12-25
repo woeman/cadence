@@ -628,7 +628,7 @@ Use the id in backticks as a track's "inst". Any instrument can go on any of the
 - `steeldrum` Steel drums: Caribbean steel pan, sampled
 - `handchime` Hand chimes: Hand-held tuned chimes, pure and bell-like
 
-### Drum kits (18)
+### Drum kits (22)
 
 Each kit is a set of drum ids that sound good together. The first list is what each id is for; "rows" are the drums a new beat with that kit starts with.
 
@@ -650,8 +650,12 @@ Each kit is a set of drum ids that sound good together. The first list is what e
 - **Rhythm box**: kick `cr_kick`, snare `cr_snare`, ghost snare `cr_rim`, clap `cr_snare`, rim or side stick `cr_rim`, closed hi-hat `cr_chh`, open hi-hat `cr_ohh`, hi-hat foot `cr_maracas`, ride `cr_cym`, ride bell `cr_cowbell`, crash `cr_cym`, tom `cr_conga`, high tom `cr_bongohi`, low tom `cr_bongolo`, percussion `cr_guiro`. Rows: `cr_chh`, `cr_tamb`, `cr_guiro`, `cr_snare`, `cr_rim`, `cr_kick`
 - **Orchestral kit**: kick `or_bd`, snare `or_snare`, ghost snare `or_roll`, rim or side stick `or_cast`, closed hi-hat `or_sleigh`, open hi-hat `or_susp`, hi-hat foot `or_cast`, ride `or_susp`, ride bell `or_fingercym`, crash `or_cym`, tom `or_timpmid`, high tom `or_timphi`, low tom `or_timplo`, percussion `or_temple3`. Rows: `or_cym`, `or_susp`, `or_snare`, `or_roll`, `or_timphi`, `or_timplo`, `or_bd`
 - **World percussion**: kick `wd_bobass`, snare `wd_boslap`, ghost snare `wd_framemute`, rim or side stick `wd_slithi`, clap `clap`, closed hi-hat `shaker`, open hi-hat `tamb`, hi-hat foot `cabasa`, ride `agogo`, ride bell `agogo`, crash `or_gong`, tom `wd_djembe`, high tom `wd_darbuka`, low tom `wd_botenor`, percussion `wd_frame`. Rows: `shaker`, `wd_darbuka`, `wd_djembe`, `wd_botreble`, `wd_botenor`, `wd_bobass`
+- **Dub kit**: kick `du_kick`, snare `du_snare`, ghost snare `du_snare`, rim or side stick `du_xstick`, closed hi-hat `du_chh`, open hi-hat `du_ohh`, hi-hat foot `du_pedal`, ride `du_chh`, ride bell `du_wood`, crash `du_crash`, tom `du_timb`, high tom `du_timb`, low tom `du_tomlo`, percussion `du_shaker`. Rows: `du_chh`, `du_ohh`, `du_xstick`, `du_snare`, `du_timb`, `du_kick`
+- **Flamenco kit**: kick `fl_bass`, snare `fl_slap`, ghost snare `fl_touch`, clap `fl_claras`, rim or side stick `fl_heel`, closed hi-hat `fl_sordas`, open hi-hat `fl_contra`, hi-hat foot `fl_toe`, ride `fl_touch`, ride bell `fl_cast`, crash `fl_group`, tom `fl_tone`, high tom `fl_tone`, low tom `fl_stomp`, percussion `fl_snap`. Rows: `fl_claras`, `fl_contra`, `fl_sordas`, `fl_slap`, `fl_touch`, `fl_heel`, `fl_bass`
+- **Jazz brushes**: kick `jb_kick`, snare `jb_tap`, ghost snare `jb_ghost`, clap `jb_slap`, rim or side stick `jb_xstick`, closed hi-hat `jb_hat`, open hi-hat `jb_hat`, hi-hat foot `jb_pedal`, ride `jb_ride`, ride bell `jb_ride`, crash `jb_crash`, tom `jb_tomhi`, high tom `jb_tomhi`, low tom `jb_tomlo`, percussion `jb_sweepl`. Rows: `jb_ride`, `jb_pedal`, `jb_sweepr`, `jb_sweepl`, `jb_tap`, `jb_ghost`, `jb_kick`
+- **Kitchen kit**: kick `kt_bowl`, snare `kt_pan`, ghost snare `kt_pan`, clap `kt_drawer`, rim or side stick `kt_spoon`, closed hi-hat `kt_cup`, open hi-hat `kt_glass`, hi-hat foot `kt_beans`, ride `kt_held`, ride bell `kt_wine`, crash `kt_skillet`, tom `kt_knock`, high tom `kt_knock`, low tom `kt_cork`, percussion `kt_panhi`. Rows: `kt_cup`, `kt_glass`, `kt_beans`, `kt_spoon`, `kt_pan`, `kt_cork`, `kt_bowl`
 
-### Every drum and percussion sound (264)
+### Every drum and percussion sound (316)
 
 Use the id in backticks as a hit's "k". You can mix sounds from different groups in one song.
 
@@ -673,6 +677,10 @@ Use the id in backticks as a hit's "k". You can mix sounds from different groups
 - **World percussion**: `wd_darbuka` Darbuka, `wd_djembe` Djembe, `wd_bongohi` Bongo high, brushed, `wd_bongolo` Bongo low, brushed, `wd_bobass` Bobobo bass drum, `wd_botenor` Bobobo tenor drum, `wd_botreble` Bobobo treble, open, `wd_boslap` Bobobo treble, slap, `wd_darb2` Darbuka, deep, `wd_frame` Frame drum, `wd_framemute` Frame drum, muted, `wd_slithi` Log drum high, `wd_slitlo` Log drum low, `wd_didgedrone` Didgeridoo drone (4 s), `wd_didgebark` Didgeridoo bark, `wd_nepalbell` Nepalese hand bell, `wd_turtle` Turtle drum
 - **Orchestral percussion**: `or_bd` Concert bass drum, `or_bd2` Concert bass drum, soft, `or_snare` Concert snare, `or_roll` Snare roll, `or_cym` Clash cymbals, `or_susp` Suspended cymbal, `or_timplo` Timpani low, `or_timpmid` Timpani mid, `or_timphi` Timpani high, `or_cast` Castanets, `or_sleigh` Sleigh bells, `or_marktree` Mark tree, `or_anvil` Anvil, `or_gong` Gong, `or_fingercym` Finger cymbals, `or_brake` Brake drum, `or_temple1` Temple block 1, `or_temple2` Temple block 2, `or_temple3` Temple block 3, `or_temple4` Temple block 4, `or_temple5` Temple block 5, `or_windchime` Wind chimes
 - **Textures and effects**: `tx_vinyl` Vinyl crackle (6 s), `tx_tape` Tape hiss (6 s), `tx_rain` Rain (6 s), `tx_wind` Wind (6 s), `tx_ocean` Ocean waves (7 s), `tx_air` Room air (6 s), `tx_static` Radio static (3 s), `fx_riser2` Riser, 2 s, `fx_riser4` Riser, 4 s, `fx_down` Downlifter, `fx_swell` Noise swell, `fx_revcym` Reverse cymbal, `fx_impact` Impact boom, `tx_oceandrum` Ocean drum (4 s)
+- **Dub kit**: `du_kick` Kick, damped, `du_snare` Snare, tight, `du_xstick` Cross-stick, `du_chh` Hat closed, tight, `du_ohh` Hat open, short, `du_pedal` Hat foot, `du_crash` Crash, dark, `du_timb` Timbale, `du_tomlo` Floor tom, damped, `du_wood` Woodblock, dry, `du_shaker` Shaker, big, `du_conga` Hand drum
+- **Flamenco kit**: `fl_bass` Cajón bass, `fl_tone` Cajón middle, `fl_slap` Cajón slap, `fl_touch` Cajón fingertips, `fl_claras` Palmas claras, `fl_contra` Palmas contra, `fl_sordas` Palmas sordas, `fl_group` Palmas, small group, `fl_heel` Boot heel on wood, `fl_toe` Ball of the foot, `fl_stomp` Foot stomp, `fl_snap` Finger snap, `fl_cast` Castanets
+- **Jazz brushes**: `jb_tap` Brush tap, `jb_ghost` Brush tap, soft, `jb_slap` Brush slap, `jb_sweepl` Brush sweep left, `jb_sweepr` Brush sweep right, `jb_stir` Brush stir, long, `jb_xstick` Side stick, `jb_kick` Kick, open, `jb_hat` Hat closed, brush, `jb_pedal` Hat foot, `jb_ride` Ride, brush, `jb_crash` Crash, brush, `jb_tomhi` Tom high, brush, `jb_tomlo` Tom low, brush
+- **Kitchen kit**: `kt_bowl` Wooden bowl, `kt_pan` Frying pan, `kt_panhi` Small pan, `kt_skillet` Skillet edge, `kt_knock` Table knock, `kt_cork` Cork pop, `kt_spoon` Wooden spoon, `kt_cup` Teacup, `kt_held` Glass tap, `kt_glass` Glass ring, `kt_wine` Wine glass, `kt_beans` Coffee beans, `kt_drawer` Cutlery drawer
 
 <!-- end of sound lists -->
 

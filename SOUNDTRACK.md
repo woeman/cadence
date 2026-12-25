@@ -60,7 +60,7 @@ The song format is [SONG_FORMAT.md](SONG_FORMAT.md): read the whole page, it lis
 - **Stems for layering.** Export with `--stems` and play all four together, fading the drums or lead in and out with the action.
 - **Loops of 30 seconds to 2 minutes** don't wear thin. Vary each pass with the `c` (chance) field on some notes and hits, and a feel of 0.3 to 0.6.
 - **Stingers** (a fanfare, a death, a level clear) are short songs rendered with `--once`.
-- Keep long or late-peaking drum sounds (`sw_stir`, `belltree`, `br_swirl`, `guiro`, `fx_…`, `tx_…`) off fast repeating grids: repeated every eighth note they smear into a glitchy wash.
+- Keep long or late-peaking drum sounds (`sw_stir`, `jb_stir`, `belltree`, `br_swirl`, `guiro`, `fx_…`, `tx_…`) off fast repeating grids: repeated every eighth note they smear into a glitchy wash.
 
 ## Saving tracks in a game
 

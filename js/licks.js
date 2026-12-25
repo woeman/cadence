@@ -239,7 +239,7 @@ window.cadenceCore={awake,
   o.hush=()=>{for(const g of [o,r])g.gain.setTargetAtTime(0,ctx.currentTime,.03);RSEND.delete(o);DRN.delete(o);setTimeout(()=>{o.disconnect();r.disconnect()},400)};return o},
  micMode,ctx,master,bus,playNote,playDrum,unlock,setBus,note,noteBuf,drumBuf,drumFiles,instFiles,
  hasDrum:k=>has(DR,k),hasInst:i=>has(INST,i),instName:iname,load:(ids,drums)=>ensure([...new Set([...(ids||[]).flatMap(instFiles),...(drums||[]).flatMap(drumFiles)])]),
- song:()=>S,tab:()=>tab,blank,go,award,say:note,playing:()=>playing,passes:()=>passes,
+ song:()=>S,tab:()=>tab,blank,start,go,award,say:note,playing:()=>playing,passes:()=>passes,
  // for the daily challenge: shared songs that carry its name, and the way to Share or Save as audio in Setup
  libPlay,libFind:async t=>{const b=await libBase();if(!b)return[];const r=await fetch(b+'/songs',{cache:'no-store'});if(!r.ok)return[];return((await r.json()).songs||[]).filter(x=>String(x.title).toLowerCase().startsWith(t.toLowerCase()))},
  toShare:w=>{tab='setup';go('studio');tabs();view();const e=$(w=='audio'?'#bnc':'#libShareSetup');if(e)e.scrollIntoView({behavior:'smooth',block:'center'})},legato,events,skip,lastExport:()=>bLast,fx:FXN,fxFlat:()=>fxApply(true),
