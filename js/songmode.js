@@ -77,8 +77,9 @@ function songView(P){const me=S.sec[S.cur],beats=S.order.reduce((a,id)=>{const i
  let armed=null,armT;
  for(const b of P.querySelectorAll('[data-del]'))b.onclick=()=>{const id=b.dataset.del;clearTimeout(armT);
   armed=null;const n=S.sec.length;delSec(id);if(S.sec.length<n)undoToast('Section '+id+' deleted.',undoLast)};
- if($('#secCopy'))$('#secCopy').onclick=()=>{const from=S.sec[S.cur].id,id=newSec(true);if(id)say(id+' is a copy of '+from+' and is added to the end of the form.')};
- if($('#secNew'))$('#secNew').onclick=()=>{const id=newSec(false);if(id)say(id+' is empty and added to the end of the form. Drum rows are shared, and it plays the song\'s sounds.')};
+ const inForm=id=>S.order.includes(id)?' and is added to the end of the form.':'. The form is full at 32 sections, so it is not in the song yet.';
+ if($('#secCopy'))$('#secCopy').onclick=()=>{const from=S.sec[S.cur].id,id=newSec(true);if(id)say(id+' is a copy of '+from+inForm(id))};
+ if($('#secNew'))$('#secNew').onclick=()=>{const id=newSec(false);if(id)say(id+' is empty'+inForm(id)+' Drum rows are shared, and it plays the song\'s sounds.')};
  nowOi=-2}
 
 function sync(){bgLoad();$('#bpm').value=S.bpm;$('#meterTxt').textContent=S.num+'/'+S.den;$('#click').classList.toggle('on',S.click);$('#click').setAttribute('aria-pressed',S.click);secbar();view()}
