@@ -55,11 +55,11 @@ $('#resetAll').onclick=async()=>{if(!await modal('Delete your beat, your saved s
 // meter practice
 let pPlay=false,pTimer=null,pNext=0,pBeat=0,pQ=[],pN=5,pD=4,pG=[3,2],pT=120;
 const PPRE=[[5,4,[3,2]],[7,8,[2,2,3]],[7,4,[4,3]],[9,8,[2,2,2,3]],[11,8,[3,3,3,2]],[6,8,[3,3]]];
-function pInit(){$('#pNum').innerHTML=Array.from({length:14},(_,i)=>i+2).map(n=>`<option${n==pN?' selected':''}>${n}</option>`).join('');$('#pDen').value=pD;$('#pGrp').value=pG.join('+');$('#pBpm').value=pT;$('#pBpmO').textContent=pT+' bpm';
+function pInit(){$('#pMsg').textContent='';$('#pNum').innerHTML=Array.from({length:14},(_,i)=>i+2).map(n=>`<option${n==pN?' selected':''}>${n}</option>`).join('');$('#pDen').value=pD;$('#pGrp').value=pG.join('+');$('#pBpm').value=pT;$('#pBpmO').textContent=pT+' bpm';
  $('#pPresets').innerHTML=PPRE.map(([n,d,g],i)=>`<button class="chip${n==pN&&d==pD&&g.join()==pG.join()?' on':''}" data-i="${i}"><span class="meter">${n}/${d}</span> ${g.join('+')}</button>`).join('');
  for(const c of $('#pPresets').children)c.onclick=()=>{const was=pPlay;pStop();const[n,d,g]=PPRE[c.dataset.i];pN=n;pD=d;pG=g.slice();pInit();if(was)$('#pGo').click()};
- $('#pNum').onchange=e=>{pStop();pN=+e.target.value;pG=defGroup(pN);pInit()};$('#pDen').onchange=e=>{pD=+e.target.value};
- $('#pGrp').onchange=e=>{const g=e.target.value.split(/[^0-9]+/).map(Number).filter(Boolean);if(g.reduce((a,b)=>a+b,0)==pN){pStop();pG=g;$('#pMsg').textContent='';pDraw()}else $('#pMsg').textContent='The groups need to add up to '+pN+'.'};
+ $('#pNum').onchange=e=>{pStop();pN=+e.target.value;pG=defGroup(pN);pInit()};$('#pDen').onchange=e=>{pD=+e.target.value;pInit()};
+ $('#pGrp').onchange=e=>{const g=e.target.value.split(/[^0-9]+/).map(Number).filter(Boolean);if(g.reduce((a,b)=>a+b,0)==pN){pStop();pG=g;pInit()}else $('#pMsg').textContent='The groups need to add up to '+pN+'.'};
  $('#pBpm').oninput=e=>{pT=+e.target.value;$('#pBpmO').textContent=pT+' bpm'};pDraw()}
 function pDraw(){let i=0;$('#pBeats').innerHTML=pG.map(g=>'<span class="grp">'+Array.from({length:g},(_,j)=>`<i data-b="${i++}" class="${j==0?'g':''}${i==1?' b1':''}">${j+1}</i>`).join('')+'</span>').join('');$('#pCount').textContent=''}
 const pStarts=()=>{const s=new Set;let a=0;for(const g of pG){s.add(a);a+=g}return s};
