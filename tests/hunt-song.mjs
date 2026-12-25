@@ -84,6 +84,10 @@ const sections = {
     await load(p, song({ bars: 12 })); await tab(p, 'song'); const inSong = await p.$eval('[data-bars="A"]', e => e.selectedOptions[0].textContent);
     await tab(p, 'setup'); const inSetup = await p.$eval('#bars', e => e.value);
     check(inSong === '12 bars' && inSetup === '12', `a 12 bar section says so: ${inSong}, ${inSetup}`);
+    await load(p, song()); await tab(p, 'song');
+    await tap(p, '[data-nm="A"]'); await p.keyboard.type('Verse'); await p.waitForTimeout(700); await tap(p, '[data-nm="B"]'); await p.waitForTimeout(200); await p.keyboard.type('Bridge'); await tap(p, '[data-ed="B"]');
+    const said = await p.evaluate(() => [S.sec[S.cur].id, document.querySelector('#form').textContent, document.querySelector('#secbar .secs').textContent]);
+    check(same(await sec(), ['A:Verse', 'B:Bridge']) && same(said, ['B', 'AVerse×BBridge×', 'AVerseBBridge+']), `naming one section, then another, then tapping Edit all work: ${await sec()} ${said}`);
     await c.close();
   },
 };

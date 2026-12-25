@@ -66,7 +66,12 @@ function songView(P){const me=S.sec[S.cur],beats=S.order.reduce((a,id)=>{const i
  for(const b of P.querySelectorAll('[data-addo]'))b.onclick=()=>{if(S.order.length>=32){say('The form is full at 32 sections.');return}setOrder(S.order.concat(b.dataset.addo))};
  if($('#aaba'))$('#aaba').onclick=()=>{const a=S.sec[0].id,b=S.sec[1].id;setOrder([a,a,b,a],['','','',''])};
  arrWire(P);
- for(const i of P.querySelectorAll('[data-nm]'))i.onchange=()=>{const x=S.sec[secIx(i.dataset.nm)];if(!x)return;snap();x.name=i.value.trim().slice(0,20);changed();secbar();view()};
+ // a name shows as you type it, written in place: a redraw when you leave the box would swallow the tap that left it
+ for(const i of P.querySelectorAll('[data-nm]')){let nd=0;i.oninput=()=>{const x=S.sec[secIx(i.dataset.nm)];if(!x)return;if(!nd){snap();nd=1}x.name=i.value.trim().slice(0,20);changed();
+   const put=(e,t)=>{let n=e.querySelector(t);if(!x.name){if(n)n.remove();return}if(!n){n=document.createElement(t);e.insertBefore(n,e.children[1]||null)}n.textContent=x.name};
+   for(const li of $('#form').children)if(S.order[li.dataset.oi]==x.id)put(li,'i');
+   const b=document.querySelector(`#secbar [data-sec="${x.id}"]`);if(b){put(b,'small');b.setAttribute('aria-label','Edit section '+x.id+(x.name?' '+x.name:''))}};
+  i.onchange=()=>{nd=0}}
  for(const sl of P.querySelectorAll('[data-bars]'))sl.onchange=()=>{const i=secIx(sl.dataset.bars);if(i<0)return;snap();retime(()=>{if(i==S.cur)S.bars=+sl.value;else S.sec[i].bars=+sl.value});changed();view()};
  for(const b of P.querySelectorAll('[data-ed]'))b.onclick=()=>goSec(b.dataset.ed);
  let armed=null,armT;
