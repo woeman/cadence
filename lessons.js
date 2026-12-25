@@ -246,7 +246,8 @@ function tick() {
 const beatPos = () => PL.on && PL.timer ? (ctx.currentTime - PL.t0) * PL.src.bpm / 60 : -1; // beats since the start
 function setTempo(bpm) { if (!PL.on || !PL.timer) { if (PL.src) PL.src.bpm = bpm; return; } const p = beatPos(), c = (PL.cur - PL.t0) * PL.src.bpm / 60; PL.src.bpm = bpm; PL.t0 = ctx.currentTime - p * 60 / bpm; PL.cur = PL.t0 + c * 60 / bpm; } // carry on after the notes already laid down
 function frame() { if (!PL.on) return; const p = beatPos(); if (p >= 0 && PL.src.onFrame) PL.src.onFrame(p); PL.raf = requestAnimationFrame(frame); }
-document.addEventListener('visibilitychange', () => { if (document.hidden) { stopPlay(); micStop(); } });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) return; stopPlay(); micStop(); const m = $('#soMic'); if (m) { m.classList.remove('on'); m.setAttribute('aria-pressed', false); }
+  if (EQ.q && EQ.q.d === 'sing') { earView(); $('#eaMsg').textContent = 'The mic went off when you left Cadence. Start a new round.'; } });
 
 // beat lights: one dot a beat, bigger at the start of each group
 function lightsHTML(B) { const gs = new Set(); let a = 0; for (const g of B.group) { gs.add(a); a += g; } return Array.from({ length: B.num }, (_, i) => `<i class="${i == 0 ? 'one' : gs.has(i) ? 'grp' : ''}"></i>`).join(''); }
