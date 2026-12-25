@@ -32,7 +32,7 @@ function grooveBox(){const swOff=S.spb==1||S.spb==3,pr=S.drumRows.filter(k=>k),c
  <label>hits per bar <select id="polyN">${[0,2,3,4,5,6,7,8,9,11].map(n=>`<option value="${n}"${(S.poly&&S.poly[cur]||0)==n?' selected':''}>${n||'Off'}</option>`).join('')}</select></label></div>
  <div class="tools" id="polys">${S.poly?Object.keys(S.poly).filter(k=>S.drumRows.includes(k)).map(k=>`<button class="chip on" data-unpoly="${esc(k)}" aria-label="Stop the polyrhythm on ${esc(dname(k))}">${esc(dname(k))}: ${S.poly[k]} against ${S.num} ×</button>`).join(''):''}</div></div>`}
 function grooveWire(){if(!$("#gbox"))return;
- $('#gsw').oninput=e=>{S.swing=+e.target.value;$('#gswv').textContent=Math.round(S.swing*100)+'%';changed()};
+ let sd=0;$('#gsw').onchange=()=>{sd=0};$('#gsw').oninput=e=>{if(!sd){snap();sd=1}S.swing=+e.target.value;$('#gswv').textContent=Math.round(S.swing*100)+'%';changed()};
  let fd=0;$('#gfeel').oninput=e=>{if(!fd){snap();fd=1}S.feel=+e.target.value;if(!S.fs)S.fs='straight';$('#gfv').textContent=FEELNAME(S.feel);changed()};$('#gfeel').onchange=()=>{fd=0};
  for(const b of $('#chance').children)b.onclick=()=>{hitChance=+b.dataset.c;for(const x of $('#chance').children){x.classList.toggle('on',x==b);x.setAttribute('aria-pressed',x==b)}};
  const pr=$('#polyRow'),pn=$('#polyN');
@@ -57,7 +57,7 @@ function laneView(P,k){const L=S.lanes[k],D=LANES[k];
  fxWire(k);trkWire();selWire();
  const ith=()=>{const si=secInst(k),a=USER[si]?'badges/sampler':famArt(si),im=$('#ith');im.hidden=!a||a==ART[k];if(!im.hidden)im.src='art/'+a+'.png'};ith();
  $('#inst').onclick=()=>pickSound(k);
- $('#vol').oninput=e=>{L.vol=+e.target.value;setBus();changed()};lvlWire(k);
+ let vd=0;$('#vol').onchange=()=>{vd=0};$('#vol').oninput=e=>{if(!vd){snap();vd=1}L.vol=+e.target.value;setBus();changed()};lvlWire(k);
  $('#mute').onclick=()=>{L.mute=!L.mute;setBus();changed();view()};
  for(const b of $('#len').children)b.onclick=()=>{noteLen=+b.dataset.n;for(const x of $('#len').children)x.classList.toggle('on',x==b)};
  for(const b of $('#chance').children)b.onclick=()=>{hitChance=+b.dataset.c;for(const x of $('#chance').children){x.classList.toggle('on',x==b);x.setAttribute('aria-pressed',x==b)}};
@@ -69,19 +69,20 @@ function laneView(P,k){const L=S.lanes[k],D=LANES[k];
  $('#octd').onclick=()=>{snap();L.notes.forEach(n=>n.p=Math.max(21,n.p-12));changed();view()};
  const pitches=[];for(let p=D.hi;p>=D.lo;p--)pitches.push(p);
  const rows=pitches.map(p=>({label:nname(p),blk:[1,3,6,8,10].includes(p%12),aud:()=>{unlock();playNote(secInst(k),p,ctx.currentTime+.01,.5,90,bus[k])},w:'58px'}));
- const g=mkGrid($('#g'),rows,26,(x,g)=>{const K=keyOf();if(K){x.fillStyle='rgba(242,200,104,.09)';const sc=SCALES[K.sc][1];pitches.forEach((p,i)=>{const d=(p-K.r+120)%12;if(sc.includes(d)){x.fillStyle=d?'rgba(242,200,104,.08)':'rgba(242,200,104,.17)';x.fillRect(0,i*26,g.c.width,26)}})}
+ const g=mkGrid($('#g'),rows,26,(x,g)=>{const em=L.notes.length&&g.sc.parentNode.querySelector('.empty');if(em)em.remove();const K=keyOf();if(K){x.fillStyle='rgba(242,200,104,.09)';const sc=SCALES[K.sc][1];pitches.forEach((p,i)=>{const d=(p-K.r+120)%12;if(sc.includes(d)){x.fillStyle=d?'rgba(242,200,104,.08)':'rgba(242,200,104,.17)';x.fillRect(0,i*26,g.c.width,26)}})}
   for(const n of L.notes){const i=D.hi-n.p;if(i<0||i>=pitches.length||n.t>=total())continue;
    const X=n.t*S.spb*g.cw,Wd=Math.max(6,n.d*S.spb*g.cw-2);x.globalAlpha=(.55+.45*n.v/100)*(n.c?.45+.4*n.c:1);x.fillStyle=D.col;x.strokeStyle='#011f1d';x.lineWidth=1.5;
    x.beginPath();x.roundRect(X+1,i*26+3,Wd,20,4);x.fill();x.stroke();x.globalAlpha=1;if(n.c)chanceMark(x,X+Math.min(Wd/2,14),i*26+13,n.c)}},
- (col,row,mode)=>{let p=pitches[row];if(p==null)return;const t=col/S.spb,eps=1e-6;
-   const i=L.notes.findIndex(n=>n.p==p&&n.t<=t+eps&&t<n.t+n.d-eps);snap();
+ (col,row,mode,n)=>{let p=pitches[row];if(p==null)return;const t=col/S.spb,eps=1e-6;
+   let i=L.notes.findIndex(n=>n.p==p&&n.t<=t+eps&&t<n.t+n.d-eps);if(i<0&&n)i=L.notes.indexOf(n);snap();
    if(i>=0){L.notes.splice(i,1);changed();g.redraw();return null}
    if(CT.snap&&keyOf())p=toScale(p);
    const ps=CT.on?chordAt(p,k):[p],add=[];
-   for(const q of ps){if(L.notes.some(n=>n.p==q&&n.t<=t+eps&&t<n.t+n.d-eps))continue;const n={t,d:noteLen/S.spb,p:q,v:CT.on?78:85};if(hitChance<1)n.c=hitChance;L.notes.push(n);add.push(n)}
+   for(const q of ps){if(L.notes.some(n=>n.p==q&&n.t<=t+eps&&t<n.t+n.d-eps))continue;const n={t,d:Math.min(noteLen/S.spb,total()-t),p:q,v:CT.on?78:85};if(hitChance<1)n.c=hitChance;L.notes.push(n);add.push(n)}
+   if(!add.length){unsnap();return null}
    unlock();for(const n of add)playNote(secInst(k),n.p,ctx.currentTime+.01,Math.min(.6,n.d*spBeat()),n.v,bus[k]);changed();g.redraw();
    if(CT.on&&add.length)$('#chordSay').textContent='Placed '+chordName(p,k)+': '+add.map(n=>nname(n.p)).join(' ');
-   return{drag:c2=>{const d=Math.max(1,c2-col+1)/S.spb;if(add.length&&d!==add[0].d){for(const n of add)n.d=d;g.redraw();changed()}}}},
+   return{drag:c2=>{const d=Math.min(Math.max(1,c2-col+1)/S.spb,total()-t);if(add.length&&d!==add[0].d){for(const n of add)n.d=d;g.redraw();changed()}}}},
  {list:()=>L.notes,set:a=>{L.notes=a},row:n=>{const i=D.hi-n.p;return i>=0&&i<pitches.length?i:-1},setRow:(n,i)=>{n.p=D.hi-i},stretch:true,direct:true,
   fit:n=>{while(n.p>D.hi)n.p-=12;while(n.p<D.lo)n.p+=12},hear:n=>{unlock();playNote(secInst(k),n.p,ctx.currentTime+.01,.3,n.v,bus[k])}});
  // start scrolled near the middle of the range

@@ -21,7 +21,7 @@ function voiceIt(iv,vo){const third=iv.find(x=>[3,4,5].includes(x%12)),sev=iv.fi
  let ps;
  if(vo=='shell')ps=[0,third??7,sev??fifth??12];
  else if(vo=='rlA')ps=[third,fifth,sev,nine].filter(x=>x!=null);
- else if(vo=='rlB')ps=[sev,nine,third!=null?third+12:null,fifth!=null?fifth+12:null].filter(x=>x!=null);
+ else if(vo=='rlB')ps=[sev,nine,third!=null?third+12:null,fifth!=null?fifth%12+12:null].filter(x=>x!=null);
  else if(vo=='drop2'){const c=iv.filter(x=>x<12).slice(0,4).sort((a,b)=>a-b);if(c.length>=4){c[c.length-2]-=12}ps=c.map(x=>x+12)}
  else if(vo=='fourths')ps=[0,5,10,15,19];
  else ps=iv;
