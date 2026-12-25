@@ -135,6 +135,14 @@ const sections = {
     await p.click('#play');
     await c.close();
   },
+  async reload() {
+    const [p, c] = await open(), left = () => p.evaluate(() => S.lanes.piano.notes.map(n => n.t));
+    await load(p, beat({ bars: 2, lanes: { piano: { inst: 'piano', vol: 1, notes: notes([0, 60], [5, 62]) } }, hits: [{ t: 6, k: 'kick', v: 90 }] })); await tab(p, 'setup');
+    await p.selectOption('#bars', '1'); await p.waitForTimeout(400); await p.reload(); await p.waitForFunction(() => window.cadenceCore && !document.querySelector('#load'));
+    await p.click('#mainGo'); const heard = await p.evaluate(() => events().filter(e => e.f !== 'c').length); await tab(p, 'setup'); await p.selectOption('#bars', '2');
+    check(heard === 1 && same(await left(), [0, 5]) && await p.evaluate(() => S.hits.length) === 1, `a beat made shorter gets its other bars back after a reload too: ${await left()}`);
+    await c.close();
+  },
 };
 const only = process.argv[2];
 try { for (const k in sections) if (!only || only === k) await sections[k](); check(!errors.length, 'no errors in the page' + (errors.length ? ': ' + errors.join('; ') : '')); }
