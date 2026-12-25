@@ -33,8 +33,8 @@ function markNow(oi){if(oi===nowOi)return;nowOi=oi;const id=oi>=0?S.order[oi]:nu
 // keep the section being edited written back into S.sec before the sections are changed
 function stash(){const x=S.sec[S.cur];x.bars=S.bars;x.hits=S.hits;x.notes={};for(const k in LANES)x.notes[k]=S.lanes[k].notes}
 function useSec(i){S.cur=i;const x=S.sec[i];S.bars=x.bars;S.hits=x.hits;for(const k in LANES)S.lanes[k].notes=x.notes[k]}
-function goSec(id){const i=secIx(id);if(i<0||i==S.cur)return;stash();retime(()=>useSec(i));changed();sync()}
-function newSec(copy){if(S.sec.length>=SIDS.length)return null;stash();const id=[...SIDS].find(c=>!S.sec.some(x=>x.id==c)),me=S.sec[S.cur];
+function goSec(id){const i=secIx(id);if(i<0||i==S.cur)return;recFlush();stash();retime(()=>useSec(i));changed();sync()}
+function newSec(copy){if(S.sec.length>=SIDS.length)return null;recFlush();stash();const id=[...SIDS].find(c=>!S.sec.some(x=>x.id==c)),me=S.sec[S.cur];
  const x=copy?{id,name:'',bars:me.bars,notes:dup(me.notes),hits:dup(me.hits),...(me.inst?{inst:dup(me.inst)}:{}),...(me.vol?{vol:dup(me.vol)}:{})}:{id,name:'',bars:me.bars,notes:{piano:[],bass:[],lead:[]},hits:[]};
  snap();retime(()=>{S.sec.push(x);if(S.order.length<32){S.order.push(id);S.omute=omPad();S.omute[S.order.length-1]=''}useSec(S.sec.length-1)});changed();sync();return id}
 const omPad=()=>S.order.map((_,i)=>S.omute&&S.omute[i]||'');
@@ -83,7 +83,7 @@ $('#tdn').onclick=()=>{retime(()=>S.bpm=Math.max(30,S.bpm-2));$('#bpm').value=S.
 $('#tup').onclick=()=>{retime(()=>S.bpm=Math.min(320,S.bpm+2));$('#bpm').value=S.bpm;changed()};
 $('#meterBtn').onclick=()=>{tab='setup';tabs();view();$('#panel').scrollIntoView({behavior:'smooth',block:'start'})};
 $('#click').onclick=()=>{S.click=!S.click;changed();sync()};
-function stepHist(from,fromS,to,toS){recStop();const h=from.pop();if(!h)return;stash();to.push(JSON.stringify(S));toS.push(curSong);curSong=fromS.pop()??null;saveCur();retime(()=>S=JSON.parse(h));setBus();changed();sync();histUI()}
+function stepHist(from,fromS,to,toS){recStop();const h=from.pop();if(!h)return;stash();to.push(JSON.stringify(S));toS.push(curSong);curSong=fromS.pop()??null;saveCur();retime(()=>S=JSON.parse(h));sampBack(h);setBus();changed();sync();histUI()}
 $('#undo').onclick=()=>stepHist(hist,histSong,redoH,redoSong);
 $('#redo').onclick=()=>stepHist(redoH,redoSong,hist,histSong);
 histUI();

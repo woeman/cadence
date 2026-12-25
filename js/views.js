@@ -9,7 +9,7 @@ let tab='drums',noteLen=2;
 function tabs(){$('#tabs').innerHTML=TABS.map(([k,n,c])=>`<button role="tab" aria-selected="${k==tab}" data-t="${k}">${TICO[k]?`<img class="ico" src="art/icons/${TICO[k]}.webp" alt="">`:`<span class="dot" style="background:${c}"></span>`}${n}</button>`).join('');
  for(const b of $('#tabs').children)b.onclick=()=>{tab=b.dataset.t;tabs();view()}}
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function view(){partLbl();spinLbl();if(tab!='sampler')micDrop();if(REC.on&&REC.k!==tab)recStop();
+function view(){partLbl();spinLbl();if(tab!='sampler')micDrop();if(REC.on&&REC.k!==tab)recStop();for(const p of [...REC.held.keys()])keyOff(p); // the keys are redrawn, so their release would be missed
  // redrawing the same track keeps the grid where you had scrolled it; a new track starts with nothing selected
  const was=grids[0],keep=was&&SEL.tab===tab&&was.c.isConnected?[was.sc.scrollLeft,was.sc.scrollTop]:null;if(SEL.tab!==tab){SEL.tab=tab;SEL.on=false;SEL.set.clear();SEL.bars=null}
  grids=[];const P=$('#panel');
