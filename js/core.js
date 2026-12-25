@@ -91,7 +91,8 @@ let runK='',runT=0,runH=null;
 function snapRun(k){const now=Date.now();if(runK!==k||now-runT>1500||redoH.length||hist[hist.length-1]!==runH)snap();runK=k;runT=now;runH=hist[hist.length-1]}
 function unsnap(){hist.pop();histSong.pop();histUI()}
 function histUI(){const u=$('#undo'),r=$('#redo');if(u){u.setAttribute('aria-disabled',!hist.length);r.setAttribute('aria-disabled',!redoH.length)}}
-function changed(){if(S.sec)stash();if(typeof fxApply=='function')fxApply();bgLoad();clearTimeout(saveT);saveT=setTimeout(saveNow,300)}
+let EDITS=0; // counts changes, so the scheduler knows to lay its notes again
+function changed(){EDITS++;if(S.sec)stash();if(typeof fxApply=='function')fxApply();bgLoad();clearTimeout(saveT);saveT=setTimeout(saveNow,300)}
 function saveNow(){clearTimeout(saveT);saveT=0;try{localStorage.setItem('cadence.v1',JSON.stringify(S));saveBad('beat',false);return true}catch(e){saveBad('beat',true);return false}}
 // a save that fails says so, in a bar that stays until a save works again
 const BADSAVE={beat:false,sound:false};

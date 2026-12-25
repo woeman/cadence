@@ -96,7 +96,7 @@ $('#tdn').onclick=()=>setBpm(S.bpm-2);
 $('#tup').onclick=()=>setBpm(S.bpm+2);
 $('#meterBtn').onclick=()=>{tab='setup';tabs();view();$('#panel').scrollIntoView({behavior:'smooth',block:'start'})};
 $('#click').onclick=()=>{S.click=!S.click;changed();sync()};
-function stepHist(from,fromS,to,toS){recStop();const h=from.pop();if(!h)return;stash();to.push(JSON.stringify(S));toS.push(curSong);curSong=fromS.pop()??null;saveCur();retime(()=>S=JSON.parse(h));sampBack(h);setBus();changed();sync();histUI();undoStale()}
+function stepHist(from,fromS,to,toS){recStop();const h=from.pop();if(!h)return;stash();to.push(JSON.stringify(S));toS.push(curSong);curSong=fromS.pop()??null;saveCur();retime(()=>{S=JSON.parse(h);sampBack(h)});setBus();changed();sync();histUI();undoStale()}
 $('#undo').onclick=()=>stepHist(hist,histSong,redoH,redoSong);
 $('#redo').onclick=()=>stepHist(redoH,redoSong,hist,histSong);
 histUI();

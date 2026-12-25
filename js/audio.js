@@ -89,8 +89,8 @@ function need(s){s=s||S;const f=new Set();for(const id of allInst(s))for(const u
 const PEND={};
 function loadFile(u){if(BUF[u])return Promise.resolve(BUF[u]);if(PEND[u])return PEND[u];
  return PEND[u]=(async()=>{try{const r=await fetch(u);if(!r.ok)throw 0;const ab=await r.arrayBuffer();const b=await new Promise((res,rej)=>ctx.decodeAudioData(ab,res,rej));BUF[u]=b;OFF.set(b,onset(b));return b}catch(e){console.warn('sound',u);delete PEND[u];throw e}})()}
-// resolves to how many files failed
-function ensure(list,prog){let done=0;return Promise.allSettled(list.map(u=>loadFile(u).finally(()=>{done++;if(prog)prog(done,list.length)}))).then(r=>r.filter(x=>x.status=='rejected').length)}
+// resolves to how many files failed. Counts as a change, so notes already laid down without these sounds are laid again with them
+function ensure(list,prog){let done=0;return Promise.allSettled(list.map(u=>loadFile(u).finally(()=>{done++;if(prog)prog(done,list.length)}))).then(r=>{EDITS++;return r.filter(x=>x.status=='rejected').length})}
 const ready=()=>ensure(need().filter(u=>!BUF[u]));
 const isReady=()=>need().every(u=>BUF[u]);
 let bgT;function bgLoad(){clearTimeout(bgT);bgT=setTimeout(()=>{if(!isReady())ready()},60)}
@@ -216,7 +216,7 @@ function legato(notes,inst){const I=INST[inst];if(!I||!SLURF[I.f]||!Array.isArra
  return a}
 // the studio's own notes are kept in RING until they end, so Stop can let go of a long one instead of leaving it to ring on
 let RING=[];
-function playNote(inst,p,when,dur,v,dest,lg){const st=startVoice(inst,p,when,v,dest,lg);if(!st)return;st(when+dur);if(AHD_){if(RING.length>200)RING=RING.filter(x=>x[1]>ctx.currentTime);RING.push([st,when+dur,when])}}
+function playNote(inst,p,when,dur,v,dest,lg){const st=startVoice(inst,p,when,v,dest,lg);if(!st)return;st(when+dur);if(AHD_){if(RING.length>50)RING=RING.filter(x=>x[1]>ctx.currentTime);RING.push([st,when+dur,when])}}
 function letGo(){const now=ctx.currentTime;for(const[st,end,w] of RING)if(w<=now&&end>now)st(now);RING=[];
  for(const d of DRN.values())if(d.fade>now){d.g.gain.cancelScheduledValues(now);d.g.gain.setTargetAtTime(0,now,.08);for(const o of d.os)try{o.stop(now+.8)}catch(e){}}DRN.clear()}
 // each drum sits where it would on a real kit, seen from the audience: hats to the right, ride and floor tom to the left

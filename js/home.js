@@ -65,7 +65,7 @@ function pInit(){$('#pMsg').textContent='';$('#pNum').innerHTML=Array.from({leng
  $('#pBpm').oninput=e=>{pT=+e.target.value;$('#pBpmO').textContent=pT+' bpm'};pDraw()}
 function pDraw(){let i=0;$('#pBeats').innerHTML=pG.map(g=>'<span class="grp">'+Array.from({length:g},(_,j)=>`<i data-b="${i++}" class="${j==0?'g':''}${i==1?' b1':''}">${j+1}</i>`).join('')+'</span>').join('');$('#pCount').textContent=''}
 const pStarts=()=>{const s=new Set;let a=0;for(const g of pG){s.add(a);a+=g}return s};
-function pTick(){const st=pStarts();while(late(pNext)){pNext+=60/pT;pBeat=(pBeat+1)%pN}AHD_=document.hidden;while(pNext<ctx.currentTime+look()){clickAt(pNext,pBeat==0?2:st.has(pBeat)?1:0);pQ.push([pNext,pBeat]);pNext+=60/pT;pBeat=(pBeat+1)%pN}AHD_=false}
+function pTick(){const st=pStarts();while(late(pNext)){pNext+=60/pT;pBeat=(pBeat+1)%pN}AHD_=document.hidden;while(pNext<ctx.currentTime+(document.hidden?AHEAD:PROMPT)){clickAt(pNext,pBeat==0?2:st.has(pBeat)?1:0);pQ.push([pNext,pBeat]);pNext+=60/pT;pBeat=(pBeat+1)%pN}AHD_=false}
 function pAnim(){if(!pPlay)return;let b=null;while(pQ.length&&pQ[0][0]<=ctx.currentTime)b=pQ.shift()[1];
  if(b!=null){for(const el of $('#pBeats').querySelectorAll('i'))el.classList.toggle('on',+el.dataset.b==b);const el=$('#pBeats').querySelector(`i[data-b="${b}"]`);$('#pCount').textContent=el?el.textContent:''}
  requestAnimationFrame(pAnim)}

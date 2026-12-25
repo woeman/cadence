@@ -46,26 +46,33 @@ function keepFeel(s){if(S&&S.fs&&fin(S.feel))s.feel=S.feel}
 const drag=()=>Math.round((.006+Math.random()*.018)*1000)/1000;
 const FEELNAME=x=>x<.06?'Tight, right on the grid':x<.35?'A little loose':x<.65?'Natural':x<.85?'Relaxed':'Loose';
 let playing=false,t0=0,cursor=0;
-function events(){const ev=[];let T=0;
+// every note, hit and click of one pass, in beats. Given lo and hi it leaves out sections that don't touch that stretch, so a tick on a long
+// song costs no more than one on a short loop; i is each one's place in the whole pass, which the feel and chance dice go by
+function events(lo=-Infinity,hi=Infinity){const ev=[],CN=new Map();let T=0,i=0;
  const fl=feelAmt()>0;
  for(const d of playSecs()){const B=d.bars*S.num;
+  if(T+B<=lo||T>=hi){const q=d.id+(d.out||'');let c=CN.get(q);if(c==null)CN.set(q,c=evCount(d,B));i+=c;T+=B;continue}
   for(const k in LANES){const L=S.lanes[k];if(L.mute||d.out&&d.out.includes(k[0]))continue;const a=d.notes[k].filter(n=>n.t<B-1e-6);
    if(fl)a.sort((x,y)=>x.t-y.t||x.p-y.p); // chord notes roll up from the bottom, like fingers
-   let rk=0,pt=-1;for(const n of a){rk=Math.abs(n.t-pt)<1e-6?rk+1:0;pt=n.t;ev.push({t:T+n.t,f:'n',k,n,r:k,o:n.o||0,rk,inst:d.inst&&d.inst[k]||L.inst,g:d.vol&&d.vol[k]})}}
+   let rk=0,pt=-1;for(const n of a){rk=Math.abs(n.t-pt)<1e-6?rk+1:0;pt=n.t;ev.push({i:i++,t:T+n.t,f:'n',k,n,r:k,o:n.o||0,rk,inst:d.inst&&d.inst[k]||L.inst,g:d.vol&&d.vol[k]})}}
   const dg=d.vol&&d.vol.drums;
-  if(!(d.out&&d.out.includes('d')))for(const h of d.hits)if(h.t<B-1e-6&&S.drumRows.includes(h.k))ev.push({t:T+h.t,f:'d',h,r:drole(h.k),o:h.o||0,rk:0,g:dg});
+  if(!(d.out&&d.out.includes('d')))for(const h of d.hits)if(h.t<B-1e-6&&S.drumRows.includes(h.k))ev.push({i:i++,t:T+h.t,f:'d',h,r:drole(h.k),o:h.o||0,rk:0,g:dg});
   // polyrhythm: n hits spread evenly over every bar of a row, off the grid and never swung
-  if(S.poly&&!(d.out&&d.out.includes('d')))for(const k in S.poly)if(S.drumRows.includes(k)){const n=S.poly[k];for(let b=0;b<d.bars;b++)for(let j=0;j<n;j++)ev.push({t:T+b*S.num+j*S.num/n,f:'d',h:{k,v:j?72:94},r:drole(k),o:0,rk:0,nw:1,g:dg})}
+  if(S.poly&&!(d.out&&d.out.includes('d')))for(const k in S.poly)if(S.drumRows.includes(k)){const n=S.poly[k];for(let b=0;b<d.bars;b++)for(let j=0;j<n;j++)ev.push({i:i++,t:T+b*S.num+j*S.num/n,f:'d',h:{k,v:j?72:94},r:drole(k),o:0,rk:0,nw:1,g:dg})}
   T+=B}
- if(S.click&&!bouncing){const gs=new Set();let a=0;for(const g of S.group){gs.add(a);a+=g}for(let b=0;b<T;b++){const ib=b%S.num;ev.push({t:b,f:'c',acc:ib==0?2:gs.has(ib)?1:0})}}
+ if(S.click&&!bouncing){const gs=new Set();let a=0;for(const g of S.group){gs.add(a);a+=g}for(let b=0;b<T;b++){if(b+1<=lo||b>=hi)continue;const ib=b%S.num;ev.push({i:i+b,t:b,f:'c',acc:ib==0?2:gs.has(ib)?1:0})}}
  return ev}
+// how many of those a section has, for the ones left out
+function evCount(d,B){let c=0;const E=B-1e-6;for(const k in LANES)if(!(S.lanes[k].mute||d.out&&d.out.includes(k[0])))for(const n of d.notes[k])if(n.t<E)c++;
+ if(d.out&&d.out.includes('d'))return c;for(const h of d.hits)if(h.t<E&&S.drumRows.includes(h.k))c++;
+ if(S.poly)for(const k in S.poly)if(S.drumRows.includes(k))c+=d.bars*Math.ceil(S.poly[k]);return c}
 // chance: on this pass (k) the dice say leave this note or hit out
 function skip(e,i,k){const c=e.f=='n'?e.n.c:e.f=='d'?e.h.c:0;return !!c&&hh(i+5003,k*3+11)>=c}
-function tick(){if(!playing)return;late(cursor)&&(cursor=ctx.currentTime);AHD_=true;if(AHD.length>400)AHD=AHD.filter(x=>x[1]>ctx.currentTime);try{tick_()}finally{AHD_=false}}
-function tick_(){const end=Math.min(ctx.currentTime+look(),playUntil),L=plen()*spBeat(),ev=events(),sb=spBeat();
+function tick(){if(!playing)return;late(cursor)&&(cursor=ctx.currentTime);AHD_=true;if(AHD.length>100)AHD=AHD.filter(x=>x[1]>ctx.currentTime);if(EDITS!==laidE)relay();try{tick_()}finally{AHD_=false}}
+function tick_(){const end=Math.min(ctx.currentTime+look(),playUntil),L=plen()*spBeat(),sb=spBeat();
  let k=Math.floor((cursor-t0)/L);
  const fa=feelAmt()*2,F=FEELS[S.fs]||FEELS.straight,mx=.25+fa*.22*sb; // mx: the furthest a note can lean
- while(t0+k*L<end){const base=t0+k*L;for(let i=0;i<ev.length;i++){const e=ev[i];
+ while(t0+k*L<end){const base=t0+k*L;for(const e of events((cursor-mx-base)/sb-1e-6,(end+mx-base)/sb+1e-6)){const i=e.i;
    if(skip(e,i,k))continue;
    let w=base+(e.nw?e.t:warp(e.t))*sb,v=e.f=='n'?e.n.v:e.f=='d'?e.h.v:0;
    if(fa&&e.f!='c'){if(w<cursor-mx||w>=end+mx)continue;const h=hum(F,fa,e.r,e.t,e.o,e.rk,i,k,sb,v);w=Math.min(Math.max(w+h[0],base),base+L-1e-4);v=h[1]}
@@ -105,11 +112,18 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&AWAKE.siz
 // ---------- playing on while another app is open or the screen is locked. Android keeps a page alive, and shows its lock screen
 // controls, only for an <audio> element of five seconds or more, not for Web Audio. So a silent one loops while the music plays.
 // Hidden pages also get slow, uneven timers, so notes are laid down further ahead, with a worker's timer to help.
-const AHEAD=1.2,look=()=>document.hidden&&!bouncing?AHEAD:.15,late=t=>t<ctx.currentTime-.25; // late: the phone froze us, so skip what was missed
+// In front, a slow phone can be busy for a third of a second redrawing a tab or a section, so notes go down LEAD seconds ahead, and
+// after a change relay() lays the ones past PROMPT again, so an edit is heard as soon as if they had not been.
+const AHEAD=1.2,LEAD=.6,PROMPT=.15,look=()=>OFFL?PROMPT:document.hidden&&!bouncing?AHEAD:LEAD,late=t=>t<ctx.currentTime-.25; // late: the phone froze us, so skip what was missed
+// (cleared often: a list that holds a finished note keeps all its audio nodes in memory)
 // the notes laid down ahead, so a pause, or a change while playing, can take back the ones that have not sounded yet
 let AHD=[],AHD_=false;
 for(const C of [window.AudioBufferSourceNode,window.OscillatorNode])if(C){const go=C.prototype.start;C.prototype.start=function(w,...a){if(AHD_&&w>ctx.currentTime)AHD.push([this,w]);return go.call(this,w,...a)}}
-function takeBack(){const now=ctx.currentTime,cut=new Set();for(const[x,w] of AHD)if(w>now){cut.add(x);try{x.stop(0)}catch(e){}x.disconnect()}AHD=[];for(const[k,d] of DRN)if(d.os.some(o=>cut.has(o)))DRN.delete(k)}
+function takeBack(from=ctx.currentTime){const cut=new Set(),keep=[],now=ctx.currentTime;for(const e of AHD){const[x,w]=e;if(w>=from){cut.add(x);try{x.stop(0)}catch(e){}x.disconnect()}else if(w>now)keep.push(e)}AHD=keep;for(const[k,d] of DRN)if(d.os.some(o=>cut.has(o)))DRN.delete(k);
+ // the pump's dips for kicks that won't come now
+ for(const k in FXN){const g=FXN[k].duck.gain;g.cancelScheduledValues(from);g.setTargetAtTime(1,from,.08)}}
+let laidE=0,laidT=0; // the last change (EDITS, counted by changed()) that is in what has been laid down, and when it went in
+function relay(){const now=ctx.currentTime;if(now>=laidT&&now-laidT<PROMPT)return;const from=Math.max(now+PROMPT,t0);laidE=EDITS;laidT=now;if(OFFL||cursor<=from)return;takeBack(from);cursor=from}
 const MS=navigator.mediaSession,OFFL=typeof OfflineAudioContext!='undefined'&&ctx instanceof OfflineAudioContext;
 let CAR=null,carURL='',PAUSED=null,beatW=null; // PAUSED: what the lock screen's Play button brings back
 function carOn(){if(OFFL||bouncing)return;PAUSED=null;
@@ -131,12 +145,12 @@ if(MS)for(const[k,f] of [['play',bgPlay],['pause',bgPause],['stop',()=>{if(playi
 function bgBeat(on){if(!on){if(beatW)beatW.postMessage(0);return}
  if(!beatW)try{const u=URL.createObjectURL(new Blob(['let t;onmessage=e=>{clearInterval(t);if(e.data)t=setInterval(()=>postMessage(0),100)}'],{type:'text/javascript'}));beatW=new Worker(u);beatW.onmessage=bgTick}catch(e){return}
  beatW.postMessage(1)}
-function bgTick(){const now=ctx.currentTime;if(AHD.length>400)AHD=AHD.filter(x=>x[1]>now);if(playing)tick();if(pPlay)pTick()}
+function bgTick(){const now=ctx.currentTime;if(AHD.length>100)AHD=AHD.filter(x=>x[1]>now);if(playing)tick();if(pPlay)pTick()}
 document.addEventListener('visibilitychange',()=>{const h=document.hidden;
  if(h){recStop();if(playing&&bouncing)stop();if(saveT)saveNow();if(playing||pPlay){carInfo();bgTick()}} // a file being saved still needs the screen
  else if((playing||pPlay)&&ctx.state!='running')ctx.resume();
  bgBeat(h&&(playing||pPlay))});
-function start(delay,at){unlock();if(playing)return;micEnd(false);if(!isReady())ready();playUntil=Infinity;playing=true;t0=ctx.currentTime+.08+(delay||0);cursor=t0;if(at)t0-=at*spBeat();passes=0;lastP=0;tick();timer=setInterval(tick,25);setPlayIco();anim();startStats();checkAwards();awake('play',true);carOn()}
+function start(delay,at){unlock();if(playing)return;micEnd(false);if(!isReady())ready();playUntil=Infinity;playing=true;t0=ctx.currentTime+.08+(delay||0);cursor=t0;laidE=EDITS;if(at)t0-=at*spBeat();passes=0;lastP=0;tick();timer=setInterval(tick,25);setPlayIco();anim();startStats();checkAwards();awake('play',true);carOn()}
 function stop(){recStop();playing=false;takeBack();if(ctx.currentTime<playUntil)letGo();carOff();awake('play',false);if(autoOn){autoOn=false;setBus()}clearInterval(timer);setPlayIco();$('#blaze').style.transform='';for(const h of document.querySelectorAll('.head'))h.style.transform='translateX(-10px)';markNow(-1)}
 function setPlayIco(){$('#playIco').innerHTML=playing?'<rect x="6" y="5" width="12" height="14" rx="1" fill="#012a28"/>':'<path d="M7 4l14 8-14 8z" fill="#012a28"/>';$('#play').setAttribute('aria-label',playing?'Stop':'Play')}
 function pos(){const L=plen()*spBeat();return(((ctx.currentTime-t0)%L)+L)%L/spBeat()}
@@ -147,4 +161,7 @@ function anim(){if(!playing)return;const p=pos();
  for(const g of grids){if(!g.c.isConnected)continue;const x=w.mine?w.local*S.spb*g.cw:-10;g.head.style.transform='translateX('+x+'px)';
   const sc=g.sc;if(w.mine&&Date.now()-lastTouch>2500&&(x<sc.scrollLeft||x>sc.scrollLeft+sc.clientWidth-30))sc.scrollLeft=Math.max(0,x-20)}
  requestAnimationFrame(anim)}
-function retime(fn){const p=playing?pos():0;fn();if(playing){takeBack();t0=ctx.currentTime-p*spBeat();cursor=ctx.currentTime}}
+// change the tempo, length or section while it plays, from the same beat. The place is read after fn(), which can take a while, or the notes
+// that sounded meanwhile would play twice; and the next notes go down at once, because the caller redraws the page next
+function retime(fn){const a=t0,sb=playing?spBeat():0,L=playing?plen()*sb:0;fn();if(!playing)return;const now=ctx.currentTime;
+ if(now<a){takeBack(a);cursor=a}else{const p=(now-a)%L/sb;takeBack(now);t0=now-p*spBeat();cursor=now}tick()}
