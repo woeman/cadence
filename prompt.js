@@ -12,6 +12,8 @@ const AIS = [['grokgh', 'Grok, saves to Cadence'], ['grok', 'Grok'], ['chatgpt',
 const STYLES = ['Jazz-funk', 'Neo-soul', 'Drum and bass', 'Afrobeat', 'Bossa nova', 'Hip-hop', 'Trip-hop', 'House', 'Balkan brass', 'Flamenco', 'Prog rock', 'Lo-fi', 'Ambient', 'Baroque'];
 const METERS = ['4/4', '3/4', '5/4', '6/8', '7/8', '9/8', '11/8', '13/8', '15/8'];
 const TEMPOS = [['slow', 'Slow', '70 to 90'], ['medium', 'Medium', '95 to 120'], ['brisk', 'Brisk', '125 to 150'], ['fast', 'Fast', '160 to 180']];
+// the same speeds in an eighth-note meter, where a beat is an eighth note, so there are more of them in a minute
+const EIGHTHS = { slow: '120 to 155', medium: '160 to 205', brisk: '215 to 255', fast: '270 to 305' };
 const MOODS = ['Dark', 'Bright', 'Dreamy', 'Tense', 'Playful', 'Bittersweet'];
 const SCALES = ['Minor', 'Dorian', 'Phrygian', 'Major', 'Lydian', 'Mixolydian'];
 const SOUNDS = [['rhodes', 'Rhodes'], ['grand', 'Grand piano'], ['funkclav', 'Clav'], ['jazzorg', 'Organ'], ['ebass', 'Electric bass'], ['bass', 'Upright bass'], ['moogbass', 'Synth bass'], ['reese', 'Reese bass'],
@@ -37,7 +39,7 @@ const NUDGE = { chatgpt: 'Put the song in your reply as a code block, not in a c
 function idea(c) {
   const t = TEMPOS.find(x => x[0] == c.tempo) || TEMPOS[2], k = KITS.find(x => x[0] == c.kit) || KITS[0];
   const [n, d] = c.meter.split('/'), odd = !['4/4', '3/4', '6/8'].includes(c.meter);
-  const s = [`A ${c.mood.toLowerCase()} ${c.style.toLowerCase()} song in ${c.meter} ("num": ${n}, "den": ${d}${odd ? ', with a "group" that makes the odd meter groove' : ''}), ${t[1].toLowerCase()}: about ${t[2]} beats a minute${d == 8 ? ' counting eighth notes' : ''}.`];
+  const s = [`A ${c.mood.toLowerCase()} ${c.style.toLowerCase()} song in ${c.meter} ("num": ${n}, "den": ${d}${odd ? ', with a "group" that makes the odd meter groove' : ''}), ${t[1].toLowerCase()}: about ${d == 8 ? EIGHTHS[t[0]] + ' beats a minute, counting eighth notes' : t[2] + ' beats a minute'}.`];
   s.push(`Use a ${c.scale.toLowerCase()} scale or mode.`);
   if (c.sounds.length) s.push(`Instruments: ${listJoin(c.sounds.map(id => `${name(SOUNDS, id)} ("${id}")`))}. Put them on the piano, bass and lead tracks as they fit.`);
   else s.push('Pick the instruments that suit the style from the instrument list.');

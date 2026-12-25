@@ -69,6 +69,11 @@ await p.goto(`http://127.0.0.1:${server.address().port}/`); await p.waitForFunct
   await p.unroute('**/s/**');
 }
 
+{ // "Brisk" in 7/8 asked the AI for 125 to 150 eighth notes a minute, which is ballad slow
+  const t = await p.evaluate(() => { const P = window.cadencePrompt, at = (meter, tempo) => +P.idea(Object.assign({}, P.DEF, { meter, tempo })).match(/about (\d+)/)[1]; return ['slow', 'medium', 'brisk', 'fast'].map(x => [at('4/4', x), at('7/8', x)]); });
+  check(t.every(([q, e]) => e > q * 1.6 && e <= 320), `the prompt's speeds are as fast in 7/8 as in 4/4 (${t.map(x => x.join(' and ')).join(', ')})`);
+}
+
 check(errors.length === 0, 'no page errors' + (errors.length ? ': ' + errors.join('; ') : ''));
 await browser.close(); server.close();
 console.log(failures.length ? `\n${failures.length} failed` : '\nAll passed');
