@@ -456,7 +456,7 @@ function soloScoreText() { const s = $('#soScore'); if (s) s.textContent = SO.tr
 function lcs(a, b) { const d = Array.from({ length: a.length + 1 }, () => new Array(b.length + 1).fill(0)); for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) d[i][j] = a[i - 1] === b[j - 1] ? d[i - 1][j - 1] + 1 : Math.max(d[i - 1][j], d[i][j - 1]); return d[a.length][b.length]; }
 
 // ---------- microphone pitch tracking (YIN on a half-rate copy of the signal, good from low E on a bass up to about 1 kHz)
-const MIC = { on: false, stream: null, src: null, an: null, buf: null, timer: 0, cb: null, hist: [], last: -1, since: 0 };
+const MIC = { on: false, ask: 0, wait: false, stream: null, src: null, an: null, buf: null, timer: 0, cb: null, hist: [], last: -1, since: 0 };
 function detect(raw, sr) {
   const n = raw.length >> 1, x = new Float32Array(n), fs = sr / 2; let r = 0;
   for (let i = 0; i < n; i++) { x[i] = (raw[2 * i] + raw[2 * i + 1]) * .5; r += x[i] * x[i]; }
@@ -472,12 +472,14 @@ function detect(raw, sr) {
 }
 const midiOf = f => 69 + 12 * Math.log2(f / 440);
 async function micStart(onNote, msgEl, onPitch) {
-  micStop(); C.unlock();
+  micStop(); C.unlock(); const ask = MIC.ask; // micStop moves this on, so a mic allowed after you left is let go
   try {
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error('none');
-    C.micMode(true);
-    MIC.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
-  } catch (e) { C.micMode(false); if (msgEl) msgEl.textContent = 'The microphone is blocked or missing. Allow it for this site in your browser settings, then try again.'; return false; }
+    C.micMode(true); MIC.wait = true;
+    const st = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
+    if (ask !== MIC.ask) { for (const t of st.getTracks()) t.stop(); return false; }
+    MIC.stream = st; MIC.wait = false;
+  } catch (e) { if (ask !== MIC.ask) return false; MIC.wait = false; C.micMode(false); if (msgEl) msgEl.textContent = 'The microphone is blocked or missing. Allow it for this site in your browser settings, then try again.'; return false; }
   MIC.src = ctx.createMediaStreamSource(MIC.stream); MIC.an = ctx.createAnalyser(); MIC.an.fftSize = 4096; MIC.src.connect(MIC.an);
   MIC.buf = new Float32Array(MIC.an.fftSize); MIC.on = true; C.awake('mic', true); MIC.hist = []; MIC.last = -1; MIC.since = 0;
   MIC.timer = setInterval(() => {
@@ -494,7 +496,7 @@ async function micStart(onNote, msgEl, onPitch) {
   if (msgEl) msgEl.textContent = 'Listening. Headphones help, so the mic hears you and not the backing.';
   return true;
 }
-function micStop() { if (!MIC.on) return; MIC.on = false; C.awake('mic', false); clearInterval(MIC.timer); try { MIC.src.disconnect(); } catch (e) {} for (const t of MIC.stream.getTracks()) t.stop(); MIC.stream = null; C.micMode(false); }
+function micStop() { MIC.ask++; if (MIC.wait) { MIC.wait = false; C.micMode(false); } if (!MIC.on) return; MIC.on = false; C.awake('mic', false); clearInterval(MIC.timer); try { MIC.src.disconnect(); } catch (e) {} for (const t of MIC.stream.getTracks()) t.stop(); MIC.stream = null; C.micMode(false); }
 
 // ---------- ear training
 const DRILLS = {
@@ -530,7 +532,7 @@ function earView() {
   if ($('#eaSnd')) $('#eaSnd').onchange = e => { PF.ear.snd = e.target.value; save(); };
   if ($('#eaDir')) for (const b of $('#eaDir').children) b.onclick = () => { PF.ear.dir = b.dataset.v; save(); for (const x of $('#eaDir').children) x.classList.toggle('on', x === b); };
   if ($('#eaRef')) $('#eaRef').onclick = () => { PF.ear.ref = !PF.ear.ref; save(); $('#eaRef').classList.toggle('on', PF.ear.ref); $('#eaRef').setAttribute('aria-pressed', PF.ear.ref); };
-  $('#eaGo').onclick = () => { C.unlock(); EQ.n = 0; EQ.score = 0; EQ.streak = 0; EQ.done = false; $('#eaGo').hidden = true; if (d == 'sing') { micStart(null, $('#eaMsg'), earPitch).then(ok => { if (ok) earNext(); else { $('#eaGo').hidden = false; } }); } else earNext(); };
+  $('#eaGo').onclick = () => { C.unlock(); EQ.n = 0; EQ.score = 0; EQ.streak = 0; EQ.done = false; $('#eaGo').hidden = true; if (d == 'sing') { micStart(null, $('#eaMsg'), earPitch).then(ok => { if (ok) earNext(); else if (!EQ.q) { $('#eaGo').hidden = false; } }); } else earNext(); };
   $('#eaAgain').onclick = () => earPlay();
   $('#eaNext').onclick = () => earNext();
 }
