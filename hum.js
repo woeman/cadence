@@ -17,7 +17,8 @@ let R = null;    // the take: {x, sr, tr, list, start, mode}
 let O = null;    // how it is written: {snap, key, oct, move, hint, add}
 let F = null;    // the notes as fitted, before octave, key and nudge
 const seg = (id, label, list, val) => `<span class="seg big" id="${id}" role="group" aria-label="${label}">${list.map(([v, n, off]) => `<button data-v="${v}" class="${v === val ? 'on' : ''}" aria-pressed="${v === val}"${off ? ' disabled' : ''}>${n}</button>`).join('')}</span>`;
-const pick = (id, fn) => { const s = $('#' + id); if (s) for (const b of s.children) b.onclick = () => fn(b.dataset.v); };
+const pick = (id, fn) => { const s = $('#' + id); if (s) for (const b of s.children) b.onclick = () => { const v = b.dataset.v; fn(v); again(`#${id} [data-v="${v}"]`); }; };
+const again = q => { const e = $(q); if (e && !e.disabled) e.focus({ preventScroll: true }); }; // the page is redrawn after a choice, so put the focus back on it
 const secs = n => n * M.num * 60 / M.bpm;
 const lengths = () => { const l = [1, 2, 4, 8, 16].filter(n => secs(n) <= LONG); return l.includes(M.bars) || secs(M.bars) > LONG ? l : l.concat(M.bars).sort((a, b) => a - b); };
 
@@ -37,7 +38,7 @@ function setup() {
   <p class="hint">${back == 'flash' ? 'After the count-in the phone goes quiet and the lights keep time.' : 'Wear headphones, or the mic will hear the ' + (back == 'click' ? 'click' : 'beat') + ' as well as you.'}</p>` : ''}
   <div class="tools"><button class="btn" data-go="${from}">Back</button></div>`;
   pick('hmMode', v => { PF.mode = v; save(); msg = ''; setup(); }); pick('hmBars', v => { bars = +v; setup(); }); pick('hmBack', v => { PF.back = v; save(); setup(); });
-  if (M.empty) for (const b of $('#hmMeter').children) b.onclick = () => { const n = +b.dataset.n, d = +b.dataset.d; if (d != M.den) M.bpm = d == 8 ? 200 : 100; M.num = n; M.den = d; M.group = T.group(n); setup(); };
+  if (M.empty) for (const b of $('#hmMeter').children) b.onclick = () => { const n = +b.dataset.n, d = +b.dataset.d; if (d != M.den) M.bpm = d == 8 ? 200 : 100; M.num = n; M.den = d; M.group = T.group(n); setup(); again(`#hmMeter [data-n="${n}"]`); };
   if ($('#hmUp')) { const set = v => { M.bpm = Math.max(40, Math.min(300, v)); setup(); }; $('#hmUp').onclick = () => { set(M.bpm + 4); $('#hmUp').focus(); }; $('#hmDn').onclick = () => { set(M.bpm - 4); $('#hmDn').focus(); };
     $('#hmTap').onclick = () => { const now = performance.now(); if (now - (TAP[TAP.length - 1] || 0) > 2000) TAP = []; TAP.push(now); if (TAP.length > 8) TAP.shift(); if (TAP.length > 2) { set(Math.round(60000 * (TAP.length - 1) / (now - TAP[0]))); $('#hmTap').focus(); } }; }
   $('#hmGo').onclick = record;
@@ -45,7 +46,7 @@ function setup() {
 let TAP = [], from = 'home';
 
 // ---------- the recording. Samples carry the audio clock's time, so the count-in and your voice share one timeline
-let REC = null, ask = 0;
+let REC = null, ask = 0, open = null; // open: a microphone that is on but not recording yet, so leaving can still turn it off
 const WORKLET = `registerProcessor('cadence-hum',class extends AudioWorkletProcessor{constructor(){super();this.b=new Float32Array(2048);this.n=0}
 process(i){const c=i[0]&&i[0][0];if(!c)return true;if(!this.n)this.t=currentTime;this.b.set(c,this.n);this.n+=c.length;if(this.n>=2048){this.port.postMessage({t:this.t,x:this.b.slice()});this.n=0}return true}})`;
 let made = null;
@@ -54,7 +55,7 @@ async function tap(src, got) {
     if (!made) { const u = URL.createObjectURL(new Blob([WORKLET], { type: 'text/javascript' })); made = ctx.audioWorklet.addModule(u); made.catch(() => { made = null; }); }
     await made; const n = new AudioWorkletNode(ctx, 'cadence-hum', { numberOfInputs: 1, numberOfOutputs: 1, channelCount: 1, channelCountMode: 'explicit' }); n.port.onmessage = e => got(e.data.t, e.data.x); return n;
   } catch (e) {}
-  const n = ctx.createScriptProcessor(2048, 1, 1); n.onaudioprocess = e => got(e.playbackTime - 2048 / ctx.sampleRate, e.inputBuffer.getChannelData(0).slice()); return n; // older phones
+  const n = ctx.createScriptProcessor(2048, 1, 1); n.onaudioprocess = e => got(e.playbackTime - 4096 / ctx.sampleRate, e.inputBuffer.getChannelData(0).slice()); return n; // older phones
 }
 async function record() {
   if (st == 'ask') return; hush(); C.unlock(); const me = ++ask; st = 'ask'; msg = ''; $('#hmGo').disabled = true; $('#hmMsg').textContent = 'Opening the microphone…';
@@ -62,18 +63,22 @@ async function record() {
   let stream; C.micMode(true);
   try { stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } }); }
   catch (e) { if (me === ask) C.micMode(false); return fail('The microphone is not available here. Allow it for this site in your browser settings, then try again.'); }
-  const quit = () => { for (const t of stream.getTracks()) t.stop(); }, off = () => { quit(); C.micMode(false); };
+  const quit = () => { for (const t of stream.getTracks()) t.stop(); if (open === quit) open = null; }, off = () => { quit(); C.micMode(false); };
   if (me !== ask) return quit(); // you left, or tapped again, while the phone was asking
   if (document.hidden) { off(); return fail(''); }
-  try { await ctx.resume(); } catch (e) {}
+  open = quit;
+  try { await begin(me, stream, off); } catch (e) { if (me === ask) { off(); fail('The microphone could not start. Unplug or disconnect any headset, then try again.'); } }
+}
+async function begin(me, stream, off) {
+  await Promise.race([ctx.resume(), new Promise(r => setTimeout(r, 1000))]);
   const beat = PF.mode == 'beat', back = M.empty && PF.back == 'beat' ? 'flash' : PF.back;
   if (beat && back == 'beat') await T.ready();
   const r = { me, beat, back, x: [], t: null, n: 0, trail: [], top: 0, low: 1, quiet: 0, heard: false, stream, off, out: C.channel(1) };
   const src = ctx.createMediaStreamSource(stream), zero = ctx.createGain(); zero.gain.value = 0;
   const node = await tap(src, (t, x) => { if (REC === r) take(r, t, x); });
-  if (me !== ask) { quit(); r.out.hush(); return; }
+  if (me !== ask) { r.out.hush(); return; }
   src.connect(node); node.connect(zero); zero.connect(ctx.destination); r.cut = () => { try { src.disconnect(); node.disconnect(); zero.disconnect(); } catch (e) {} };
-  REC = r; C.awake('hum', true);
+  REC = r; open = null; C.awake('hum', true);
   const sb = 60 / M.bpm; r.t0 = ctx.currentTime + .35;
   if (beat) {
     r.t0 += M.num * sb; const heads = new Set(); let a = 0; for (const g of M.group) { heads.add(a); a += g; }
@@ -93,7 +98,7 @@ function take(r, t, x) {
   if (r.beat ? now > r.end + .4 : r.heard && r.quiet > 2 || now > r.end) finish();
 }
 function close() { const r = REC; if (!r) return; REC = null; cancelAnimationFrame(r.raf); r.cut(); r.off(); r.out.hush(); if (r.back == 'beat' && r.beat) T.stop(); C.awake('hum', false); return r; }
-function cancel() { ask++; close(); if (st == 'ask') C.micMode(false); if (st == 'ask' || st == 'sing' || st == 'work') st = 'setup'; }
+function cancel() { ask++; close(); if (open) open(); if (st == 'ask') C.micMode(false); if (st == 'ask' || st == 'sing' || st == 'work') st = 'setup'; }
 function finish() {
   const r = close(); if (!r) return; const x = new Float32Array(r.n); let at = 0; for (const c of r.x) { x.set(c, at); at += c.length; }
   listen(x, ctx.sampleRate, r.beat ? { mode: 'beat', start: r.t0 - r.t + T.lag() + .015 } : { mode: 'free', start: 0 });
@@ -103,7 +108,7 @@ function listen(x, sr, how) {
   st = 'work'; box.innerHTML = '<h2>Hum a tune</h2><p class="hint" role="status">Writing it down…</p>'; const me = ++ask;
   setTimeout(() => { if (me !== ask) return; const tr = H.track(x, sr), n = H.notes(tr);
     if (!n.list.length) { st = 'setup'; let pk = 0; for (const v of x) pk = Math.max(pk, Math.abs(v)); msg = pk < .01 ? 'That was too quiet to hear. Hold the phone closer and try again.' : 'No tune found in that. Try one clear note at a time, on "da" or "la".'; setup(); return; }
-    R = Object.assign({ x, sr, tr, tune: n.tune, list: n.list }, how); O = { snap: 'step', key: false, oct: 0, move: 0, hint: how.mode == 'free' && !M.empty || M.den == 8 ? M.bpm : undefined, add: false };
+    R = Object.assign({ x, sr, tr, tune: n.tune, list: n.list }, how); O = { snap: 'step', pick: M.empty, key: false, oct: 0, move: 0, hint: how.mode == 'free' && !M.empty || M.den == 8 ? M.bpm : undefined, add: false };
     R.key = M.key || H.keys(n.list)[0]; st = 'done'; fit(); result(); }, 30);
 }
 
@@ -137,24 +142,43 @@ function draw() {
 }
 
 // ---------- the notes: hear them, tidy them, keep them
-function fit() { F = H.fit(R.list, { num: M.num, group: M.group, spb: M.spb, bpm: R.mode == 'beat' ? M.bpm : O.hint, bars: R.mode == 'beat' ? bars : undefined, start: R.start, mode: R.mode, snap: O.snap }); O.oct = 0; }
+// Notes sung during the count-in are a pickup ("Hap-py birth-day"): they can have a bar of their own in front.
+const early = () => { if (R.mode != 'beat') return 0; const sb = 60 / M.bpm; return R.list.filter(n => { const b = (n.s - R.start - SHIFT) / sb; return b < -.6 / M.spb && b >= -M.num; }).length; };
+const lead = () => R.mode == 'beat' && O.pick && early() ? 1 : 0, from1 = () => R.start - lead() * M.num * 60 / M.bpm, sungBars = () => bars + lead();
+let SHIFT = 0;
+function fit() {
+  const beat = R.mode == 'beat', swings = M.swing != .5 && (M.spb == 2 || M.spb == 4), o = { num: M.num, group: M.group, spb: M.spb, bpm: beat ? M.bpm : O.hint, start: R.start, mode: R.mode, snap: O.snap };
+  if (beat) { o.bars = bars; SHIFT = H.fit(R.list, o).shift; o.bars = sungBars(); o.start = from1(); }
+  F = H.fit(R.list, o); O.oct = 0; if (!swings) return;
+  // The beat swings, and it will swing these notes too, so what was sung swung is written straight, as live keys do it.
+  if (!beat) { if (!O.snap) straight(F.notes); return; }
+  const sb = 60 / M.bpm, at = s => o.start + T.unwarp((s - o.start) / sb, M) * sb, G = H.fit(R.list.map(n => Object.assign({}, n, { s: at(n.s), e: at(n.e) })), o);
+  // some people sing straight over a swinging beat: keep whichever reading sits closer to what was sung
+  const miss = (f, w) => f.notes.reduce((a, n) => { const t = o.start + f.shift + w(n.t) * sb; return a + Math.min(...R.list.map(q => Math.abs(q.s - t))); }, 0) / Math.max(1, f.notes.length);
+  if (!O.snap || G.notes.length >= F.notes.length && miss(G, t => T.warp(t, M)) < miss(F, t => t)) F = G;
+}
+const straight = a => { for (const n of a) { const e = T.unwarp(n.t + n.d, M); n.t = +T.unwarp(n.t, M).toFixed(3); n.d = +(e - n.t).toFixed(3); } };
+// Back on this page after a while: if the beat has changed underneath, fit the same singing to the beat as it is now.
+function back() { const n = T.now(), same = n.empty == M.empty && (n.empty || n.num == M.num && n.den == M.den && n.bpm == M.bpm && n.spb == M.spb && n.swing == M.swing && n.group.join() == M.group.join());
+  if (!same) { M = n; R.mode = 'free'; R.start = 0; R.key = M.key || H.keys(R.list)[0]; Object.assign(O, { hint: M.empty ? undefined : M.bpm, hint0: 0, move: 0, add: false }); fit(); } result(); }
 const speed = () => R.mode == 'free' && M.empty ? F.bpm : M.bpm;
 // what will land on the grid: the fitted notes moved, kept to the key, and put in the octave that suits the track
 function written() {
   const step = 1 / M.spb, most = 16 * M.num; let a = F.notes.map(n => Object.assign({}, n, { t: +(n.t + O.move * step).toFixed(3) })).filter(n => n.t > -1e-6 && n.t < most - 1e-6);
   const up = T.octave(a, ln) + 12 * O.oct; if (O.key && R.key) a = a.map(n => Object.assign(n, { p: T.scale(n.p, R.key) }));
-  const end = a.reduce((m, n) => Math.max(m, n.t + n.d), 0), n = R.mode == 'beat' ? Math.max(bars, Math.ceil(end / M.num - .01)) : Math.max(1, Math.ceil(end / M.num - .01));
+  const end = a.reduce((m, n) => Math.max(m, n.t + n.d), 0), n = R.mode == 'beat' ? Math.max(sungBars(), Math.ceil(end / M.num - .01)) : Math.max(1, Math.ceil(end / M.num - .01));
   const B = Math.min(16, n); return { bars: B, up, notes: a.map(q => Object.assign(q, { t: Math.max(0, q.t), d: Math.min(q.d, B * M.num - q.t), p: q.p + up })) };
 }
 function result() {
   const w = written(), free = R.mode == 'free', D = T.lane(ln), busy = T.busy(ln), cents = Math.round(R.tune * 100), K = R.key, fits = o => w.notes.every(n => n.p + o >= D.lo && n.p + o <= D.hi);
   const names = w.notes.slice(0, 6).map(n => T.name(n.p).replace(/-?\d+$/, '')).join(' ');
-  box.innerHTML = `<h2>Your tune</h2><p class="hint" id="hmSay" role="status"><b>${w.notes.length} note${w.notes.length == 1 ? '' : 's'}</b> in ${w.bars} bar${w.bars == 1 ? '' : 's'} of ${M.num}/${M.den}, at ${speed()} bpm: ${names}${w.notes.length > 6 ? ' …' : ''}${Math.abs(cents) > 20 ? ` You sang a little ${cents > 0 ? 'sharp' : 'flat'}, so the notes are put in tune.` : ''}${F.late ? ` ${F.late} came after the last bar and ${F.late == 1 ? 'is' : 'are'} left out.` : ''}</p>
+  box.innerHTML = `<h2>Your tune</h2><p class="hint" id="hmSay" role="status"><b>${w.notes.length} note${w.notes.length == 1 ? '' : 's'}</b> in ${w.bars} bar${w.bars == 1 ? '' : 's'} of ${M.num}/${M.den}, at ${speed()} bpm: ${names}${w.notes.length > 6 ? ' …' : ''}${Math.abs(cents) > 20 ? ` You sang a little ${cents > 0 ? 'sharp' : 'flat'}, so the notes are put in tune.` : ''}${F.late ? ` ${F.late} came after the last bar and ${F.late == 1 ? 'is' : 'are'} left out.` : ''}${early() && !O.pick ? ` ${early()} came before bar 1 and ${early() == 1 ? 'is' : 'are'} left out.` : ''}</p>
   <div class="hmroll"><canvas id="hmCv" aria-label="The notes, with your voice drawn behind them"></canvas></div>
   <div class="tools hmhear"><button class="btn mus" id="hmPlay">Hear the notes</button><button class="btn" id="hmVoice">Hear my voice</button></div>
   <div class="hmopt">
   <div class="row"><b>Put it on</b>${seg('hmLane', 'Track', ['lead', 'piano', 'bass'].map(k => [k, T.lane(k).name]), ln)}</div>
   ${busy ? `<div class="row"><b>${D.name} has notes</b>${seg('hmAdd', 'What happens to the notes already there', [['', 'Replace'], ['add', 'Add to them']], O.add ? 'add' : '')}</div>` : ''}
+  ${early() ? `<div class="row"><b>Before bar 1</b>${seg('hmPick', 'What you sang before bar 1', [['', 'Leave out'], ['bar', 'Add a bar for it']], O.pick ? 'bar' : '')}</div>` : ''}
   <div class="row"><b>Timing</b>${seg('hmSnap', 'Snap to', [['step', 'Step'], ['beat', 'Beat'], ['', 'As sung']], O.snap)}</div>
   ${K ? `<div class="row"><b>Notes</b>${seg('hmKey', 'Which notes', [['', 'All I sang'], ['key', `Keep to ${T.keyName(K)}`]], O.key ? 'key' : '')}</div>` : ''}
   <div class="row"><b>Move</b><button class="chip" id="hmL" aria-label="One step earlier">◀ Earlier</button><button class="chip" id="hmR" aria-label="One step later">Later ▶</button></div>
@@ -162,7 +186,7 @@ function result() {
   ${free ? '<div class="row"><b>Wrong speed?</b><button class="chip" id="hmHalf">Half</button><button class="chip" id="hmDbl">Double</button></div>' : ''}</div>
   <div class="tools"><button class="btn red hmkeep" id="hmKeep"${w.notes.length ? '' : ' disabled'}>Put it in the beat</button><button class="btn" id="hmAgain">Sing it again</button><button class="btn" data-go="${from}">Back</button></div>`;
   roll(w); const re = id => { hush(); result(); if (id && $(id) && !$(id).disabled) $(id).focus(); };
-  pick('hmLane', v => { ln = v; O.oct = 0; O.add = false; re(); }); pick('hmAdd', v => { O.add = !!v; re(); }); pick('hmSnap', v => { O.snap = v; const o = O.oct; fit(); O.oct = o; re(); }); pick('hmKey', v => { O.key = !!v; re(); });
+  pick('hmLane', v => { ln = v; O.oct = 0; O.add = false; re(); }); pick('hmAdd', v => { O.add = !!v; re(); }); pick('hmPick', v => { O.pick = !!v; O.move = 0; const o = O.oct; fit(); O.oct = o; re(); }); pick('hmSnap', v => { O.snap = v; const o = O.oct; fit(); O.oct = o; re(); }); pick('hmKey', v => { O.key = !!v; re(); });
   const first = Math.min(...w.notes.map(n => n.t)), step = 1 / M.spb;
   $('#hmL').disabled = !(first >= step - 1e-6); $('#hmL').onclick = () => { O.move--; re('#hmL'); }; $('#hmR').onclick = () => { O.move++; re('#hmR'); };
   $('#hmOd').onclick = () => { O.oct--; re('#hmOd'); }; $('#hmOu').onclick = () => { O.oct++; re('#hmOu'); };
@@ -175,7 +199,7 @@ function roll(w, at) {
   const cv = canvas('#hmCv'); if (!cv) return; const [x, W, h] = cv, B = w.bars * M.num, ps = w.notes.map(n => n.p), lo = Math.min(...ps, 200) - 2, hi = Math.max(...ps, 0) + 2, rh = h / (hi - lo + 1), Y = p => (hi - p) * rh;
   barLines(x, W, h, B); if (!ps.length) return;
   // your voice behind the notes, on the same beats
-  const sb = 60 / speed(), off = R.mode == 'beat' ? R.start + F.shift : R.list[0].s - (F.notes[0] ? F.notes[0].t : 0) * sb; x.strokeStyle = 'rgba(143,208,194,.55)'; x.lineWidth = 2;
+  const sb = 60 / (R.mode == 'beat' ? M.bpm : F.bpm), off = R.mode == 'beat' ? from1() + F.shift : R.list[0].s - (F.notes[0] ? F.notes[0].t : 0) * sb; x.strokeStyle = 'rgba(143,208,194,.55)'; x.lineWidth = 2;
   const pts = []; for (let i = 0; i < R.tr.m.length; i += 2) pts.push([(i * R.tr.hop - off) / sb + O.move / M.spb, R.tr.m[i] - R.tune + w.up]); trace(x, pts, t => t / B * W, m => Y(m) + rh / 2);
   for (const n of w.notes) { x.fillStyle = at != null && at >= n.t && at < n.t + n.d ? '#f2c868' : T.lane(ln).col; x.beginPath(); x.roundRect(n.t / B * W + 1, Y(n.p) + 1, Math.max(3, n.d / B * W - 2), Math.max(3, rh - 2), Math.min(4, rh / 3)); x.fill(); }
   if (at != null) { x.fillStyle = '#f2c868'; x.fillRect(at / B * W, 0, 2, h); }
@@ -185,7 +209,7 @@ function hush() { if (!P) return; const p = P; P = null; cancelAnimationFrame(p.
 async function hear(kind) {
   if (P && P.kind == kind) return hush(); hush(); C.unlock(); const w = written(), sb = 60 / speed(), me = ask, p = P = { kind, out: C.channel(1) }; $(kind == 'notes' ? '#hmPlay' : '#hmVoice').textContent = 'Stop';
   if (kind == 'voice') {
-    const b = ctx.createBuffer(1, R.x.length, R.sr); b.copyToChannel(R.x, 0); let pk = .05; for (const v of R.x) pk = Math.max(pk, Math.abs(v)); const g = ctx.createGain(); g.gain.value = Math.min(12, .7 / pk); g.connect(p.out);
+    const b = ctx.createBuffer(1, R.x.length, R.sr); b.getChannelData(0).set(R.x); let pk = .05; for (const v of R.x) pk = Math.max(pk, Math.abs(v)); const g = ctx.createGain(); g.gain.value = Math.min(12, .7 / pk); g.connect(p.out);
     const s = p.src = ctx.createBufferSource(), a = Math.max(0, R.list[0].s - .15); s.buffer = b; s.connect(g); s.start(ctx.currentTime + .03, a); p.tm = setTimeout(hush, (R.list[R.list.length - 1].e - a + .5) * 1000); return;
   }
   await C.load([T.inst(ln)]); if (P !== p || me !== ask) return; const t0 = ctx.currentTime + .12, end = w.notes.reduce((m, n) => Math.max(m, n.t + n.d), 0);
@@ -198,7 +222,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden && (st
 addEventListener('resize', () => { if (st == 'done' && !box.hidden && !P) roll(written()); });
 window.cadenceHum = {
   // the app shows every screen through here: this one opens fresh, and any other turns the mic off
-  show(v) { if (v != 'humtune') { cancel(); hush(); return; } if (st == 'done') return result(); st = 'setup'; msg = ''; setup(); },
+  show(v) { if (v != 'humtune') { cancel(); hush(); return; } if (st == 'done') return back(); st = 'setup'; msg = ''; setup(); },
   open(lane, back) { cancel(); hush(); st = 'setup'; R = null; M = null; from = back || 'home'; ln = lane || T.free(); const n = T.now(); bars = n.empty ? 4 : n.bars; C.go('humtune'); },
   // a sound already in the Sampler
   read(x, sr, lane) { cancel(); hush(); R = null; M = null; from = 'studio'; ln = lane || T.free(); C.go('humtune'); listen(x, sr, { mode: 'free', start: 0 }); },

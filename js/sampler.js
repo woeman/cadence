@@ -170,7 +170,7 @@ const TUNE={
  now:()=>({empty:isEmpty(),num:S.num,den:S.den,group:S.group.slice(),bpm:S.bpm,spb:S.spb,swing:S.swing,bars:S.bars,key:keyOf()?Object.assign({},S.key):null}),
  group:defGroup,lag:lat,click:(at,acc,out)=>clickAt(at,acc,out),name:nname,lane:k=>LANES[k],inst:k=>secInst(k),busy:k=>S.lanes[k].notes.length>0,ready,
  free:()=>['lead','piano','bass'].find(k=>!S.lanes[k].notes.length)||'lead',
- keyName:K=>NN[K.r]+' '+SCALES[K.sc][0].toLowerCase(),scale:(p,K)=>toScale(p,K),warp:(t,m)=>warp(t,m),
+ keyName:K=>NN[K.r]+' '+SCALES[K.sc][0].toLowerCase(),scale:(p,K)=>toScale(p,K),warp:(t,m)=>warp(t,m),unwarp:(t,m)=>unwarp(t,m),
  // whole octaves that put a tune in the middle of a track's range, and inside it wherever it fits
  octave(ns,k){if(!ns.length)return 0;const D=LANES[k],ps=ns.map(n=>n.p).sort((a,b)=>a-b),lo=ps[0],hi=ps[ps.length-1];let u=12*Math.round(((D.lo+D.hi)/2-ps[ps.length>>1])/12);
   while(hi+u>D.hi&&lo+u-12>=D.lo)u-=12;while(lo+u<D.lo&&hi+u+12<=D.hi)u+=12;return u},

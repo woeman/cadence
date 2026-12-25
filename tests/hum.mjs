@@ -70,7 +70,7 @@ await Promise.all([
   attempt('seven eight', async () => {
     const [p, c] = await open(); await mic(p);
     await p.evaluate(() => { const s = cadenceCore.blank(7, 8, 210); s.hits.push({ t: 0, k: 'kick', v: 90 }); s.lanes.bass.notes.push({ t: 0, d: 2, p: 40, v: 90 }); return cadenceCore.openBeat(s, 'bass'); });
-    await p.click('#trkBtn'); await p.click('#humTrk'); await p.click('#hmMode [data-v="free"]'); check(!(await p.isVisible('#hmMeter')), "a beat with something in it keeps its own meter");
+    await p.click('#humTrk'); await p.click('#hmMode [data-v="free"]'); check(!(await p.isVisible('#hmMeter')), "a beat with something in it keeps its own meter");
     await sang(p, sing(SEVEN, { bpm: 222, seed: 11, mode: 'da', voice: 'male', bar: 7 })); await done(p); await p.waitForSelector('#hmKeep');
     check(await p.isVisible('#hmAdd'), 'a track with notes asks whether to replace them'); await p.click('#hmAdd [data-v="add"]'); await p.click('#hmKeep');
     const s = await lane(p, 'bass'), got = s.n.filter(n => !(n[0] === 0 && n[1] === 40)), ok = right(SEVEN, got);
@@ -80,7 +80,7 @@ await Promise.all([
   // over your own beat, then the tidy-up buttons
   attempt('tidy', async () => {
     const [p, c] = await open(); await mic(p); await p.evaluate(() => { const s = cadenceCore.blank(4, 4, 120); s.hits.push({ t: 0, k: 'kick', v: 90 }); return cadenceCore.openBeat(s, 'lead'); });
-    await p.click('#humNew'); await p.click('#hmBars [data-v="2"]'); await p.click('#hmBack [data-v="beat"]');
+    await shot(p, 'hum-empty'); await p.click('#humTrk'); await p.click('#hmBars [data-v="2"]'); await p.click('#hmBack [data-v="beat"]');
     const line = tune('C4 D4 E4 F4 | G4 A4 G4:2'); await sang(p, sing(line, { bpm: 120, seed: 3 })); await p.waitForFunction(() => /Bar 1/.test(document.querySelector('#hmBig').textContent));
     check(await p.evaluate(() => cadenceCore.playing()), 'My beat plays while you sing'); await done(p); await p.waitForSelector('#hmKeep'); check(!(await p.evaluate(() => cadenceCore.playing())), 'and stops when you are done');
     const peek = () => p.evaluate(() => document.querySelector('#hmSay').textContent);
@@ -89,6 +89,33 @@ await Promise.all([
     await p.click('#hmKey [data-v="key"]'); check(await p.isDisabled('#hmOd'), 'an octave that would leave the track is greyed out'); await p.click('#hmOu'); await p.click('#hmKeep'); const s = await lane(p, 'lead');
     check(s.n[0][0] === .5 && s.n[0][1] === 72, 'Later and Octave up carry over to the grid: ' + JSON.stringify(s.n[0])); check(right(line.map(n => ({ ...n, t: n.t + .5 })), s.n) === line.length, 'every note of the scale is there');
     check(await p.evaluate(() => cadenceCore.song().key && cadenceCore.song().key.r) === 0, 'keeping to the key lights that key on the grid'); await c.close();
+  }),
+  // swung singing over a swinging beat, and a pickup sung during the count-in
+  attempt('swing and pickup', async () => {
+    const [p, c] = await open(); await mic(p); await p.evaluate(() => { const s = cadenceCore.blank(4, 4, 104); s.spb = 4; s.swing = .66; s.hits.push({ t: 0, k: 'kick', v: 90 }); return cadenceCore.openBeat(s, 'lead'); });
+    const line = tune('G3 B3:.5 D4:.5 F4 D4 | E4:.5 D4:.5 B3 G3 -:1'), rec = sing(line, { bpm: 104, swing: .66, seed: 5, mode: 'da', timing: .01 });
+    await p.click('#humTrk'); await p.click('#hmBars [data-v="2"]'); check(await p.evaluate(() => document.activeElement.dataset.v) === '2', 'the choice you just made keeps the focus');
+    await sang(p, rec); await done(p); await p.waitForSelector('#hmKeep'); const f = await p.evaluate(() => cadenceHum.last().fit.notes.map(n => [n.t, n.p]));
+    check(right(line, f) === line.length, `swung off-beats are written on the half beat, and the beat swings them: ${JSON.stringify(f)}`);
+    await p.click('#hmSnap [data-v=""]'); const g = await p.evaluate(() => cadenceHum.last().fit.notes.map(n => n.t)); check(Math.abs(g[2] - 1.5) < .13 && Math.abs(g[6] - 4.5) < .13, 'As sung does not swing them twice: ' + g.join(' '));
+    const pick = tune('G4 | C5 C5 D5 C5 | F5:2 E5:2'); await p.click('#hmAgain'); const r2 = sing(pick, { bpm: 104, seed: 9, lead: 1.2 }); r2.start += 60 / 104; await sang(p, r2); await done(p); await p.waitForSelector('#hmPick');
+    check(/1 came before bar 1/.test(await p.textContent('#hmSay')), 'a note sung in the count-in is pointed out'); await p.click('#hmPick [data-v="bar"]'); const h = await p.evaluate(() => cadenceHum.last().fit.notes.map(n => [n.t, n.p]));
+    check(h[0][0] === 3 && h.length === 7 && right(pick.map(n => ({ ...n, t: n.t + 3 })), h) === 7, 'and can have a bar of its own in front: ' + JSON.stringify(h)); await c.close();
+  }),
+  // found in review: the mic, Play song and an old result, when you wander off at a bad moment
+  attempt('wandering off', async () => {
+    const [p, c] = await open(); await mic(p); const off = () => p.evaluate(() => _mic.stream.getTracks().every(t => t.readyState === 'ended') && !window.cadenceMicOn);
+    await p.evaluate(() => { const s = cadenceCore.blank(4, 4, 120); s.hits.push({ t: 0, k: 'kick', v: 90 }); s.songPlay = true; return cadenceCore.openBeat(s, 'lead'); });
+    await p.evaluate(() => { window._ready = cadenceCore.tune.ready; cadenceCore.tune.ready = () => new Promise(() => {}); }); await p.click('#humTrk'); await p.click('#hmBack [data-v="beat"]'); await p.click('#hmGo'); await p.waitForFunction(() => window._mic); await p.waitForTimeout(150); await p.goBack(); await p.waitForTimeout(150);
+    check(await off(), 'leaving while the sounds load turns the mic off');
+    await p.evaluate(() => { cadenceCore.tune.ready = _ready; }); await p.click('#humTrk'); await p.click('#hmGo'); await p.waitForFunction(() => cadenceCore.playing()); await p.goBack(); await p.waitForTimeout(150);
+    check(await p.evaluate(() => cadenceCore.song().songPlay && /Play song/.test(document.querySelector('.secbar .seg .on').textContent)) && await off(), 'leaving in the middle of a take puts Play song back, and the switch says so');
+    await p.evaluate(() => { const { ctx } = cadenceCore; ctx.createMediaStreamSource = () => { throw new Error('rates differ'); }; }); await p.click('#humTrk'); await p.click('#hmGo'); await p.waitForFunction(() => /could not start/.test(document.querySelector('#hmMsg').textContent)); check(await off() && await p.isEnabled('#hmGo'), 'a mic that will not start says so and is let go');
+    await p.evaluate(() => { delete cadenceCore.ctx.createMediaStreamSource; }); await c.close();
+    // a result left open while another beat was opened must not change that beat's meter
+    const [q, d] = await open(); await mic(q); await q.click('#homeHum'); await q.click('#hmMeter [data-n="5"]'); await q.click('#hmBars [data-v="1"]'); await sang(q, sing(tune('D4:2 E4 F#4 A4'), { bpm: 100, seed: 4 })); await done(q); await q.waitForSelector('#hmKeep');
+    await q.evaluate(() => { const s = cadenceCore.blank(4, 4, 120); for (let i = 0; i < 8; i++) s.hits.push({ t: i, k: 'kick', v: 90 }); return cadenceCore.openBeat(s, 'lead'); }); await q.goBack(); await q.click('#hmKeep'); const s = await lane(q, 'lead');
+    check(s.num === 4 && s.bpm === 120 && s.bars >= 2 && s.n.length === 4, `an old result fits itself to the beat that is open now: ${s.num}/${s.den} at ${s.bpm}`); await d.close();
   }),
   // the ways it goes wrong
   attempt('trouble', async () => {

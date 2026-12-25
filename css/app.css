@@ -211,7 +211,7 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none}
 .hmbig{font:400 34px/1.1 "Rubik Distressed","Archivo Narrow",sans-serif;color:var(--ash);margin:14px 0;min-height:1.1em}.hmbig.sung{color:var(--fl)}
 .hmlights{display:flex;gap:12px;margin:0 0 14px}.hmlights span{display:flex;gap:6px;flex:1 1 0}.hmlights i{flex:1;height:34px;border-radius:4px;border:1.5px solid rgba(245,219,174,.35);background:#022f2d}.hmlights .on{background:var(--emb);border-color:var(--emb)}.hmlights .one{background:var(--red);border-color:var(--red)}
 .hmroll{height:clamp(150px,26svh,230px);border:1.5px solid rgba(245,219,174,.3);border-radius:4px;background:#022f2d;overflow:hidden}.hmroll canvas{display:block;width:100%;height:100%}
-.hmhear .btn{flex:1}.hmopt{margin-top:14px}.hmopt .row{margin-bottom:8px}.hmopt .row>b{flex:0 0 92px;font-size:15px;line-height:1.15}.hmkeep{flex:1 1 100%;min-height:52px;font-size:18px}.empty .btn{display:block;margin-top:8px;pointer-events:auto}
+.hmhear .btn{flex:1}.hmopt{margin-top:14px}.hmopt .row{margin-bottom:8px}.hmopt .row>b{flex:0 0 92px;font-size:15px;line-height:1.15}.hmkeep{flex:1 1 100%;min-height:52px;font-size:18px}
 /* title page */
 .home{margin-top:14px}
 .go{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;width:100%;min-height:124px;border-radius:10px;border:2px solid #011f1d;background:radial-gradient(circle at 50% 30%,#f7dc9a,var(--emb) 60%,var(--red));color:#012a28;box-shadow:0 0 0 3px rgba(217,162,59,.25),0 0 26px rgba(217,162,59,.4)}
