@@ -238,6 +238,46 @@ const sections = {
     check(await q.isVisible('#kb') && /^u\d/.test((await song(q)).inst) && (await q.textContent('#undoT')).startsWith('Aah now plays the Lead, tuned from A3'), 'a sung A opens on the Lead keys, in tune: ' + await q.textContent('#undoT span'));
     await qc.close();
   },
+  async background() {
+    // a hidden page as Cadence sees it; the lock screen's buttons are caught here so the test can press them
+    const [p, c] = await open();
+    await p.addInitScript(() => {
+      window._ms = {}; const set = MediaSession.prototype.setActionHandler; MediaSession.prototype.setActionHandler = function (k, f) { _ms[k] = f; return set.call(this, k, f); };
+      window._car = []; const A = window.Audio; window.Audio = function (u) { const a = new A(u); _car.push(a); return a; };
+      window._hide = h => { Object.defineProperty(document, 'hidden', { configurable: true, value: h }); document.dispatchEvent(new Event('visibilitychange')); };
+      // when each sound is due, and which were taken back
+      window._due = []; for (const C of [AudioBufferSourceNode, OscillatorNode]) { const go = C.prototype.start; C.prototype.start = function (w, ...a) { _due.push([this, w, this.context.currentTime]); return go.call(this, w, ...a); }; }
+      window._cut = new Set(); const d = AudioNode.prototype.disconnect; AudioNode.prototype.disconnect = function (...a) { _cut.add(this); return d.apply(this, a); };
+    });
+    await p.reload(); await p.waitForFunction(() => window.cadenceCore && !document.querySelector('#load'));
+    const playing = () => p.evaluate(() => document.querySelector('#play').getAttribute('aria-label') === 'Stop');
+    const loop = () => p.evaluate(() => { const a = _car.findLast(a => a.loop); return a && a.src ? { on: !a.paused, secs: a.duration, state: navigator.mediaSession.playbackState, title: (navigator.mediaSession.metadata || {}).title } : null; });
+    await p.click('[data-go="demo"]'); await p.click('#play'); await p.waitForFunction(() => { const a = _car.findLast(a => a.loop); return a && a.duration && !a.paused; });
+    const on = await loop();
+    check(on.secs >= 5 && on.state === 'playing' && on.title, 'playing gives the phone a media player to show: ' + JSON.stringify(on));
+    await p.evaluate(() => _hide(true)); await p.waitForTimeout(1500);
+    const far = await p.evaluate(() => { const now = cadenceCore.ctx.currentTime; return Math.max(..._due.map(x => x[1])) - now; });
+    check(await playing() && far > .6, `the beat plays on when Cadence is hidden, with notes ready ${far.toFixed(2)} s ahead`);
+    // the lock screen's Pause: notes not yet heard are taken back, and Play carries on from there
+    const cut = await p.evaluate(() => { const now = cadenceCore.ctx.currentTime, next = _due.filter(x => x[1] > now + .02); _ms.pause(); return [next.length, next.filter(x => _cut.has(x[0])).length]; });
+    const off = await loop();
+    check(!(await playing()) && cut[0] > 0 && cut[0] === cut[1] && off && !off.on && off.state === 'paused', `Pause on the lock screen goes quiet at once and keeps the player there: ${cut}`);
+    await p.evaluate(() => _ms.play()); await p.waitForFunction(() => { const a = _car.findLast(a => a.loop); return !a.paused; });
+    check(await playing() && (await loop()).state === 'playing', 'Play on the lock screen brings it back');
+    await p.evaluate(() => _car.findLast(a => a.loop).pause()); await p.waitForFunction(() => document.querySelector('#play').getAttribute('aria-label') === 'Play');
+    check(true, 'a call, or another app taking the sound, pauses the beat');
+    await p.evaluate(() => _car.findLast(a => a.loop).play()); await p.waitForFunction(() => document.querySelector('#play').getAttribute('aria-label') === 'Stop');
+    check(true, 'and it carries on when the phone hands the sound back');
+    // coming back and changing the tempo straight away must not play the notes laid down ahead twice
+    const twice = await p.evaluate(async () => { await new Promise(r => setTimeout(r, 300)); _hide(false); const now = cadenceCore.ctx.currentTime, old = _due.filter(x => x[1] > now + .02); document.querySelector('.tempo button').click(); return [old.length, old.filter(x => !_cut.has(x[0])).length]; });
+    check(await playing() && twice[0] > 0 && twice[1] === 0, 'back in Cadence, a new tempo replaces the notes laid down ahead: ' + twice);
+    await p.click('#play'); check(!(await playing()) && !(await loop()), 'Stop in the app takes the player off the lock screen');
+    await p.click('#homeBtn'); await p.click('[data-go="practice"]'); await p.click('#pGo');
+    await p.evaluate(() => _hide(true)); await p.waitForTimeout(400);
+    check((await p.textContent('#pGo')) === 'Stop' && (await loop()).title === 'Practice click', 'the practice click plays on too');
+    await p.evaluate(() => _ms.stop()); check((await p.textContent('#pGo')) === 'Start' && !(await loop()), 'and stops from the lock screen');
+    await c.close();
+  },
   async offline() { // last: it switches the server off
     const [p, c] = await open();
     await p.evaluate(() => { window._wl = []; Object.defineProperty(navigator, 'wakeLock', { configurable: true, value: { request: async () => { _wl.push('on'); return { addEventListener() {}, release: async () => { _wl.push('off'); } }; } } }); });
