@@ -79,6 +79,13 @@ const sections = {
     check(same(swiped, [1, true]) && await auto() === 2, `swiping a lane scrolls the song without adding a point, and a tap adds one: ${swiped}`);
     await c.close();
   },
+  async form() {
+    const [p, c] = await open(), sec = () => p.evaluate(() => S.sec.map(x => x.id + ':' + x.name));
+    await load(p, song({ bars: 12 })); await tab(p, 'song'); const inSong = await p.$eval('[data-bars="A"]', e => e.selectedOptions[0].textContent);
+    await tab(p, 'setup'); const inSetup = await p.$eval('#bars', e => e.value);
+    check(inSong === '12 bars' && inSetup === '12', `a 12 bar section says so: ${inSong}, ${inSetup}`);
+    await c.close();
+  },
 };
 const only = process.argv[2];
 try { for (const k in sections) if (!only || only === k) await sections[k](); check(!errors.length, 'no errors in the page' + (errors.length ? ': ' + errors.join('; ') : '')); }

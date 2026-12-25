@@ -11,7 +11,7 @@ function setupView(P){
  <div class="row"><label>Swing <input type="range" id="sw" min=".5" max=".75" step=".01" value="${S.swing}"></label><small id="swv">${Math.round(S.swing*100)}%</small></div>
  <div><div class="row"><label>Human <span class="feelL">Tight</span><input type="range" id="feel" min="0" max="1" step=".05" value="${feelAmt()}" aria-label="Human feel, from tight to loose"><span class="feelL">Loose</span></label><small id="feelv">${FEELNAME(feelAmt())}</small></div>
  <p class="hint" id="feelHint">Tight keeps every note on the grid. Slide toward Loose and each part leans ahead of or behind the beat the way players do${S.fs&&S.fs!='straight'&&FEELS[S.fs]?' in this style':''}, and no two hits come out quite the same.</p></div>
- <div class="row"><label>Bars <select id="bars">${[1,2,3,4,6,8].map(n=>`<option${n==S.bars?' selected':''}>${n}</option>`).join('')}</select></label>
+ <div class="row"><label>Bars <select id="bars">${barOpts(S.bars).map(n=>`<option${n==S.bars?' selected':''}>${n}</option>`).join('')}</select></label>
  <label>Room <input type="range" id="rev" min="0" max=".7" step=".01" value="${S.rev}"></label></div></div>
  <h2 style="margin-top:10px">Your pattern</h2><p class="hint">Copy the pattern to keep it or send it, and paste one back in to load it. A share link opens the pattern straight in Cadence.</p>
  <div class="tools" style="margin:0 0 8px"><button class="btn mus" id="copy">Copy pattern</button><button class="btn mus" id="share">Copy share link</button><button class="btn" id="load2">Load pasted pattern</button><button class="btn" id="saveJ" hidden>Save pattern file</button><button class="btn red" id="reset">Start a new beat</button></div>
