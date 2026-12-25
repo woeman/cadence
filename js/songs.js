@@ -49,7 +49,7 @@ async function unpackPat(data){data=String(data).trim();const dot=data.indexOf('
  return clean(JSON.parse(new TextDecoder().decode(u)))}
 function clearHash(){try{history.replaceState(history.state,'',location.pathname+location.search)}catch(e){location.hash=''}}
 function note(t){let n=$('#note');if(!n){n=document.createElement('div');n.id='note';n.className='toast';n.setAttribute('role','status');document.body.append(n)}
- const u=document.getElementById('undoT');n.style.bottom=u&&u.classList.contains('on')?'calc(76px + var(--dock,0px) + env(safe-area-inset-bottom))':'';
+ const u=document.getElementById('undoT');n.style.bottom=u&&u.lastChild.onclick?'calc(76px + var(--dock,0px) + env(safe-area-inset-bottom))':'';
  n.textContent=t;clearTimeout(n._t);requestAnimationFrame(()=>requestAnimationFrame(()=>n.classList.add('on')));n._t=setTimeout(()=>n.classList.remove('on'),4000)}
 async function checkHash(){if(!location.hash.startsWith('#p='))return;let pat;
  try{pat=await unpackPat(location.hash.slice(3))}catch(e){clearHash();note(e=='nozip'?'This browser cannot open that link. Try another browser.':'That link looks broken.');return}
