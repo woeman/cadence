@@ -752,10 +752,23 @@ const DR={
  "du_wood":["Woodblock, dry",0.811,'perc','dub',{v:[0,60,100],rr:3,st:1}],
  "du_shaker":["Shaker, big",0.373,'perc','dub',{v:[0],rr:6,st:1}],
  "du_conga":["Hand drum",0.241,'perc','dub',{v:[0,60,100],rr:4,st:1}],
+ "fl_bass":["Caj\u00f3n bass",0.65,'kick','flamenco',{v:[0,56,84,108],rr:4}],
+ "fl_tone":["Caj\u00f3n middle",0.548,'tom','flamenco',{v:[0,60,88,110],rr:4}],
+ "fl_slap":["Caj\u00f3n slap",1.07,'snare','flamenco',{v:[0,52,80,106],rr:4}],
+ "fl_touch":["Caj\u00f3n fingertips",0.436,'ghost','flamenco',{v:[0,64],rr:4}],
+ "fl_claras":["Palmas claras",1.08,'clap','flamenco',{v:[0,70],rr:4,st:1}],
+ "fl_contra":["Palmas contra",1.1,'clap','flamenco',{v:[0],rr:6,st:1}],
+ "fl_sordas":["Palmas sordas",0.673,'chh','flamenco',{v:[0],rr:4,st:1}],
+ "fl_group":["Palmas, small group",0.868,'clap','flamenco',{v:[0,84],rr:4,st:1}],
+ "fl_heel":["Boot heel on wood",0.537,'rim','flamenco',{v:[0,84],rr:3}],
+ "fl_toe":["Ball of the foot",0.803,'perc','flamenco',{v:[0,76],rr:4,st:1}],
+ "fl_stomp":["Foot stomp",0.406,'tomlo','flamenco',{v:[0],rr:6,st:1}],
+ "fl_snap":["Finger snap",0.719,'perc','flamenco',{v:[0],rr:6,st:1}],
+ "fl_cast":["Castanets",0.62,'bell','flamenco',{v:[0],rr:6}],
  k808:['808 kick (shape it yourself)',1,'boom','808']};
 const DGRP=[['jazz',"Jazz kit"],['st',"Studio kit"],['rm',"Room kit"],['lf',"Lo-fi kit"],['pw',"Rock kit"],['rb',"Big 80s kit"],['br',"Brush kit"],['sw',"Indie brush kit"],['dub',"Dub kit"],
  ['808',"808"],['909',"909"],['club',"House and club"],['el',"Electronic kit"],['dn',"Dance kit"],['cr',"Rhythm box"],
- ['perc',"Percussion"],['world',"World percussion"],['orch',"Orchestral percussion"],['tex',"Textures and effects"]];
+ ['perc',"Percussion"],['world',"World percussion"],['orch',"Orchestral percussion"],['tex',"Textures and effects"],['flamenco',"Flamenco kit"]];
 
 // Kits: role -> sound, and the rows a fresh beat with this kit starts with.
 const K=(id,n,map,rows)=>({id,n,map,rows});
@@ -782,7 +795,10 @@ const KITS=[
  // dry 1970s Kingston style kit; no ride of its own, so ride rows go to the closed hat
  K('dub','Dub kit',{kick:'du_kick',snare:'du_snare',ghost:'du_snare',rim:'du_xstick',chh:'du_chh',ohh:'du_ohh',pedal:'du_pedal',ride:'du_chh',bell:'du_wood',crash:'du_crash',tom:'du_timb',tomhi:'du_timb',tomlo:'du_tomlo',perc:'du_shaker'},['du_chh','du_ohh','du_xstick','du_snare','du_timb','du_kick']),
  K('orch','Orchestral kit',{kick:'or_bd',snare:'or_snare',ghost:'or_roll',rim:'or_cast',chh:'or_sleigh',ohh:'or_susp',pedal:'or_cast',ride:'or_susp',bell:'or_fingercym',crash:'or_cym',tom:'or_timpmid',tomhi:'or_timphi',tomlo:'or_timplo',perc:'or_temple3'},['or_cym','or_susp','or_snare','or_roll','or_timphi','or_timplo','or_bd']),
- K('world','World percussion',{kick:'wd_bobass',snare:'wd_boslap',ghost:'wd_framemute',rim:'wd_slithi',clap:'clap',chh:'shaker',ohh:'tamb',pedal:'cabasa',ride:'agogo',bell:'agogo',crash:'or_gong',tom:'wd_djembe',tomhi:'wd_darbuka',tomlo:'wd_botenor',perc:'wd_frame'},['shaker','wd_darbuka','wd_djembe','wd_botreble','wd_botenor','wd_bobass'])];
+ K('world','World percussion',{kick:'wd_bobass',snare:'wd_boslap',ghost:'wd_framemute',rim:'wd_slithi',clap:'clap',chh:'shaker',ohh:'tamb',pedal:'cabasa',ride:'agogo',bell:'agogo',crash:'or_gong',tom:'wd_djembe',tomhi:'wd_darbuka',tomlo:'wd_botenor',perc:'wd_frame'},['shaker','wd_darbuka','wd_djembe','wd_botreble','wd_botenor','wd_bobass']),
+ // flamenco: hats become muffled palmas, cymbals become claps and castanets, low tom is a foot on the floor
+ K('flamenco','Flamenco kit',{kick:'fl_bass',snare:'fl_slap',ghost:'fl_touch',clap:'fl_claras',rim:'fl_heel',chh:'fl_sordas',ohh:'fl_contra',pedal:'fl_toe',ride:'fl_touch',bell:'fl_cast',crash:'fl_group',tom:'fl_tone',tomhi:'fl_tone',tomlo:'fl_stomp',perc:'fl_snap'},['fl_claras','fl_contra','fl_sordas','fl_slap','fl_touch','fl_heel','fl_bass'])
+];
 
 // Sounds taken out on Dec 18 2026 because they sounded cheesy. Saves that used one open on the nearest good sound.
 const GONE={inst:{"toypiano":"celesta2","honky":"upright","chip":"squarelead2","chip25":"squarelead2","chip12":"squarelead2","chipbass":"pluckbass","sinelead":"flute","hoover":"supersaw","calliope":"flute","chiff":"flute","charang":"odgtr","doctor":"sawlead","basslead":"monolead","fifths":"sawlead","synmallet":"marimba","synchime":"fmbell","orchhit":"brasssec","synbrass":"brasssec","synbrass1":"brasssec","synbrass2":"brasssec3","synbrass3":"brasssec","fantasia":"glasspad","icerain":"glasspad","goblin":"darkdrone","echodrops":"pluck","startheme":"glasspad","crystal":"fmbell","brightness":"shimmer","metalpad":"bowedglass","soundtrack":"warmpad2","atmos":"warmpad","synvoice":"voiceooh","solovox":"voiceooh","bottle":"flute","whistle":"flute","ocarina":"flute","recorder":"flute","bagpipe":"oboe","panflute":"flute","xmasbell":"glock","tinkerbell":"glock","syndrum":"marimba","meltom":"timpani","musicbox":"celesta2","steelpan":"steeldrum","choir":"choiraah","dxbell":"dxep","bellpiano":"grand"},
