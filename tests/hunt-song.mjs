@@ -60,6 +60,12 @@ const sections = {
     await p.click('#play'); await p.waitForTimeout(2100); const slow = (await p.evaluate(() => _heard())).filter(x => x[0] === 'snare').length;
     check(slow === 3, `a slow, loose beat keeps every hit: ${slow} of 3 snares`);
     await p.click('#play');
+    // four bars held on an organ
+    await load(p, beat({ bpm: 60, bars: 4, lanes: { piano: { inst: 'jazzorg', vol: 1, notes: notes([0, 60, 16], [0, 64, 16]) } } }));
+    await p.evaluate(() => { const a = ctx.createAnalyser(); a.fftSize = 8192; bus.piano.connect(a); window._loud = () => { const d = new Float32Array(8192); a.getFloatTimeDomainData(d); return Math.sqrt(d.reduce((s, x) => s + x * x, 0) / 8192); }; });
+    await p.click('#play'); await p.waitForTimeout(900); const on = await p.evaluate(() => _loud());
+    await p.click('#play'); await p.waitForTimeout(900); const off = await p.evaluate(() => _loud());
+    check(on > .01 && off < on / 50, `Stop lets go of a long note: ${on.toFixed(3)} then ${off.toFixed(4)}`);
     await c.close();
   },
   async automation() {
