@@ -445,8 +445,8 @@ function soloMark(rb) {
   const c = B.at(((rb) % B.bars) * B.num), ct = QT[c.q].map(x => mod(c.pc + x, 12));
   if (!mine.length) { f.textContent = 'Nothing heard that time. Tap the notes or turn on the mic.'; return; }
   if (PF.solo.mode == 'echo') {
-    const hit = lcs(ph.map(n => mod(n.p, 12)), mine.map(p => mod(p, 12))); SO.tries++; if (hit == ph.length && mine.length <= ph.length + 1) SO.score++;
-    f.textContent = (hit == ph.length ? 'Spot on. ' : `${hit} of ${ph.length} notes in order. `) + 'It was ' + ph.map(n => pcn(n.p)).join(' ') + '.';
+    const hit = lcs(ph.map(n => mod(n.p, 12)), mine.map(p => mod(p, 12))); const all = hit == ph.length, ok = all && mine.length <= ph.length + 1; SO.tries++; if (ok) SO.score++;
+    f.textContent = (ok ? 'Spot on. ' : all ? 'All the notes, but with extra ones. ' : `${hit} of ${ph.length} notes in order. `) + 'It was ' + ph.map(n => pcn(n.p)).join(' ') + '.';
   } else {
     const end = mod(mine[mine.length - 1], 12), ok = ct.includes(end); SO.tries++; if (ok) SO.score++;
     f.textContent = `${mine.length} note${mine.length > 1 ? 's' : ''}. ` + (ok ? `You ended on ${NN[end]}, a chord tone. That's what makes a reply sound settled.` : `Try ending on a chord tone of ${c.name}: ${ct.map(x => NN[x]).join(', ')}.`);
