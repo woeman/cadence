@@ -32,8 +32,9 @@ function samplerView(P){
  $('#tb').oninput=e=>{trimB=Math.min(1,Math.max(vA+e.target.value/1000*(vB-vA),trimA+eps()));wave()};
  $('#zin').onclick=()=>{if(!raw)return need();const sp=trimB-trimA;vA=Math.max(0,trimA-sp*.15);vB=Math.min(1,trimB+sp*.15);setSl();wave()};
  $('#zout').onclick=()=>{vA=0;vB=1;setSl();wave()};
- $('#wave').onpointerdown=e=>{if(!raw)return;const r=e.target.getBoundingClientRect(),t=vA+(e.clientX-r.left)/r.width*(vB-vA);
-  if(Math.abs(t-trimA)<Math.abs(t-trimB))trimA=Math.max(0,Math.min(t,trimB-eps()));else trimB=Math.min(1,Math.max(t,trimA+eps()));setSl();wave()};
+ let edge=null;const pull=e=>{if(!raw||micOn())return;const r=e.target.getBoundingClientRect(),t=vA+(e.clientX-r.left)/r.width*(vB-vA);
+  if(!edge)edge=Math.abs(t-trimA)<Math.abs(t-trimB)?'a':'b';if(edge=='a')trimA=Math.max(0,Math.min(t,trimB-eps()));else trimB=Math.min(1,Math.max(t,trimA+eps()));setSl();wave()};
+ $('#wave').onpointerdown=e=>{edge=null;pull(e);e.target.setPointerCapture(e.pointerId)};$('#wave').onpointermove=e=>{if(edge)pull(e)};$('#wave').onpointerup=$('#wave').onpointercancel=()=>{edge=null};
  $('#prev').onclick=()=>{unlock();raw?hearCut():need()};
  const done=(t,ids)=>{$('#msg').textContent='';FRESH=ids;jam(t);list();$('#jam').scrollIntoView({behavior:'smooth',block:'nearest'})};
  $('#asDrum').onclick=()=>{const b=cut();if(!b)return need();const id=addUser(b,$('#sname').value);snap();S.drumRows.push(id);changed();done(USER[id].name+' is in your beat.',[id])};
