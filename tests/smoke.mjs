@@ -693,7 +693,8 @@ try {
   check((await page.textContent('#why')).includes('LTJ Bukem') && tb.sec[0].notes.bass.length > 0 && tb.lanes.lead.notes.length > 0, 'it opens on the Bass track with a note on the style');
   const tr = await page.evaluate(() => { const T = window.cadenceTribute, out = []; for (const r of T.R) for (let i = 0; i < 40; i++) { const g = T.build(r.id, { key: i % 12 }), S = g.S, steps = S.num * S.spb;
       const strong = new Set(); let s = 0; for (const q of S.group) { strong.add(s); s += q * S.spb; }
-      const prog = r.progs.find(p => [...new Set(p.map(([o, q]) => T.chordOf(g.key, o, q, r.pent).name))].join() === g.chords.join()), ch = [];
+      const named = (p, kn) => [...new Set(p.map(([o, q]) => T.chordOf(g.key, o, q, r.pent, kn).name))].join() === g.chords.join(); // D♭ and A♭ minor are named C♯ and G♯ minor
+      const prog = r.progs.find(p => [undefined, 'C♯', 'G♯'].some(kn => named(p, kn))), ch = [];
       for (const [o, q, b] of prog) { const c = T.chordOf(g.key, o, q, r.pent); for (let j = 0; j < b * steps; j++) ch.push(c); }
       for (const k of ['bass', 'lead']) for (const n of S.lanes[k].notes) { const j = Math.round(n.t * S.spb), c = ch[j], st = strong.has(j % steps);
         if (st && !T.pcOk(n.p, c, c.tones)) out.push(r.id + ' ' + k + ' off a chord tone on a strong beat');
@@ -1341,6 +1342,7 @@ try {
     await L.waitForSelector('#libList [data-libd]');
     check(/1 report/.test(await L.textContent('#libList')), 'with the admin key, the list shows report counts and Hide and Delete');
     for (let n = store.rows.length; n > 0; n--) { await L.click('#libList [data-libd="0"]'); await L.click('#mOk'); await L.waitForFunction(k => document.querySelectorAll('#libList [data-libd]').length < k, n); }
+    await L.waitForFunction(() => /No songs yet/.test(document.querySelector('#libList').textContent), null, { timeout: 5000 }).catch(() => {});
     check(store.rows.length === 0 && /No songs yet/.test(await L.textContent('#libList')), 'the admin can delete songs for everyone, after a confirm');
     await L.close();
   }
