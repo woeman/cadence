@@ -152,8 +152,8 @@ function read(text,lib,opts){opts=opts||{};const errors=[],notes=[],say=t=>{if(!
  if(errors.length)return{errors,notes};
  const inst=[];for(const k of Object.keys(LANES).filter(k=>o.lanes[k].notes.length||(o.sec||[]).some(x=>x.notes[k].length)))for(const id of [o.lanes[k].inst,...(o.sec||[]).map(x=>x.inst&&x.inst[k]).filter(Boolean)])if(!inst.includes(iname(id)))inst.push(iname(id));
  const parts=o.sec&&o.songPlay?`, ${plural(o.sec.length,'section')} played ${o.order.join(' ')}`:'',lenBeats=o.sec&&o.songPlay?o.order.reduce((a,z)=>a+o.sec.find(x=>x.id===z).bars*o.num,0):o.bars*o.num;
- const secs=lenBeats*60/o.bpm;
- const summary=`${o.num}/${o.den} at ${Math.round(o.bpm)} bpm, ${Math.floor(secs/60)}:${String(Math.round(secs%60)).padStart(2,'0')} long${parts}. ${plural(nNotes,'note')} and ${plural(nHits,'drum hit')}`+(inst.length?`, on ${inst.join(', ')}`:'')+'.';
+ const secs=Math.round(lenBeats*60/o.bpm);
+ const summary=`${o.num}/${o.den} at ${Math.round(o.bpm)} bpm, ${Math.floor(secs/60)}:${String(secs%60).padStart(2,'0')} long${parts}. ${plural(nNotes,'note')} and ${plural(nHits,'drum hit')}`+(inst.length?`, on ${inst.join(', ')}`:'')+'.';
  return{song:o,errors,notes,summary,title:typeof o.title=='string'?o.title.slice(0,80):typeof o.label=='string'?o.label.slice(0,80):''}}
 const api={read,noteNum,dig,findInst,findDrum};
 if(typeof module=='object'&&module.exports)module.exports=api;else root.cadenceSongFile=api})(typeof window!='undefined'?window:globalThis);
