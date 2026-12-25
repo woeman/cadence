@@ -44,9 +44,9 @@ function samplerView(P){
  $('#findP').onclick=()=>{if(!raw)return need();const m=pitchOf(Math.floor(trimA*raw.length),Math.floor(trimB*raw.length));
   if(m==null){$('#pmsg').textContent='No steady pitch found. Try a sung or played note.';return}const r=Math.max(28,Math.min(84,Math.round(m)));$('#root').value=r;
   $('#pmsg').textContent='Sounds like '+nname(Math.round(m))+(Math.abs(m-Math.round(m))>.2?' (a little '+(m>Math.round(m)?'sharp':'flat')+')':'')+'. Its keys now play in tune.'};
- $('#chopKeys').onclick=()=>{if(!raw)return need();const sl=slices(),A=Math.floor(trimA*raw.length),b=cut(),sr=raw.sampleRate,ln=$('#lane').value;snap();
-  const id=addUser(b,($('#sname').value||'Chops').slice(0,18));USER[id].root=60;USER[id].cuts=sl.map(([a,z])=>[Math.max(0,(a-A)/sr),Math.min(b.duration,(z-A)/sr)]);saveSamp(id);
-  S.lanes[ln].inst=id;setSecInst(S.sec[S.cur],ln,null);changed();$('#msg').textContent=sl.length+' slices now play the '+LANES[ln].name+' lane: slice 1 on C4, slice 2 on C♯4 and so on up the keys.';list()};
+ $('#chopKeys').onclick=()=>{if(!raw)return need();const sl=slices(),A=Math.floor(trimA*raw.length),b=cut(),sr=raw.sampleRate,ln=$('#lane').value,C=LANES[ln].hi<60?36:60;snap();
+  const id=addUser(b,($('#sname').value||'Chops').slice(0,18));USER[id].root=C;USER[id].cuts=sl.map(([a,z])=>[Math.max(0,(a-A)/sr),Math.min(b.duration,(z-A)/sr)]);saveSamp(id);
+  S.lanes[ln].inst=id;setSecInst(S.sec[S.cur],ln,null);changed();$('#msg').textContent=sl.length+' slices now play the '+LANES[ln].name+' lane: slice 1 on '+nname(C)+', slice 2 on '+nname(C+1)+' and so on up the keys.';list()};
  $('#hum').onclick=()=>{if(!raw)return need();const ln=$('#humLane').value,ns=humNotes(ln);
   if(!ns.length){$('#msg').textContent='No tune found in that sound. Hum a little louder, one clear note at a time.';return}
   snap();const L=S.lanes[ln];for(const n of ns)if(!L.notes.some(x=>x.p==n.p&&Math.abs(x.t-n.t)<1e-6))L.notes.push(n);changed();
