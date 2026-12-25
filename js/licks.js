@@ -229,7 +229,15 @@ function lkInit(){ // the Bass only choices on the groove maker screen (time sig
  for(const[id,k]of[['#lDrums','drums'],['#lKeys','keys']]){$(id).classList.toggle('on',!!LO[k]);$(id).setAttribute('aria-pressed',!!LO[k]);$(id).onclick=()=>{LO[k]=!LO[k];saveLO();lkInit()}}}
 chipLbl();
 // lessons.js (style lessons, soloing practice, ear training) plays through these same sounds
-window.cadenceCore={awake,micMode,ctx,master,bus,playNote,playDrum,unlock,setBus,note,noteBuf,drumBuf,drumFiles,instFiles,
+window.cadenceCore={awake,
+ // a note's proper name in a key: rn is the root's name, and the letter comes from how far up the scale the note is (A♯, not B♭, in B major)
+ spell:(pc,rn)=>{const L='CDEFGAB',P=[0,2,4,5,7,9,11],w=(a,n)=>((a%n)+n)%n,root=P[L.indexOf(rn[0])]+(rn[1]=='♯'?1:rn[1]=='♭'?-1:0),l=(L.indexOf(rn[0])+[0,1,1,2,2,3,4,4,5,5,6,6][w(pc-root,12)])%7,a=w(pc-P[l]+6,12)-6;
+  return Math.abs(a)>1?NN[w(pc,12)]:L[l]+(a==1?'♯':a==-1?'♭':'')}, // a double sharp or flat gets its plain name
+ 
+ // an output for a player of its own; hush() fades out what is still ringing on it, room and all
+ channel:v=>{const o=ctx.createGain(),r=ctx.createGain();o.gain.value=v;o.connect(master);r.connect(vsend);RSEND.set(o,r);
+  o.hush=()=>{for(const g of [o,r])g.gain.setTargetAtTime(0,ctx.currentTime,.03);RSEND.delete(o);DRN.delete(o);setTimeout(()=>{o.disconnect();r.disconnect()},400)};return o},
+ micMode,ctx,master,bus,playNote,playDrum,unlock,setBus,note,noteBuf,drumBuf,drumFiles,instFiles,
  hasDrum:k=>has(DR,k),hasInst:i=>has(INST,i),instName:iname,load:(ids,drums)=>ensure([...new Set([...(ids||[]).flatMap(instFiles),...(drums||[]).flatMap(drumFiles)])]),
  song:()=>S,tab:()=>tab,blank,go,award,say:note,playing:()=>playing,passes:()=>passes,
  // for the daily challenge: shared songs that carry its name, and the way to Share or Save as audio in Setup
