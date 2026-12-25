@@ -9,13 +9,14 @@ let tab='drums',noteLen=2;
 function tabs(){$('#tabs').innerHTML=TABS.map(([k,n,c])=>`<button role="tab" aria-selected="${k==tab}" data-t="${k}">${TICO[k]?`<img class="ico" src="art/icons/${TICO[k]}.webp" alt="">`:`<span class="dot" style="background:${c}"></span>`}${n}</button>`).join('');
  for(const b of $('#tabs').children)b.onclick=()=>{tab=b.dataset.t;tabs();view()}}
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function view(){partLbl();spinLbl();if(tab!='sampler')micDrop();if(REC.on&&REC.k!==tab)recStop();
+function view(){partLbl();spinLbl();if(tab!='sampler')micDrop();if(REC.on&&REC.k!==tab)recStop();for(const p of [...REC.held.keys()])keyOff(p); // the keys are redrawn, so their release would be missed
  // redrawing the same track keeps the grid where you had scrolled it; a new track starts with nothing selected
  const was=grids[0],keep=was&&SEL.tab===tab&&was.c.isConnected?[was.sc.scrollLeft,was.sc.scrollTop]:null;if(SEL.tab!==tab){SEL.tab=tab;SEL.on=false;SEL.set.clear();SEL.bars=null}
  grids=[];const P=$('#panel');
  if(tab=='drums')drumView(P);else if(LANES[tab])laneView(P,tab);else if(tab=='sampler')samplerView(P);else if(tab=='song')songView(P);else{setupView(P);P.insertAdjacentHTML('beforeend',awardsHTML())}
  if(ART[tab])($('#trk')||P).insertAdjacentHTML('afterbegin',`<img class="badge" src="art/${ART[tab]}.png" alt="" onerror="this.remove()">`)
- if(keep&&grids[0]){const g=grids[0];g.sc.scrollLeft=keep[0];g.sc.scrollTop=keep[1];g.keys.scrollTop=keep[1]}}
+ if(keep&&grids[0]){const g=grids[0];g.sc.scrollLeft=keep[0];g.sc.scrollTop=keep[1];g.keys.scrollTop=keep[1]}
+ if(SEL.on&&SEL.bars&&edNow())selBars([...SEL.bars].filter(b=>b<S.bars))}
 // one obvious way to wipe a whole track: every section, plus its sound settings, back to how a new beat starts
 const WIPE='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const trackHead=n=>`<div class="trackhead"><h2>${n}</h2><button class="btn danger wipe" id="clrTrack">${WIPE}Clear track</button></div>`;
@@ -43,6 +44,7 @@ async function clearTrack(k){const dr=k=='drums',nm=dr?'drums':LANES[k].name.toL
  const what=dr?`every hit${where} and puts the drum rows, drum volume and 808 sound back to how a new beat starts`:`every note${where} and puts its sound, volume and mute back to how a new beat starts`;
  recStop();stash();snap();const B=blank(4,4,100);
  for(const x of S.sec){if(dr)x.hits=[];else x.notes[k]=[]}
+ if(k=='bass')delete S.why;
  useSec(S.cur);
  if(dr){S.drumRows=B.drumRows.slice();S.drumVol=1;S.drumMute=false;S.k808=Object.assign({},DEF808);delete S.poly;hitVel=70}
  else{const L=S.lanes[k],d=B.lanes[k];L.inst=d.inst;L.vol=d.vol;L.mute=d.mute;for(const x of S.sec)setSecInst(x,k,null)}
@@ -70,13 +72,13 @@ function drumView(P){
  <div class="dials">${[['pitch','Pitch',30,90,1],['depth','Depth',0,1,.01],['decay','Decay',.15,2.5,.01],['punch','Punch',0,1,.01]].map(([k,n,a,b,st])=>`<label class="dial"><span>${n} <output id="o_${k}"></output></span><input type="range" min="${a}" max="${b}" step="${st}" id="k_${k}" value="${(S.k808||DEF808)[k]??DEF808[k]}"></label>`).join('')}</div>
  <div class="tools"><button class="btn mus" id="hear808">Hear it</button>${S.drumRows.includes('k808')?'':'<button class="btn red" id="add808">Add 808 row</button>'}<button class="btn" id="rst808">Reset sound</button></div></div>`;
  const k8=()=>{S.k808=Object.assign({},DEF808,S.k808||{});for(const k in DEF808){const v=S.k808[k];$('#o_'+k).textContent=k=='pitch'?Math.round(v)+' Hz ('+nname(Math.round(69+12*Math.log2(v/440)))+')':k=='decay'?v.toFixed(2)+' s':Math.round(v*100)+'%'}};k8();
- for(const k in DEF808)$('#k_'+k).oninput=e=>{S.k808[k]=+e.target.value;k8();changed()};
- for(const k of ['pitch','depth','decay','punch'])$('#k_'+k).onchange=()=>{unlock();kick808(ctx.currentTime+.02,.85)};
+ let kd=0;for(const k in DEF808)$('#k_'+k).oninput=e=>{if(!kd){snap();kd=1}S.k808[k]=+e.target.value;k8();changed()};
+ for(const k of ['pitch','depth','decay','punch'])$('#k_'+k).onchange=()=>{kd=0;unlock();kick808(ctx.currentTime+.02,.85)};
  $('#hear808').onclick=()=>{unlock();kick808(ctx.currentTime+.02,.85)};
- $('#rst808').onclick=()=>{S.k808=Object.assign({},DEF808);changed();view()};
+ $('#rst808').onclick=()=>{snap();S.k808=Object.assign({},DEF808);changed();view()};
  if($('#add808'))$('#add808').onclick=()=>{snap();S.drumRows.push('k808');changed();view()};
  setBus();trkWire();selWire();
- $('#dv').oninput=e=>{S.drumVol=+e.target.value;setBus();changed()};lvlWire('drums');
+ let vd=0;$('#dv').onchange=()=>{vd=0};$('#dv').oninput=e=>{if(!vd){snap();vd=1}S.drumVol=+e.target.value;setBus();changed()};lvlWire('drums');
  $('#dmute').onclick=()=>{S.drumMute=!S.drumMute;setBus();changed();view()};
  $('#addRow').onchange=e=>{const k=e.target.value;if(!k)return;snap();S.drumRows.push(k);changed();view();if(playing)drumFiles(k).forEach(u=>loadFile(u).catch(()=>{}));else hearDrum(k)};
  $('#kit').onchange=e=>{if(e.target.value)swapKit(e.target.value)};
@@ -95,6 +97,6 @@ function hitGrid(host,ks){
   // polyrhythm pulses: small diamonds, evenly across each bar
   if(S.poly)for(const k in S.poly){const i=ks.indexOf(k),n=S.poly[k];if(i<0)continue;x.fillStyle='#f2c868';x.strokeStyle='#011f1d';x.lineWidth=1.5;
    for(let b=0;b<S.bars;b++)for(let j=0;j<n;j++){const X=(b*S.num+j*S.num/n)*S.spb*g.cw,Y=i*40+20,r=j?6:8;x.beginPath();x.moveTo(X,Y-r);x.lineTo(X+r,Y);x.lineTo(X,Y+r);x.lineTo(X-r,Y);x.closePath();x.fill();x.stroke()}}},
- (col,row,mode)=>{const k=ks[row];if(k==null)return;const t=col/S.spb;const i=S.hits.findIndex(h=>h.k==k&&Math.abs(h.t-t)<1e-6);snap();
+ (col,row,mode,n)=>{const k=ks[row];if(k==null)return;const t=col/S.spb;let i=S.hits.findIndex(h=>h.k==k&&Math.abs(h.t-t)<1e-6);if(i<0&&n)i=S.hits.indexOf(n);snap();
    if(i>=0)S.hits.splice(i,1);else{const h={t,k,v:hitVel};if(hitChance<1)h.c=hitChance;S.hits.push(h);unlock();playDrum(k,ctx.currentTime+.01,hitVel)}changed();grids[0].redraw();return null},
  {list:()=>S.hits,set:a=>{S.hits=a},row:h=>ks.indexOf(h.k),setRow:(h,i)=>{h.k=ks[i]},stretch:false,direct:false,hear:h=>{unlock();if(!playing)playDrum(h.k,ctx.currentTime+.01,h.v)}})}
