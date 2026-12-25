@@ -73,7 +73,7 @@ function tick_(){const end=Math.min(ctx.currentTime+look(),playUntil),L=plen()*s
    if(e.f=='n'){const d=(warp(e.t+e.n.d)-warp(e.t))*sb*.98;playNote(e.inst||S.lanes[e.k].inst,e.n.p,w,d,v,lvl(bus[e.k],e.g),e.n.lg)}
    else if(e.f=='d'){playDrum(e.h.k,w,v,e.g);if(e.r=='kick')duck(w)}else clickAt(w,e.acc)}}k++}
  autoRun();
- cursor=end;if(ctx.currentTime>=t0){const p=pos();if(p<lastP){passes++;ST.loops++}lastP=p}if(Date.now()-lastCk>1000){lastCk=Date.now();checkAwards()}}
+ cursor=Math.max(cursor,end);if(ctx.currentTime>=t0){const p=pos();if(p<lastP){passes++;ST.loops++}lastP=p}if(Date.now()-lastCk>1000){lastCk=Date.now();checkAwards()}}
 let timer,passes=0,lastP=0,lastCk=0,playUntil=Infinity,bouncing=null;
 const AWARDS=[['first-spark','First spark','Press Play for the first time'],['night-owl','Night owl','Play between 11 pm and 4 am'],['odd-meter','Odd meter','Play in 7, 9, 11, 13 or 15'],['tempo-climber','Tempo climber','Play at 220 bpm or faster'],['ten-in-a-row','Ten in a row','Let the loop run ten times without stopping'],['first-week','First week','Play on seven different days'],['ten-sessions','Ten sessions','Play ten separate sessions'],['hundred-club','Hundred club','Play the loop a hundred times in all'],['comeback','Comeback','Come back and play after a week or more away'],['streak-3','3 day streak','Play three days in a row'],['streak-7','7 day streak','Play seven days in a row'],['streak-30','30 day streak','Play thirty days in a row'],['streak-100','100 day streak','Play a hundred days in a row']];
 let ST;try{ST=JSON.parse(localStorage.getItem('cadence.stats'))||{}}catch(e){ST={}}

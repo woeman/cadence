@@ -60,6 +60,13 @@ const sections = {
     await p.click('#play'); await p.waitForTimeout(2100); const slow = (await p.evaluate(() => _heard())).filter(x => x[0] === 'snare').length;
     check(slow === 3, `a slow, loose beat keeps every hit: ${slow} of 3 snares`);
     await p.click('#play');
+    // back from another app or the lock screen, the notes laid down ahead while away stay as they are
+    await load(p, song()); await p.click('#play'); await p.waitForTimeout(300);
+    const hide = h => p.evaluate(h => { Object.defineProperty(document, 'hidden', { configurable: true, value: h }); document.dispatchEvent(new Event('visibilitychange')); }, h);
+    await hide(true); await p.waitForTimeout(500); await hide(false); await p.waitForTimeout(1500);
+    const back = await p.evaluate(() => { const h = _heard(); return [h.length, h.filter((x, i) => h.some((y, j) => j > i && x[0] === y[0] && Math.abs(x[1] - y[1]) < .1)).length]; });
+    check(back[0] > 5 && back[1] === 0, `coming back to Cadence never plays a note twice: ${back}`);
+    await p.click('#play');
     // four bars held on an organ
     await load(p, beat({ bpm: 60, bars: 4, lanes: { piano: { inst: 'jazzorg', vol: 1, notes: notes([0, 60, 16], [0, 64, 16]) } } }));
     await p.evaluate(() => { const a = ctx.createAnalyser(); a.fftSize = 8192; bus.piano.connect(a); window._loud = () => { const d = new Float32Array(8192); a.getFloatTimeDomainData(d); return Math.sqrt(d.reduce((s, x) => s + x * x, 0) / 8192); }; });
