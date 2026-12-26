@@ -123,7 +123,7 @@ def valley():
     for _ in range(90): circ(x, pan(crunch(.006, 2, 2500, 8000, 200, 0, 0) * R.uniform(.6, 3), R.uniform(-1, 1)), R.uniform(0, L))
     write('valley-air', x, -30, loop=L)
 
-# ---------- magic. Pitches sit in E major, the key of the tune above the clouds
+# ---------- magic. Pitches fit what the game already rings: a bell in G at the launch, a bell in D above the clouds, then the tune in E
 def hz(m): return 440 * 2 ** ((m - 69) / 12)
 def glass(m, d=2.2, a=1.):
     f = hz(m); return modal(d, [(f, d * .32, a), (f * 2.003, d * .2, a * .35), (f * 2.76, d * .11, a * .22), (f * 5.4, d * .05, a * .1)])
@@ -137,21 +137,21 @@ def lift():
     """the reindeer leave the ground: a breath in, glass notes climbing faster and faster, and the air opening"""
     seed(81); x = silence(4.6); n = int(2.4 * SR); br = np.stack([res(noise(2.4), glide(n, [(0, 300), (.8, 1500), (1, 2300)]), 5) for _ in range(2)]); x = place(x, br / br.std() * .22 * np.linspace(0, 1, n) ** 2 * np.minimum(1, (n - np.arange(n)) / (.25 * SR)), 0)
     t = .15; dt = .27
-    for i, m in enumerate([64, 68, 71, 75, 76, 80, 83, 87, 88, 92, 95, 99, 100]): x = place(x, pan(glass(m, 1.8, .34 * (.55 + i * .035)), .7 * np.sin(i * 1.9)), t); t += dt; dt *= .88
-    x = place(x, choirpad([52, 59, 64, 68, 75, 78], 2.6, .5, 1.6) * 1.1, 1.75); write('magic-lift', trim(verb(x, 2.6, .35, 6500)), -22)
+    for i, m in enumerate([62, 66, 67, 71, 74, 78, 79, 83, 86, 90, 91, 95, 98]): x = place(x, pan(glass(m, 1.8, .34 * (.55 + i * .035)), .7 * np.sin(i * 1.9)), t); t += dt; dt *= .88
+    x = place(x, choirpad([50, 55, 62, 66, 69, 74], 2.6, .5, 1.6) * 1.1, 1.75); write('magic-lift', trim(verb(x, 2.6, .35, 6500)), -22)
 def clouds():
     """breaking out above the clouds: everything lets go into one wide chord with gold dust falling through it"""
-    seed(83); x = choirpad([40, 52, 59, 63, 66, 68, 75], 5.6, .9, 3.2) * 1.5
-    for i in range(34): x = place(x, pan(glass(R.choice([76, 80, 83, 87, 88, 90, 92, 95, 99]), 1.6, .16 * R.uniform(.3, 1)), R.uniform(-.9, .9)), .3 + 3.9 * R.beta(1.1, 2))
+    seed(83); x = choirpad([45, 52, 59, 64, 66, 69, 76], 5.6, .9, 3.2) * 1.5
+    for i in range(34): x = place(x, pan(glass(R.choice([76, 78, 81, 83, 88, 90, 93, 95, 100]), 1.6, .16 * R.uniform(.3, 1)), R.uniform(-.9, .9)), .3 + 3.9 * R.beta(1.1, 2))
     write('magic-clouds', trim(verb(x, 3.2, .4, 6000)), -22)
 def touchdown():
     """back on the snow: the same glass, coming down and going out"""
     seed(85); x = silence(2.6); t = 0; dt = .09
-    for i, m in enumerate([95, 92, 88, 87, 83, 80, 76, 71, 68, 64]): x = place(x, pan(glass(m, 1.6, .34 * (1 - i * .055)), -.7 * np.sin(i * 1.7)), t); t += dt; dt *= 1.1
+    for i, m in enumerate([93, 91, 88, 86, 84, 81, 79, 76, 74, 69]): x = place(x, pan(glass(m, 1.6, .34 * (1 - i * .055)), -.7 * np.sin(i * 1.7)), t); t += dt; dt *= 1.1
     write('magic-land', trim(verb(x, 2.0, .35, 5000)), -24)
 def find():
     seed(87); x = silence(1.6)
-    for i, m in enumerate([76, 83, 87, 92]): x = place(x, pan(glass(m, 1.7, .4), (-.4, .3, -.2, .5)[i]), i * .085)
+    for i, m in enumerate([76, 81, 83, 88]): x = place(x, pan(glass(m, 1.7, .4), (-.4, .3, -.2, .5)[i]), i * .085)
     write('magic-find', trim(verb(x, 1.6, .3, 6000)), -25)
 
 def howl():
