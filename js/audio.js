@@ -175,7 +175,7 @@ function outTo(node,dest,send){node.connect(dest);if(send){const sg=ctx.createGa
 function startVoice(id,p,when,v,dest,lg){const vg=Math.pow(v/100,1.4);
  if(USER[id])return userVoice(USER[id],p,when,vg,dest);
  const I=INST[id]||INST.piano;
- return I.y?synVoice(I,p,when,vg,dest):sampVoice(I,p,when,vg,dest,lg,v)}
+ return I.y?synVoice(I,p,when,vg,dest,lg):sampVoice(I,p,when,vg,dest,lg,v)}
 function userVoice(u,p,when,vg,dest){const v=V(when),s=v.add(ctx.createBufferSource()),g=ctx.createGain();s.buffer=u.buf;
  g.gain.setValueAtTime(vg*.9,when);s.connect(g);outTo(g,dest,.2);
  // a chop kit: each key plays the next slice at its own pitch, C = slice 1, C sharp = slice 2 ...
@@ -216,7 +216,11 @@ function drone(I,dest,when,end){const Y=I.y,hold=Y.drh||.9,lv=Y.drv||.4;let d=DR
  const u=Math.max(d.until,end+hold);if(u===d.until)return;
  if(isFinite(d.fade))d.g.gain.cancelScheduledValues(d.fade);
  d.until=u;d.fade=u;d.g.gain.setTargetAtTime(0,u,.08);for(const o of d.os)try{o.stop(u+.8)}catch(e){}}
-function synVoice(I,p,when,vg,dest){const Y=I.y,f=440*Math.pow(2,(p-69)/12),E=Y.e||[.005,.1,.8,.1],v=V(when);
+// a slurred note (lg) on an oscillator synth slides up or down from the last note that channel played, a little longer for a wider step,
+// the way an old one-voice synth with its glide on does
+const LASTF=new Map();
+function synVoice(I,p,when,vg,dest,lg){const Y=I.y,f=440*Math.pow(2,(p-69)/12),E=Y.e||[.005,.1,.8,.1],v=V(when);
+ const from=lg&&Y.k=='sub'?LASTF.get(dest)||0:0,gl=from?Math.min(.17,.06+.012*Math.abs(12*Math.log2(f/from))):0;LASTF.set(dest,f);
  const inp=ctx.createGain(),amp=ctx.createGain(),post=ctx.createGain();let at=inp;
  // filter or vowel formants
  if(Y.fo){const sum=ctx.createGain();for(const[hz,q,lv] of Y.fo){const b=ctx.createBiquadFilter(),bg=ctx.createGain();b.type='bandpass';b.frequency.value=hz;b.Q.value=q;bg.gain.value=lv*q/4;inp.connect(b);b.connect(bg);bg.connect(sum)}at=sum}
@@ -232,7 +236,7 @@ function synVoice(I,p,when,vg,dest){const Y=I.y,f=440*Math.pow(2,(p-69)/12),E=Y.
  // amp envelope
  amp.gain.setValueAtTime(0,when);amp.gain.linearRampToValueAtTime(vg,when+E[0]);amp.gain.setTargetAtTime(vg*E[2],when+E[0],E[1]/3);
  const osc=(type,fr,lv,cents)=>{const o=v.add(ctx.createOscillator());if(OSC[type])o.type=OSC[type];else o.setPeriodicWave(pwave(type));
-  if(Y.pd){o.frequency.setValueAtTime(fr*Math.pow(2,Y.pd[0]/12),when);o.frequency.exponentialRampToValueAtTime(fr,when+Y.pd[1])}else o.frequency.setValueAtTime(fr,when);
+  if(Y.pd){o.frequency.setValueAtTime(fr*Math.pow(2,Y.pd[0]/12),when);o.frequency.exponentialRampToValueAtTime(fr,when+Y.pd[1])}else if(from){o.frequency.setValueAtTime(fr*from/f,when);o.frequency.exponentialRampToValueAtTime(fr,when+gl)}else o.frequency.setValueAtTime(fr,when);
   o.detune.value=cents||0;const g=ctx.createGain();g.gain.value=lv;o.connect(g);g.connect(inp);o.start(when);return o};
  const dets=[];
  if(Y.k=='sub')for(const[w,semi,c,lv] of Y.o||[])dets.push(osc(w,f*Math.pow(2,semi/12),lv,c));
