@@ -2,7 +2,7 @@
 from pf import *
 
 def low_pass():
-    t = Tune('the-low-pass', 'The Low Pass', 'The sleigh run by day. A round fingered bass line leaves holes for the snow, a suitcase Rhodes pushes the changes, and a one-voice synth thinks out loud on top. Dm9 slips to Ebmaj9 a half step up and walks home through a ii-V in Bb; the bridge moves by whole steps (Abmaj9, Gbmaj9) until Em9 turns into A13sus by changing only its bass note. It ends in D major, a half step down from Ebmaj9.',
+    t = Tune('the-low-pass', 'The Low Pass', 'The sleigh run by day. A deep, muffled bass leaves holes for the snow, a suitcase Rhodes pushes the changes, and a one-voice synth thinks out loud on top. Dm9 slips to Ebmaj9 a half step up and walks home through a ii-V in Bb; the bridge moves by whole steps (Abmaj9, Gbmaj9) until Em9 turns into A13sus by changing only its bass note. It ends in D major, a half step down from Ebmaj9.',
              88, 4, swing=.55, feel=.5, fs='soul', rev=.3, key={'r': 2, 'sc': 'dorian'}, seed=11)
     Dm = Ch('Dm9', 'D2', 'F3 A3 C4 E4'); F = Ch('Fmaj9', 'F1', 'E3 G3 A3 C4'); Eb = Ch('Ebmaj9', 'Eb2', 'D3 F3 G3 Bb3')
     Cm = Ch('Cm9', 'C2', 'Eb3 G3 Bb3 D4'); F13 = Ch('F13', 'F1', 'Eb3 G3 A3 D4'); Bb = Ch('Bbmaj9', 'Bb1', 'D3 F3 A3 C4')
@@ -64,9 +64,9 @@ def low_pass():
     pad(s.over, v=36, bars=[0, 1]); s.over.ch('piano', 8, 7, [66, 69, 73], 38); line(s.over, 'lead', 'r:16 | r:16 | r:8 E6:2 C#6:2 A5:4 | r:16', 42)
     s.h(8, 'du_crash', 34); s.over.h(7.5, 'belltree', 30)
     levels(t, {'B': (.95, .95, 1, .92), 'D': (.9, .85, .85, .55), 'E': (.95, 1, 1.05, 1), 'F': (1.1, 1.08, 1.15, 1.15), 'G': (.9, .85, .8, .7)})
-    t.write({'piano': ('rhodesbark', 1.15), 'bass': ('ebass', .5), 'lead': ('monolead', 1.0)}, {'piano': ('strmachine', .55), 'bass': ('sub', 0), 'lead': ('vibsoft', .5)},
+    t.write({'piano': ('rhodesbark', 1.15), 'bass': ('moogbass', .32), 'lead': ('mistlead', .62)}, {'piano': ('strmachine', .55), 'bass': ('sub', .4), 'lead': ('vibsoft', .5)},
             ['A', 'B', 'C', 'D', 'E', 'F', 'B', 'G'], dv=.74, odv=.55,
-            fx={'piano': {'rev': .2, 'pan': -.34, 'dly': .1, 'dt': .5, 'fb': .2}, 'bass': {'cmp': .35, 'flt': -.3}, 'lead': {'flt': -.16, 'rev': .35, 'dly': .34, 'dt': .75, 'fb': .42, 'pan': .1}, 'drums': {'cmp': .2, 'flt': -.1}},
+            fx={'piano': {'rev': .2, 'pan': -.34, 'dly': .1, 'dt': .5, 'fb': .2}, 'bass': {'cmp': .3, 'flt': -.78}, 'lead': {'flt': -.34, 'rev': .5, 'dly': .34, 'dt': .75, 'fb': .42, 'pan': .1}, 'drums': {'cmp': .2, 'flt': -.1}},
             ofx={'piano': {'flt': -.22, 'rev': .4, 'pan': .6}, 'lead': {'dly': .3, 'dt': 1.5, 'fb': .4, 'rev': .4, 'pan': -.65}, 'drums': {'pan': .55, 'rev': .2}})
     return t
 
@@ -113,14 +113,14 @@ def kettle_lake():
     line(s, 'lead', 'r:2 F#5:2 A5:2 ~C#6:6 A5:2 F#5:6 | E5:4 D5:2 B4:6 r:4 A4:2 C5:2 | ~D5:8 F5:4 ~A5:8 | ~G#5:3 E5:1 ~B4:16 | r:20', 74)
     pad(s.over, v=36, bars=[0, 1, 2]); line(s.over, 'lead', 'r:20 | r:20 | r:20 | r:8 B5:2 E6:2 G#6:8 | r:20', 42); s.over.h(15, 'triangle', 40)
     levels(t, {'B': (.95, .95, 1, .9), 'C': (1, 1, 1.02, 1), 'D': (.85, .85, .85, .6), 'E': (1.05, 1.08, 1.15, 1.12), 'F': (.9, .85, .8, .75)})
-    t.write({'piano': ('wurli', .66), 'bass': ('ebassdark', .46), 'lead': ('squarelead', 1.05)}, {'piano': ('tapestrings', .5), 'bass': ('sub', 0), 'lead': ('kalimba', .5)},
+    t.write({'piano': ('wurli', .66), 'bass': ('moogbass', .32), 'lead': ('glowlead', .6)}, {'piano': ('tapestrings', .5), 'bass': ('sub', .4), 'lead': ('kalimba', .5)},
             ['A', 'B', 'C', 'D', 'E', 'B', 'F'], dv=1.0, odv=.7,
-            fx={'piano': {'flt': -.18, 'rev': .18, 'pan': .34}, 'bass': {'cmp': .35}, 'lead': {'flt': -.2, 'rev': .35, 'dly': .3, 'dt': .75, 'fb': .38, 'pan': -.1}, 'drums': {'cmp': .15}},
+            fx={'piano': {'flt': -.18, 'rev': .18, 'pan': .34}, 'bass': {'cmp': .3, 'flt': -.78}, 'lead': {'flt': -.34, 'rev': .5, 'dly': .3, 'dt': .75, 'fb': .38, 'pan': -.1}, 'drums': {'cmp': .15}},
             ofx={'piano': {'flt': -.15, 'rev': .4, 'pan': -.6}, 'lead': {'dly': .35, 'dt': 1.5, 'fb': .4, 'rev': .35, 'pan': -.6}, 'drums': {'pan': -.5, 'rev': .25}})
     return t
 
 def above_the_weather():
-    t = Tune('above-the-weather', 'Above the Weather', 'Flying over the clouds, seven slow beats to the bar (4 + 3). A singing fretless bass, a string machine and a synth that takes its time. Emaj9 opens onto Cmaj9 with a sharp eleventh and drifts through G before F#m11 and B13sus lead it back, two notes held over each time. The middle goes round a circle of major thirds (G, Eb, B flat side), like banking in a wide turn, and it settles on E with an added sixth.',
+    t = Tune('above-the-weather', 'Above the Weather', 'Flying over the clouds, seven slow beats to the bar (4 + 3). A deep, slow bass, a string machine and a synth that takes its time. Emaj9 opens onto Cmaj9 with a sharp eleventh and drifts through G before F#m11 and B13sus lead it back, two notes held over each time. The middle goes round a circle of major thirds (G, Eb, B flat side), like banking in a wide turn, and it settles on E with an added sixth.',
              84, 7, group=[4, 3], swing=.5, feel=.45, fs='neo', rev=.4, key={'r': 4, 'sc': 'major'}, seed=31)
     E = Ch('Emaj9', 'E1', 'G#3 B3 D#4 F#4'); Cs = Ch('C#m11', 'C#2', 'E3 F#3 B3 D#4'); C = Ch('Cmaj9#11', 'C2', 'E3 F#3 B3 D4'); Am = Ch('Am9', 'A1', 'G3 B3 C4 E4'); D13 = Ch('D13', 'D2', 'F#3 B3 C4 E4')
     G = Ch('Gmaj9', 'G1', 'F#3 A3 B3 D4'); Fs = Ch('F#m11', 'F#1', 'E3 A3 B3 C#4'.replace('C#4', 'E4').replace('E3', 'C#3')); Bs = Ch('B13sus', 'B1', 'A3 C#4 E4 G#4'); Eb = Ch('Ebmaj9', 'Eb2', 'D3 F3 G3 Bb3'); Bb = Ch('Bbmaj9', 'Bb1', 'D3 F3 A3 C4')
@@ -155,9 +155,9 @@ def above_the_weather():
     line(s, 'lead', 'r:4 B4:4 D5:4 ~G5:8 F#5:8 | ~E5:12 C#5:4 A4:4 C#5:4 D#5:4 | ~B4:4 C#5:4 ~F#5:20 | r:28', 72); end_chord(s, 2, 'G#3 B3 C#4 F#4 B4', v=52)
     pad(s.over, v=36, bars=[0, 1]); s.over.ch('piano', 14, 12, [63, 66, 68], 34); line(s.over, 'lead', 'r:28 | r:28 | r:12 B5:2 F#6:2 G#6:12 | r:28', 40); s.over.h(14, 'or_windchime', 34)
     levels(t, {'B': (.92, .92, .95, .8), 'C': (1, 1, 1.05, 1.05), 'D': (.85, .85, .82, .7), 'E': (1.08, 1.05, 1.18, 1.15), 'F': (.85, .85, .8, .7)})
-    t.write({'piano': ('belltine', .78), 'bass': ('fretless', .5), 'lead': ('sawlead', 1.05)}, {'piano': ('strmachine', .55), 'bass': ('sub', 0), 'lead': ('harp', .5)},
+    t.write({'piano': ('belltine', .78), 'bass': ('moogbass', .32), 'lead': ('dusklead', .88)}, {'piano': ('strmachine', .55), 'bass': ('sub', .4), 'lead': ('harp', .5)},
             ['A', 'B', 'C', 'D', 'E', 'F'], dv=1.15, odv=.75,
-            fx={'piano': {'rev': .3, 'pan': -.32}, 'bass': {'cmp': .3, 'rev': .08}, 'lead': {'flt': -.3, 'rev': .5, 'dly': .4, 'dt': 1.5, 'fb': .45, 'pan': .08}, 'drums': {'rev': .15}},
+            fx={'piano': {'rev': .3, 'pan': -.32}, 'bass': {'cmp': .3, 'flt': -.78}, 'lead': {'flt': -.34, 'rev': .6, 'dly': .4, 'dt': 1.5, 'fb': .45, 'pan': .08}, 'drums': {'rev': .15}},
             ofx={'piano': {'flt': -.2, 'rev': .5, 'pan': .6}, 'lead': {'dly': .35, 'dt': .75, 'fb': .4, 'rev': .5, 'pan': -.6}, 'drums': {'pan': .5, 'rev': .3}})
     return t
 

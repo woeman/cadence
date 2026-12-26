@@ -42,6 +42,8 @@ class Tune:
     def write(t, lanes, over, order, fx=None, ofx=None, dv=.8, odv=.7, orev=None):
         k = dict(swing=t.swing, feel=t.feel, fs=t.fs, spb=4 if t.den == 4 else 2, key=t.key)
         if t.group: k['group'] = t.group
+        for s in t.secs:  # the pure sub under the bass plays the same line in the overdubs
+            if over['bass'][1]: s.over.notes['bass'] = [dict(n) for n in s.notes['bass']]
         song(os.path.join(OUT, t.slug + '.json'), t.title, t.why, t.bpm, t.num, t.den, lanes, t.secs, order, fx=fx or {}, drumVol=dv, rev=t.rev, **k)
         os.makedirs(os.path.join(OUT, 'overdubs'), exist_ok=True)
         song(os.path.join(OUT, 'overdubs', t.slug + '.json'), t.title + ' (overdubs)', 'Pads, sparkle and hand percussion for ' + t.title + '. Mixed under the main song.',
@@ -98,11 +100,14 @@ def pad(s, lane='piano', v=52, notes=None, shift=0, bars=None):
         vs = c.v if notes is None else [c.v[i] for i in notes if i < len(c.v)]
         for p in vs: s.n(lane, x / s.q, ln / s.q * .98, p + shift, v)
 
-def bass(s, pats, v=84, lo=28, hi=50, lane='bass', bars=None):
+def bass(s, pats, v=84, lo=28, hi=44, lane='bass', bars=None, soft=True):
     """a bass line from rhythm cells: each bar pattern is [(sixteenth, length, what, loudness offset)...]. what: R root, 5, 7, O octave,
-    3 third (from the voicing), a / b the note a half step below / above the next root, A / B a whole step, g a dead ghost note"""
+    3 third (from the voicing), a / b the note a half step below / above the next root, A / B a whole step, g a dead ghost note.
+    soft (Will: deep and muffled, like house bass): no ghost notes, no octave pops, longer notes, even loudness"""
     for i, b in enumerate(bars if bars is not None else range(s.bars)):
         for st, ln, w, dv in pats[i % len(pats)]:
+            if soft and w == 'g': continue
+            if soft: ln, dv = ln * 1.12, dv * .5; w = 'R' if w == 'O' else w
             x = b * s.bar16 + st; hr = [c for c in s.cs if c[0] <= x < c[0] + c[1]][0]
             nx = next((c for c in s.cs if c[0] > x), s.cs[0])[2]; c = hr[2]
             r, nr = c.root, nx.root
