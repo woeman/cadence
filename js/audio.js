@@ -28,6 +28,9 @@ const RSEND=new Map();for(const k in bus){const g=ctx.createGain();g.connect(vse
 const roomIn=dest=>RSEND.get(dest)||vsend;
 // ---------- effects on each channel: bus > filter > compressor > makeup > dirt > pan > pump (sidechain duck) > master,
 // with sends from after the pump to a tempo delay of its own and to the shared room reverb
+// Dirt on a channel: warm, then torn, a little lopsided so it adds even overtones. A quiet hit stays where it was and a loud one is held down, so the dial changes the sound and not the volume
+const DIRTC={};
+function dirt(x){x=Math.round(x*20)/20;if(!x)return null;if(DIRTC[x])return DIRTC[x];const n=2049,c=new Float32Array(n),k=1.2+x*x*9,b=.18*x,z=Math.tanh(k*b),f=v=>Math.max(-.9,Math.min(.9,Math.tanh(k*(v+b))-z)),g=.22/f(.22);for(let i=0;i<n;i++)c[i]=f(i/1024-1)*g;return DIRTC[x]=c}
 const FXD={dirt:0,flt:0,cmp:0,rev:0,dly:0,dt:.75,fb:.35,sc:0,pan:0};
 const DTIMES=[[.5,'1/8'],[.75,'Dotted 1/8'],[1,'1/4'],[1.5,'Dotted 1/4']];
 const FXN={};
@@ -161,8 +164,6 @@ function voice(buf,when,rate,gain,dur,dest,rel,send){
 const CURVE={},WAVES={};let NOISE=null;
 function curve(k){k=Math.round(k*10)/10;if(CURVE[k])return CURVE[k];const n=2048,c=new Float32Array(n);for(let i=0;i<n;i++){const x=i/(n-1)*2-1;c[i]=Math.tanh(k*x)/Math.tanh(k)}return CURVE[k]=c}
 function folder(k){const q='f'+k;if(!CURVE[q]){const n=2048,c=CURVE[q]=new Float32Array(n);for(let i=0;i<n;i++)c[i]=Math.sin(k*(i/(n-1)*2-1)+.35)-Math.sin(.35)}const w=ctx.createWaveShaper();w.curve=CURVE[q];w.oversample='2x';return w}
-// Dirt on a channel: warm, then torn, a little lopsided so it adds even overtones. A quiet hit stays where it was and a loud one is held down, so the dial changes the sound and not the volume
-function dirt(x){x=Math.round(x*20)/20;if(!x)return null;const q='d'+x;if(CURVE[q])return CURVE[q];const n=2049,c=new Float32Array(n),k=1.2+x*x*9,b=.18*x,z=Math.tanh(k*b),f=v=>Math.max(-.9,Math.min(.9,Math.tanh(k*(v+b))-z)),g=.22/f(.22);for(let i=0;i<n;i++)c[i]=f(i/1024-1)*g;return CURVE[q]=c}
 function drive(k){const w=ctx.createWaveShaper();w.curve=curve(k);w.oversample='2x';return w}
 function pwave(t){if(WAVES[t])return WAVES[t];const d={p40:.4,p25:.25,p12:.125}[t],n=64,re=new Float32Array(n),im=new Float32Array(n);
  for(let i=1;i<n;i++)re[i]=2/(i*Math.PI)*Math.sin(i*Math.PI*d);return WAVES[t]=ctx.createPeriodicWave(re,im)}
