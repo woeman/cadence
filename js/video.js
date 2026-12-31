@@ -1,6 +1,7 @@
 // Cadence: export as video.
 // One of the js/ files index.html loads in order; they share one scope (see README, "Where things are").
 // ---------- export as video: the notes scroll past a playhead while the mix plays, recorded with its sound
+const VTYPES=['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm']; // best first
 const canVideo=()=>!!(rec&&window.MediaRecorder&&window.HTMLCanvasElement&&HTMLCanvasElement.prototype.captureStream);
 function vidEvents(loops){const ev=[],P=plen();for(let i=0;i<loops;i++)for(const e of events()){if(e.f=='c')continue;const t=e.t+i*P;if(e.f=='n')ev.push({f:'n',k:e.k,t,d:e.n.d,p:e.n.p,v:e.n.v});else ev.push({f:'d',k:e.h.k,t,v:e.h.v})}return ev}
 function vidDraw(g,V,p){const W=1280,H=720,num=S.num,ppb=(W-360)/(num*2),X=t=>300+(t-p)*ppb;
@@ -35,7 +36,7 @@ async function bounceVideo(){const say=t=>{const e=$(bOut.msg);if(e)e.textConten
  for(const e of V.ev)if(e.f=='d'&&!V.drums.includes(e.k))V.drums.push(e.k);V.drums.sort((a,b)=>S.drumRows.indexOf(a)-S.drumRows.indexOf(b));
  vidDraw(g,V,-.5);
  const vs=cv.captureStream(30),stream=new MediaStream([...vs.getVideoTracks(),...rec.stream.getAudioTracks()]);
- const type=['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'].find(t=>{try{return MediaRecorder.isTypeSupported(t)}catch(e){return false}});
+ const type=VTYPES.find(t=>{try{return MediaRecorder.isTypeSupported(t)}catch(e){return false}});
  let r;try{r=new MediaRecorder(stream,Object.assign({videoBitsPerSecond:3e6},type?{mimeType:type}:{}))}catch(e){say('This browser cannot record video. Try Chrome, or save as MP3.');return}
  const ch=[],nl=bLoops,L=plen()*spBeat()*nl,base='cadence-'+(S.songPlay?'song-':'')+S.num+'-'+S.den+'-'+S.bpm+'bpm',B=bouncing={keepLink:true};
  r.ondataavailable=e=>{if(e.data&&e.data.size)ch.push(e.data)};
