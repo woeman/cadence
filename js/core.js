@@ -85,15 +85,20 @@ const hist=[],histSong=[];let saveT;
 // which saved song is loaded right now (kept alongside undo so Undo puts it back too)
 let curSong=null;try{curSong=localStorage.getItem('cadence.song')}catch(e){}
 const redoH=[],redoSong=[];
-function snap(){hist.push(JSON.stringify(S));histSong.push(curSong);if(hist.length>60){hist.shift();histSong.shift()}redoH.length=redoSong.length=0;histUI()}
+function snap(){hist.push(JSON.stringify(mine()));histSong.push(curSong);if(hist.length>60){hist.shift();histSong.shift()}redoH.length=redoSong.length=0;histUI()}
 // one undo step for a run of the same small change, such as tempo taps or a slider being dragged (k: which control)
 let runK='',runT=0,runH=null;
 function snapRun(k){const now=Date.now();if(runK!==k||now-runT>1500||redoH.length||hist[hist.length-1]!==runH)snap();runK=k;runT=now;runH=hist[hist.length-1]}
 function unsnap(){hist.pop();histSong.pop();histUI()}
 function histUI(){const u=$('#undo'),r=$('#redo');if(u){u.setAttribute('aria-disabled',!hist.length);r.setAttribute('aria-disabled',!redoH.length)}}
+// the 808 sandbox plays through the studio's own scheduler and effects by lending it a song of its own. MINE is your beat meanwhile: it is
+// what gets saved and what Undo keeps, and lend(null) (any change of screen does it, see show()) puts it back
+let MINE=null;
+const mine=()=>MINE||S;
+function lend(s){if(s===null&&!MINE)return;if(playing)stop();if(!MINE)MINE=S;S=s?songify(s):MINE;if(!s)MINE=null;EDITS++;setBus()}
 let EDITS=0; // counts changes, so the scheduler knows to lay its notes again
 function changed(){EDITS++;if(S.sec)stash();if(typeof fxApply=='function')fxApply();bgLoad();clearTimeout(saveT);saveT=setTimeout(saveNow,300)}
-function saveNow(){clearTimeout(saveT);saveT=0;try{localStorage.setItem('cadence.v1',JSON.stringify(S));saveBad('beat',false);return true}catch(e){saveBad('beat',true);return false}}
+function saveNow(){clearTimeout(saveT);saveT=0;try{localStorage.setItem('cadence.v1',JSON.stringify(mine()));saveBad('beat',false);return true}catch(e){saveBad('beat',true);return false}}
 // a save that fails says so, in a bar that stays until a save works again
 const BADSAVE={beat:false,sound:false};
 function saveBad(k,bad){if(BADSAVE[k]===bad)return;BADSAVE[k]=bad;let w=$('#savewarn');if(!BADSAVE.beat&&!BADSAVE.sound){if(w)w.remove();return}

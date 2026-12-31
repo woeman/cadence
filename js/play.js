@@ -3,7 +3,10 @@
 // ---------- time
 const total=()=>S.bars*S.num;
 const spBeat=()=>60/S.bpm;
-function warp(t,m=S){if(m.spb==3||m.spb==1)return t;const b=Math.floor(t+1e-9),f=t-b,sw=m.swing;return b+(f<.5?f*2*sw:sw+(f-.5)*2*(1-sw))}
+// sw16: swing falls on the sixteenths, two to every half beat, as garage and broken house have it, not on the eighths. 2 leaves the kick straight
+function warp(t,m=S){if(m.spb==3||m.spb==1)return t;if(m.sw16&&m.spb==4)return warp1(t*2,m.swing)/2;return warp1(t,m.swing)}
+const kickStraight=r=>r=='kick'&&S.sw16==2&&S.spb==4;
+function warp1(t,sw){const b=Math.floor(t+1e-9),f=t-b;return b+(f<.5?f*2*sw:sw+(f-.5)*2*(1-sw))}
 // ---------- feel: real players sit a little ahead of or behind the beat, and never hit two notes the same
 // For each style, how far each part leans, in beats at Natural (Feel 50%): + is behind the beat, - is ahead.
 // h: hats and shakers drift a fixed amount per step, so the beat loops like one played in by hand. roll: seconds between chord notes. v: how much loudness moves. tight: drum machine styles keep the kick locked.
@@ -22,7 +25,10 @@ const FEELS={straight:{v:8},
  afro:{perc:-.01,hat:-.008,snare:.01,ghost:.015,bass:.012,piano:.004,lead:.012,v:12},
  house:{hat:.01,clap:.006,perc:.012,piano:.012,lead:.01,v:7,tight:1},
  dnb:{snare:-.004,hat:.006,ghost:.012,perc:.008,bass:.004,piano:.015,lead:.012,v:9,tight:1},
- trap:{hat:.004,clap:.004,piano:.01,lead:.01,v:6,tight:1}};
+ trap:{hat:.004,clap:.004,piano:.01,lead:.01,v:6,tight:1},
+ // the 808 sandbox's two: its beats write the snare's and hats' lean on the hits themselves (o), so the player can move them
+ bounce:{bass:.012,piano:.02,lead:.018,roll:.008,v:11,tight:1},
+ garage:{bass:.006,piano:.006,lead:.01,v:8,tight:1}};
 // how much a player wanders from one pass to the next, in seconds at Natural
 const JIT={kick:.003,snare:.005,clap:.004,rim:.006,ghost:.007,hat:.007,ride:.006,perc:.008,tom:.006,x:.005,bass:.006,piano:.007,lead:.01};
 const DROLE={kick:'kick',boom:'kick',snare:'snare',clap:'clap',ghost:'ghost',rim:'rim',chh:'hat',ohh:'hat',pedal:'hat',ride:'ride',bell:'ride',perc:'perc',tom:'tom',tomhi:'tom',tomlo:'tom'};
@@ -74,7 +80,7 @@ function tick_(){const end=Math.min(ctx.currentTime+look(),playUntil),L=plen()*s
  const fa=feelAmt()*2,F=FEELS[S.fs]||FEELS.straight,mx=.25+fa*.22*sb; // mx: the furthest a note can lean
  while(t0+k*L<end){const base=t0+k*L;for(const e of events((cursor-mx-base)/sb-1e-6,(end+mx-base)/sb+1e-6)){const i=e.i;
    if(skip(e,i,k))continue;
-   let w=base+(e.nw?e.t:warp(e.t))*sb,v=e.f=='n'?e.n.v:e.f=='d'?e.h.v:0;
+   let w=base+(e.nw||kickStraight(e.r)?e.t:warp(e.t))*sb,v=e.f=='n'?e.n.v:e.f=='d'?e.h.v:0;
    if(fa&&e.f!='c'){if(w<cursor-mx||w>=end+mx)continue;const h=hum(F,fa,e.r,e.t,e.o,e.rk,i,k,sb,v);w=Math.min(Math.max(w+h[0],base),base+L-1e-4);v=h[1]}
    if(w>=cursor&&w<end){
    if(e.f=='n'){const d=(warp(e.t+e.n.d)-warp(e.t))*sb*.98;playNote(e.inst||S.lanes[e.k].inst,e.n.p,w,d,v,lvl(bus[e.k],e.g),e.n.lg)}

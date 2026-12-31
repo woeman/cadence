@@ -175,6 +175,7 @@ function outTo(node,dest,send){node.connect(dest);if(send){const sg=ctx.createGa
 function startVoice(id,p,when,v,dest,lg){const vg=Math.pow(v/100,1.4);
  if(USER[id])return userVoice(USER[id],p,when,vg,dest);
  const I=INST[id]||INST.piano;
+ if(I.y&&I.y.k=='808')return bass808(I,p,when,vg,dest,lg);
  return I.y?synVoice(I,p,when,vg,dest):sampVoice(I,p,when,vg,dest,lg,v)}
 function userVoice(u,p,when,vg,dest){const v=V(when),s=v.add(ctx.createBufferSource()),g=ctx.createGain();s.buffer=u.buf;
  g.gain.setValueAtTime(vg*.9,when);s.connect(g);outTo(g,dest,.2);
@@ -216,6 +217,19 @@ function drone(I,dest,when,end){const Y=I.y,hold=Y.drh||.9,lv=Y.drv||.4;let d=DR
  const u=Math.max(d.until,end+hold);if(u===d.until)return;
  if(isFinite(d.fade))d.g.gain.cancelScheduledValues(d.fade);
  d.until=u;d.fade=u;d.g.gain.setTargetAtTime(0,u,.08);for(const o of d.os)try{o.stop(u+.8)}catch(e){}}
+// the 808 as a bass: every note is the 808 kick retuned, shaped by the same Depth, Decay and Punch (S.k808). A slurred note (lg) slides
+// up or down from the note before it and doesn't strike again. Punch drives it, which adds the overtones a phone's speaker can play
+const LAST8=new Map();
+function bass808(I,p,when,vg,dest,lg){const Y=I.y,P=Object.assign({},DEF808,S.k808||{}),hz=q=>440*Math.pow(2,(q-69)/12),f=hz(p),v=V(when),o=v.add(ctx.createOscillator()),amp=ctx.createGain(),w=drive(1.2+P.punch*4);
+ const was=(LAST8.get(dest)||[]).filter(x=>x[0]>when-8&&x[0]<ctx.currentTime+8),prev=was.filter(x=>x[0]<when-.01).sort((a,b)=>b[0]-a[0])[0];LAST8.set(dest,was.filter(x=>Math.abs(x[0]-when)>.01).concat([[when,p]]).slice(-24));
+ const gl=lg&&prev&&prev[1]!==p,from=gl?hz(prev[1]):f*(1+P.depth*3.5),t1=when+(gl?.085:.025+P.depth*.05);o.type=Y.w||'sine';
+ o.frequency.setValueAtTime(from,when);o.frequency.exponentialRampToValueAtTime(f,t1);let at=o;
+ if(Y.lp){const l=ctx.createBiquadFilter();l.type='lowpass';l.Q.value=.8;l.frequency.setValueAtTime(from*Y.lp,when);l.frequency.exponentialRampToValueAtTime(f*Y.lp,t1);at.connect(l);at=l}
+ at.connect(w);w.connect(amp);const pk=vg*(I.g||1);
+ amp.gain.setValueAtTime(0,when);amp.gain.linearRampToValueAtTime(pk,when+(lg&&prev?.012:.003));amp.gain.setTargetAtTime(0,when+.05,P.decay*.55);
+ outTo(amp,dest,I.v);o.start(when);v.end(when+.1+P.decay*4);
+ if(P.punch>.02&&!(lg&&prev)){const s=v.add(ctx.createBufferSource()),h=ctx.createBiquadFilter(),g=ctx.createGain();s.buffer=noise();h.type='highpass';h.frequency.value=1500;g.gain.setValueAtTime(P.punch*pk*.35,when);g.gain.setTargetAtTime(0,when,.004);s.connect(h);h.connect(g);g.connect(dest);s.start(when,.2);s.stop(when+.04)}
+ return t=>{t=Math.max(t??ctx.currentTime,when+.02);const k=when+.05,lv=t<=k?pk:pk*Math.exp(-(t-k)/(P.decay*.55));amp.gain.cancelScheduledValues(t);amp.gain.setValueAtTime(lv,t);amp.gain.setTargetAtTime(0,t,.012);v.end(t+.12)}}
 function synVoice(I,p,when,vg,dest){const Y=I.y,f=440*Math.pow(2,(p-69)/12),E=Y.e||[.005,.1,.8,.1],v=V(when);
  const inp=ctx.createGain(),amp=ctx.createGain(),post=ctx.createGain();let at=inp;
  // filter or vowel formants

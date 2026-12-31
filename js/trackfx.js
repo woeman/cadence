@@ -26,6 +26,7 @@ function grooveBox(){const swOff=S.spb==1||S.spb==3,pr=S.drumRows.filter(k=>k),c
  return `<div class="groove" id="gbox"><h2>Groove</h2><p class="hint">Swing pushes every second step late. Human lets each part lean off the grid like a player. Chance lets a hit play only some of the time, so the loop never comes round exactly the same. A polyrhythm spreads a row's hits evenly over each bar, such as 3 against the ${S.num} beats.</p>
  <div class="dials"><label class="dial"><span>Swing <output id="gswv">${Math.round(S.swing*100)}%</output></span><input type="range" id="gsw" min=".5" max=".75" step=".01" value="${S.swing}"${swOff?' disabled':''}></label>
  <label class="dial"><span>Human <output id="gfv">${FEELNAME(feelAmt())}</output></span><input type="range" id="gfeel" min="0" max="1" step=".05" value="${feelAmt()}" aria-label="Human feel, from tight to loose"></label></div>
+ ${S.spb==4?`<div class="row"><label>Swing the <span class="seg" id="sw16" role="group" aria-label="What the swing moves">${[[0,'8ths'],[1,'16ths'],[2,'16ths, not the kick']].map(([v,n])=>`<button data-v="${v}" class="${v==(S.sw16||0)?'on':''}" aria-pressed="${v==(S.sw16||0)}">${n}</button>`).join('')}</span></label></div>`:''}
  ${swOff?`<p class="hint">Swing needs a grid of 2 or 4 steps per beat (Setup).</p>`:''}
  <div class="row"><label>Chance for new hits ${chanceSeg()}</label></div>
  <div class="row"><label>Polyrhythm <select id="polyRow" aria-label="Row for the polyrhythm">${pr.map(k=>`<option value="${esc(k)}">${esc(dname(k))}</option>`).join('')}</select></label>
@@ -33,6 +34,7 @@ function grooveBox(){const swOff=S.spb==1||S.spb==3,pr=S.drumRows.filter(k=>k),c
  <div class="tools" id="polys">${S.poly?Object.keys(S.poly).filter(k=>S.drumRows.includes(k)).map(k=>`<button class="chip on" data-unpoly="${esc(k)}" aria-label="Stop the polyrhythm on ${esc(dname(k))}">${esc(dname(k))}: ${S.poly[k]} against ${S.num}<svg class="ic"><use href="#i-close"/></svg></button>`).join(''):''}</div></div>`}
 function grooveWire(){if(!$("#gbox"))return;
  let sd=0;$('#gsw').onchange=()=>{sd=0};$('#gsw').oninput=e=>{if(!sd){snap();sd=1}S.swing=+e.target.value;$('#gswv').textContent=Math.round(S.swing*100)+'%';changed()};
+ if($('#sw16'))for(const b of $('#sw16').children)b.onclick=()=>{snap();const v=+b.dataset.v;if(v)S.sw16=v;else delete S.sw16;changed();for(const x of $('#sw16').children){x.classList.toggle('on',x==b);x.setAttribute('aria-pressed',x==b)}};
  let fd=0;$('#gfeel').oninput=e=>{if(!fd){snap();fd=1}S.feel=+e.target.value;if(!S.fs)S.fs='straight';$('#gfv').textContent=FEELNAME(S.feel);changed()};$('#gfeel').onchange=()=>{fd=0};
  for(const b of $('#chance').children)b.onclick=()=>{hitChance=+b.dataset.c;for(const x of $('#chance').children){x.classList.toggle('on',x==b);x.setAttribute('aria-pressed',x==b)}};
  const pr=$('#polyRow'),pn=$('#polyN');

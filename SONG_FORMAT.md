@@ -61,6 +61,7 @@ A song is one JSON object. Time is counted in beats, pitches are MIDI note numbe
 | `bars` | Length of the loop, or of the section being edited, in bars | 1 to 16 |
 | `spb` | Grid steps per beat, for editing. 2 is eighths in 4/4, 4 is sixteenths, 3 is triplets | 1, 2, 3 or 4 |
 | `swing` | How much every second grid step is delayed. 0.5 is straight, 0.66 is a full triplet swing | 0.5 to 0.75 |
+| `sw16` | Optional, only when `spb` is 4. `1` swings every second sixteenth instead of every second eighth, `2` does the same but keeps the kick on the grid. UK garage wants `2` with a `swing` near 0.62 | 1 or 2 |
 
 - A **beat** is one `den` note. In 4/4 a beat is a quarter note; in 7/8 a beat is an eighth note.
 - A bar is `num` beats long, so a loop is `bars × num` beats long. In 4/4 with `"bars": 2`, times run from 0 up to (but not including) 8.
@@ -85,7 +86,7 @@ A song is one JSON object. Time is counted in beats, pitches are MIDI note numbe
 | `p` | Pitch as a MIDI number: 60 is C4 (middle C), 61 is C#4, 48 is C3. Note names such as `"C4"`, `"F#3"` or `"Bb2"` also work | 0 to 127 |
 | `v` | How hard it is played | 1 to 127 (default 85) |
 | `o` | Optional. A small push or drag off the grid, in beats: negative is early, positive is late, like a player leaning on the beat | -0.12 to 0.12 |
-| `lg` | Optional. `1` slurs into this note from the note before it (legato, no new attack). Good on lead and bass lines | 1 |
+| `lg` | Optional. `1` slurs into this note from the note before it (legato, no new attack). Good on lead and bass lines. On `slide808` and `square808` it glides from the last note's pitch | 1 |
 | `c` | Optional. Chance the note plays on each pass, so a loop varies | 0.05 to 1 |
 
 For a chord, give several notes the same `t`. Pitches that sit well: bass 28 to 55, piano 43 to 79, lead 53 to 88. Notes outside those still play.
@@ -123,7 +124,7 @@ For anything longer than a loop, use sections.
 | Field | What it is | Allowed |
 |---|---|---|
 | `feel` | How human it plays: 0 is tight to the grid, 0.5 natural, 1 loose. Each part leans and drifts the way players do | 0 to 1 |
-| `fs` | The feel style, which decides how each part leans: `straight`, `funk`, `jazzfunk`, `swing`, `walk`, `blues`, `soul`, `neo`, `dilla`, `rock`, `reggae`, `latin`, `afro`, `house`, `dnb`, `trap` | one of those |
+| `fs` | The feel style, which decides how each part leans: `straight`, `funk`, `jazzfunk`, `swing`, `walk`, `blues`, `soul`, `neo`, `dilla`, `rock`, `reggae`, `latin`, `afro`, `house`, `dnb`, `trap`, `bounce` (Kaytranada-style: hats late, snare early), `garage` (UK garage) | one of those |
 | `rev` | Room reverb | 0 to 1 |
 | `click` | Metronome click while playing. Use `false` for a finished song | true or false |
 | `key` | Optional. The key, for the scale lights in the editor: `r` is the root, 0 = C, 1 = C#, up to 11 = B, and `sc` is one of `major`, `minor`, `dorian`, `mixo`, `lydian`, `harm`, `melmin`, `pmaj`, `pmin`, `blues` | `{"r": 9, "sc": "minor"}` |
@@ -333,7 +334,7 @@ For anything longer than a loop, use sections.
 
 <!-- sound lists: written by tools/song-format.mjs, do not edit by hand -->
 
-### Instruments (246)
+### Instruments (248)
 
 Use the id in backticks as a track's "inst". Any instrument can go on any of the three tracks.
 
@@ -479,6 +480,8 @@ Use the id in backticks as a track's "inst". Any instrument can go on any of the
 **Synth bass**
 
 - `bass808` 808 bass: Long booming 808, tuned, with grit so phones hear it
+- `slide808` 808 slide bass: The 808 kick played as notes, shaped by the 808 controls on the Drums tab. Slurred notes slide
+- `square808` 808 slide bass, square: The same 808 from a filtered square wave, thicker and buzzier. Slurred notes slide
 - `sub` Sub bass: Pure sine sub for headphones and big speakers
 - `moogbass` Fat synth bass: Moog-style filtered bass, round and punchy
 - `acid` Acid bass: Squelchy resonant bass, 303 style
