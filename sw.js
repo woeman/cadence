@@ -1,7 +1,7 @@
 // Cadence offline. The app's own files come from the network first, so a new version shows straight away, and from the
 // cache when there is no signal. Sounds, art and fonts come from the cache first, so a song you have played before plays anywhere.
 const SHELL = 'cadence-shell-1', MEDIA = 'cadence-media-1';
-const FILES = ['./', 'css/app.css', 'sounds.js', 'songfile.js',
+const FILES = ['./', 'css/app.css', 'sounds.js', 'samples808.js', 'songfile.js',
   'js/core.js', 'js/audio.js', 'js/play.js', 'js/grid.js', 'js/views.js', 'js/chords.js', 'js/arranger.js', 'js/trackfx.js', 'js/picker.js', 'js/livekeys.js', 'js/sampler.js', 'js/setup.js', 'js/video.js', 'js/aisongs.js', 'js/library.js', 'js/songs.js', 'js/export.js', 'js/songmode.js', 'js/home.js', 'js/groove.js', 'js/licks.js', 'js/boot.js',
   'lessons.js', 'tribute.js', 'worked.js', 'remix.js', 'prompt.js', 'playalonglist.js', 'playalong.js', 'humtrack.js', 'hum.js', 'challengelist.js', 'challenges.js', 'packs.js', 'beats808.js', 'sandbox808.js', 'kit808.js', 'packs/dub.json', 'packs/flamenco.json', 'packs/brushes.json', 'packs/kitchen.json', 'art/labels/packs-dub.svg', 'art/labels/packs-flamenco.svg', 'art/labels/packs-brushes.svg', 'art/labels/packs-kitchen.svg', 'library.json', 'songs/ai/index.json',
   'manifest.webmanifest', 'vendor/lame.min.js', 'icons/icon-192.png', 'icons/icon-32.png', 'art/title.webp', 'art/splash/striker-spark-540.webp', 'art/textures/worn-paper-dark.webp'];

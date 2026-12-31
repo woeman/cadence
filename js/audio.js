@@ -15,7 +15,10 @@ verb.buffer=(()=>{const sr=ctx.sampleRate,n=Math.floor(sr*2.4),b=ctx.createBuffe
   for(let i=pre;i<n;i++){const t=(i-pre)/sr,x=rnd();lo+=.18*(x-lo);const hi=x-lo;d[i]=(lo*1.6*Math.exp(-t*2.6)+hi*Math.exp(-t*6.5))*.42*Math.min(1,t/.03)}
   for(const[ms,g] of c?[[17,.5],[29,-.34],[43,.27],[61,-.2],[83,.15]]:[[13,.48],[23,-.36],[37,.3],[53,-.22],[71,.16]])d[pre+Math.floor(ms*sr/1000)]+=g}
  return b})();
-vsend.connect(verb);verb.connect(master);master.connect(comp);comp.connect(lim);lim.connect(ctx.destination);
+vsend.connect(verb);verb.connect(master);master.connect(comp);comp.connect(lim);
+// post: everything but the 808 pads, turned down a little while they are open, so a tap on top never clips
+// out: the whole sum, pads included, the one thing that feeds the speaker. An effect on everything goes between out and the speaker
+const post=ctx.createGain(),out=ctx.createGain();lim.connect(post);post.connect(out);out.connect(ctx.destination);
 const rec=ctx.createMediaStreamDestination?ctx.createMediaStreamDestination():null;if(rec)lim.connect(rec);
 const bus={};for(const k of ['piano','bass','lead','drums']){bus[k]=ctx.createGain()}
 // always two channels wide: a filter that drops from stereo back to mono when a stereo sound ends jumps, which ticks (loudly, under a bass note)
@@ -284,11 +287,13 @@ function playDrum(k,when,v,g){const vg=Math.pow(v/100,1.2)*(g??1);
  const d=DR[k],r=d&&d[2],o=dopt(k);
  // stereo drums were mixed from close and overhead mics with the kit already spread, so they skip the panner
  voice(drumBuf(k,v),when,1,vg*(d?d[1]:.5)*1.6,null,o&&o.st?bus.drums:dpan(r),0,r=='ride'||r=='bell'||r=='crash'?.22:r=='fx'?.3:r=='kick'||r=='boom'?.04:.12)}
-// the 808 pads: what the player taps goes out on a channel of its own, so the delay is on them and not on the loop
+// the 808 pads: what the player taps goes out on a channel of its own, so the delay is on them and not on the loop. It goes straight
+// to the speaker through a soft clip: the master compressor and limiter each look 6 ms ahead, which is 12 ms of lag under a finger
 let YOU=null;
 function you(){if(YOU)return YOU;const g=ctx.createGain(),r=ctx.createGain(),s=ctx.createGain(),d=ctx.createDelay(2),f=ctx.createGain(),c=ctx.createBiquadFilter();
  g.channelCount=2;g.channelCountMode='explicit';c.type='lowpass';c.frequency.value=3200;s.gain.value=0;f.gain.value=.42;r.connect(vsend);RSEND.set(g,r);
- g.connect(master);g.connect(s);s.connect(d);d.connect(c);c.connect(master);c.connect(f);f.connect(d);return YOU={g,s,d}}
+ const w=ctx.createWaveShaper(),q=new Float32Array(2049);for(let i=0;i<2049;i++)q[i]=.8*Math.tanh(1.35*(i/1024-1)*2);w.curve=q;const h=ctx.createGain();h.gain.value=.5;
+ g.connect(h);h.connect(w);w.connect(out);if(rec)w.connect(rec);g.connect(s);s.connect(d);d.connect(c);c.connect(master);c.connect(f);f.connect(d);return YOU={g,s,d,w}}
 function youDelay(level,beats){const y=you(),t=ctx.currentTime;y.s.gain.setTargetAtTime(level,t,.02);y.d.delayTime.setTargetAtTime(Math.min(2,beats*60/S.bpm),t,.02)}
 function youDrum(k,v,when){const d=DR[k],b=drumBuf(k,v);if(b)voice(b,when||ctx.currentTime,1,Math.pow(v/100,1.2)*d[1]*1.6,null,you().g,0,.1)}
 // tap to hear a drum: loads it first if it has not been used yet
