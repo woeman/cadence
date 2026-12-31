@@ -15,8 +15,8 @@ import { fileURLToPath } from 'node:url';
 const PHONE = { width: 390, height: 664 }; // what an iPhone 13 leaves a page in Safari
 const root = fileURLToPath(new URL('..', import.meta.url));
 const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.mp3': 'audio/mpeg', '.png': 'image/png', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.json': 'application/json', '.md': 'text/plain', '.webmanifest': 'application/manifest+json' };
-// runs before the app, so nothing that goes wrong while it loads is missed
-const EARLY = `<script>window.__err=[];{const f=window.fetch;window.fetch=(u,...a)=>/^https:/.test(u)?Promise.reject(new TypeError('no outside network in this test')):f(u,...a)}addEventListener('error',e=>{if(e.message)__err.push(e.message+' @'+String(e.filename).split('/').pop()+':'+e.lineno)},true);addEventListener('unhandledrejection',e=>__err.push('unhandled rejection: '+(e.reason&&e.reason.name?e.reason.name+' '+e.reason.message:e.reason)));</script>`;
+// runs before the app, so nothing that goes wrong while it loads is missed; the folds start open
+const EARLY = `<script>window.__err=[];try{if(!localStorage.getItem('cadence.folds'))localStorage.setItem('cadence.folds','{"all":1}')}catch(e){}{const f=window.fetch;window.fetch=(u,...a)=>/^https:/.test(u)?Promise.reject(new TypeError('no outside network in this test')):f(u,...a)}addEventListener('error',e=>{if(e.message)__err.push(e.message+' @'+String(e.filename).split('/').pop()+':'+e.lineno)},true);addEventListener('unhandledrejection',e=>__err.push('unhandled rejection: '+(e.reason&&e.reason.name?e.reason.name+' '+e.reason.message:e.reason)));</script>`;
 const server = http.createServer(async (req, res) => {
   let path = normalize(decodeURIComponent(new URL(req.url, 'http://x').pathname));
   if (path.endsWith('/')) path += 'index.html';
@@ -71,7 +71,7 @@ const fresh = async (hash = '') => { await D.open(home + '?' + Date.now() + hash
 let ok = true;
 try {
   console.log('in ' + D.name); await fresh();
-  await D.click('[data-go="demo"]'); check(await until(() => ctx.state == 'running', 0, 3000), 'the first tap turns the sound on'); const tapped = Date.now();
+  await D.click('#home [data-go="listen"]').then(() => D.click('#listen [data-go="demo"]')); check(await until(() => ctx.state == 'running', 0, 3000), 'the first tap turns the sound on'); const tapped = Date.now();
 
   // every screen: nothing wider than the phone, and no box that makes Safari zoom in when it is tapped
   const wide = [], tiny = new Set(), look = async n => {

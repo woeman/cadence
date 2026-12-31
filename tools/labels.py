@@ -157,7 +157,7 @@ SET = {  # file: (words on the strip, picture, ground)
     'packs-dub': ('DUB', dub, T), 'packs-flamenco': ('FLAMENCO', fan, M), 'packs-brushes': ('BRUSHES', brushes, M), 'packs-kitchen': ('KITCHEN', kitchen, T),
     'sandbox808': ('808 BOX', machine, M), 'packs': ('PACKS', packs, M), 'challenge': ('CHALLENGE', match, T), 'playalong': ('PLAY ALONG', hand, M), 'styles': ('STYLES', styles, M), 'solo': ('SOLO', trumpet, T),
     'ear': ('EAR', ear, M), 'tribute': ('TRIBUTE', tribute, T), 'remix': ('REMIX', gramophone, M), 'library': ('LIBRARY', shelf, T), 'aisongs': ('AI SONGS', robot, M),
-    'makers': ('MAKERS', hat, T), 'newbeat': ('NEW BEAT', grid, T), 'guide': ('GUIDE', book, M), 'hum': ('HUM', bird, T)}
+    'makers': ('MAKE', hat, T), 'listen': ('LISTEN', gramophone, T), 'learn': ('LEARN', hand, T), 'newbeat': ('NEW BEAT', grid, T), 'guide': ('GUIDE', book, M), 'hum': ('HUM', bird, T)}
 
 # ---------- lettering, frame and the worn print
 def font():

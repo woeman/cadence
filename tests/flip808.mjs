@@ -44,7 +44,7 @@ try {
     window._sess = []; let type = 'auto'; Object.defineProperty(navigator, 'audioSession', { configurable: true, value: { get type() { return type; }, set type(v) { type = v; _sess.push(v); } } });
     navigator.mediaDevices.getUserMedia = async () => { if (window._deny) throw new Error('no'); _sess.push('mic ' + type); const { ctx } = cadenceCore, out = ctx.createMediaStreamDestination(), b = await ctx.decodeAudioData(Uint8Array.from(atob(_take), c => c.charCodeAt(0)).buffer), s = ctx.createBufferSource(); s.buffer = b; s.connect(out); s.start(ctx.currentTime + .2); window._mic = out.stream; return out.stream; };
   });
-  await p.click('[data-go="demo"]'); await p.waitForSelector('#studio', { state: 'visible' }); await p.waitForTimeout(400); const mine = await p.evaluate(() => JSON.stringify(S.hits) + S.bpm); await p.click('#homeBtn');
+  await p.click('#home [data-go="listen"]'); await p.click('#listen [data-go="demo"]'); await p.waitForSelector('#studio', { state: 'visible' }); await p.waitForTimeout(400); const mine = await p.evaluate(() => JSON.stringify(S.hits) + S.bpm); await p.click('#homeBtn');
   await flip(); await p.waitForSelector('#f8Go'); check((await p.locator('#k8Body button:visible').count()) == 1, 'the first look is one button: Record'); await shot('empty');
 
   // ---------- one tap to a beat, by microphone
@@ -90,7 +90,7 @@ try {
     check(r.over <= 0 && r.w >= 60 && r.h >= 52 && r.dock >= 0 && !r.cut.length && (h < 600 || r.clear), `${w} by ${h}: pads of ${Math.round(r.w)} by ${Math.round(r.h)}, sliders and play all on one screen ${r.clear ? '' : '(sliders scroll)'} ${r.cut}`); await shot('size-' + w); }
   await p.setViewportSize({ width: 412, height: 740 });
   await p.click('[data-tab="kit"]'); check(await p.evaluate(() => !USER.u0 && !!document.querySelector('[data-k]') && !cadenceCore.playing()), 'leaving the tab puts its sound away'); await p.click('[data-tab="flip"]'); await p.waitForSelector('.f8pad');
-  await p.click('#sandbox808 [data-go="home"]'); await p.click('#resetAll'); await p.click('#mOk'); await p.waitForTimeout(400); await flip(); await p.waitForSelector('#f8Go'); check(true, 'Reset everything deletes the recording too');
+  await p.click('#sandbox808 [data-go="home"]'); await p.click('#home [data-go="extras"]'); await p.click('#resetAll'); await p.click('#mOk'); await p.waitForTimeout(400); if (!await p.isVisible('#home')) await p.click('#hup'); await flip(); await p.waitForSelector('#f8Go'); check(true, 'Reset everything deletes the recording too');
   check(mine.length > 10, 'and your own beat was never touched until you opened one'); // (openBeat swapped it, with Undo, as everywhere)
 } catch (e) { failures.push(e.message); console.log('FAIL ' + e.stack); await shot('stuck'); }
 check(!errors.length, 'no errors on the page ' + errors.join('; '));

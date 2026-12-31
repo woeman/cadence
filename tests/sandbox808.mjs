@@ -17,6 +17,7 @@ const url = `http://127.0.0.1:${server.address().port}/`, failures = [], errors 
 const check = (ok, msg) => { console.log((ok ? 'ok   ' : 'FAIL ') + msg); if (!ok) failures.push(msg); };
 const browser = await chromium.launch({ ...(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : { channel: 'chrome' }), args: ['--autoplay-policy=no-user-gesture-required'] });
 const c = await browser.newContext({ viewport: { width: 412, height: 740 }, hasTouch: true, isMobile: true, deviceScaleFactor: process.env.SHOTS ? 2 : 1 }), p = await c.newPage();
+await c.addInitScript(() => { try { if (!localStorage.getItem('cadence.folds')) localStorage.setItem('cadence.folds', '{"all":1}'); } catch (e) {} }); // the extras start open here
 p.on('pageerror', e => errors.push(e.message));
 const boot = async () => { await p.waitForFunction(() => window.cadenceCore && window.cadence808 && !document.querySelector('#load')); };
 const shot = (n, o) => process.env.SHOTS ? p.screenshot({ path: join(process.env.SHOTS, n + '.png'), ...o }) : 0;
@@ -26,7 +27,7 @@ const slide = (id, v) => p.$eval('#sd_' + id, (e, v) => { e.value = v; e.oninput
 try {
   await p.goto(url); await boot();
   // a beat of my own, to see that it survives
-  await p.click('[data-go="demo"]'); await p.waitForSelector('#studio', { state: 'visible' }); await p.waitForTimeout(400); const own = await p.evaluate(() => JSON.stringify(S.hits) + S.bpm);
+  await p.click('#home [data-go="listen"]').then(() => p.click('#listen [data-go="demo"]')); await p.waitForSelector('#studio', { state: 'visible' }); await p.waitForTimeout(400); const own = await p.evaluate(() => JSON.stringify(S.hits) + S.bpm);
   await p.click('#homeBtn'); await p.click('#home [data-go="sandbox808"]'); await p.click('[data-tab="make"]'); await p.waitForSelector('#sandbox808 .sbstep');
 
   const bad = await p.evaluate(() => { const bad = [], L = CadenceSoundLib; for (const b of cadence808.BEATS) for (const mv of [0, 1]) { const s = cadence808.song(b, mv), n = b.num * 4, end = b.num * 2;

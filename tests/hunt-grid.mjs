@@ -19,9 +19,10 @@ const failures = [], errors = [], same = (a, b) => JSON.stringify(a) === JSON.st
 const check = (ok, msg) => { console.log((ok ? 'ok   ' : 'FAIL ') + msg); if (!ok) failures.push(msg); };
 const browser = await chromium.launch({ ...(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : { channel: 'chrome' }), args: ['--autoplay-policy=no-user-gesture-required'] });
 const c = await browser.newContext({ viewport: { width: 360, height: 700 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true, serviceWorkers: 'block' }), p = await c.newPage(), cdp = await c.newCDPSession(p);
+await c.addInitScript(() => { try { if (!localStorage.getItem('cadence.folds')) localStorage.setItem('cadence.folds', '{"all":1}'); } catch (e) {} }); // the extras start open here
 p.on('pageerror', e => errors.push(e.message)); p.setDefaultTimeout(8000);
 await p.goto(`http://127.0.0.1:${server.address().port}/`); await p.waitForFunction(() => window.cadenceCore && !document.querySelector('#load'));
-await p.click('[data-go="newbeat"]'); await p.click('#nbGo'); await p.waitForSelector('#studio', { state: 'visible' });
+await p.click('#home [data-go="makers"]').then(() => p.click('#makers [data-go="newbeat"]')); await p.click('#nbGo'); await p.waitForSelector('#studio', { state: 'visible' });
 
 // a clean 4/4 beat on one tab, with some notes or hits already in it
 const beat = (t, items = [], o = {}) => p.evaluate(([t, items, o]) => { selMode(false); S = Object.assign(blank(4, 4, 100), o); if (t == 'drums' || t == 'sampler') S.hits = items; else S.lanes[t].notes = items; stash(); hist.length = histSong.length = 0; tab = t; tabs(); sync(); changed(); }, [t, items, o]);

@@ -21,7 +21,7 @@ const browser = await chromium.launch({ ...(process.env.CHROME_PATH ? { executab
 const c = await browser.newContext({ viewport: { width: 360, height: 700 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true, serviceWorkers: 'block' }), p = await c.newPage(), cdp = await c.newCDPSession(p);
 p.on('pageerror', e => errors.push(e.message)); p.setDefaultTimeout(8000);
 await p.goto(`http://127.0.0.1:${server.address().port}/`); await p.waitForFunction(() => window.cadenceCore && !document.querySelector('#load'));
-await p.click('[data-go="newbeat"]'); await p.click('#nbGo'); await p.waitForSelector('#studio', { state: 'visible' });
+await p.click('#home [data-go="makers"]').then(() => p.click('#makers [data-go="newbeat"]')); await p.click('#nbGo'); await p.waitForSelector('#studio', { state: 'visible' });
 
 await p.evaluate(() => {
   // what the scheduler lays down: [id, song time in seconds, seconds of warning it had]

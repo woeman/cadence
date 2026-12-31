@@ -675,22 +675,24 @@ const chips = (list, cur, attr) => list.map(([v, l]) => `<button class="chip${v 
 function shown() {
   return TUNES.filter(t => (PF.mood == 'all' || t.mood.includes(PF.mood)) && (PF.genre == 'all' || t.styles.concat(ODD).some(x => SBY[x].genre == PF.genre)));
 }
+let TAB = 'ready'; // ready: arranged by hand; own: pick a tune and a style
 function render() {
   const el = $('#remix'); if (!el) return;
   const list = shown();
-  el.innerHTML = `<img class="badge" src="art/labels/remix.svg" alt=""><h2>Remix maker</h2><p class="hint">Old tunes in new styles. Tap a style under a tune and it opens in the Studio. Spin again there gives a fresh take on the same style.</p>
+  el.innerHTML = `<img class="badge" src="art/labels/remix.svg" alt=""><h2>Remix maker</h2><p class="hint">Famous old tunes in new styles. Tap one to play it.</p>
+  <div class="row"><span class="seg big rmx-tab" id="rmxTab" role="group" aria-label="Remixes">${[['ready', 'Ready to play'], ['own', 'Pick a style']].map(([v, n]) => `<button data-tab="${v}" class="${v == TAB ? 'on' : ''}" aria-pressed="${v == TAB}">${n}</button>`).join('')}</span></div>
+  <div class="msg" id="rmxMsg" role="status"></div>
+  <details class="fine" data-fold="rmxpart"${foldIs('rmxpart')}><summary>Practise a part${PF.part == 'listen' ? '' : ': ' + esc((PARTS.find(x => x[0] == PF.part) || ['', ''])[1])}</summary><div class="row" role="group" aria-label="What are you practising?">${chips(PARTS, PF.part, 'part')}</div></details>
+  <div id="rmxReady"${TAB == 'ready' ? '' : ' hidden'}>${workedHtml()}</div>
+  <div id="rmxOwn"${TAB == 'own' ? '' : ' hidden'}>
   <div class="fams" role="group" aria-label="Mood">${chips([['all', 'All moods'], ...MOODS], PF.mood, 'mood')}</div>
   <div class="fams" role="group" aria-label="Style family">${chips([['all', 'All styles'], ...GENRES], PF.genre, 'genre')}</div>
-  <h3 id="rmxPartL">What are you practising?</h3>
-  <div class="fams" role="group" aria-labelledby="rmxPartL">${chips(PARTS, PF.part, 'part')}</div>
-  <div class="msg" id="rmxMsg" role="status"></div>
-  ${workedHtml()}
   <div class="rmx-list">${list.length ? list.map(t => `<div class="rmx-tune${PF.last && PF.last.tune == t.id ? ' on' : ''}"><h3 class="plain">${esc(t.name)}</h3><small>${esc(t.by)} · public domain</small>
     <div class="rmx-sty">${(PF.genre == 'all' ? t.styles : [...t.styles.filter(x => SBY[x].genre == PF.genre), ...t.styles.filter(x => SBY[x].genre != PF.genre)]).map(x => chipS(t, x)).join('')}</div>
     <div class="rmx-sty rmx-odd" role="group" aria-label="${esc(t.name)} in odd time"><span class="rmx-oddl">Odd time</span>${ODD.map(x => chipS(t, x)).join('')}</div></div>`).join('')
-    : '<p class="rmx-none">No tunes match both. Try All moods.</p>'}</div>
-  <div class="tools"><button class="btn" data-go="home">Home</button></div>
-  <p class="rmx-note">Every tune here is public domain, played from the composer's own score or the traditional tune, never from a modern recording or arrangement. The drums, bass, chords and fills are made fresh each time.</p>`;
+    : '<p class="rmx-none">No tunes match both. Try All moods.</p>'}</div></div>
+  <p class="rmx-note">Every tune is public domain, played from the composer's own score or the traditional tune.</p>`;
+  for (const b of $('#rmxTab').children) b.onclick = () => { TAB = b.dataset.tab; render(); };
   for (const b of el.querySelectorAll('[data-mood]')) b.onclick = () => { PF.mood = b.dataset.mood; save(); render(); };
   for (const b of el.querySelectorAll('[data-genre]')) b.onclick = () => { PF.genre = b.dataset.genre; save(); render(); };
   for (const b of el.querySelectorAll('[data-part]')) b.onclick = () => { PF.part = b.dataset.part; save(); render(); };
@@ -714,7 +716,7 @@ async function open(g, tab, keep) {
 const WK = () => (window.cadenceWorked && window.cadenceWorked.LIST) || [];
 function workedHtml() {
   if (!WK().length) return '';
-  return `<h3 id="rmxWorkL">Worked versions, arranged by hand</h3>
+  return `<h3 id="rmxWorkL">Arranged by hand</h3>
   <div class="rmx-list rmx-work" role="group" aria-labelledby="rmxWorkL">${WK().map(w => `<div class="rmx-tune"><div class="rmx-one"><h3 class="plain">${esc(w.tune)}</h3><small>${esc(w.by)} · public domain · ${esc(w.style)}</small></div>
     <div class="rmx-sty"><button class="chip" data-w="${w.id}" aria-label="Play ${esc(w.tune)} as ${esc(w.style)}">Play ${esc(w.style).replace(/\S+-\S+/g, '<span>$&</span>')}</button></div></div>`).join('')}</div>`;
 }

@@ -146,9 +146,10 @@ function render() {
   box.innerHTML = row('For', 'ai', pairs(AIS))
     + `<div class="pbrow"><span class="pbl">Song</span><select class="field" id="pbSong" aria-label="New song, or a song from your AI songs to change"><option value="">A new song</option>${list.map(x => `<option value="${esc(x.file)}"${C.song == x.file ? ' selected' : ''}>Change ${esc(x.title)}${x.ver > 1 ? ' (v' + x.ver + ')' : ''}</option>`).join('')}</select></div>`
     + (carry ? `<div class="pbrow"><span class="pbl">Change</span><textarea id="pbChange" placeholder="What should the AI change? e.g. I've changed the bridge, have a go at the outro" aria-label="What to change">${esc(C.change)}</textarea></div>`
-      : row('808 style', 's8', S8ALL) + (C.s8 ? '' : row('Style', 'style', pairs(STYLES))) + row('Meter', 'meter', pairs(METERS)) + (C.s8 ? '' : row('Speed', 'tempo', pairs(TEMPOS))) + row('Mood', 'mood', pairs(MOODS)) + row('Scale', 'scale', pairs(SCALES))
-      + (C.s8 ? '' : row(`Sounds <small>up to ${MAXS}</small>`, 'sounds', pairs(SOUNDS), true) + row('Drums', 'kit', pairs(KITS))) + row('Length', 'len', pairs(LENGTHS)) + row('Add', 'extras', pairs(EXTRAS), true)
-      + `<div class="pbrow"><span class="pbl">Anything else</span><textarea id="pbMore" placeholder="Optional, e.g. a tune that sounds like rain on a tin roof" aria-label="Anything else">${esc(C.more)}</textarea></div>`);
+      : row('808 style', 's8', S8ALL) + (C.s8 ? '' : row('Style', 'style', pairs(STYLES))) + row('Time signature', 'meter', pairs(METERS)) + row('Mood', 'mood', pairs(MOODS))
+      + `<div class="pbrow"><span class="pbl">Anything else</span><textarea id="pbMore" placeholder="Optional, e.g. a tune that sounds like rain on a tin roof" aria-label="Anything else">${esc(C.more)}</textarea></div>`
+      + `<details class="fine" data-fold="pbfine"${foldIs('pbfine')}><summary>Speed, sounds, length and more</summary><div>` + (C.s8 ? '' : row('Speed', 'tempo', pairs(TEMPOS))) + row('Length', 'len', pairs(LENGTHS))
+      + (C.s8 ? '' : row(`Sounds <small>up to ${MAXS}</small>`, 'sounds', pairs(SOUNDS), true) + row('Drums', 'kit', pairs(KITS))) + row('Scale', 'scale', pairs(SCALES)) + row('Add', 'extras', pairs(EXTRAS), true) + '</div></details>');
   for (const g of box.querySelectorAll('.pbch')) g.onclick = e => {
     const b = e.target.closest('button'); if (!b) return; const k = g.dataset.k, v = b.dataset.v;
     if (g.dataset.multi) { const a = C[k]; const i = a.indexOf(v); if (i >= 0) a.splice(i, 1); else { if (k == 'sounds' && a.length >= MAXS) a.shift(); a.push(v); } } else { if (k == 's8' && v && !C.s8) C.meter = '4/4'; C[k] = v; }
@@ -167,9 +168,9 @@ function preview() {
     ? 'Grok needs its GitHub connector, with permission to write to woeman/cadence. Its song shows up in AI songs a few minutes after it saves.'
     : `Copying adds Cadence's whole song guide in front of this${guide ? ' (about ' + Math.round(guide.length / 1000) + ' KB)' : ''}, so the AI knows every sound it can use. Then paste the AI's reply into Song from an AI.`;
   $('#pbBack').hidden = C.ai == 'grokgh';
-  const tb = $('#pbTips');
+  const tb = $('#pbTips'); $('#pbTipBox').hidden = !!C.song;
   if (tb) { const T = C.song ? [] : tips(C);
-    tb.innerHTML = T.length ? `<h3 class="step">Make it yours</h3><p class="hint">AIs do their best work when you tell them what matters to you. Tap Add to put an idea in Anything else, then change the words to make it yours. The AI will also suggest more ways to personalise it when it replies.</p>`
+    tb.innerHTML = T.length ? `<p class="hint">Tap Add to put an idea in Anything else, then change the words.</p>`
       + T.map((x, i) => `<div class="pbtip"><div><b>${esc(x.h)}</b><small>${esc(x.w)}</small><em>"${esc(x.add)}"</em></div><button class="chip" data-tip="${i}">Add</button></div>`).join('') : '';
     for (const b of tb.querySelectorAll('[data-tip]')) b.onclick = () => { const a = T[+b.dataset.tip].add; if (!C.more.includes(a)) C.more = (C.more.trim() + ' ' + a).trim(); save(); render(); const m = $('#pbMore'); if (m) { m.focus(); m.scrollIntoView({ block: 'center' }); } }; }
 }

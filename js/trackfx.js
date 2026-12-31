@@ -7,7 +7,7 @@ const FXDIALS=[['dirt','Dirt',0,1,.05],['flt','Filter',-1,1,.01],['cmp','Squash'
 function fxSay(k,x,v){if(x=='pan')return Math.abs(v)<.03?'Centre':(v<0?'Left ':'Right ')+Math.round(Math.abs(v)*100)+'%';if(x=='flt')return v==0?'Open':v<0?'Darker '+Math.round(-v*100)+'%':'Thinner '+Math.round(v*100)+'%';return v?Math.round(v*100)+'%':'Off'}
 function fxBox(k){const F=fxOf(k),dr=k=='drums';
  return `<details class="fx why" id="fxBox"${fxOpen?' open':''}><summary>Effects</summary><div class="fxin">
- <p class="hint">Shape this track on its own. Filter darkens it to the left and thins it to the right. Dirt drives it until it growls. Squash is a compressor that evens it out and makes it punchier. Reverb and Delay add room and echoes in time with the tempo. Pan places it left or right.${dr?'':' Pump ducks this track every time the kick hits, the breathing sidechain sound of dance music.'}</p>
+ <p class="hint">Tap one to try it, then slide to taste.</p>
  <div class="tools" id="fxPre">${FXPRE.filter(p=>!(dr&&p[1].sc)).map(([n])=>`<button class="chip" data-pre="${n}">${n}</button>`).join('')}</div>
  <div class="dials">${FXDIALS.filter(d=>!(dr&&d[0]=='sc')).map(([x,n,a,b,st])=>`<label class="dial"><span>${n} <output id="fo_${x}">${fxSay(k,x,F[x])}</output></span><input type="range" min="${a}" max="${b}" step="${st}" id="fx_${x}" value="${F[x]}"></label>`).join('')}</div>
  <div class="row"><label>Delay time <span class="seg" id="fxDt">${DTIMES.map(([v,n])=>`<button data-dt="${v}" class="${v==F.dt?'on':''}" aria-pressed="${v==F.dt}">${n}</button>`).join('')}</span></label></div></div></details>`}
@@ -23,7 +23,7 @@ const CHANCES=[[1,'Always'],[.75,'75%'],[.5,'50%'],[.25,'25%']];
 const chanceSeg=()=>`<span class="seg" id="chance">${CHANCES.map(([v,n])=>`<button data-c="${v}" class="${v==hitChance?'on':''}" aria-pressed="${v==hitChance}">${n}</button>`).join('')}</span>`;
 function chanceMark(x,cx,cy,c){x.font='700 10px "Archivo Narrow",sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillStyle='#011f1d';x.fillText(Math.round(c*100),cx,cy);x.textAlign='start';x.textBaseline='alphabetic'}
 function grooveBox(){const swOff=S.spb==1||S.spb==3,pr=S.drumRows.filter(k=>k),cur=pr[0];
- return `<div class="groove" id="gbox"><h2>Groove</h2><p class="hint">Swing pushes every second step late. Human lets each part lean off the grid like a player. Chance lets a hit play only some of the time, so the loop never comes round exactly the same. A polyrhythm spreads a row's hits evenly over each bar, such as 3 against the ${S.num} beats.</p>
+ return foldBox('groove2','Swing and feel',`<div class="groove" id="gbox"><p class="hint">Swing makes it bounce. Human makes it less exact, like a real player.</p>
  <div class="dials"><label class="dial"><span>Swing <output id="gswv">${Math.round(S.swing*100)}%</output></span><input type="range" id="gsw" min=".5" max=".75" step=".01" value="${S.swing}"${swOff?' disabled':''}></label>
  <label class="dial"><span>Human <output id="gfv">${FEELNAME(feelAmt())}</output></span><input type="range" id="gfeel" min="0" max="1" step=".05" value="${feelAmt()}" aria-label="Human feel, from tight to loose"></label></div>
  ${S.spb==4?`<div class="row"><label>Swing the <span class="seg" id="sw16" role="group" aria-label="What the swing moves">${[[0,'8ths'],[1,'16ths'],[2,'16ths, not the kick']].map(([v,n])=>`<button data-v="${v}" class="${v==(S.sw16||0)?'on':''}" aria-pressed="${v==(S.sw16||0)}">${n}</button>`).join('')}</span></label></div>`:''}
@@ -31,7 +31,7 @@ function grooveBox(){const swOff=S.spb==1||S.spb==3,pr=S.drumRows.filter(k=>k),c
  <div class="row"><label>Chance for new hits ${chanceSeg()}</label></div>
  <div class="row"><label>Polyrhythm <select id="polyRow" aria-label="Row for the polyrhythm">${pr.map(k=>`<option value="${esc(k)}">${esc(dname(k))}</option>`).join('')}</select></label>
  <label>hits per bar <select id="polyN">${[0,2,3,4,5,6,7,8,9,11].map(n=>`<option value="${n}"${(S.poly&&S.poly[cur]||0)==n?' selected':''}>${n||'Off'}</option>`).join('')}</select></label></div>
- <div class="tools" id="polys">${S.poly?Object.keys(S.poly).filter(k=>S.drumRows.includes(k)).map(k=>`<button class="chip on" data-unpoly="${esc(k)}" aria-label="Stop the polyrhythm on ${esc(dname(k))}">${esc(dname(k))}: ${S.poly[k]} against ${S.num}<svg class="ic"><use href="#i-close"/></svg></button>`).join(''):''}</div></div>`}
+ <div class="tools" id="polys">${S.poly?Object.keys(S.poly).filter(k=>S.drumRows.includes(k)).map(k=>`<button class="chip on" data-unpoly="${esc(k)}" aria-label="Stop the polyrhythm on ${esc(dname(k))}">${esc(dname(k))}: ${S.poly[k]} against ${S.num}<svg class="ic"><use href="#i-close"/></svg></button>`).join(''):''}</div><p class="hint">Chance plays a hit only some of the time. A polyrhythm spreads a row evenly over the bar, like 3 against ${S.num}.</p></div>`)}
 function grooveWire(){if(!$("#gbox"))return;
  let sd=0;$('#gsw').onchange=()=>{sd=0};$('#gsw').oninput=e=>{if(!sd){snap();sd=1}S.swing=+e.target.value;$('#gswv').textContent=Math.round(S.swing*100)+'%';changed()};
  if($('#sw16'))for(const b of $('#sw16').children)b.onclick=()=>{snap();const v=+b.dataset.v;if(v)S.sw16=v;else delete S.sw16;changed();for(const x of $('#sw16').children){x.classList.toggle('on',x==b);x.setAttribute('aria-pressed',x==b)}};
@@ -54,7 +54,7 @@ function laneView(P,k){const L=S.lanes[k],D=LANES[k];
  <div class="selbar" id="selbar" hidden></div>
  <div id="g" class="rollwrap"></div>${songLabel()}
  ${k=='bass'&&S.why?`<details class="why" id="why" style="margin-top:10px"><summary>Why it works</summary><p>${esc(S.why)}</p><button class="linkbtn" id="whyX">Hide this note</button></details>`:''}
- <p class="hint gfoot">Tap the grid to add a note of the chosen length (${S.spb} steps make a beat), tap a note to remove it. Drag a note to move it, or drag its right end to stretch it. Hold and drag an empty spot to select several. Tap a key on the left to hear it.</p>
+ <p class="hint gfoot">Tap the grid to add a note, tap a note to remove it. Drag a note to move it, or its right end to stretch it.</p>
  ${fxBox(k)}`;
  fxWire(k);trkWire();selWire();
  const ith=()=>{const si=secInst(k),a=USER[si]?'badges/sampler':famArt(si),im=$('#ith');im.hidden=!a||a==ART[k];if(!im.hidden)im.src='art/'+a+'.webp'};ith();
