@@ -270,7 +270,7 @@ const I={
  fold808:{n:'808 slide bass, folded',f:'sbass',d:'An 808 folded in on itself: it snarls as it lands, then sinks into a clean low note. Slurred notes slide',y:{k:'808',fold:8.5,hp:110,sub:1,top:6000},g:.32,v:0},
  clip808:{n:'808 slide bass, clipped',f:'sbass',d:'An 808 slammed flat against the ceiling, all chest and teeth. Slurred notes slide',y:{k:'808',w:'triangle',dr:30,hp:150,sub:1,top:6500},g:.32,v:0},
  reese808:{n:'Reese slide bass',f:'sbass',d:'Two saws grinding against each other over a clean sub. Slurred notes slide',y:{k:'808',w:'sawtooth',re:19,lp:16,q:1.5,dr:7,hp:140,sub:1,top:5000},g:.32,v:0},
- growl808:{n:'Growl slide bass',f:'sbass',d:'A chewing, talking bass over a clean sub. Slurred notes slide',y:{k:'808',w:'sawtooth',re:9,lp:11,q:6,wob:[5.6,1.4],dr:8,hp:150,sub:1,top:5500},g:.32,v:0},
+ growl808:{n:'Growl slide bass',f:'sbass',d:'A bass that bites once on every note, over a clean sub. Slurred notes slide',y:{k:'808',w:'sawtooth',re:9,lp:11,q:6,chew:1.4,dr:8,hp:150,sub:1,top:5500},g:.32,v:0},
  cowbell808:{n:'808 cowbell, tuned',f:'mallets',d:'The drum machine cowbell played as a melody, dry and hollow',y:{k:'sub',o:[['square',0,0,.5],['square',6.8,0,.42]],f:['bandpass',1500,1.1,.6,.08,.75],e:[.001,.32,0,.12],click:.12},g:1.05,v:.12},
  sub:{n:'Sub bass',f:'sbass',d:'Pure sine sub for headphones and big speakers',y:{k:'sub',o:[['sine',0,0,.6],['sine',12,0,.1]],dr:1.3,e:[.005,.1,1,.08]},g:0.37,v:0},
  moogbass:{n:'Fat synth bass',f:'sbass',d:'Moog-style filtered bass, round and punchy',y:{k:'sub',o:[['saw',0,0,.3],['square',0,5,.2]],f:['lowpass',300,5,2.8,.18,.3],dr:1.5,e:[.002,.3,.7,.06]},g:0.44,v:.05},

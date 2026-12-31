@@ -226,7 +226,7 @@ function drone(I,dest,when,end){const Y=I.y,hold=Y.drh||.9,lv=Y.drv||.4;let d=DR
  d.until=u;d.fade=u;d.g.gain.setTargetAtTime(0,u,.08);for(const o of d.os)try{o.stop(u+.8)}catch(e){}}
 // the 808 as a bass: every note is the 808 kick retuned, shaped by the same Depth, Decay and Punch (S.k808). A slurred note (lg) slides
 // up or down from the note before it and doesn't strike again. The filthy ones add: re, a second saw that many cents away (a reese);
-// fold, a folder the note is pushed into and sinks out of, so it snarls and then clears; wob, a filter that chews [times a second, octaves];
+// fold, a folder the note is pushed into and sinks out of, so it snarls and then clears; chew, a filter that bites shut and opens again once a note, that many octaves (never a steady wobble);
 // sub, a clean sine under it all, with everything below hp taken out of the dirt so the two never fight. Punch drives it, which adds the overtones a phone's speaker can play
 const LAST8=new Map();
 function bass808(I,p,when,vg,dest,lg){const Y=I.y,P=Object.assign({},DEF808,S.k808||{}),hz=q=>440*Math.pow(2,(q-69)/12),f=hz(p),v=V(when),o=v.add(ctx.createOscillator()),amp=ctx.createGain(),w=Y.fold?folder(Y.fold):drive(Y.dr||1.2+P.punch*4),osc=[o];
@@ -235,7 +235,7 @@ function bass808(I,p,when,vg,dest,lg){const Y=I.y,P=Object.assign({},DEF808,S.k8
  if(Y.re){const b=v.add(ctx.createOscillator()),m=ctx.createGain();b.type=o.type;b.detune.value=Y.re;o.detune.value=-Y.re;m.gain.value=.5;o.connect(m);b.connect(m);osc.push(b);at=m}
  if(Y.sub){const b=v.add(ctx.createOscillator()),m=ctx.createGain();m.gain.value=Y.sub;b.connect(m);m.connect(amp);osc.push(b)}
  for(const x of osc){x.frequency.setValueAtTime(from,when);x.frequency.exponentialRampToValueAtTime(f,t1)}
- if(Y.lp){const l=ctx.createBiquadFilter();l.type='lowpass';l.Q.value=.8;l.frequency.setValueAtTime(from*Y.lp,when);l.frequency.exponentialRampToValueAtTime(f*Y.lp,t1);if(Y.q)l.Q.value=Y.q;if(Y.wob)lfo(v,Y.wob[0],Y.wob[1]*1200,l.detune,when);at.connect(l);at=l}
+ if(Y.lp){const l=ctx.createBiquadFilter();l.type='lowpass';l.Q.value=.8;l.frequency.setValueAtTime(from*Y.lp,when);l.frequency.exponentialRampToValueAtTime(f*Y.lp,t1);if(Y.q)l.Q.value=Y.q;if(Y.chew){const d=l.detune,c=Y.chew*1200;d.setValueAtTime(c,when);d.setTargetAtTime(-c,when+.01,.05);d.setTargetAtTime(c*.4,when+.2,.14)}at.connect(l);at=l}
  if(Y.fold){const m=ctx.createGain();m.gain.setValueAtTime(1,when);m.gain.setTargetAtTime(.22,when+.02,Math.min(.5,P.decay*.4));at.connect(m);at=m}
  at.connect(w);at=w;if(Y.hp){const h=ctx.createBiquadFilter();h.type='highpass';h.frequency.value=Y.hp;at.connect(h);at=h}if(Y.top){const l=ctx.createBiquadFilter();l.type='lowpass';l.frequency.value=Y.top;at.connect(l);at=l}at.connect(amp);const pk=vg*(I.g||1);
  amp.gain.setValueAtTime(0,when);amp.gain.linearRampToValueAtTime(pk,when+(lg&&prev?.012:.003));amp.gain.setTargetAtTime(0,when+.05,P.decay*.55);

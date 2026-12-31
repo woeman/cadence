@@ -491,7 +491,7 @@ Use the id in backticks as a track's "inst". Any instrument can go on any of the
 - `fold808` 808 slide bass, folded: An 808 folded in on itself: it snarls as it lands, then sinks into a clean low note. Slurred notes slide
 - `clip808` 808 slide bass, clipped: An 808 slammed flat against the ceiling, all chest and teeth. Slurred notes slide
 - `reese808` Reese slide bass: Two saws grinding against each other over a clean sub. Slurred notes slide
-- `growl808` Growl slide bass: A chewing, talking bass over a clean sub. Slurred notes slide
+- `growl808` Growl slide bass: A bass that bites once on every note, over a clean sub. Slurred notes slide
 - `sub` Sub bass: Pure sine sub for headphones and big speakers
 - `moogbass` Fat synth bass: Moog-style filtered bass, round and punchy
 - `acid` Acid bass: Squelchy resonant bass, 303 style

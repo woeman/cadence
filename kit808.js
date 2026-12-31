@@ -118,6 +118,7 @@ function here() {
 }
 function rhythm() { // the strip: one bar of kick, clap and hats, grouped as you count it
   const w = here(), s = S(); let m = map && map[w.id] || { r: '', m: s.num + '/' + s.den, g: s.group }; if (m.o && (w.local < m.o[0] - .01 || w.local >= m.o[1] - .01)) m = { r: 'Breather', m: s.num + '/' + s.den, g: s.group, at: w.local < m.o[0] - .01 ? 0 : m.o[1] };
+  if (m.at) { const R = (w.bars * s.num - m.at) % s.num; if (R > .01 && w.bars * s.num - m.at < s.num * 2) { const r = w.bars * s.num - m.at; Object.assign(m, r % 1 ? { m: r * 2 + '/8', g: [r * 2] } : { m: r + '/4', g: [r] }); } } // a hole after the odd bars that isn't whole bars long
   const from = m.at || (m.o ? m.o[0] : 0), [n, d] = m.m.split('/').map(Number), len = m.b || (d == 8 ? n / 2 : n), bar = Math.floor((w.local - from) / len + 1e-6), a = from + bar * len;
   const key = [w.oi, w.id, bar, m.r, a, w.hits.length, step].join(); if (now && now.key == key) return now; const last = now; now = { key, a, len, r: m.r, m: m.m, hits: w.hits };
   const el = $('.k8rh'); if (!el) return now; const row = r => r == 'kick' || r == 'boom' ? 0 : isHat(r) || r == 'ride' || r == 'bell' ? 2 : r == 'snare' || r == 'clap' || r == 'rim' || r == 'ghost' ? 1 : -1, X = x => Math.round(x / len * 9000) / 10;

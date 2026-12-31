@@ -624,8 +624,10 @@ try {
   const libOk = await page.evaluate(() => { const L = window.cadenceSounds.lib, bad = [];
     for (const K of L.KITS) { for (const r in K.map) if (!L.DR[K.map[r]]) bad.push(K.id + ' ' + r); for (const id of K.rows) if (!L.DR[id]) bad.push(K.id + ' row ' + id); }
     for (const f of L.FAMS) if (!Object.values(L.I).some(I => I.f == f[0])) bad.push('empty family ' + f[1]);
-    for (const id in L.I) if (!L.FAMS.some(f => f[0] == L.I[id].f)) bad.push(id + ' has no family');
-    for (const k in L.DR) if (!L.DGRP.some(g => g[0] == L.DR[k][3])) bad.push(k + ' has no group');
+    // sounds made for one 808 track (x808) stay out of the picker's families on purpose: they are that track's own takes
+    const own = (id, g) => id.startsWith('x_') && g == 'x808';
+    for (const id in L.I) if (!own(id, L.I[id].f) && !L.FAMS.some(f => f[0] == L.I[id].f)) bad.push(id + ' has no family');
+    for (const k in L.DR) if (!own(k, L.DR[k][3]) && !L.DGRP.some(g => g[0] == L.DR[k][3])) bad.push(k + ' has no group');
     return bad; });
   check(libOk.length === 0, 'every kit, family and drum group in the library is complete' + (libOk.length ? ': ' + libOk.slice(0, 8).join('; ') : ''));
   const self = await page.evaluate(() => window.cadenceSounds.selfTest());
