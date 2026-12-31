@@ -533,6 +533,9 @@ const DR={
  "808_kick":["808 kick, short",0.61,'kick','808'],
  "808_punch":["808 punchy kick",0.55,'kick','808'],
  "808_snare":["808 snare",0.8,'snare','808'],
+ // crisp ones for the four 808 styles, made by tools/samples/crisp808.py
+ "snare_dry":["Crisp snare, dry",0.8,'snare','808'],"snare_tight":["Crisp snare, tight",0.77,'snare','808'],"snare_tape":["Crisp snare, tape",0.77,'snare','808'],"snare_torn":["Crisp snare, torn",0.66,'snare','808'],
+ "clap_crisp":["Crisp clap",0.78,'clap','808'],
  "808_clap":["808 clap",0.76,'clap','808'],
  "808_rim":["808 rim",0.32,'rim','808'],
  "808_clave":["808 clave",0.34,'perc','808'],
