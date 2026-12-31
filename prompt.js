@@ -10,6 +10,16 @@ const RAW = 'https://raw.githubusercontent.com/woeman/cadence/main/';
 
 const AIS = [['grokgh', 'Grok, saves to Cadence'], ['grok', 'Grok'], ['chatgpt', 'ChatGPT'], ['claude', 'Claude'], ['gemini', 'Gemini'], ['other', 'Another AI']];
 const STYLES = ['Jazz-funk', 'Neo-soul', 'Drum and bass', 'Afrobeat', 'Bossa nova', 'Hip-hop', 'Trip-hop', 'House', 'Balkan brass', 'Flamenco', 'Prog rock', 'Lo-fi', 'Ambient', 'Baroque'];
+// the 808 dashboard's four styles (beats808.js), as recipes an AI can follow; 'all' moves through the four in one song
+const S8 = {
+  kay: ['Kaytranada', '"bpm" 100 to 120, "fs": "bounce", "swing": 0.6. Kick on the grid (808_punch), snare and clap on 2 and 4 leaning early ("o": -0.02), hats late ("o": 0.02) and swung. Bass: square808 or slide808, short notes in the gaps the kick leaves. Lush four-note jazz chords on rhodeschorus, wurli or soulorg, off the beat, with "fx": {"piano": {"sc": 0.6}} so they dip under each kick'],
+  ukg: ['UK garage', '"bpm" 130 to 135, "fs": "garage", "swing": 0.63. Two-step: 808_kick on beat 1 and half a beat after 3, never on every beat, 808_clap on 2 and 4, loud late off-beat hats, 808_rim taps and quiet ghost snares. Bass: slide808 that waits for the kick, answers it and slides. Short organ stabs on houseorg between the beats'],
+  mem: ['Memphis', '"bpm" 130 to 160 felt at half speed, "fs": "memphis", "swing": 0.54. 808_punch, one big 808_clap in the bar, fast even hats loud then soft, snare rolls at the turn. Long slide808 notes. A small eerie minor riff on cowbell808 (the tuned cowbell) over dark tape chords on taperhodes, tapepiano or tapechoir'],
+  dis: ['Distorted', '"bpm" 130 to 150 felt at half speed, "fs": "sludge", "swing": 0.5. Few kicks (909_hard), one trap_snare on beat 3, hats on every second sixteenth with bursts before the next bar. Bass: dist808, long torn notes with gaps and slides. A bleak, quiet minor or Phrygian loop on gtrtrem, telepiano or handchime'],
+};
+const S8ALL = [['', 'None'], ...Object.entries(S8).map(([k, v]) => [k, v[0]]), ['all', 'All four']];
+const eight = c => { const a = c.s8 == 'all' ? Object.values(S8) : [S8[c.s8]];
+  return `An 808 song ${a.length > 1 ? 'that travels through four styles, one or two sections each, changing the drums, bass sound (per-section "inst") and riff every time. The tempo is shared, so use about 132 and play the slower styles at half time' : `in the ${a[0][0]} style`}. Set "spb": 4 and "sw16": 2, which swings the sixteenths but not the kick. All the bass is an 808 on the bass track, one note at a time, and a note with "lg": 1 slides from the one before. ${a.map(x => `${x[0]}: ${x[1]}.`).join(' ')} Build it like a full track: a sparse intro, a build, a drop, a clearly different second drum rhythm, a break with a few bars that count in an odd meter (for example 8 bars of 7/8 in 7 bars of 4/4), a bigger drop and an outro.`; };
 const METERS = ['4/4', '3/4', '5/4', '6/8', '7/8', '9/8', '11/8', '13/8', '15/8'];
 const TEMPOS = [['slow', 'Slow', '70 to 90'], ['medium', 'Medium', '95 to 120'], ['brisk', 'Brisk', '125 to 150'], ['fast', 'Fast', '160 to 180']];
 // the same speeds in an eighth-note meter, where a beat is an eighth note, so there are more of them in a minute
@@ -23,7 +33,7 @@ const LENGTHS = [['30', 'About 30 s'], ['60', 'About 1 min'], ['120', 'About 2 m
 const EXTRAS = ['A solo', 'Fills and ornaments', 'A breakdown', 'Call and response', 'A polyrhythm', 'A big ending'];
 const MAXS = 4;
 
-const DEF = { ai: 'grokgh', song: '', style: 'Jazz-funk', meter: '7/8', tempo: 'brisk', mood: 'Dark', scale: 'Dorian', sounds: ['rhodes', 'ebass'], kit: 'st', len: '60', extras: ['Fills and ornaments'], more: '', change: '' };
+const DEF = { ai: 'grokgh', song: '', s8: '', style: 'Jazz-funk', meter: '7/8', tempo: 'brisk', mood: 'Dark', scale: 'Dorian', sounds: ['rhodes', 'ebass'], kit: 'st', len: '60', extras: ['Fills and ornaments'], more: '', change: '' };
 const KEY = 'cadence.prompt';
 let C = load(), guide = '', list = [];
 function load() { try { return Object.assign({}, DEF, JSON.parse(localStorage.getItem(KEY)) || {}); } catch (e) { return Object.assign({}, DEF); } }
@@ -39,11 +49,11 @@ const NUDGE = { chatgpt: 'Put the song in your reply as a code block, not in a c
 function idea(c) {
   const t = TEMPOS.find(x => x[0] == c.tempo) || TEMPOS[2], k = KITS.find(x => x[0] == c.kit) || KITS[0];
   const [n, d] = c.meter.split('/'), odd = !['4/4', '3/4', '6/8'].includes(c.meter);
-  const s = [`A ${c.mood.toLowerCase()} ${c.style.toLowerCase()} song in ${c.meter} ("num": ${n}, "den": ${d}${odd ? ', with a "group" that makes the odd meter groove' : ''}), ${t[1].toLowerCase()}: about ${d == 8 ? EIGHTHS[t[0]] + ' beats a minute, counting eighth notes' : t[2] + ' beats a minute'}.`];
+  const s = c.s8 && (S8[c.s8] || c.s8 == 'all') ? [eight(c), `Mood: ${c.mood.toLowerCase()}. Count it in ${c.meter} ("num": ${n}, "den": ${d}).`] : [`A ${c.mood.toLowerCase()} ${c.style.toLowerCase()} song in ${c.meter} ("num": ${n}, "den": ${d}${odd ? ', with a "group" that makes the odd meter groove' : ''}), ${t[1].toLowerCase()}: about ${d == 8 ? EIGHTHS[t[0]] + ' beats a minute, counting eighth notes' : t[2] + ' beats a minute'}.`];
   s.push(`Use a ${c.scale.toLowerCase()} scale or mode.`);
-  if (c.sounds.length) s.push(`Instruments: ${listJoin(c.sounds.map(id => `${name(SOUNDS, id)} ("${id}")`))}. Put them on the piano, bass and lead tracks as they fit.`);
+  if (c.s8) { /* the recipe names its sounds */ } else if (c.sounds.length) s.push(`Instruments: ${listJoin(c.sounds.map(id => `${name(SOUNDS, id)} ("${id}")`))}. Put them on the piano, bass and lead tracks as they fit.`);
   else s.push('Pick the instruments that suit the style from the instrument list.');
-  s.push(k[0] == 'none' ? 'No drums.' : `Drums: the ${k[1]} (${k[2]}).`);
+  if (!c.s8) s.push(k[0] == 'none' ? 'No drums.' : `Drums: the ${k[1]} (${k[2]}).`);
   s.push(`${name(LENGTHS, c.len)} long: use sections and an "order", not one loop.`);
   if (c.extras.length) s.push(`Include ${listJoin(c.extras.map(x => x.toLowerCase()))}.`);
   if (c.more.trim()) s.push(c.more.trim());
@@ -110,7 +120,7 @@ function tips(c) {
   t.push({ h: 'Leave a part for you', w: `The AI can keep one part sparse, so you can play it yourself on the live keys.`, add: `Keep the ${PLAYS[c.sounds.find(x => PLAYS[x] == 'bass') || c.sounds[0]] || 'bass'} part simple and sparse, so I can play it myself.` });
   if (['5', '7', '9', '11', '13', '15'].includes(n)) t.push({ h: `Shape the ${c.meter} groove`, w: `An odd meter can be split in different ways, and each feels different. Telling the AI how to count it changes the whole groove.`, add: n == '7' ? 'Count the 7 as 3+2+2 in the verse and 2+2+3 in the chorus.' : n == '5' ? 'Count the 5 as 3+2, and switch to 2+3 for the last section.' : `Group the ${n} beats so the bar feels like it rolls forward, and change the grouping once for a surprise.` });
   else t.push({ h: 'Try a twist in time', w: `Even a 4/4 song can have a moment in an odd meter, which makes people sit up.`, add: 'Put a short section in 7/8 before the last chorus.' });
-  t.push({ h: `Make the ${c.style.toLowerCase()} sound yours`, w: `Name what you love about the style, and the AI leans into it: here, ${STYLE_TIP[c.style] || 'the sounds that define it'}.`, add: `Lean into ${STYLE_TIP[c.style] || 'what makes the style special'}.` });
+  if (!c.s8) t.push({ h: `Make the ${c.style.toLowerCase()} sound yours`, w: `Name what you love about the style, and the AI leans into it: here, ${STYLE_TIP[c.style] || 'the sounds that define it'}.`, add: `Lean into ${STYLE_TIP[c.style] || 'what makes the style special'}.` });
   t.push({ h: 'Ask for a moment', w: `One big moment, like a drop, a key change or everything stopping, makes a song memorable.`, add: 'Have every part stop for one beat before the last section, then come back in together.' });
   t.push({ h: 'Say who it\'s for', w: `Telling the AI who will hear it, and what they like, changes its choices.`, add: 'It\'s for my friend\'s birthday, and she loves Herbie Hancock.' });
   return t;
@@ -119,7 +129,7 @@ function tips(c) {
 function random(c) {
   const pick = a => a[Math.floor(Math.random() * a.length)];
   const shuffle = a => a.map(x => [Math.random(), x]).sort((x, y) => x[0] - y[0]).map(x => x[1]);
-  c.style = pick(STYLES); c.meter = pick(['5/4', '7/8', '7/8', '9/8', '11/8', '13/8', '15/8', '4/4', '6/8']); c.tempo = pick(['medium', 'brisk', 'brisk', 'fast']);
+  c.s8 = ''; c.style = pick(STYLES); c.meter = pick(['5/4', '7/8', '7/8', '9/8', '11/8', '13/8', '15/8', '4/4', '6/8']); c.tempo = pick(['medium', 'brisk', 'brisk', 'fast']);
   c.mood = pick(MOODS); c.scale = pick(SCALES); c.kit = pick(KITS.slice(0, 6))[0]; c.len = pick(['60', '60', '120']);
   c.sounds = shuffle(SOUNDS.map(x => x[0])).slice(0, 2 + Math.floor(Math.random() * 2)); c.extras = shuffle(EXTRAS).slice(0, 1 + Math.floor(Math.random() * 2));
 }
@@ -136,12 +146,12 @@ function render() {
   box.innerHTML = row('For', 'ai', pairs(AIS))
     + `<div class="pbrow"><span class="pbl">Song</span><select class="field" id="pbSong" aria-label="New song, or a song from your AI songs to change"><option value="">A new song</option>${list.map(x => `<option value="${esc(x.file)}"${C.song == x.file ? ' selected' : ''}>Change ${esc(x.title)}${x.ver > 1 ? ' (v' + x.ver + ')' : ''}</option>`).join('')}</select></div>`
     + (carry ? `<div class="pbrow"><span class="pbl">Change</span><textarea id="pbChange" placeholder="What should the AI change? e.g. I've changed the bridge, have a go at the outro" aria-label="What to change">${esc(C.change)}</textarea></div>`
-      : row('Style', 'style', pairs(STYLES)) + row('Meter', 'meter', pairs(METERS)) + row('Speed', 'tempo', pairs(TEMPOS)) + row('Mood', 'mood', pairs(MOODS)) + row('Scale', 'scale', pairs(SCALES))
-      + row(`Sounds <small>up to ${MAXS}</small>`, 'sounds', pairs(SOUNDS), true) + row('Drums', 'kit', pairs(KITS)) + row('Length', 'len', pairs(LENGTHS)) + row('Add', 'extras', pairs(EXTRAS), true)
+      : row('808 style', 's8', S8ALL) + (C.s8 ? '' : row('Style', 'style', pairs(STYLES))) + row('Meter', 'meter', pairs(METERS)) + (C.s8 ? '' : row('Speed', 'tempo', pairs(TEMPOS))) + row('Mood', 'mood', pairs(MOODS)) + row('Scale', 'scale', pairs(SCALES))
+      + (C.s8 ? '' : row(`Sounds <small>up to ${MAXS}</small>`, 'sounds', pairs(SOUNDS), true) + row('Drums', 'kit', pairs(KITS))) + row('Length', 'len', pairs(LENGTHS)) + row('Add', 'extras', pairs(EXTRAS), true)
       + `<div class="pbrow"><span class="pbl">Anything else</span><textarea id="pbMore" placeholder="Optional, e.g. a tune that sounds like rain on a tin roof" aria-label="Anything else">${esc(C.more)}</textarea></div>`);
   for (const g of box.querySelectorAll('.pbch')) g.onclick = e => {
     const b = e.target.closest('button'); if (!b) return; const k = g.dataset.k, v = b.dataset.v;
-    if (g.dataset.multi) { const a = C[k]; const i = a.indexOf(v); if (i >= 0) a.splice(i, 1); else { if (k == 'sounds' && a.length >= MAXS) a.shift(); a.push(v); } } else C[k] = v;
+    if (g.dataset.multi) { const a = C[k]; const i = a.indexOf(v); if (i >= 0) a.splice(i, 1); else { if (k == 'sounds' && a.length >= MAXS) a.shift(); a.push(v); } } else { if (k == 's8' && v && !C.s8) C.meter = '4/4'; C[k] = v; }
     save(); render(); };
   $('#pbSong').onchange = async e => { C.song = e.target.value; save(); await loadSong(); render(); };
   if ($('#pbChange')) $('#pbChange').oninput = e => { C.change = e.target.value; save(); preview(); };
@@ -198,6 +208,6 @@ function init() {
   $('#pbDice').onclick = () => { random(C); C.song = ''; current = null; save(); render(); };
   $('#pbCopy').onclick = copy;
 }
-window.cadencePrompt = { text, idea, tips, show, DEF, random, ids: () => SOUNDS.map(x => x[0]), kits: () => KITS };
+window.cadencePrompt = { eight: k => { C.s8 = k; C.meter = '4/4'; C.song = ''; save(); }, S8, text, idea, tips, show, DEF, random, ids: () => SOUNDS.map(x => x[0]), kits: () => KITS };
 if (document.readyState == 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();

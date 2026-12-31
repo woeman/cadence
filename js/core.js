@@ -95,7 +95,7 @@ function histUI(){const u=$('#undo'),r=$('#redo');if(u){u.setAttribute('aria-dis
 // what gets saved and what Undo keeps, and lend(null) (any change of screen does it, see show()) puts it back
 let MINE=null;
 const mine=()=>MINE||S;
-function lend(s){if(s===null&&!MINE)return;if(playing)stop();if(!MINE)MINE=S;S=s?songify(s):MINE;if(!s)MINE=null;EDITS++;setBus()}
+function lend(s){if(s===null&&!MINE)return;if(playing)stop();if(!MINE)MINE=S;S=s?songify(s):MINE;ONCE=null;if(!s)MINE=COVER=null;EDITS++;setBus()}
 let EDITS=0; // counts changes, so the scheduler knows to lay its notes again
 function changed(){EDITS++;if(S.sec)stash();if(typeof fxApply=='function')fxApply();bgLoad();clearTimeout(saveT);saveT=setTimeout(saveNow,300)}
 function saveNow(){clearTimeout(saveT);saveT=0;try{localStorage.setItem('cadence.v1',JSON.stringify(mine()));saveBad('beat',false);return true}catch(e){saveBad('beat',true);return false}}

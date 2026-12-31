@@ -1,4 +1,4 @@
-// The 808 sandbox at phone size: both styles play, steps, slides, mutes and dials change what is heard, your own beat is never touched,
+// The 808 beat maker at phone size: the styles play, steps, slides, mutes and dials change what is heard, your own beat is never touched,
 // and the result opens in the Studio. Run with `node tests/sandbox808.mjs`; SHOTS=dir also saves pictures.
 import { chromium } from 'playwright-core';
 import http from 'node:http';
@@ -27,14 +27,14 @@ try {
   await p.goto(url); await boot();
   // a beat of my own, to see that it survives
   await p.click('[data-go="demo"]'); await p.waitForSelector('#studio', { state: 'visible' }); await p.waitForTimeout(400); const own = await p.evaluate(() => JSON.stringify(S.hits) + S.bpm);
-  await p.click('#homeBtn'); await p.click('#home [data-go="sandbox808"]'); await p.waitForSelector('#sandbox808 .sbstep');
+  await p.click('#homeBtn'); await p.click('#home [data-go="sandbox808"]'); await p.click('[data-tab="make"]'); await p.waitForSelector('#sandbox808 .sbstep');
 
-  const bad = await p.evaluate(() => { const bad = [], L = CadenceSoundLib; for (const b of cadence808.BEATS) { const s = cadence808.song(b), n = b.num * 4, end = b.num * 2;
+  const bad = await p.evaluate(() => { const bad = [], L = CadenceSoundLib; for (const b of cadence808.BEATS) for (const mv of [0, 1]) { const s = cadence808.song(b, mv), n = b.num * 4, end = b.num * 2;
     for (const k in b.d) if (b.d[k].split('|').length != 2 || b.d[k].split('|').some(x => x.length != n)) bad.push(b.id + ' ' + k);
     if (s.hits.some(h => !L.DR[h.k] || h.t >= end) || ['bass', 'piano'].some(k => !L.I[s.lanes[k].inst] || s.lanes[k].notes.some(x => x.t + x.d > end + .01 || !(x.d > 0)))) bad.push(b.id + ' sounds');
-    s.lanes.bass.notes.forEach((x, i, a) => { if (a[i + 1] && x.t + x.d > a[i + 1].t + .001 || x.p < 28 || x.p > 55) bad.push(b.id + ' bass ' + i); });
+    s.lanes.bass.notes.forEach((x, i, a) => { if (a[i + 1] && x.t + x.d > a[i + 1].t + .001 || x.p < 24 || x.p > 55) bad.push(b.id + ' bass ' + i); });
     if (!s.lanes.bass.notes.some(x => x.lg)) bad.push(b.id + ' has no slide'); }
-    for (const st of ['kay', 'ukg']) { const a = cadence808.BEATS.filter(b => b.st == st); if (a.length != 4 || !a.some(b => b.num == 5)) bad.push(st); } return bad; });
+    for (const st of ['kay', 'ukg', 'mem', 'dis']) { const a = cadence808.BEATS.filter(b => b.st == st); if (a.length != 4 || !a.some(b => b.num == 5)) bad.push(st); } return bad; });
   check(!bad.length, 'four beats in each style, one of them in 5/4, every part fits its bars' + (bad.length ? ': ' + bad.join(', ') : ''));
 
   for (const [w, h] of [[412, 740], [360, 640], [320, 568]]) { await p.setViewportSize({ width: w, height: h });
@@ -47,7 +47,7 @@ try {
   await p.click('#sbPlay'); await playing(true); const l1 = await loud(); await shot('kaytranada-style');
   const lit = await p.waitForFunction(() => document.querySelector('.sbstep.now')).then(() => true, () => false);
   check(l1 > .1 && lit && (await song()).fs == 'bounce', 'the Kaytranada-style beat is heard and its steps light up in time');
-  await p.click('[data-st="ukg"]'); await p.waitForSelector('[data-st="ukg"].on'); const l2 = await loud(), g = await song();
+  await p.click('[data-st="ukg"]'); await p.waitForSelector('[data-st="ukg"][aria-checked=true]'); const l2 = await loud(), g = await song();
   check(l2 > .1 && await p.evaluate(() => cadenceCore.playing()) && g.fs == 'garage' && g.bpm >= 130 && g.bpm <= 135, 'switching to UK garage keeps playing, at a garage tempo'); await shot('uk-garage');
   check(own === await p.evaluate(() => JSON.stringify(JSON.parse(localStorage.getItem('cadence.v1')).hits) + JSON.parse(localStorage.getItem('cadence.v1')).bpm), 'the beat I had in the Studio is still the one that is saved');
   await p.click('#sbPlay'); await playing(false);
@@ -73,25 +73,29 @@ try {
   check(same(hz.slice(-2), [['at', 55], ['to', 110]]) && hz[0][1] > 55, 'a slide starts on the last note\'s pitch and a plain note drops from above: ' + JSON.stringify(hz));
 
   // dials, mute, sound
-  await slide('decay', 2); await slide('ls', -.05); await slide('pump', .9); await slide('swing', .7); let s = await song();
+  await p.click('#sbMore summary'); await slide('decay', 2); await slide('ls', -.05); await slide('pump', .9); await slide('swing', .7); let s = await song();
   check(s.k808.decay == 2 && s.swing == .7 && s.fx.piano.sc == .9 && s.hits.filter(h => h.k == '808_clap').every(h => h.o == -.05) && s.hits.filter(h => h.k == '808_kick').every(h => !h.o), 'Boom, Pump, Swing and the snare\'s lean all reach the beat, and the kick stays put');
   await p.click('#sbUndo'); check((await song()).swing != .7, 'Undo takes back one dial'); await p.click('#sbSnd [data-v="square808"]'); await p.click('[data-pad="clap"]'); await p.click('#sbMute'); s = await song();
   check(s.bass.inst == 'square808' && !s.rows.includes('808_clap'), 'the square 808 is picked and the clap is muted');
   await p.click('#sbUp'); check((await song()).bpm == 134, 'plus speeds it up');
 
   // it is all still there after leaving and after a reload
-  const mineNow = await song(); await p.click('.hback'); await p.waitForSelector('#home', { state: 'visible' });
+  const mineNow = await song(); await p.click('.k8top [data-go=home]'); await p.waitForSelector('#home', { state: 'visible' });
   check(own === await p.evaluate(() => JSON.stringify(S.hits) + S.bpm), 'Home gives me my own beat back');
-  await p.reload(); await boot(); await p.click('#home [data-go="sandbox808"]'); await p.waitForSelector('#sandbox808 .sbstep'); const back = await song();
+  await p.reload(); await boot(); await p.click('#home [data-go="sandbox808"]'); await p.click('[data-tab="make"]'); await p.waitForSelector('#sandbox808 .sbstep'); const back = await song();
   check(same(back.hits, mineNow.hits) && same(back.bass, mineNow.bass) && back.bpm == 134 && same(back.rows, mineNow.rows), 'the changed beat is kept after a reload, mutes and all');
 
   // mixing, starting over
-  for (const st of ['kay', 'ukg']) { if (!(await p.$(`[data-st="${st}"].on`))) { await p.click(`[data-st="${st}"]`); await p.waitForSelector(`[data-st="${st}"].on`); }
+  for (const st of ['kay', 'mem', 'dis', 'ukg']) { if (!(await p.$(`[data-st="${st}"][aria-checked=true]`))) { await p.click(`[data-st="${st}"]`); await p.waitForSelector(`[data-st="${st}"][aria-checked=true]`); }
     for (const b of await p.$$eval('[data-b]', e => e.map(x => x.dataset.b))) { if (!(await p.$(`[data-b="${b}"].on`))) { await p.click(`[data-b="${b}"]`); await p.waitForSelector(`[data-b="${b}"].on`); }
-      const r = []; for (let i = 0; i < 6; i++) { await p.click('#sbMix'); r.push(await p.evaluate(() => { const s = cadenceCore.song(), seen = new Set(), end = s.num * 2; return s.hits.every(h => { const k = h.k + h.t, ok = h.t < end && !seen.has(k); seen.add(k); return ok; }) && s.hits.some(h => /clap|snare/.test(h.k) && h.v > 100) && s.hits.some(h => /kick|punch/.test(h.k)); })); }
+      const r = []; for (let i = 0; i < 6; i++) { await p.click('#sbMix'); r.push(await p.evaluate(() => { const s = cadenceCore.song(), seen = new Set(), end = s.num * 2; return s.hits.every(h => { const k = h.k + h.t, ok = h.t < end && !seen.has(k); seen.add(k); return ok; }) && s.hits.some(h => /clap|snare/.test(h.k) && h.v > 100) && s.hits.some(h => /kick|punch|_hard/.test(h.k)); })); }
       if (r.includes(false)) check(false, 'mixes of ' + b); } }
   check(true, 'mixed six times each, every beat keeps a kick and a backbeat and never doubles a hit');
-  await p.click('#sbReset'); await p.waitForFunction(() => /Back to how/.test(document.querySelector('#sbMsg').textContent)); check(await p.evaluate(() => JSON.stringify(cadenceCore.song().hits) == JSON.stringify(cadence808.song(cadence808.BEATS[7]).hits)), 'Start this beat over brings the first version back');
+  await p.evaluate(() => { document.querySelector('#sbMore').open = true; }); await p.click('#sbReset'); await p.waitForFunction(() => /Back to how/.test(document.querySelector('#sbMsg').textContent)); check(await p.evaluate(() => JSON.stringify(cadenceCore.song().hits) == JSON.stringify(cadence808.song(cadence808.BEATS.find(b => b.id == 'u4')).hits)), 'Start this beat over brings the first version back');
+
+  // the chords can move on: two bars become eight, over the drums as they are
+  const hit0 = (await song()).hits; await p.click('#sbMove'); const mv = await p.evaluate(() => { const s = cadenceCore.song(), N = s.sec.map(x => JSON.stringify(x.notes.piano)); return [s.order.join(''), new Set(N).size, s.sec.every(x => JSON.stringify(x.hits) == JSON.stringify(s.hits)), s.songPlay]; });
+  check(same(mv, ['ABCD', 4, true, true]) && same((await song()).hits, hit0), 'Chords move turns two bars into four different pairs over the same drums'); await p.click('#sbMove'); check(await p.evaluate(() => !cadenceCore.song().songPlay), 'and off again');
 
   // into the Studio, playing
   await p.click('[data-pad="ohh"]'); await p.click('#sbMute'); await p.click('#sbPlay'); await playing(true); await p.click('#sbOpen'); await p.waitForSelector('#studio', { state: 'visible' }); const o = await song();

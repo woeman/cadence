@@ -86,7 +86,7 @@ A song is one JSON object. Time is counted in beats, pitches are MIDI note numbe
 | `p` | Pitch as a MIDI number: 60 is C4 (middle C), 61 is C#4, 48 is C3. Note names such as `"C4"`, `"F#3"` or `"Bb2"` also work | 0 to 127 |
 | `v` | How hard it is played | 1 to 127 (default 85) |
 | `o` | Optional. A small push or drag off the grid, in beats: negative is early, positive is late, like a player leaning on the beat | -0.12 to 0.12 |
-| `lg` | Optional. `1` slurs into this note from the note before it (legato, no new attack). Good on lead and bass lines. On `slide808` and `square808` it glides from the last note's pitch | 1 |
+| `lg` | Optional. `1` slurs into this note from the note before it (legato, no new attack). Good on lead and bass lines. On `slide808`, `square808` and `dist808` it glides from the last note's pitch | 1 |
 | `c` | Optional. Chance the note plays on each pass, so a loop varies | 0.05 to 1 |
 
 For a chord, give several notes the same `t`. Pitches that sit well: bass 28 to 55, piano 43 to 79, lead 53 to 88. Notes outside those still play.
@@ -124,7 +124,7 @@ For anything longer than a loop, use sections.
 | Field | What it is | Allowed |
 |---|---|---|
 | `feel` | How human it plays: 0 is tight to the grid, 0.5 natural, 1 loose. Each part leans and drifts the way players do | 0 to 1 |
-| `fs` | The feel style, which decides how each part leans: `straight`, `funk`, `jazzfunk`, `swing`, `walk`, `blues`, `soul`, `neo`, `dilla`, `rock`, `reggae`, `latin`, `afro`, `house`, `dnb`, `trap`, `bounce` (Kaytranada-style: hats late, snare early), `garage` (UK garage) | one of those |
+| `fs` | The feel style, which decides how each part leans: `straight`, `funk`, `jazzfunk`, `swing`, `walk`, `blues`, `soul`, `neo`, `dilla`, `rock`, `reggae`, `latin`, `afro`, `house`, `dnb`, `trap`, `bounce` (Kaytranada-style: hats late, snare early), `garage` (UK garage), `memphis`, `sludge` (distorted 808s) | one of those |
 | `rev` | Room reverb | 0 to 1 |
 | `click` | Metronome click while playing. Use `false` for a finished song | true or false |
 | `key` | Optional. The key, for the scale lights in the editor: `r` is the root, 0 = C, 1 = C#, up to 11 = B, and `sc` is one of `major`, `minor`, `dorian`, `mixo`, `lydian`, `harm`, `melmin`, `pmaj`, `pmin`, `blues` | `{"r": 9, "sc": "minor"}` |
@@ -334,7 +334,7 @@ For anything longer than a loop, use sections.
 
 <!-- sound lists: written by tools/song-format.mjs, do not edit by hand -->
 
-### Instruments (248)
+### Instruments (250)
 
 Use the id in backticks as a track's "inst". Any instrument can go on any of the three tracks.
 
@@ -482,6 +482,7 @@ Use the id in backticks as a track's "inst". Any instrument can go on any of the
 - `bass808` 808 bass: Long booming 808, tuned, with grit so phones hear it
 - `slide808` 808 slide bass: The 808 kick played as notes, shaped by the 808 controls on the Drums tab. Slurred notes slide
 - `square808` 808 slide bass, square: The same 808 from a filtered square wave, thicker and buzzier. Slurred notes slide
+- `dist808` 808 slide bass, blown out: The same 808 pushed until it tears, so it growls on small speakers. Slurred notes slide
 - `sub` Sub bass: Pure sine sub for headphones and big speakers
 - `moogbass` Fat synth bass: Moog-style filtered bass, round and punchy
 - `acid` Acid bass: Squelchy resonant bass, 303 style
@@ -613,6 +614,7 @@ Use the id in backticks as a track's "inst". Any instrument can go on any of the
 
 **Mallets and bells**
 
+- `cowbell808` 808 cowbell, tuned: The drum machine cowbell played as a melody, dry and hollow
 - `vibes` Vibraphone: The original Cadence vibes
 - `vibhard` Vibraphone, hard mallets: Bright, cutting vibes
 - `vibsoft` Vibraphone, soft mallets: Warm, round vibes
@@ -639,10 +641,10 @@ Each kit is a set of drum ids that sound good together. The first list is what e
 - **Studio kit**: kick `st_kick`, snare `st_snare`, ghost snare `st_snare`, rim or side stick `st_xstick`, closed hi-hat `st_chh`, open hi-hat `st_ohh`, hi-hat foot `st_pedal`, ride `st_ride`, ride bell `st_bell`, crash `st_crash`, tom `st_tomhi`, high tom `st_tomhi`, low tom `st_tomlo`. Rows: `st_chh`, `st_ohh`, `st_snare`, `st_kick`, `st_crash`
 - **Room kit**: kick `rm_kick`, snare `rm_snare`, ghost snare `rm_snare`, rim or side stick `rm_xstick`, closed hi-hat `rm_chh`, open hi-hat `rm_ohh`, hi-hat foot `rm_pedal`, ride `rm_ride`, ride bell `rm_bell`, crash `rm_crash`, tom `rm_tomhi`, high tom `rm_tomhi`, low tom `rm_tomlo`. Rows: `rm_chh`, `rm_ohh`, `rm_snare`, `rm_kick`, `rm_crash`
 - **Lo-fi kit**: kick `lf_kick`, snare `lf_snare`, ghost snare `lf_snare`, rim or side stick `lf_xstick`, closed hi-hat `lf_chh`, open hi-hat `lf_ohh`, hi-hat foot `lf_pedal`, ride `lf_ride`, ride bell `lf_bell`, crash `lf_crash`, tom `lf_tomhi`, high tom `lf_tomhi`, low tom `lf_tomlo`. Rows: `lf_chh`, `lf_ohh`, `lf_snare`, `lf_xstick`, `lf_kick`
-- **808 kit**: kick `808_kick`, snare `808_snare`, ghost snare `808_rim`, clap `808_clap`, rim or side stick `808_rim`, closed hi-hat `808_chh`, open hi-hat `808_ohh`, hi-hat foot `808_chh`, ride `808_cym`, ride bell `808_cowbell`, crash `808_cym`, tom `808_tommid`, high tom `808_tomhi`, low tom `808_tomlo`, percussion `808_cowbell`, 808 boom (a long tuned kick) `808_boom`. Rows: `808_chh`, `808_ohh`, `808_clap`, `808_snare`, `808_boom`
+- **808 kit**: kick `808_kick`, snare `808_snare`, ghost snare `808_rim`, clap `808_clap`, rim or side stick `808_rim`, closed hi-hat `808_chh`, open hi-hat `808_ohh`, hi-hat foot `808_chh`, ride `808_ride`, ride bell `808_cowbell`, crash `808_cym`, tom `808_tommid`, high tom `808_tomhi`, low tom `808_tomlo`, percussion `808_cowbell`, 808 boom (a long tuned kick) `808_boom`. Rows: `808_chh`, `808_ohh`, `808_clap`, `808_snare`, `808_boom`
 - **909 kit**: kick `909_kick`, snare `909_snare`, ghost snare `909_rim`, clap `909_clap`, rim or side stick `909_rim`, closed hi-hat `909_chh`, open hi-hat `909_ohh`, hi-hat foot `909_chh`, ride `909_ride`, ride bell `909_ride`, crash `909_crash`, tom `909_tomhi`, high tom `909_tomhi`, low tom `909_tomlo`, 808 boom (a long tuned kick) `808_boom`. Rows: `909_chh`, `909_ohh`, `909_clap`, `909_snare`, `909_kick`
 - **House kit**: kick `house_kick`, snare `909_snare`, ghost snare `909_rim`, clap `909_clap`, rim or side stick `909_rim`, closed hi-hat `909_chh`, open hi-hat `909_ohh`, hi-hat foot `909_chh`, ride `909_ride`, ride bell `909_ride`, crash `909_crash`, tom `909_tomhi`, high tom `909_tomhi`, low tom `909_tomlo`, percussion `shaker_syn`, 808 boom (a long tuned kick) `808_boom`. Rows: `909_chh`, `909_ohh`, `shaker_syn`, `909_clap`, `house_kick`, `808_boom`
-- **Trap kit**: kick `808_punch`, snare `trap_snare`, ghost snare `808_rim`, clap `808_clap`, rim or side stick `808_rim`, closed hi-hat `808_chh`, open hi-hat `808_ohh`, hi-hat foot `808_chh`, ride `808_cym`, crash `808_cym`, tom `808_tommid`, high tom `808_tomhi`, low tom `808_tomlo`, percussion `808_cowbell`, 808 boom (a long tuned kick) `808_long`. Rows: `808_chh`, `808_ohh`, `808_clap`, `trap_snare`, `808_long`
+- **Trap kit**: kick `808_punch`, snare `trap_snare`, ghost snare `808_rim`, clap `808_clap`, rim or side stick `808_rim`, closed hi-hat `808_chh`, open hi-hat `808_ohh`, hi-hat foot `808_chh`, ride `808_ride`, crash `808_cym`, tom `808_tommid`, high tom `808_tomhi`, low tom `808_tomlo`, percussion `808_cowbell`, 808 boom (a long tuned kick) `808_long`. Rows: `808_chh`, `808_ohh`, `808_clap`, `trap_snare`, `808_long`
 - **Hand percussion**: kick `cajon`, snare `cajonslap`, ghost snare `cajonslap`, clap `clap`, rim or side stick `claves`, closed hi-hat `shaker`, open hi-hat `tamb`, hi-hat foot `cabasa`, ride `cowbell`, ride bell `agogo`, crash `triangle`, tom `conga`, high tom `bongohi`, low tom `tumba`. Rows: `shaker`, `tamb`, `bongohi`, `conga`, `tumba`, `cajon`
 - **Rock kit**: kick `pw_kick`, snare `pw_snare`, ghost snare `pw_rim`, clap `pw_clap`, rim or side stick `pw_rim`, closed hi-hat `pw_chh`, open hi-hat `pw_ohh`, hi-hat foot `pw_pedal`, ride `pw_ride`, ride bell `pw_bell`, crash `pw_crash`, tom `pw_tom`, high tom `pw_tomhi`, low tom `pw_tomlo`. Rows: `pw_chh`, `pw_ohh`, `pw_snare`, `pw_kick`, `pw_crash`
 - **Big 80s kit**: kick `rb_kick`, snare `rb_snare`, ghost snare `rb_xstick`, rim or side stick `rb_rim`, closed hi-hat `rb_chh`, open hi-hat `rb_ohh`, hi-hat foot `rb_pedal`, ride `rb_ride`, ride bell `rb_bell`, crash `rb_crash`, tom `rb_tom`, high tom `rb_tomhi`, low tom `rb_tomlo`. Rows: `rb_chh`, `rb_ohh`, `rb_snare`, `rb_kick`, `rb_tomhi`, `rb_tomlo`, `rb_crash`
@@ -658,7 +660,7 @@ Each kit is a set of drum ids that sound good together. The first list is what e
 - **Jazz brushes**: kick `jb_kick`, snare `jb_tap`, ghost snare `jb_ghost`, clap `jb_slap`, rim or side stick `jb_xstick`, closed hi-hat `jb_hat`, open hi-hat `jb_hat`, hi-hat foot `jb_pedal`, ride `jb_ride`, ride bell `jb_ride`, crash `jb_crash`, tom `jb_tomhi`, high tom `jb_tomhi`, low tom `jb_tomlo`, percussion `jb_sweepl`. Rows: `jb_ride`, `jb_pedal`, `jb_sweepr`, `jb_sweepl`, `jb_tap`, `jb_ghost`, `jb_kick`
 - **Kitchen kit**: kick `kt_bowl`, snare `kt_pan`, ghost snare `kt_pan`, clap `kt_drawer`, rim or side stick `kt_spoon`, closed hi-hat `kt_cup`, open hi-hat `kt_glass`, hi-hat foot `kt_beans`, ride `kt_held`, ride bell `kt_wine`, crash `kt_skillet`, tom `kt_knock`, high tom `kt_knock`, low tom `kt_cork`, percussion `kt_panhi`. Rows: `kt_cup`, `kt_glass`, `kt_beans`, `kt_spoon`, `kt_pan`, `kt_cork`, `kt_bowl`
 
-### Every drum and percussion sound (316)
+### Every drum and percussion sound (317)
 
 Use the id in backticks as a hit's "k". You can mix sounds from different groups in one song.
 
@@ -670,7 +672,7 @@ Use the id in backticks as a hit's "k". You can mix sounds from different groups
 - **Big 80s kit**: `rb_kick` Kick, 24 inch, `rb_snare` Snare, `rb_rim` Rimshot, `rb_xstick` Side stick, `rb_chh` Hat closed, `rb_pedal` Hat foot, `rb_ohh` Hat open, `rb_ride` Ride, `rb_bell` Ride bell, `rb_crash` Crash, `rb_tomhi` Tom 14, `rb_tom` Tom 18, `rb_tomlo` Tom 22
 - **Brush kit**: `br_kick` Kick, `br_snare` Snare, `br_rim` Side stick, `br_chh` Hat closed, `br_pedal` Hat foot, `br_ohh` Hat open, `br_tomhi` Tom high, `br_tom` Tom mid, `br_tomlo` Tom low, `br_crash` Crash, `br_ride` Ride, `br_bell` Ride bell, `br_swirl` Brush swirl
 - **Indie brush kit**: `sw_kick` Kick, `sw_snare` Brush snare, `sw_rim` Snare edge, `sw_stir` Brush stir, `sw_chh` Hat closed, `sw_tight` Hat tight, `sw_pedal` Hat foot, `sw_ohh` Hat open, `sw_ride` Ride, `sw_crash` Crash, `sw_tomhi` Tom high, `sw_tomlo` Tom floor, `sw_cowbell` Cowbell, brushed, `sw_brushroll` Brush roll
-- **808**: `808_boom` 808 boom, long sub, `808_long` 808 extra long boom, `808_kick` 808 kick, short, `808_punch` 808 punchy kick, `808_snare` 808 snare, `808_clap` 808 clap, `808_rim` 808 rim, `808_clave` 808 clave, `808_cowbell` 808 cowbell, `808_chh` 808 hat closed, `808_ohh` 808 hat open, `808_cym` 808 cymbal, `808_tomlo` 808 tom low, `808_tommid` 808 tom mid, `808_tomhi` 808 tom high, `808_conga` 808 conga, `k808` 808 kick (shape it yourself)
+- **808**: `808_boom` 808 boom, long sub, `808_long` 808 extra long boom, `808_kick` 808 kick, short, `808_punch` 808 punchy kick, `808_snare` 808 snare, `808_clap` 808 clap, `808_rim` 808 rim, `808_clave` 808 clave, `808_cowbell` 808 cowbell, `808_chh` 808 hat closed, `808_ohh` 808 hat open, `808_ride` 808 ride, `808_cym` 808 cymbal, `808_tomlo` 808 tom low, `808_tommid` 808 tom mid, `808_tomhi` 808 tom high, `808_conga` 808 conga, `k808` 808 kick (shape it yourself)
 - **909**: `909_kick` 909 kick, `909_hard` 909 kick, hard, `909_snare` 909 snare, `909_clap` 909 clap, `909_rim` 909 rim, `909_chh` 909 hat closed, `909_ohh` 909 hat open, `909_ride` 909 ride, `909_crash` 909 crash, `909_tomlo` 909 tom low, `909_tomhi` 909 tom high
 - **House and club**: `house_kick` House kick (909 with 808 sub), `deep_kick` Deep house kick, `trap_snare` Trap snare, `shaker_syn` Electronic shaker, `sub_drop` Sub drop
 - **Electronic kit**: `el_kick` Kick, `el_snare` Snare, `el_rim` Side stick, `el_clap` Clap, `el_chh` Hat closed, `el_pedal` Hat foot, `el_ohh` Hat open, `el_tomhi` Tom high, `el_tom` Tom mid, `el_tomlo` Tom low, `el_crash` Crash, `el_ride` Ride, `el_bell` Ride bell
