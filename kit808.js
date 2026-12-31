@@ -14,6 +14,7 @@ try { const j = JSON.parse(localStorage.getItem(KEY)); if (j && typeof j == 'obj
   for (const k in O.you) if (j.you && typeof j.you[k] == 'boolean') O.you[k] = j.you[k]; for (const k of IDS) if (j.src && BEATS.some(b => b.id == j.src[k] && b.st == k)) O.src[k] = j.src[k]; } } catch (e) { /* start fresh */ }
 try { const j = JSON.parse(localStorage.getItem(KEY) || '{}'); if (typeof j.lag == 'number' && j.lag >= 0 && j.lag < .5) O.lag = j.lag; } catch (e) { /* measured by the phone instead */ }
 const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(O)); } catch (e) { /* no room: it still plays */ } };
+const P = window.cadencePerform808; let perf = false; // Perform (perform808.js) stands in for the pads
 let open = false, ask = 0, raf = 0, step = -1, rec = false, kitOf = null, map = null, now = null, shown = '', flat = false; // map: what drum rhythm each section is. flat: a loop, not a track
 const S = () => C.song(), beatOf = id => BEATS.find(b => b.id == id), trackOf = id => TRACKS.find(t => t.id == id), kit = () => STYLES[kitOf || O.st].kit;
 const say = t => { const m = $('#k8Msg'); if (m && t != null) m.textContent = t; };
@@ -160,7 +161,7 @@ async function use(id, go) { // put it on the player; keeps playing if it was, o
   let s; try { s = await songOf(id); if (me != ask || !open) return; if (was || go) { const bad = await C.loadSong(s); if (me != ask || !open) return; if (bad) say('Some sounds couldn\'t be loaded, so they stay silent. Check you\'re online.'); } } catch (e) { if (me == ask) say('That one couldn\'t be loaded. Check you\'re online and try again.'); return; }
   if ($('#k8Msg') && $('#k8Msg').textContent == 'Loading sounds…') say('');
   setMap(id); now = null; if (was && flat) C.relend(s); else { C.stop(); C.lend(s); if (was || go) C.start(); }
-  C.cover(O.tab == 'kit' ? cover : null); wet(); C.loadSong(s); C.load([], Object.values(kit())); bpm(); drawRec(); frame(); return true;
+  parts(); wet(); C.loadSong(s); C.load([], Object.values(kit())); bpm(); drawRec(); frame(); return true;
 }
 const wet = () => C.youDelay([0, .3, .55][O.dly], .75), bpm = () => { const e = $('#k8Bpm'); if (e) e.textContent = S().bpm; };
 function playIco() { const b = $('#k8Play'), on = C.playing(); if (!b || b.dataset.on === String(on)) return; b.dataset.on = on; b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${on ? '<rect x="6" y="5" width="12" height="14" rx="1" fill="#012a28"/>' : '<path d="M7 4l14 8-14 8z" fill="#012a28"/>'}</svg>`; b.setAttribute('aria-label', on ? 'Stop' : 'Play'); }
@@ -170,19 +171,20 @@ async function play() { C.unlock(); if (C.playing()) { C.stop(); letAll(); frame
 const chip = (id, on, name, x) => `<button class="chip${on ? ' on' : ''}" id="${id}" aria-pressed="${!!on}"${x || ''}>${name}</button>`;
 function drawKit() {
   const y = O.you, id = O.src[O.st], X = STYLES[O.st], el = $('#k8Body');
-  el.innerHTML = `<div class="k8row"><select id="k8Src" aria-label="Play over">${`<optgroup label="Loops">${BEATS.filter(b => b.st == O.st).map(b => `<option value="${b.id}">${esc(b.name)}: ${esc(b.r)}${b.num != 4 ? ', ' + b.num + '/4' : ''}</option>`).join('')}</optgroup><optgroup label="Full tracks">${TRACKS.filter(t => t.st == O.st).map(t => `<option value="${t.id}">${esc(t.name)}</option>`).join('')}</optgroup>`}</select>${chip('k8Mv', O.mv, 'Chords move', beatOf(id) ? '' : ' hidden')}</div>
+  el.innerHTML = `<div class="k8row"><select id="k8Src" aria-label="Play over">${`<optgroup label="Loops">${BEATS.filter(b => b.st == O.st).map(b => `<option value="${b.id}">${esc(b.name)}: ${esc(b.r)}${b.num != 4 ? ', ' + b.num + '/4' : ''}</option>`).join('')}</optgroup><optgroup label="Full tracks">${TRACKS.filter(t => t.st == O.st).map(t => `<option value="${t.id}">${esc(t.name)}</option>`).join('')}</optgroup>`}</select>${chip('k8Perf', perf, 'Perform')}</div>
   ${strip()}
   <div id="k8Stage"></div>
   <div class="k8how" role="group" aria-label="How it's made"><span>How it's made</span>${X.how.map((h, i) => `<button data-how="${i}" class="${i == step ? 'on' : ''}" aria-pressed="${i == step}">${['Kick', 'Clap', 'Hats', '808', 'Chords'][i]}</button>`).join('')}</div>
   <div class="msg" id="k8Msg" role="status"></div>
-  <div class="sbdock strike"><span class="tempo"><button id="k8Dn" aria-label="Slower">${ic('minus')}</button><output id="k8Bpm" aria-label="Tempo">${S().bpm}</output><button id="k8Up" aria-label="Faster">${ic('plus')}</button></span><button class="play" id="k8Play"></button><span class="k8rec"><button class="chip" id="k8Rec" aria-pressed="false"><i></i>Loop it</button></span></div>
-  <details class="sbmore"><summary>More</summary><div class="row">${chip('k8Guide', O.guide, 'Show me when')}<button class="chip" id="k8Clear" hidden>Clear my taps</button><button class="chip" id="k8Open">Open in Studio</button></div>
+  <div class="sbdock strike"><span class="tempo"><button id="k8Dn" aria-label="Slower">${ic('minus')}</button><output id="k8Bpm" aria-label="Tempo">${S().bpm}</output><button id="k8Up" aria-label="Faster">${ic('plus')}</button></span><button class="play" id="k8Play"></button><span class="k8rec"><button class="chip" id="k8Rec" aria-pressed="false"><i></i>Loop it</button><button class="chip" id="k8Jam"><i></i><span>Record</span></button></span></div>
+  <details class="sbmore"><summary>More</summary><div class="row">${chip('k8Mv', O.mv, 'Chords move', beatOf(id) ? '' : ' hidden')}${chip('k8Guide', O.guide, 'Show me when')}<button class="chip" id="k8Clear" hidden>Clear my taps</button><button class="chip" id="k8Open">Open in Studio</button></div>
    <div class="row"><label>Drum sounds <select id="k8Kit">${IDS.map(k => `<option value="${k}"${k == (kitOf || O.st) ? ' selected' : ''}>${esc(STYLES[k].name)}</option>`).join('')}</select></label></div>
    <div class="dials">${[['decay', 'Boom', .15, 2.5], ['depth', 'Drop', 0, 1], ['punch', 'Punch', 0, 1]].map(([k, n, a, b]) => `<label class="dial"><span>${n}</span><input type="range" data-d="${k}" min="${a}" max="${b}" step=".01" value="${(S().k808 || {})[k] ?? .5}"></label>`).join('')}</div>
    <p class="hint">Hold a pad with Roll on and it repeats. Hold one 808 note into the next and it slides. The clock fixes the timing if sound and lights drift apart. On a keyboard, use U I O P and J K L ; for the whole kit.</p></details>`;
   $('#k8Src').value = id; stage(); playIco(); drawRec(); const on = (q, f) => { $(q).onclick = f; };
   $('#k8Src').onchange = async e => { const v = e.target.value, old = O.src[O.st]; O.src[O.st] = v; $('#k8Mv').hidden = !beatOf(v); step = -1; stage(); if (await use(v)) keep(); else if ($('#k8Src') && O.src[O.st] == v) { O.src[O.st] = old; $('#k8Src').value = old; } marks(); };
   on('#k8Mv', () => { O.mv = !O.mv; keep(); tog('#k8Mv', O.mv); use(O.src[O.st]); });
+  on('#k8Perf', () => perform(!perf)); on('#k8Jam', P.record);
   on('#k8Play', play); on('#k8Rec', () => { rec = !rec && flat; drawRec(); say(rec ? C.playing() ? 'Tap away. What you play stays in the loop.' : 'Press play, then tap. What you play stays in the loop.' : flat ? '' : 'Pick a loop first. Full tracks can\'t be added to.'); });
   const tempo = d => { const v = Math.max(60, Math.min(170, S().bpm + d)); C.edit(() => { S().bpm = v; }); bpm(); wet(); }; on('#k8Dn', () => tempo(-2)); on('#k8Up', () => tempo(2));
   on('#k8Guide', () => { O.guide = !O.guide; keep(); tog('#k8Guide', O.guide); }); on('#k8Clear', wipe); on('#k8Open', toStudio);
@@ -197,8 +199,15 @@ async function walk(i) { // a tab builds the beat up to that layer, with one lin
   letAll(); calOff(); endDemo(); riff = null; step = i; if (i >= 0 && !beatOf(O.src[O.st])) { O.src[O.st] = BEATS.find(b => b.st == O.st).id; $('#k8Src').value = O.src[O.st]; $('#k8Mv').hidden = false; C.stop(); await use(O.src[O.st]); if (step != i) return; }
   C.cover(cover); stage(); marks(); now = null; if (i >= 0 && !C.playing()) play(); else frame();
 }
+// Perform plays the whole beat, except where taps you looped have taken a part over
+const parts = () => C.cover(O.tab == 'kit' && (!perf || taps()) ? cover : null);
+async function perform(on) {
+  letAll(); calOff(); endDemo(); riff = null; step = -1; rec = false; perf = on; tog('#k8Perf', on); marks(); drawRec(); parts(); now = null; if (!on) P.close(); stage(); if (!on) { frame(); return; }
+  if (!P.state().last && !C.playing()) await play(); else frame(); if (perf) P.hint();
+}
 function stage() {
-  const e = $('#k8Stage'), y = O.you; if (!e) return; letAll();
+  const e = $('#k8Stage'), y = O.you; if (!e) return; letAll(); $('#k8Body').classList.toggle('perf', perf);
+  if (perf) { PADS = []; P.open(e, { say, play: () => { if (!C.playing()) return play(); }, title: () => (beatOf(O.src[O.st]) || trackOf(O.src[O.st])).name, rec: () => $('#k8Jam'), lag: () => O.lag ?? C.outLag() }); return; }
   if (step >= 0) { const h = STYLES[O.st].how[step]; e.innerHTML = `<div class="k8card"><p>${esc(h.t)}</p><details class="sbmore"><summary>Tell me more</summary><p>${esc(h.more)}</p></details><div class="tools"><button class="btn" id="k8Back">Back to the pads</button>${step < 4 ? '<button class="btn mus" id="k8Next">Add the next part</button>' : ''}</div></div>`; $('#k8Back').onclick = () => walk(-1); if (step < 4) $('#k8Next').onclick = () => walk(step + 1); return; }
   if (cal) { e.innerHTML = `<div class="k8card k8cal"><p>Tap along with the clicks</p><button class="k8pad" id="k8CalPad"><b>Tap</b></button><span id="k8CalN" aria-hidden="true"></span><button class="btn" id="k8CalX">Cancel</button></div>`; $('#k8CalPad').onpointerdown = ev => { ev.preventDefault(); calTap(ev); }; $('#k8CalX').onclick = () => { calOff(); stage(); say(''); }; return; }
   PADS = pads(); const n = PADS.length, notes = PADS.some(p => p.deg != null); if (!notes) { endDemo(); riff = null; }
@@ -256,7 +265,7 @@ function mediaKeys(on) { const m = navigator.mediaSession; if (m) for (const [k,
 // ---------- tabs, and coming and going
 function tabs() { for (const b of box.querySelectorAll('#k8Tabs button')) { const on = b.dataset.tab == O.tab; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); } $('#sbMake').hidden = O.tab != 'make'; $('#k8Body').hidden = O.tab == 'make'; }
 function enter(t) {
-  letAll(); calOff(); endDemo(); riff = null; C.stop(); C.cover(null); C.once(null); mediaKeys(false); ask++; step = -1; rec = false; kitOf = null; now = null; O.tab = t; keep(); M.show(''); tabs(); needle();
+  if (perf) { perf = false; P.close(); } $('#k8Body').classList.remove('perf'); letAll(); calOff(); endDemo(); riff = null; C.stop(); C.cover(null); C.once(null); mediaKeys(false); ask++; step = -1; rec = false; kitOf = null; now = null; O.tab = t; keep(); M.show(''); tabs(); needle();
   if (t == 'make') { $('#k8Body').innerHTML = ''; M.show('make', O.st); return; } $('#sbMake').innerHTML = '';
   if (t == 'kit') { setMap(O.src[O.st]); const b = beatOf(O.src[O.st]); C.lend(b ? M.song(b, O.mv) : M.song(BEATS.find(x => x.st == O.st), O.mv)); drawKit(); use(O.src[O.st]); }
   else { cur = (trackOf(cur) || {}).st == O.st ? cur : list()[0].id; drawLib(); use(cur); }
@@ -272,6 +281,6 @@ box.querySelector('#k8Gauge').innerHTML = gauge();
   let x0 = null; g.onpointerdown = e => { x0 = e.clientX; }; g.onpointerup = e => { if (x0 != null && Math.abs(e.clientX - x0) > 24) { const r = g.getBoundingClientRect(); style(IDS[Math.max(0, Math.min(3, Math.floor((e.clientX - r.left) / r.width * 4)))]); } x0 = null; }; }
 for (const b of box.querySelectorAll('#k8Tabs button')) b.onclick = () => { if (b.dataset.tab != O.tab) enter(b.dataset.tab); };
 document.addEventListener('visibilitychange', () => { if (document.hidden) letAll(); else if (open) { now = null; if (O.tab != 'make') frame(); } });
-function show(v) { document.body.classList.toggle('in808', v == 'sandbox808'); if (v != 'sandbox808') { if (open) { open = false; ask++; letAll(); calOff(); riff = null; C.youOpen(false); cancelAnimationFrame(raf); mediaKeys(false); M.show(''); ready = null; } return; } open = true; C.youOpen(true); enter(O.tab); }
+function show(v) { document.body.classList.toggle('in808', v == 'sandbox808'); if (v != 'sandbox808') { if (open) { open = false; ask++; if (perf) { perf = false; P.close(); } letAll(); calOff(); riff = null; C.youOpen(false); cancelAnimationFrame(raf); mediaKeys(false); M.show(''); ready = null; } return; } open = true; C.youOpen(true); enter(O.tab); }
 window.cadenceKit808 = { show, choices: O, queue: () => order, now: () => ({ cur, step, rec, rhythm: now, taps: C.lent() ? taps() : 0 }) };
 })();
