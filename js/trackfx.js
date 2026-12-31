@@ -2,12 +2,12 @@
 // One of the js/ files index.html loads in order; they share one scope (see README, "Where things are").
 // ---------- effects box under each track
 let fxOpen=false;
-const FXPRE=[['Clean',{}],['Warm',{flt:-.3,cmp:.3,rev:.15}],['Dub',{flt:-.2,dly:.45,dt:.75,fb:.55,rev:.25}],['Space',{rev:.6,dly:.2,dt:1,fb:.3}],['Lo-fi',{flt:-.55,cmp:.6,rev:.1}],['Pump',{sc:.7,cmp:.35}]];
-const FXDIALS=[['flt','Filter',-1,1,.01],['cmp','Squash',0,1,.01],['rev','Reverb',0,1,.01],['dly','Delay',0,1,.01],['fb','Echoes',0,.85,.01],['pan','Pan',-1,1,.05],['sc','Pump',0,1,.01]];
+const FXPRE=[['Clean',{}],['Warm',{flt:-.3,cmp:.3,rev:.15}],['Dub',{flt:-.2,dly:.45,dt:.75,fb:.55,rev:.25}],['Space',{rev:.6,dly:.2,dt:1,fb:.3}],['Lo-fi',{flt:-.55,cmp:.6,rev:.1}],['Filthy',{dirt:.7,cmp:.4}],['Pump',{sc:.7,cmp:.35}]];
+const FXDIALS=[['dirt','Dirt',0,1,.05],['flt','Filter',-1,1,.01],['cmp','Squash',0,1,.01],['rev','Reverb',0,1,.01],['dly','Delay',0,1,.01],['fb','Echoes',0,.85,.01],['pan','Pan',-1,1,.05],['sc','Pump',0,1,.01]];
 function fxSay(k,x,v){if(x=='pan')return Math.abs(v)<.03?'Centre':(v<0?'Left ':'Right ')+Math.round(Math.abs(v)*100)+'%';if(x=='flt')return v==0?'Open':v<0?'Darker '+Math.round(-v*100)+'%':'Thinner '+Math.round(v*100)+'%';return v?Math.round(v*100)+'%':'Off'}
 function fxBox(k){const F=fxOf(k),dr=k=='drums';
  return `<details class="fx why" id="fxBox"${fxOpen?' open':''}><summary>Effects</summary><div class="fxin">
- <p class="hint">Shape this track on its own. Filter darkens it to the left and thins it to the right. Squash is a compressor that evens it out and makes it punchier. Reverb and Delay add room and echoes in time with the tempo. Pan places it left or right.${dr?'':' Pump ducks this track every time the kick hits, the breathing sidechain sound of dance music.'}</p>
+ <p class="hint">Shape this track on its own. Filter darkens it to the left and thins it to the right. Dirt drives it until it growls. Squash is a compressor that evens it out and makes it punchier. Reverb and Delay add room and echoes in time with the tempo. Pan places it left or right.${dr?'':' Pump ducks this track every time the kick hits, the breathing sidechain sound of dance music.'}</p>
  <div class="tools" id="fxPre">${FXPRE.filter(p=>!(dr&&p[1].sc)).map(([n])=>`<button class="chip" data-pre="${n}">${n}</button>`).join('')}</div>
  <div class="dials">${FXDIALS.filter(d=>!(dr&&d[0]=='sc')).map(([x,n,a,b,st])=>`<label class="dial"><span>${n} <output id="fo_${x}">${fxSay(k,x,F[x])}</output></span><input type="range" min="${a}" max="${b}" step="${st}" id="fx_${x}" value="${F[x]}"></label>`).join('')}</div>
  <div class="row"><label>Delay time <span class="seg" id="fxDt">${DTIMES.map(([v,n])=>`<button data-dt="${v}" class="${v==F.dt?'on':''}" aria-pressed="${v==F.dt}">${n}</button>`).join('')}</span></label></div></div></details>`}
