@@ -17,6 +17,7 @@ function clean(n){oldIds(n);if(!n||typeof n!='object'||!n.lanes||typeof n.lanes!
  o.drumRows=(Array.isArray(n.drumRows)?n.drumRows:[]).filter(okDrum);if(!o.drumRows.length)o.drumRows=d.drumRows.slice();
  o.hits=n.hits.filter(h=>h&&fin(h.t)&&h.t>=0&&okDrum(h.k)).map(h=>lean({t:h.t,k:h.k,v:Math.round(clamp(h.v,1,127,70))},h));
  if(fin(n.feel)&&n.feel>0)o.feel=Math.round(clamp(n.feel,0,1,0)*100)/100;if(own(FEELS,n.fs))o.fs=n.fs;
+ if((n.sw16===1||n.sw16===2)&&o.spb==4)o.sw16=n.sw16;
  if(fin(n.drumVol))o.drumVol=clamp(n.drumVol,0,1.2,1);
  if(n.drumMute===true)o.drumMute=true;if(own(PLANE,n.part))o.part=n.part;
  if(typeof n.why=='string'&&n.why)o.why=n.why.slice(0,900);
@@ -59,7 +60,7 @@ async function checkHash(){if(!location.hash.startsWith('#p='))return;let pat;
  document.body.append(a);requestAnimationFrame(()=>requestAnimationFrame(()=>a.classList.add('on')));
  const close=()=>{clearHash();a.classList.remove('on');setTimeout(()=>a.remove(),450)};
  $('#askNo').onclick=close;
- $('#askYes').onclick=()=>{$('#askYes').onclick=null;close();
+ $('#askYes').onclick=()=>{$('#askYes').onclick=null;close();lend(null);
   if(!isEmpty()&&JSON.stringify(S)!==JSON.stringify(demo())&&!addSong('Before shared link ('+new Date().toLocaleString(undefined,{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})+')',S)){note('Your pattern could not be saved first, so the shared one was not loaded.');return}
   snap();retime(()=>{S=pat});curSong=null;saveCur();setBus();changed();sync();note('Shared pattern loaded. Undo or Saved songs bring yours back.');go('studio')}}
 

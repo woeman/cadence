@@ -77,7 +77,7 @@ try {
   const wide = [], tiny = new Set(), look = async n => {
     await wait(120); const r = await ev(() => ({ over: document.documentElement.scrollWidth - innerWidth, tiny: [...document.querySelectorAll('input,select')].filter(e => !/range|file|checkbox|radio/.test(e.type) && parseFloat(getComputedStyle(e).fontSize) < 16).map(e => e.id || e.className) }));
     if (r.over > 0) wide.push(n + ' by ' + r.over); r.tiny.forEach(x => tiny.add(x)); await shot(n); };
-  for (const v of ['home', 'newbeat', 'makers', 'groove', 'tribute', 'remix', 'aisong', 'aiprompt', 'aisongs', 'library', 'practice', 'challenge', 'packs', 'playalong', 'styles', 'solo', 'ear', 'guide']) { await ev(v => go(v), v); await look(v); await clean(v); }
+  for (const v of ['home', 'newbeat', 'makers', 'groove', 'tribute', 'remix', 'aisong', 'aiprompt', 'aisongs', 'library', 'practice', 'challenge', 'packs', 'sandbox808', 'playalong', 'styles', 'solo', 'ear', 'guide']) { await ev(v => go(v), v); await look(v); await clean(v); }
   await ev(() => go('studio'));
   for (const t of ['drums', 'piano', 'bass', 'lead', 'song', 'sampler', 'setup']) { await ev(t => { tab = t; tabs(); view(); scrollTo(0, 0); }, t); await look(t); if (await ev(() => !!document.querySelector('#trkBtn'))) { await press('#trkBtn'); await look(t + '-settings'); await press('#trkBtn'); } await clean('the ' + t + ' tab'); }
   await ev(() => { tab = 'piano'; tabs(); view(); }); await press('.thead .snd'); await look('sounds'); check(await ev(() => document.querySelectorAll('.snds button').length > 3), 'the sound sheet opens'); await press('#shDone');

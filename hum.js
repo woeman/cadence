@@ -159,7 +159,7 @@ function fit() {
 }
 const straight = a => { for (const n of a) { const e = T.unwarp(n.t + n.d, M); n.t = +T.unwarp(n.t, M).toFixed(3); n.d = +(e - n.t).toFixed(3); } };
 // Back on this page after a while: if the beat has changed underneath, fit the same singing to the beat as it is now.
-function back() { const n = T.now(), same = n.empty == M.empty && (n.empty || n.num == M.num && n.den == M.den && n.bpm == M.bpm && n.spb == M.spb && n.swing == M.swing && n.group.join() == M.group.join());
+function back() { const n = T.now(), same = n.empty == M.empty && (n.empty || n.num == M.num && n.den == M.den && n.bpm == M.bpm && n.spb == M.spb && n.swing == M.swing && n.sw16 == M.sw16 && n.group.join() == M.group.join());
   if (!same) { M = n; R.mode = 'free'; R.start = 0; R.key = M.key || H.keys(R.list)[0]; Object.assign(O, { hint: M.empty ? undefined : M.bpm, hint0: 0, move: 0, add: false }); fit(); } result(); }
 const speed = () => R.mode == 'free' && M.empty ? F.bpm : M.bpm;
 // what will land on the grid: the fitted notes moved, kept to the key, and put in the octave that suits the track

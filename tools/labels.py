@@ -147,9 +147,15 @@ def bird():  # singing on a wire, the notes coming out of its beak
         + path('M326 96L392 70L334 122z', M) + path('M332 124L378 146L330 142z', M) + path('M226 300C322 292 336 214 331 158C300 176 262 236 226 300z', R) + path('M136 226C176 186 236 190 262 214C246 262 180 276 136 226z', T) + path('M158 228c26-18 54-20 76-10', 'none', M, 7)
         + circ(288, 108, 9, T) + line('M212 304v26M250 302v28', M, 9) + note(424, 104, .8, C) + note(396, 226, 1, M) + pair(408, 312, .85, C) + spark(84, 92, 24, M) + spark(152, 62, 13, C))
 
+def machine():  # the drum machine: knobs along the top, a row of steps in four inks, some of them struck
+    o = rect(58, 92, 396, 262, T, 16) + rect(70, 104, 372, 238, C, 10) + rect(86, 120, 340, 84, T, 6)
+    for i, a in enumerate((-60, 20, -20, 60, 0)): x = 122 + i * 67; o += circ(x, 162, 25, M) + line('M%s %sL%s %s' % (n(x), 162, *map(n, at(x, 162, 21, a - 90))), T, 8)
+    for i in range(8): x = 86 + i * 43; on = i in (0, 3, 6); o += rect(x, 236, 36, 84, (R, R, M, M, T, T, R, R)[i], 5) + (rect(x + 9, 218, 18, 10, R, 3) if on else rect(x + 9, 218, 18, 10, T, 3)) + rect(x + 7, 292, 22, 18, C, 3)
+    return o + rays(256, 210, 214, 262, (222, 238, 254, 270, 286, 302, 318), T, 7)
+
 SET = {  # file: (words on the strip, picture, ground)
     'packs-dub': ('DUB', dub, T), 'packs-flamenco': ('FLAMENCO', fan, M), 'packs-brushes': ('BRUSHES', brushes, M), 'packs-kitchen': ('KITCHEN', kitchen, T),
-    'packs': ('PACKS', packs, M), 'challenge': ('CHALLENGE', match, T), 'playalong': ('PLAY ALONG', hand, M), 'styles': ('STYLES', styles, M), 'solo': ('SOLO', trumpet, T),
+    'sandbox808': ('808 BOX', machine, M), 'packs': ('PACKS', packs, M), 'challenge': ('CHALLENGE', match, T), 'playalong': ('PLAY ALONG', hand, M), 'styles': ('STYLES', styles, M), 'solo': ('SOLO', trumpet, T),
     'ear': ('EAR', ear, M), 'tribute': ('TRIBUTE', tribute, T), 'remix': ('REMIX', gramophone, M), 'library': ('LIBRARY', shelf, T), 'aisongs': ('AI SONGS', robot, M),
     'makers': ('MAKERS', hat, T), 'newbeat': ('NEW BEAT', grid, T), 'guide': ('GUIDE', book, M), 'hum': ('HUM', bird, T)}
 

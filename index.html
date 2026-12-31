@@ -44,6 +44,7 @@
  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.500l4.500 4.500L19 7"/></symbol>
  <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-7 9 7M6 9.500V20h12V9.500M10 20v-5h4v5"/></symbol>
  <symbol id="i-heart" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 20S3.500 14.500 3.500 8.800A4.500 4.500 0 0 1 12 6.700a4.500 4.500 0 0 1 8.500 2.100C20.500 14.500 12 20 12 20z"/></symbol>
+ <symbol id="i-steps" viewBox="0 0 24 24"><path d="M4 5h16M4 5v6M20 5v6"/><g fill="currentColor" stroke="none"><rect x="3" y="13" width="3.600" height="7" rx="1"/><rect x="8" y="13" width="3.600" height="7" rx="1"/><rect x="13" y="13" width="3.600" height="7" rx="1"/><rect x="18" y="13" width="3.600" height="7" rx="1"/></g></symbol>
  <symbol id="i-dice" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><g fill="currentColor" stroke="none"><circle cx="8.500" cy="8.500" r="1.500"/><circle cx="15.500" cy="8.500" r="1.500"/><circle cx="12" cy="12" r="1.500"/><circle cx="8.500" cy="15.500" r="1.500"/><circle cx="15.500" cy="15.500" r="1.500"/></g></symbol>
  <symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 4l9 16H3zM12 10v4.500"/><circle fill="currentColor" stroke="none" cx="12" cy="17" r="1.200"/></symbol>
 </svg>
@@ -70,6 +71,7 @@
   <button class="row2" data-go="newbeat"><i class="gl" aria-hidden="true"><svg class="ic"><use href="#i-plus"/></svg></i>New beat</button>
   <button class="row2" data-go="songs"><i class="gl" aria-hidden="true"><svg class="ic"><use href="#i-saved"/></svg></i>Saved songs</button>
   <button class="row2 wide" data-go="library" id="libBtn" hidden><i class="gl" aria-hidden="true"><svg class="ic"><use href="#i-shelf"/></svg></i><span>Library<small>Songs everyone shared, and the top songs</small></span></button>
+  <button class="row2 wide" data-go="sandbox808"><i class="gl" aria-hidden="true"><svg class="ic"><use href="#i-steps"/></svg></i><span>808 sandbox<small>Kaytranada-style bounce and UK garage, to pull apart</small></span></button>
   <button class="row2 wide" data-go="packs"><i class="gl" aria-hidden="true"><svg class="ic"><use href="#i-box"/></svg></i><span>Sound packs<small>Dub, flamenco, jazz brushes and kitchen</small></span></button>
   <button class="row2 wide" data-go="aisongs"><i class="gl" aria-hidden="true"><svg class="ic"><use href="#i-play"/></svg></i><span>AI songs<small id="aiCount">Songs Grok and other AIs wrote for you</small></span></button>
  </div>
@@ -93,6 +95,7 @@
 
 <section id="challenge" class="label panel" hidden></section>
 <section id="packs" class="label panel" hidden></section>
+<section id="sandbox808" class="label panel" hidden></section>
 <section id="makers" class="label panel" hidden>
  <img class="badge" src="art/labels/makers.svg" alt="">
  <h2>Make one for me</h2><p class="hint">Pick a maker and it writes a beat for you, ready to play and change in the Studio.</p>
@@ -236,7 +239,8 @@
  <p>To wipe a whole track, open <b>Settings</b> and tap <b>Clear track</b>. It removes everything on that track in every section straight away and puts its sound back to the start. Tap <b>Undo</b> on the note that pops up, or in the Studio, to bring it back.</p>
  <button class="btn" data-show="drums">Show me the drums</button></details>
  <details><summary>4. The 808 kick</summary>
- <p>Under the drum grid is a deep 808 bass drum made right in the app. <b>Pitch</b> sets how low it booms, <b>Depth</b> how far it drops, <b>Decay</b> how long it rings and <b>Punch</b> how hard it hits.</p></details>
+ <p>Under the drum grid is a deep 808 bass drum made right in the app. <b>Pitch</b> sets how low it booms, <b>Depth</b> how far it drops, <b>Decay</b> how long it rings and <b>Punch</b> how hard it hits.</p>
+ <p>To play it as a bass line, pick 808 slide bass on the Bass tab, or open the <b>808 sandbox</b> on the title page.</p></details>
  <details><summary>5. Piano, bass and lead</summary>
  <p>Rows are notes, low at the bottom, and time runs left to right. Pick a <b>Length</b>, then tap the grid to add a note. Tap a note to remove it. Tap the keys on the left to find notes by ear.</p>
  <p>Drag a note to move it, or drag its right end to make it longer or shorter. To work on several at once, tap <b>Select</b>: tap notes, hold and drag a box around them, or tap a bar number to take the whole bar. Then drag them together, <b>Delete</b> them, or <b>Copy</b> and tap a bar under <b>Paste to</b>. You can paste in another section too. Select works on the drums as well.</p>
@@ -359,5 +363,6 @@
 <script src="challengelist.js"></script>
 <script src="challenges.js"></script>
 <script src="packs.js"></script>
+<script src="sandbox808.js"></script>
 </body>
 </html>

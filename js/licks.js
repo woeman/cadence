@@ -241,6 +241,9 @@ window.cadenceCore={awake,tune:TUNE,
  hasDrum:k=>has(DR,k),hasInst:i=>has(INST,i),instName:iname,load:(ids,drums)=>ensure([...new Set([...(ids||[]).flatMap(instFiles),...(drums||[]).flatMap(drumFiles)])]),
  // loadSong: just the recordings one song plays
  loadSong:s=>ensure(songFiles(s)),
+ // for a screen that plays a song of its own through the studio (see lend in js/core.js)
+ lend,lent:()=>!!MINE,relend:s=>{retime(()=>{S=songify(s)});setBus();changed()},tidy:s=>clean(dup(s)),edit:fn=>{retime(fn);setBus();changed()},touch:()=>{setBus();changed()},stop:()=>{if(playing)stop()},pos:()=>unwarp(pos()),hearDrum,
+ hearNote:(id,p,d,v)=>{unlock();const f=noteFiles(id,p,v||95,v||95,1),go=()=>playNote(id,p,ctx.currentTime+.01,d||.4,v||95,(b=>b.gain.value?b:master)(bus[id==S.lanes.bass.inst?'bass':'piano']));f.some(u=>!BUF[u])?ensure(f).then(go):go()},
  // loadNotes: the same for a list of events {f,k,i,p,v} played at Natural feel in the style fs
  loadNotes:(evs,fs)=>{const m=Math.ceil(((FEELS[fs]||FEELS.straight).v||8)*1.75)+1,f=new Set();
   for(const e of evs){const v=e.v||90,a=Math.max(1,v-m),b=Math.min(127,v+m);for(const u of e.f=='d'?hitFiles(e.k,a,b):noteFiles(e.i,e.p,a,b))f.add(u)}return ensure([...f])},
@@ -250,4 +253,4 @@ window.cadenceCore={awake,tune:TUNE,
  toShare:w=>{tab='setup';go('studio');tabs();view();const e=$(w=='audio'?'#bnc':'#libShareSetup');if(e)e.scrollIntoView({behavior:'smooth',block:'center'})},legato,events,skip,lastExport:()=>bLast,fx:FXN,fxFlat:()=>fxApply(true),
  // the studio's feel, for players of their own: a nudge in seconds and a loudness for one event. e: {f,k,t,v,o,ln}
  hum:(fs,amt,e,i,k,sb)=>{const r=e.f=='d'?drole(e.k):own(LANES,e.ln)?e.ln:'piano';return hum(FEELS[fs]||FEELS.straight,amt*2,r,e.t,e.o||0,0,i,k,sb,e.v)},
- openBeat:async(s,t)=>{if(playing)stop();if(s&&s.feel==null&&s.remix&&S&&S.remix&&S.remix.tune==s.remix.tune&&fin(S.feel))s.feel=S.feel;if(s&&s.fs==null&&s.remix)s.fs=RMXFEEL[s.remix.style];if(s&&s.feel==null){const f=s.fs||s.remix&&RMXFEEL[s.remix.style];if(f){s.feel=.5;s.fs=own(FEELS,f)?f:'straight'}}recStop();if(!await replaceBeat(()=>{S=songify(s)}))return false;stash();tab=t||'drums';go('studio');return true}};
+ openBeat:async(s,t)=>{lend(null);if(playing)stop();if(s&&s.feel==null&&s.remix&&S&&S.remix&&S.remix.tune==s.remix.tune&&fin(S.feel))s.feel=S.feel;if(s&&s.fs==null&&s.remix)s.fs=RMXFEEL[s.remix.style];if(s&&s.feel==null){const f=s.fs||s.remix&&RMXFEEL[s.remix.style];if(f){s.feel=.5;s.fs=own(FEELS,f)?f:'straight'}}recStop();if(!await replaceBeat(()=>{S=songify(s)}))return false;stash();tab=t||'drums';go('studio');return true}};

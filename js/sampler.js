@@ -167,7 +167,7 @@ function pitchOf(a,b){const[x,sr]=down(a,b),W=Math.floor(sr*.03),hop=Math.floor(
  if(ps.length<3)return null;ps.sort((p,q)=>p-q);return ps[ps.length>>1]}
 // ---------- hum a tune: what the hum screen (hum.js) needs from the studio
 const TUNE={
- now:()=>({empty:isEmpty(),num:S.num,den:S.den,group:S.group.slice(),bpm:S.bpm,spb:S.spb,swing:S.swing,bars:S.bars,key:keyOf()?Object.assign({},S.key):null}),
+ now:()=>({empty:isEmpty(),num:S.num,den:S.den,group:S.group.slice(),bpm:S.bpm,spb:S.spb,swing:S.swing,sw16:S.sw16,bars:S.bars,key:keyOf()?Object.assign({},S.key):null}),
  group:defGroup,lag:lat,click:(at,acc,out)=>clickAt(at,acc,out),name:nname,lane:k=>LANES[k],inst:k=>secInst(k),busy:k=>S.lanes[k].notes.length>0,ready,
  free:()=>['lead','piano','bass'].find(k=>!S.lanes[k].notes.length)||'lead',
  keyName:K=>NN[K.r]+' '+SCALES[K.sc][0].toLowerCase(),scale:(p,K)=>toScale(p,K),warp:(t,m)=>warp(t,m),unwarp:(t,m)=>unwarp(t,m),

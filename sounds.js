@@ -264,6 +264,8 @@ const I={
  bowedglass:{n:'Bowed glass',f:'pad',d:'Glassy tone bowed into life',y:{k:'fm',p:[[1,1,.6,0,1,1],[1,3,.2,0,.3,1]],vib:[4,6,.5],e:[.8,1,.85,1.5]},g:0.26,v:.5},
  // synth bass
  bass808:{n:'808 bass',f:'sbass',d:'Long booming 808, tuned, with grit so phones hear it',y:{k:'sub',o:[['sine',0,0,.6]],pd:[7,.05],dr:2.8,e:[.002,3,.25,.15]},g:0.37,v:0},
+ slide808:{n:'808 slide bass',f:'sbass',d:'The 808 kick played as notes, shaped by the 808 controls on the Drums tab. Slurred notes slide',y:{k:'808'},g:0.4,v:0},
+ square808:{n:'808 slide bass, square',f:'sbass',d:'The same 808 from a filtered square wave, thicker and buzzier. Slurred notes slide',y:{k:'808',w:'square',lp:3.2},g:0.36,v:0},
  sub:{n:'Sub bass',f:'sbass',d:'Pure sine sub for headphones and big speakers',y:{k:'sub',o:[['sine',0,0,.6],['sine',12,0,.1]],dr:1.3,e:[.005,.1,1,.08]},g:0.37,v:0},
  moogbass:{n:'Fat synth bass',f:'sbass',d:'Moog-style filtered bass, round and punchy',y:{k:'sub',o:[['saw',0,0,.3],['square',0,5,.2]],f:['lowpass',300,5,2.8,.18,.3],dr:1.5,e:[.002,.3,.7,.06]},g:0.44,v:.05},
  acid:{n:'Acid bass',f:'sbass',d:'Squelchy resonant bass, 303 style',y:{k:'sub',o:[['saw',0,0,.4]],f:['lowpass',350,18,3.5,.2,.3],dr:2,e:[.002,.25,.6,.05]},g:0.3,v:.08},
