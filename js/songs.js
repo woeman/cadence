@@ -30,7 +30,7 @@ function clean(n){oldIds(n);if(!n||typeof n!='object'||!n.lanes||typeof n.lanes!
    const pts=L.pts.filter(p=>Array.isArray(p)&&fin(p[0])&&fin(p[1])&&p[0]>=0&&p[0]<1e5).slice(0,64).map(p=>[Math.round(p[0]*4)/4,Math.round(clamp(p[1],0,1,1)*100)/100]).sort((a,b)=>a[0]-b[0]);
    if(!a.some(y=>y.k==L.k&&y.x==L.x))a.push({k:L.k,x:L.x,pts})}if(a.length)o.auto=a}
  if(n.fx&&typeof n.fx=='object'){const fx={};for(const k of ['piano','bass','lead','drums']){const F=n.fx[k];if(!F||typeof F!='object')continue;
-   const f={flt:clamp(F.flt,-1,1,0),cmp:clamp(F.cmp,0,1,0),rev:clamp(F.rev,0,1,0),dly:clamp(F.dly,0,1,0),dt:DTIMES.some(d=>d[0]===F.dt)?F.dt:FXD.dt,fb:clamp(F.fb,0,.85,FXD.fb),sc:k=='drums'?0:clamp(F.sc,0,1,0),pan:clamp(F.pan,-1,1,0)};
+   const f={dirt:clamp(F.dirt,0,1,0),flt:clamp(F.flt,-1,1,0),cmp:clamp(F.cmp,0,1,0),rev:clamp(F.rev,0,1,0),dly:clamp(F.dly,0,1,0),dt:DTIMES.some(d=>d[0]===F.dt)?F.dt:FXD.dt,fb:clamp(F.fb,0,.85,FXD.fb),sc:k=='drums'?0:clamp(F.sc,0,1,0),pan:clamp(F.pan,-1,1,0)};
    for(const x in f)f[x]=Math.round(f[x]*100)/100;fx[k]=f}if(Object.keys(fx).length)o.fx=fx}
  if(n.k808&&typeof n.k808=='object'){o.k808={};for(const k in DEF808)o.k808[k]=clamp(n.k808[k],k=='pitch'?30:k=='decay'?.15:0,k=='pitch'?90:k=='decay'?2.5:1,DEF808[k])}
  return songClean(o,n)}

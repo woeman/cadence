@@ -2,8 +2,8 @@
 // One of the js/ files index.html loads in order; they share one scope (see README, "Where things are").
 // ---------- effects box under each track
 let fxOpen=false;
-const FXPRE=[['Clean',{}],['Warm',{flt:-.3,cmp:.3,rev:.15}],['Dub',{flt:-.2,dly:.45,dt:.75,fb:.55,rev:.25}],['Space',{rev:.6,dly:.2,dt:1,fb:.3}],['Lo-fi',{flt:-.55,cmp:.6,rev:.1}],['Pump',{sc:.7,cmp:.35}]];
-const FXDIALS=[['flt','Filter',-1,1,.01],['cmp','Squash',0,1,.01],['rev','Reverb',0,1,.01],['dly','Delay',0,1,.01],['fb','Echoes',0,.85,.01],['pan','Pan',-1,1,.05],['sc','Pump',0,1,.01]];
+const FXPRE=[['Clean',{}],['Warm',{flt:-.3,cmp:.3,rev:.15}],['Dub',{flt:-.2,dly:.45,dt:.75,fb:.55,rev:.25}],['Space',{rev:.6,dly:.2,dt:1,fb:.3}],['Lo-fi',{flt:-.55,cmp:.6,rev:.1}],['Filthy',{dirt:.7,cmp:.4}],['Pump',{sc:.7,cmp:.35}]];
+const FXDIALS=[['dirt','Dirt',0,1,.05],['flt','Filter',-1,1,.01],['cmp','Squash',0,1,.01],['rev','Reverb',0,1,.01],['dly','Delay',0,1,.01],['fb','Echoes',0,.85,.01],['pan','Pan',-1,1,.05],['sc','Pump',0,1,.01]];
 function fxSay(k,x,v){if(x=='pan')return Math.abs(v)<.03?'Centre':(v<0?'Left ':'Right ')+Math.round(Math.abs(v)*100)+'%';if(x=='flt')return v==0?'Open':v<0?'Darker '+Math.round(-v*100)+'%':'Thinner '+Math.round(v*100)+'%';return v?Math.round(v*100)+'%':'Off'}
 function fxBox(k){const F=fxOf(k),dr=k=='drums';
  return `<details class="fx why" id="fxBox"${fxOpen?' open':''}><summary>Effects</summary><div class="fxin">
