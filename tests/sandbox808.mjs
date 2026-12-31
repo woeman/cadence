@@ -102,9 +102,9 @@ try {
   // into the Studio, playing
   await p.click('[data-pad="ohh"]'); await p.click('#sbMute'); await p.click('#sbPlay'); await playing(true); await p.click('#sbOpen'); await p.waitForSelector('#studio', { state: 'visible' }); const o = await song();
   check(await p.evaluate(() => cadenceCore.playing() && !cadenceCore.lent()) && o.num == 5 && o.sw16 == 2 && o.bass.inst == 'reese808' && !o.hits.some(h => h.k == 'f_ohh'), 'Open in Studio carries on playing there, without the muted hat');
-  await p.waitForTimeout(900); await p.reload(); await boot(); check(await p.evaluate(() => S.fx.drums.dirt > .2 && FXN.drums.dirt.curve.length > 100) && !errors.length, 'and Cadence opens on it again with its dirt on' + errors.join('; '));
   check(await p.isVisible('#sw16') && (await p.textContent('#sw16 .on')).includes('not the kick'), 'the Drums tab shows what the swing moves');
   await p.waitForTimeout(400); check(await p.evaluate(() => { const s = cadenceCore.tidy(S); return s.sw16 == 2 && s.fs == 'garage' && s.lanes.bass.notes.some(n => n.lg); }), 'and a share link or a save keeps the swing, the feel and the slides'); await shot('studio');
+  { const q = await p.context().newPage(); q.on('pageerror', e => errors.push(e.message)); await p.waitForTimeout(900); await q.goto(url); await q.waitForFunction(() => window.cadenceCore && !document.querySelector('#load')); check(await q.evaluate(() => S.fx.drums.dirt > .2 && FXN.drums.dirt.curve.length > 100) && !errors.length, 'and Cadence opens on it again with its dirt on' + errors.join('; ')); await q.close(); }
   await p.click('#play'); await p.click('#undo'); check(own === await p.evaluate(() => JSON.stringify(S.hits) + S.bpm), 'Undo in the Studio brings back the beat I had before');
   check(!errors.length, 'no errors in the page' + (errors.length ? ': ' + errors.join('; ') : ''));
 } finally { await browser.close(); server.close(); }
