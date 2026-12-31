@@ -23,18 +23,18 @@ const partOf = e => e.f == 'n' ? e.k == 'bass' ? 'bass' : 'chords' : (r => r == 
 const STEP = ['kick', 'back', 'hats', 'bass', 'chords'];
 function cover(e) { // true: leave this one to the player
   if (e.f == 'c') return false; const p = partOf(e); if (step >= 0) return (p == 'perc' ? type(e.h.k) == 'rim' ? 1 : 2 : p == 'back' && (type(e.h.k) == 'ride') ? 2 : STEP.indexOf(p)) > step;
-  if ((e.n || e.h).y) return false; const y = O.you; return e.f == 'd' && y.all ? true : p == 'bass' ? y.bass : p == 'hats' ? y.hats : p == 'back' ? y.back : false;
+  if ((e.n || e.h).y) return false; const y = O.you; return e.f == 'd' && y.all ? true : p == 'bass' ? y.bass : p == 'hats' ? y.hats : p == 'kick' ? y.back : p == 'back' ? y.back && (!/ride|bell/.test(type(e.h.k)) || PADS.some(x => x.drum == 'ride')) : false;
 }
 
-// ---------- the pads: two or four big ones for your thumbs, or a whole kit of eight
+// ---------- the pads: two or four big ones for your thumbs, or a whole kit of eight. The snare is always bottom left and the kick bottom right
 const DRUM = { kick: ['Kick', ['kick', 'boom']], snare: ['Snare', ['snare', 'ghost']], clap: ['Clap', ['clap']], rim: ['Rim', ['rim']], chh: ['Hat', ['chh', 'pedal']], ohh: ['Open hat', ['ohh']], ride: ['Ride', ['ride', 'bell']], perc: ['Perc', ['perc', 'tom', 'tomhi', 'tomlo']] };
 function pads() {
   const y = O.you, d = k => ({ id: k, name: k == 'perc' ? M.padNames(kit().perc) || 'Perc' : DRUM[k][0], drum: k }), b = (id, name, up) => ({ id, name, bass: true, up });
-  if (y.all) return ['ohh', 'ride', 'rim', y.bass ? '' : 'perc', 'kick', 'snare', 'clap', 'chh'].map(k => k ? d(k) : b('low', '808', 0));
-  const two = [b('low', '808 low', 0), b('high', '808 high', 12)], bs = y.bass, h = y.hats, r = y.back;
-  if (bs && h && r || !bs && !h && !r) return [b('low', '808', 0), d('ride'), d('chh'), d('snare')];
-  if (bs && r) return [two[1], d('ride'), two[0], d('snare')]; if (h && r) return [d('ohh'), d('ride'), d('chh'), d('snare')];
-  if (bs && h) return [b('low', '808', 0), d('chh')]; return bs ? two : h ? [d('chh'), d('ohh')] : [d('snare'), d('ride')];
+  if (y.all) return ['ohh', 'ride', 'rim', y.bass ? '' : 'perc', 'snare', 'clap', 'chh', 'kick'].map(k => k ? d(k) : b('low', '808', 0));
+  const low = b('low', '808', 0), bs = y.bass, h = y.hats, r = y.back, drums = [d('snare'), d('kick')];
+  if (bs && h && r || !bs && !h && !r) return [d('chh'), low, ...drums];
+  if (r) return [d('ride'), bs ? low : h ? d('chh') : d('clap'), ...drums];
+  if (bs && h) return [d('chh'), low]; return bs ? [b('high', '808 high', 12), b('low', '808 low', 0)] : [d('chh'), d('ohh')];
 }
 let PADS = [], down = new Map(), lastBass = 0;
 const KEYS = { 2: 'fj', 4: 'erdf', 8: 'uiopjkl;' };
@@ -156,10 +156,10 @@ function stage() {
   const e = $('#k8Stage'), y = O.you; if (!e) return; letAll();
   if (step >= 0) { const h = STYLES[O.st].how[step]; e.innerHTML = `<div class="k8card"><p>${esc(h.t)}</p><details class="sbmore"><summary>Tell me more</summary><p>${esc(h.more)}</p></details><div class="tools"><button class="btn" id="k8Back">Back to the pads</button>${step < 4 ? '<button class="btn mus" id="k8Next">Add the next part</button>' : ''}</div></div>`; $('#k8Back').onclick = () => walk(-1); if (step < 4) $('#k8Next').onclick = () => walk(step + 1); return; }
   PADS = pads(); const n = PADS.length;
-  e.innerHTML = `<div class="k8you" role="group" aria-label="You play">${chip('k8yall', y.all, 'Whole kit')}${chip('k8ybass', y.bass, '808')}${chip('k8yhats', y.hats && !y.all, 'Hats')}${chip('k8yback', y.back && !y.all, 'Ride + snare')}</div>
+  e.innerHTML = `<div class="k8you" role="group" aria-label="You play">${chip('k8yall', y.all, 'Whole kit')}${chip('k8ybass', y.bass, '808')}${chip('k8yhats', y.hats && !y.all, 'Hats')}${chip('k8yback', y.back && !y.all, 'Snare + kick')}</div>
   <div class="k8pads n${n}">${PADS.map((p, i) => `<button class="k8pad ${p.bass ? 'p-bass' : 'p-' + p.drum}" data-k="${i}"><i></i><b>${esc(p.name)}</b></button>`).join('')}</div>
   <div class="k8fx">${chip('k8Dly', O.dly, ['Delay', 'Delay: light', 'Delay: heavy'][O.dly])}${chip('k8Roll', O.roll, ROLLS[O.roll][0])}</div>`;
-  for (const k of ['all', 'bass', 'hats', 'back']) $('#k8y' + k).onclick = () => { if (k == 'all') y.all = !y.all; else if (k == 'bass') y.bass = !y.bass; else { if (y.all) { y.all = false; y.hats = y.back = false; } y[k] = !y[k]; } keep(); C.cover(cover); stage(); $('#k8y' + k).focus({ preventScroll: true }); };
+  for (const k of ['all', 'bass', 'hats', 'back']) $('#k8y' + k).onclick = () => { if (k == 'all') y.all = !y.all; else if (k == 'bass') y.bass = !y.bass; else { if (y.all) { y.all = false; y.hats = y.back = false; } y[k] = !y[k]; } keep(); stage(); C.cover(cover); $('#k8y' + k).focus({ preventScroll: true }); };
   $('#k8Dly').onclick = () => { O.dly = (O.dly + 1) % 3; keep(); wet(); stage(); $('#k8Dly').focus({ preventScroll: true }); }; $('#k8Roll').onclick = () => { O.roll = (O.roll + 1) % 4; keep(); stage(); $('#k8Roll').focus({ preventScroll: true }); };
   for (const b of e.querySelectorAll('.k8pad')) { const i = +b.dataset.k; b.onpointerdown = ev => { if (ev.button) return; ev.preventDefault(); try { b.setPointerCapture(ev.pointerId); } catch (x) { /* gone already */ } press(i, b); }; b.onpointerup = b.onpointercancel = b.onlostpointercapture = () => release(i); b.oncontextmenu = ev => ev.preventDefault(); b.onclick = ev => { if (!ev.detail) { press(i, b); setTimeout(() => release(i), 160); } }; }
 }

@@ -35,7 +35,7 @@ Every recorded sound in Cadence comes from a freely licensed sample library. The
 | Freesound 429494, "Colher na Xícara // Spoon hit cup (Studio)", from [FSD50K](https://doi.org/10.5281/zenodo.4060432) (Fonseca et al.) | Cabelin_Brabo | CC0 1.0 | Kitchen kit in `dr`: `kt_cup` |
 | [FoleySet](https://doi.org/10.5281/zenodo.20735877) | Sunshiyu Wang and Alexander Lerch, from CC0 Freesound recordings | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | Kitchen kit in `dr`: `kt_knock`, `kt_held`, `kt_glass`, `kt_wine`, `kt_drawer` |
 
-Made in Cadence: the 808 (its ride is `tools/samples/ride808.py`), 909, House and Trap kit sounds, the Rhythm box (`cr_*`) sounds, the lo-fi and tape instruments (which play recorded sets through filters and tape wobble), the textures and effects (`tx_*`, `fx_*`) in `s/dr`, and every synth, organ, pad and synth bass instrument, which are played by code rather than samples.
+Made in Cadence: the 808 (its ride is `tools/samples/ride808.py`; the crisp snares and clap are `tools/samples/crisp808.py`), 909, House and Trap kit sounds, the Rhythm box (`cr_*`) sounds, the lo-fi and tape instruments (which play recorded sets through filters and tape wobble), the textures and effects (`tx_*`, `fx_*`) in `s/dr`, and every synth, organ, pad and synth bass instrument, which are played by code rather than samples.
 
 The Dub kit (`du_*`) is shaped more than the other kits: mics mixed, tails damped, light saturation and filtering, and the kick, timbale and floor tom retuned by up to three semitones. `tools/samples/pack_dub.py` holds every step.
 

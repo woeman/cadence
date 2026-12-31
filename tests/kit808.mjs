@@ -35,29 +35,32 @@ try {
   await p.setViewportSize({ width: 412, height: 740 });
 
   // the whole kit: the loop leaves the drums to you
-  check(same(await names(), ['Open hat', 'Ride', 'Rim', 'Conga', 'Kick', 'Snare', 'Clap', 'Hat']), 'a whole kit of eight pads to start with');
+  check(same(await names(), ['Open hat', 'Ride', 'Rim', 'Conga', 'Snare', 'Clap', 'Hat', 'Kick']), 'a whole kit of eight pads to start with');
   await p.click('#k8Play'); await playing(true); await p.waitForTimeout(500); let a = await heard(2500);
   check(a.length > 8 && !a.some(x => /^(808_|909_|shaker)/.test(x)) && a.includes('square808'), 'the loop plays chords and bass, and no drums'); await shot('kit');
-  await p.evaluate(() => { LOG = []; }); await pad('Kick'); await pad('Snare'); check(same(await p.evaluate(() => LOG.filter(x => x[0] == 'youDrum').map(x => x[1])), ['808_punch', '808_snare']), 'pads play the kit');
+  await p.evaluate(() => { LOG = []; }); await pad('Kick'); await pad('Snare'); check(same(await p.evaluate(() => LOG.filter(x => x[0] == 'youDrum').map(x => x[1])), ['808_punch', 'snare_dry']), 'pads play the kit');
   check(await p.waitForFunction(() => [...document.querySelectorAll('.k8pad i')].some(e => +(e.style.transform.match(/[\d.]+/) || [0])[0] > .3)).then(() => 1, () => 0), 'pads fill up before the loop would hit them');
   // thumbs: take over the ride and snare, then the bass too
-  await p.click('#k8yback'); check(same(await names(), ['Snare', 'Ride']), 'Ride + snare gives two big pads'); await p.waitForTimeout(700); a = await heard(2500);
-  check(a.includes('808_punch') && a.includes('808_chh') && !a.some(x => /snare|clap|ride/.test(x)), 'the loop keeps its kick and hats, and leaves out the snare, clap and ride'); await p.click('#k8ybass'); await p.click('#k8yhats');
-  check(same(await names(), ['808', 'Ride', 'Hat', 'Snare']), 'with the 808 and the hats too, four pads'); await p.waitForTimeout(700); a = await heard(2500); check(a.includes('808_punch') && !a.some(x => /bass|808_chh|square808|slide808|dist808/.test(x)), 'and the bass and the hats drop out of the loop'); await shot('thumbs');
+  await p.click('#k8yback'); check(same(await names(), ['Ride', 'Clap', 'Snare', 'Kick']), 'Snare + kick gives four big pads, snare on the left and kick on the right'); await p.waitForTimeout(700); a = await heard(2500);
+  check(a.includes('808_chh') && a.includes('square808') && !a.some(x => /punch|snare|clap|ride/.test(x)), 'the loop keeps its hats and bass, and leaves out the kick, snare, clap and ride'); await p.click('#k8ybass'); await p.click('#k8yhats');
+  check(same(await names(), ['Hat', '808', 'Snare', 'Kick']), 'with the 808 and the hats too, four pads'); await p.waitForTimeout(700); a = await heard(2500); check(a.some(x => /rhodes/.test(x)) && !a.some(x => /punch|snare|bass|808_chh|square808|slide808|dist808/.test(x)), 'and the bass and the hats drop out of the loop'); await shot('thumbs');
   await p.evaluate(() => { LOG = []; }); await pad('808', 200); const bass = await p.evaluate(() => { const x = LOG.find(x => x[0] == 'startVoice' && x[3]); return x && [x[1], [cadence808.BEATS[0], ...cadence808.BEATS[0].prog].flatMap(c => c.bass).some(n => n[1] == x[2])]; });
   check(same(bass, ['square808', true]), 'the 808 pad plays a note from the bass line, whatever you do');
+  const lay = []; for (let i = 0; i < 16; i++) { for (const [b, k] of [['all', 'all'], ['bass', 'bass'], ['hats', 'hats'], ['back', 'back']]) { const want = !!(i >> ['all', 'bass', 'hats', 'back'].indexOf(b) & 1), on = await p.$eval('#k8y' + k, e => e.getAttribute('aria-pressed') == 'true'); if (want != on) await p.click('#k8y' + k); }
+    const q = await p.$$eval('.k8pad', e => e.map(x => { const r = x.getBoundingClientRect(); return [x.textContent, r.x + r.width / 2, r.y]; })), g = n => q.find(x => x[0] == n), s = g('Snare'), k = g('Kick'); if (s || k) lay.push(!!s && !!k && s[1] < k[1] && s[2] == k[2] && k[1] == Math.max(...q.map(x => x[1])) && s[1] == Math.min(...q.map(x => x[1]))); }
+  check(lay.length > 8 && lay.every(Boolean), 'in every layout with drums the snare is far left and the kick far right: ' + lay.length); for (const [k, w] of [['all', false], ['bass', true], ['hats', true], ['back', true]]) if (await p.$eval('#k8y' + k, e => e.getAttribute('aria-pressed') == 'true') != w) await p.click('#k8y' + k);
   await p.click('#k8Dly'); await p.waitForTimeout(200); check(await p.evaluate(() => you().s.gain.value > .2), 'delay goes on the pads'); await p.click('#k8Dly'); await p.click('#k8Dly');
 
   // rolls and Loop it
   await p.click('#k8Roll'); await p.evaluate(() => { LOG = []; }); await pad('Hat', 900); const rolls = await p.evaluate(() => LOG.filter(x => x[0] == 'youDrum').length); check(rolls >= 5 && rolls <= 9, 'a held pad rolls in sixteenths: ' + rolls); for (let i = 0; i < 3; i++) await p.click('#k8Roll');
   await p.click('#k8Rec'); await pad('Snare'); await p.waitForTimeout(300); await pad('808', 250); const kept = await p.evaluate(() => { const s = cadenceCore.song(), all = s.sec.map((x, i) => i == s.cur ? { h: s.hits, n: s.lanes.bass.notes } : { h: x.hits, n: x.notes.bass }); return [all.flatMap(x => x.h).filter(h => h.y).map(h => h.k), all.flatMap(x => x.n).filter(n => n.y).length, all.flatMap(x => x.h).filter(h => h.y).every(h => h.t * 4 % 1 == 0 && Math.abs(h.o || 0) <= .12)]; });
-  check(same(kept, [['808_snare'], 1, true]), 'Loop it keeps a snare and an 808 note, near the sixteenths: ' + JSON.stringify(kept)); await p.click('#k8Rec');
-  await p.evaluate(() => { LOG = []; }); await p.waitForFunction(() => LOG.some(x => x[0] == 'playDrum' && x[1] == '808_snare'), null, { timeout: 20000 }); check(true, 'and the loop plays them back');
+  check(same(kept, [['snare_dry'], 1, true]), 'Loop it keeps a snare and an 808 note, near the sixteenths: ' + JSON.stringify(kept)); await p.click('#k8Rec');
+  await p.evaluate(() => { LOG = []; }); await p.waitForFunction(() => LOG.some(x => x[0] == 'playDrum' && x[1] == 'snare_dry'), null, { timeout: 20000 }); check(true, 'and the loop plays them back');
   await p.click('.sbmore summary'); await p.click('#k8Clear'); check(await p.evaluate(() => cadenceKit808.now().taps === 0) && !(await p.isVisible('#k8Clear')), 'Clear my taps takes them out'); await p.click('.sbmore summary');
 
   // how it's made
   await p.click('[data-how="0"]'); await p.waitForTimeout(700); a = await heard(1800); check(a.length && a.every(x => /punch/.test(x)), 'the Kick tab plays the kick alone'); await p.click('#k8Next'); await p.click('#k8Next'); await p.click('#k8Next'); await p.waitForTimeout(700); a = await heard(2500);
-  check(a.includes('square808') && a.includes('808_clap') && !a.some(x => /rhodes/.test(x)), 'each step adds a part: by the 808 there are still no chords'); await shot('how'); await p.click('#k8Next'); await p.waitForTimeout(700); check((await heard(2500)).some(x => /rhodes/.test(x)), 'then the chords'); await p.click('#k8Back');
+  check(a.includes('square808') && a.includes('clap_crisp') && !a.some(x => /rhodes/.test(x)), 'each step adds a part: by the 808 there are still no chords'); await shot('how'); await p.click('#k8Next'); await p.waitForTimeout(700); check((await heard(2500)).some(x => /rhodes/.test(x)), 'then the chords'); await p.click('#k8Back');
 
   // the gauge, loops, chords that move
   const names4 = []; for (const [k, fs] of [['ukg', 'garage'], ['mem', 'memphis'], ['dis', 'sludge']]) { await p.click(`.k8g [data-st="${k}"]`); await p.waitForFunction(fs => cadenceCore.song().fs == fs, fs); await p.waitForTimeout(150); names4.push(await rhythm()); } check(new Set(names4).size == 3 && await p.evaluate(() => cadenceCore.playing()), 'the gauge changes style without stopping, and the strip says so: ' + names4.join(', '));
