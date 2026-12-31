@@ -3,10 +3,10 @@
 // Pads: what you say you play is left out of the loop (C.cover), so the pads are yours. Taps go out on a channel of their own (C.youDrum).
 (() => {
 'use strict';
-const C = window.cadenceCore, L = window.CadenceSoundLib, M = window.cadence808, { STYLES, BEATS, TRACKS } = window.cadenceBeats808, box = document.querySelector('#sandbox808'), $ = q => box.querySelector(q);
+const C = window.cadenceCore, L = window.CadenceSoundLib, M = window.cadence808, F = window.cadenceFlip, { STYLES, BEATS, TRACKS } = window.cadenceBeats808, box = document.querySelector('#sandbox808'), $ = q => box.querySelector(q);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]), dup = o => JSON.parse(JSON.stringify(o));
 const ic = n => `<svg class="ic" aria-hidden="true"><use href="#i-${n}"/></svg>`, own = (o, k) => Object.prototype.hasOwnProperty.call(o, k), mmss = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
-const KEY = 'cadence.808kit', IDS = Object.keys(STYLES), TABS = [['kit', 'Drum kit'], ['make', 'Beat maker'], ['lib', 'Library']];
+const KEY = 'cadence.808kit', IDS = Object.keys(STYLES), TABS = [['kit', 'Drum kit'], ['make', 'Beat maker'], ['flip', 'Flip'], ['lib', 'Library']];
 
 // ---------- choices, kept on this phone. src: a beat's or a track's id. you: the parts you play
 const O = { tab: 'kit', st: 'kay', src: { kay: 'k1', ukg: 'u1', mem: 'm1', dis: 'd1' }, you: { bass: false, hats: false, back: false, all: true }, mv: true, dly: 0, roll: 0, guide: true, shuf: false };
@@ -257,13 +257,14 @@ function mediaKeys(on) { const m = navigator.mediaSession; if (m) for (const [k,
 function tabs() { for (const b of box.querySelectorAll('#k8Tabs button')) { const on = b.dataset.tab == O.tab; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); } $('#sbMake').hidden = O.tab != 'make'; $('#k8Body').hidden = O.tab == 'make'; }
 function enter(t) {
   letAll(); calOff(); endDemo(); riff = null; C.stop(); C.cover(null); C.once(null); mediaKeys(false); ask++; step = -1; rec = false; kitOf = null; now = null; O.tab = t; keep(); M.show(''); tabs(); needle();
+  F.hide(); if (t == 'flip') { $('#sbMake').innerHTML = ''; F.show($('#k8Body'), O.st); return; }
   if (t == 'make') { $('#k8Body').innerHTML = ''; M.show('make', O.st); return; } $('#sbMake').innerHTML = '';
   if (t == 'kit') { setMap(O.src[O.st]); const b = beatOf(O.src[O.st]); C.lend(b ? M.song(b, O.mv) : M.song(BEATS.find(x => x.st == O.st), O.mv)); drawKit(); use(O.src[O.st]); }
   else { cur = (trackOf(cur) || {}).st == O.st ? cur : list()[0].id; drawLib(); use(cur); }
 }
 async function style(k) {
   if (k == O.st && O.tab != 'lib') return; O.st = k; keep(); needle(); kitOf = null;
-  if (O.tab == 'make') { M.style(k); return; } if (O.tab == 'lib') { if (!C.playing()) { cur = list()[0].id; drawLib(); use(cur); } else drawLib(); return; }
+  if (O.tab == 'make') { M.style(k); return; } if (O.tab == 'flip') { F.style(k); return; } if (O.tab == 'lib') { if (!C.playing()) { cur = list()[0].id; drawLib(); use(cur); } else drawLib(); return; }
   step = step >= 0 ? 0 : -1; setMap(O.src[k]); const id = O.src[k], was = C.playing(); drawKit(); if (await use(id) && was) frame();
 }
 box.querySelector('#k8Gauge').innerHTML = gauge();
@@ -271,7 +272,7 @@ box.querySelector('#k8Gauge').innerHTML = gauge();
   g.onkeydown = e => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d) { e.preventDefault(); const k = IDS[(IDS.indexOf(O.st) + d + 4) % 4]; style(k); g.querySelector(`[data-st="${k}"]`).focus(); } };
   let x0 = null; g.onpointerdown = e => { x0 = e.clientX; }; g.onpointerup = e => { if (x0 != null && Math.abs(e.clientX - x0) > 24) { const r = g.getBoundingClientRect(); style(IDS[Math.max(0, Math.min(3, Math.floor((e.clientX - r.left) / r.width * 4)))]); } x0 = null; }; }
 for (const b of box.querySelectorAll('#k8Tabs button')) b.onclick = () => { if (b.dataset.tab != O.tab) enter(b.dataset.tab); };
-document.addEventListener('visibilitychange', () => { if (document.hidden) letAll(); else if (open) { now = null; if (O.tab != 'make') frame(); } });
-function show(v) { document.body.classList.toggle('in808', v == 'sandbox808'); if (v != 'sandbox808') { if (open) { open = false; ask++; letAll(); calOff(); riff = null; C.youOpen(false); cancelAnimationFrame(raf); mediaKeys(false); M.show(''); ready = null; } return; } open = true; C.youOpen(true); enter(O.tab); }
+document.addEventListener('visibilitychange', () => { if (document.hidden) letAll(); else if (open) { now = null; if (O.tab == 'kit' || O.tab == 'lib') frame(); } });
+function show(v) { document.body.classList.toggle('in808', v == 'sandbox808'); if (v != 'sandbox808') { if (open) { open = false; ask++; letAll(); calOff(); riff = null; C.youOpen(false); cancelAnimationFrame(raf); mediaKeys(false); M.show(''); F.hide(); ready = null; } return; } open = true; C.youOpen(true); enter(O.tab); }
 window.cadenceKit808 = { show, choices: O, queue: () => order, now: () => ({ cur, step, rec, rhythm: now, taps: C.lent() ? taps() : 0 }) };
 })();
