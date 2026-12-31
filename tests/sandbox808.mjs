@@ -24,6 +24,8 @@ const shot = (n, o) => process.env.SHOTS ? p.screenshot({ path: join(process.env
 const song = () => p.evaluate(() => { const s = cadenceCore.song(); return JSON.parse(JSON.stringify({ num: s.num, bpm: s.bpm, fs: s.fs, sw16: s.sw16, swing: s.swing, rows: s.drumRows, hits: s.hits, bass: s.lanes.bass, keys: s.lanes.piano, k808: s.k808, fx: s.fx, label: s.label })); });
 const playing = v => p.waitForFunction(v => cadenceCore.playing() === v, v, { timeout: 15000 });
 const slide = (id, v) => p.$eval('#sd_' + id, (e, v) => { e.value = v; e.oninput(); e.onchange(); }, v);
+// what sits behind More: open it, tap, close it again
+const press = async q => { if (await p.isVisible(q)) return p.click(q); await p.click('.more8 summary'); await p.click(q); if (await p.isVisible(q)) await p.click('.more8 summary'); };
 try {
   await p.goto(url); await boot();
   // a beat of my own, to see that it survives
@@ -97,11 +99,11 @@ try {
   await p.evaluate(() => { document.querySelector('#sbMore').open = true; }); await p.click('#sbReset'); await p.waitForFunction(() => /Back to how/.test(document.querySelector('#sbMsg').textContent)); check(await p.evaluate(() => JSON.stringify(cadenceCore.song().hits) == JSON.stringify(cadence808.song(cadence808.BEATS.find(b => b.id == 'u4')).hits)), 'Start this beat over brings the first version back');
 
   // the chords can move on: two bars become eight, over the drums as they are
-  const hit0 = (await song()).hits; await p.click('#sbMove'); const mv = await p.evaluate(() => { const s = cadenceCore.song(), N = s.sec.map(x => JSON.stringify(x.notes.piano)); return [s.order.join(''), new Set(N).size, s.sec.every(x => JSON.stringify(x.hits) == JSON.stringify(s.hits)), s.songPlay]; });
-  check(same(mv, ['ABCD', 4, true, true]) && same((await song()).hits, hit0), 'Chords move turns two bars into four different pairs over the same drums'); await p.click('#sbMove'); check(await p.evaluate(() => !cadenceCore.song().songPlay), 'and off again');
+  const hit0 = (await song()).hits; await press('#sbMove'); const mv = await p.evaluate(() => { const s = cadenceCore.song(), N = s.sec.map(x => JSON.stringify(x.notes.piano)); return [s.order.join(''), new Set(N).size, s.sec.every(x => JSON.stringify(x.hits) == JSON.stringify(s.hits)), s.songPlay]; });
+  check(same(mv, ['ABCD', 4, true, true]) && same((await song()).hits, hit0), 'Chords move turns two bars into four different pairs over the same drums'); await press('#sbMove'); check(await p.evaluate(() => !cadenceCore.song().songPlay), 'and off again');
 
   // into the Studio, playing
-  await p.click('[data-pad="ohh"]'); await p.click('#sbMute'); await p.click('#sbPlay'); await playing(true); await p.click('#sbOpen'); await p.waitForSelector('#studio', { state: 'visible' }); const o = await song();
+  await p.click('[data-pad="ohh"]'); await p.click('#sbMute'); await p.click('#sbPlay'); await playing(true); await press('#sbOpen'); await p.waitForSelector('#studio', { state: 'visible' }); const o = await song();
   check(await p.evaluate(() => cadenceCore.playing() && !cadenceCore.lent()) && o.num == 5 && o.sw16 == 2 && o.bass.inst == 'reese808' && !o.hits.some(h => h.k == 'f_ohh'), 'Open in Studio carries on playing there, without the muted hat');
   check(await p.isVisible('#sw16') && (await p.textContent('#sw16 .on')).includes('not the kick'), 'the Drums tab shows what the swing moves');
   await p.waitForTimeout(400); check(await p.evaluate(() => { const s = cadenceCore.tidy(S); return s.sw16 == 2 && s.fs == 'garage' && s.lanes.bass.notes.some(n => n.lg); }), 'and a share link or a save keeps the swing, the feel and the slides'); await shot('studio');

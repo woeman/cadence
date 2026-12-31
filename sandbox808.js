@@ -131,16 +131,16 @@ function draw(focus) {
   <div class="sbpads" role="group" aria-label="Sounds">${PADS.map(([k]) => `<button class="sbpad${k == pad ? ' on' : ''}${mute.has(k) ? ' mu' : ''}" data-pad="${k}" aria-pressed="${k == pad}"><span>${padName(k)}${mute.has(k) ? ' <small>muted</small>' : ''}</span>${strip(k)}</button>`).join('')}</div>
   <div class="sbhead"><b>${padName(pad)}</b>${seg('sbBar', 'Bar', [[0, 'Bar 1'], [1, 'Bar 2']], bar)}<button class="chip${mute.has(pad) ? ' on' : ''}" id="sbMute" aria-pressed="${mute.has(pad)}">${mute.has(pad) ? 'Muted' : 'Mute'}</button></div>
   <div class="sbsteps" role="group" aria-label="Steps">${Array.from({ length: N }, (_, i) => stepHTML(i)).join('')}</div>
-  ${drum ? `<div class="row sbopt">${seg('sbVel', 'How hard the next hit is', [['o', 'Soft'], ['x', 'Mid'], ['X', 'Hard']], vel)}<button class="chip" id="sbClear">Clear</button></div>`
-    : `<div class="row sbopt"><label>Length ${seg('sbLen', 'Length in sixteenths', [1, 2, 3, 4, 6].map(n => [n, n]), len)}</label>${pad != 'keys' ? `<button class="chip${slide ? ' on' : ''}" id="sbSlide" aria-pressed="${slide}">Slide</button>` : ''}<button class="chip" id="sbClear">Clear</button></div>`}
-  ${pad == 'bass' || pad == 'lead' ? `<div class="sbkeys" role="group" aria-label="Note">${scale().map(p => `<button data-p="${p}" class="${p == pitch ? 'on' : ''}${(p - STYLES[st].key) % 12 ? '' : ' root'}" aria-pressed="${p == pitch}">${nn(p + up())}</button>`).join('')}</div>` : pad == 'keys' ? '' : ''}
-  <div class="tools sbtools"><button class="chip${moving ? ' on' : ''}" id="sbMove" aria-pressed="${moving}">Chords move</button><button class="chip" id="sbMix">${ic('dice')} Mix it up</button><button class="chip" id="sbUndo"${past.length ? '' : ' disabled'}>Undo</button></div>
-  <details class="sbmore" id="sbMore"${more ? ' open' : ''}><summary>Shape the sound</summary>
+  ${pad == 'bass' || pad == 'lead' ? `<div class="sbkeys" role="group" aria-label="Note">${scale().map(p => `<button data-p="${p}" class="${p == pitch ? 'on' : ''}${(p - STYLES[st].key) % 12 ? '' : ' root'}" aria-pressed="${p == pitch}">${nn(p + up())}</button>`).join('')}</div>` : ''}
+  ${drum ? `<div class="row sbopt">${seg('sbVel', 'How hard the next hit is', [['o', 'Soft'], ['x', 'Mid'], ['X', 'Hard']], vel)}<button class="chip" id="sbClear">Clear</button><button class="chip" id="sbUndo"${past.length ? '' : ' disabled'}>Undo</button></div>`
+    : `<div class="row sbopt"><label>Length ${seg('sbLen', 'Length in sixteenths', [1, 2, 3, 4, 6].map(n => [n, n]), len)}</label>${pad != 'keys' ? `<button class="chip${slide ? ' on' : ''}" id="sbSlide" aria-pressed="${slide}">Slide</button>` : ''}<button class="chip" id="sbClear">Clear</button><button class="chip" id="sbUndo"${past.length ? '' : ' disabled'}>Undo</button></div>`}
+  <div class="msg" id="sbMsg" role="status">${esc(msg)}</div>
+  <div class="sbdock strike"><span class="tempo"><button id="sbDn" aria-label="Slower">${ic('minus')}</button><output id="sbBpm" aria-label="Tempo">${s.bpm}</output><button id="sbUp" aria-label="Faster">${ic('plus')}</button></span><button class="play" id="sbPlay"></button><button class="btn" id="sbMix">${ic('dice')} <span>Mix<i> it up</i></span></button></div>
+  <details class="sbmore more8" id="sbMore"${more ? ' open' : ''}><summary>More</summary>
+  <div class="row"><button class="chip${moving ? ' on' : ''}" id="sbMove" aria-pressed="${moving}">Chords move</button><button class="chip" id="sbOpen">Open in Studio</button></div>
   <div class="row"><label>808 sound <select id="sbSnd">${[['slide808', 'Round'], ['square808', 'Square'], ['dist808', 'Blown out'], ['clip808', 'Clipped'], ['fold808', 'Folded'], ['reese808', 'Reese'], ['growl808', 'Growl']].map(([v, n]) => `<option value="${v}"${v == s.lanes.bass.inst ? ' selected' : ''}>${n}</option>`).join('')}</select></label></div>
   ${dials(true)}${dials(false)}
-  <div class="row"><button class="chip${s.sw16 == 1 ? ' on' : ''}" id="sbKick" aria-pressed="${s.sw16 == 1}">Swing the kick too</button><button class="chip" id="sbReset">Start this beat over</button></div></details>
-  <div class="msg" id="sbMsg" role="status">${esc(msg)}</div>
-  <div class="sbdock strike"><span class="tempo"><button id="sbDn" aria-label="Slower">${ic('minus')}</button><output id="sbBpm" aria-label="Tempo">${s.bpm}</output><button id="sbUp" aria-label="Faster">${ic('plus')}</button></span><button class="play" id="sbPlay"></button><button class="btn" id="sbOpen">Open in Studio</button></div>`;
+  <div class="row"><button class="chip${s.sw16 == 1 ? ' on' : ''}" id="sbKick" aria-pressed="${s.sw16 == 1}">Swing the kick too</button><button class="chip" id="sbReset">Start this beat over</button></div></details>`;
   $('.sbbeats').scrollLeft = sx; $('#sbMore').ontoggle = e => { more = e.target.open; }; playIco(); wire(); if (focus) { const e = $(focus); if (e && !e.disabled) e.focus({ preventScroll: true }); }
 }
 function wire() {
