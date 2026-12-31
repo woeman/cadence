@@ -290,7 +290,7 @@ function you(){if(YOU)return YOU;const g=ctx.createGain(),r=ctx.createGain(),s=c
  g.channelCount=2;g.channelCountMode='explicit';c.type='lowpass';c.frequency.value=3200;s.gain.value=0;f.gain.value=.42;r.connect(vsend);RSEND.set(g,r);
  g.connect(master);g.connect(s);s.connect(d);d.connect(c);c.connect(master);c.connect(f);f.connect(d);return YOU={g,s,d}}
 function youDelay(level,beats){const y=you(),t=ctx.currentTime;y.s.gain.setTargetAtTime(level,t,.02);y.d.delayTime.setTargetAtTime(Math.min(2,beats*60/S.bpm),t,.02)}
-function youDrum(k,v){const d=DR[k],b=drumBuf(k,v);if(b)voice(b,ctx.currentTime,1,Math.pow(v/100,1.2)*d[1]*1.6,null,you().g,0,.1)}
+function youDrum(k,v,when){const d=DR[k],b=drumBuf(k,v);if(b)voice(b,when||ctx.currentTime,1,Math.pow(v/100,1.2)*d[1]*1.6,null,you().g,0,.1)}
 // tap to hear a drum: loads it first if it has not been used yet
 function hearDrum(k,v){unlock();const f=hitFiles(k,v||90,v||90,1);if(f.some(u=>!BUF[u])){ensure(f).then(()=>playDrum(k,ctx.currentTime+.01,v||90));return}playDrum(k,ctx.currentTime+.01,v||90)}
 const SHAPE={};

@@ -86,7 +86,7 @@ A song is one JSON object. Time is counted in beats, pitches are MIDI note numbe
 | `p` | Pitch as a MIDI number: 60 is C4 (middle C), 61 is C#4, 48 is C3. Note names such as `"C4"`, `"F#3"` or `"Bb2"` also work | 0 to 127 |
 | `v` | How hard it is played | 1 to 127 (default 85) |
 | `o` | Optional. A small push or drag off the grid, in beats: negative is early, positive is late, like a player leaning on the beat | -0.12 to 0.12 |
-| `lg` | Optional. `1` slurs into this note from the note before it (legato, no new attack). Good on lead and bass lines. On `slide808` and `square808` it glides from the last note's pitch | 1 |
+| `lg` | Optional. `1` slurs into this note from the note before it (legato, no new attack). Good on lead and bass lines. On `slide808`, `square808` and `dist808` it glides from the last note's pitch | 1 |
 | `c` | Optional. Chance the note plays on each pass, so a loop varies | 0.05 to 1 |
 
 For a chord, give several notes the same `t`. Pitches that sit well: bass 28 to 55, piano 43 to 79, lead 53 to 88. Notes outside those still play.
@@ -124,7 +124,7 @@ For anything longer than a loop, use sections.
 | Field | What it is | Allowed |
 |---|---|---|
 | `feel` | How human it plays: 0 is tight to the grid, 0.5 natural, 1 loose. Each part leans and drifts the way players do | 0 to 1 |
-| `fs` | The feel style, which decides how each part leans: `straight`, `funk`, `jazzfunk`, `swing`, `walk`, `blues`, `soul`, `neo`, `dilla`, `rock`, `reggae`, `latin`, `afro`, `house`, `dnb`, `trap`, `bounce` (Kaytranada-style: hats late, snare early), `garage` (UK garage) | one of those |
+| `fs` | The feel style, which decides how each part leans: `straight`, `funk`, `jazzfunk`, `swing`, `walk`, `blues`, `soul`, `neo`, `dilla`, `rock`, `reggae`, `latin`, `afro`, `house`, `dnb`, `trap`, `bounce` (Kaytranada-style: hats late, snare early), `garage` (UK garage), `memphis`, `sludge` (distorted 808s) | one of those |
 | `rev` | Room reverb | 0 to 1 |
 | `click` | Metronome click while playing. Use `false` for a finished song | true or false |
 | `key` | Optional. The key, for the scale lights in the editor: `r` is the root, 0 = C, 1 = C#, up to 11 = B, and `sc` is one of `major`, `minor`, `dorian`, `mixo`, `lydian`, `harm`, `melmin`, `pmaj`, `pmin`, `blues` | `{"r": 9, "sc": "minor"}` |

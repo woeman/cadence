@@ -267,7 +267,7 @@ const I={
  slide808:{n:'808 slide bass',f:'sbass',d:'The 808 kick played as notes, shaped by the 808 controls on the Drums tab. Slurred notes slide',y:{k:'808'},g:0.4,v:0},
  square808:{n:'808 slide bass, square',f:'sbass',d:'The same 808 from a filtered square wave, thicker and buzzier. Slurred notes slide',y:{k:'808',w:'square',lp:3.2},g:0.36,v:0},
  dist808:{n:'808 slide bass, blown out',f:'sbass',d:'The same 808 pushed until it tears, so it growls on small speakers. Slurred notes slide',y:{k:'808',dr:14,top:2600},g:0.3,v:0},
- cowbell808:{n:'808 cowbell, tuned',f:'mallets',d:'The drum machine cowbell played as a melody, dry and hollow',y:{k:'sub',o:[['square',0,0,.5],['square',6.8,0,.42]],f:['bandpass',1500,1.1,.6,.08,.75],e:[.001,.32,0,.12],click:.12},g:0.62,v:.12},
+ cowbell808:{n:'808 cowbell, tuned',f:'mallets',d:'The drum machine cowbell played as a melody, dry and hollow',y:{k:'sub',o:[['square',0,0,.5],['square',6.8,0,.42]],f:['bandpass',1500,1.1,.6,.08,.75],e:[.001,.32,0,.12],click:.12},g:1.05,v:.12},
  sub:{n:'Sub bass',f:'sbass',d:'Pure sine sub for headphones and big speakers',y:{k:'sub',o:[['sine',0,0,.6],['sine',12,0,.1]],dr:1.3,e:[.005,.1,1,.08]},g:0.37,v:0},
  moogbass:{n:'Fat synth bass',f:'sbass',d:'Moog-style filtered bass, round and punchy',y:{k:'sub',o:[['saw',0,0,.3],['square',0,5,.2]],f:['lowpass',300,5,2.8,.18,.3],dr:1.5,e:[.002,.3,.7,.06]},g:0.44,v:.05},
  acid:{n:'Acid bass',f:'sbass',d:'Squelchy resonant bass, 303 style',y:{k:'sub',o:[['saw',0,0,.4]],f:['lowpass',350,18,3.5,.2,.3],dr:2,e:[.002,.25,.6,.05]},g:0.3,v:.08},

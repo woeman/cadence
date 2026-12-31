@@ -35,7 +35,7 @@ Every recorded sound in Cadence comes from a freely licensed sample library. The
 | Freesound 429494, "Colher na Xícara // Spoon hit cup (Studio)", from [FSD50K](https://doi.org/10.5281/zenodo.4060432) (Fonseca et al.) | Cabelin_Brabo | CC0 1.0 | Kitchen kit in `dr`: `kt_cup` |
 | [FoleySet](https://doi.org/10.5281/zenodo.20735877) | Sunshiyu Wang and Alexander Lerch, from CC0 Freesound recordings | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | Kitchen kit in `dr`: `kt_knock`, `kt_held`, `kt_glass`, `kt_wine`, `kt_drawer` |
 
-Made in Cadence: the 808, 909, House and Trap kit sounds, the Rhythm box (`cr_*`) sounds, the lo-fi and tape instruments (which play recorded sets through filters and tape wobble), the textures and effects (`tx_*`, `fx_*`) in `s/dr`, and every synth, organ, pad and synth bass instrument, which are played by code rather than samples.
+Made in Cadence: the 808 (its ride is `tools/samples/ride808.py`), 909, House and Trap kit sounds, the Rhythm box (`cr_*`) sounds, the lo-fi and tape instruments (which play recorded sets through filters and tape wobble), the textures and effects (`tx_*`, `fx_*`) in `s/dr`, and every synth, organ, pad and synth bass instrument, which are played by code rather than samples.
 
 The Dub kit (`du_*`) is shaped more than the other kits: mics mixed, tails damped, light saturation and filtering, and the kick, timbale and floor tom retuned by up to three semitones. `tools/samples/pack_dub.py` holds every step.
 
@@ -64,3 +64,7 @@ Drum sounds (in `s/dr`): `pw_kick`, `pw_snare`, `pw_rim`, `pw_clap`, `pw_chh`, `
 On 18 December 2026 a batch of cheesy sounds was taken out (8-bit chip sounds and kit, toy and novelty sounds, and dated General MIDI leads, pads and effects). Their files are gone from `s/`; old saves that used one open on the nearest sound that is still here.
 
 The lettering on the labels in `art/labels/*.svg` is Anton (SIL Open Font License), drawn as outlines by `tools/labels.py`.
+
+## Tunes in the 808 library
+
+Twelve of the 28 tracks in `tracks808/` are original. The other sixteen are new arrangements of tunes in the public domain: Clair de Lune (Claude Debussy, 1905); The Entertainer (Scott Joplin, 1902); Reverie (Claude Debussy, 1890); Song of India (Nikolai Rimsky-Korsakov, 1896); Habanera, Two-Step (Georges Bizet, 1875); Greensleeves After Dark (Traditional, 1580s); Winter Garage (Antonio Vivaldi, 1725); Canon After Hours (Johann Pachelbel, about 1690); Moonlight Sonata (Ludwig van Beethoven, 1801); Dance of the Sugar Plum Fairy (Pyotr Ilyich Tchaikovsky, 1892); Danse macabre (Camille Saint-Saëns, 1874); Lacrimosa (Wolfgang Amadeus Mozart, 1791); Toccata, blown out (J. S. Bach, early 1700s); Chopin's March, blown out (Frédéric Chopin, 1839); Three Bells, blown out (Sergei Rachmaninoff, 1892); Beethoven's Fifth, blown out (Ludwig van Beethoven, 1808). They were written from public domain scores and from the tunes as commonly known, so small details may differ from the originals.

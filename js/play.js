@@ -56,6 +56,8 @@ const FEELNAME=x=>x<.06?'Tight, right on the grid':x<.35?'A little loose':x<.65?
 let playing=false,t0=0,cursor=0;
 // COVER: the parts a player is taking over on the 808 pads. Given an event it says whether to leave it to them; the kick's pump still runs
 let COVER=null;
+// ONCE: called as a song ends instead of playing it again, for the 808 library's long mix. follow() then starts the next one on that very beat
+let ONCE=null;
 // every note, hit and click of one pass, in beats. Given lo and hi it leaves out sections that don't touch that stretch, so a tick on a long
 // song costs no more than one on a short loop; i is each one's place in the whole pass, which the feel and chance dice go by
 function events(lo=-Infinity,hi=Infinity){const ev=[],CN=new Map();let T=0,i=0;
@@ -79,7 +81,9 @@ function evCount(d,B){let c=0;const E=B-1e-6;for(const k in LANES)if(!(S.lanes[k
 // chance: on this pass (k) the dice say leave this note or hit out
 function skip(e,i,k){const c=e.f=='n'?e.n.c:e.f=='d'?e.h.c:0;return !!c&&hh(i+5003,k*3+11)>=c}
 function tick(){if(!playing)return;late(cursor)&&(cursor=ctx.currentTime);AHD_=true;if(AHD.length>100)AHD=AHD.filter(x=>x[1]>ctx.currentTime);if(EDITS!==laidE)relay();try{tick_()}finally{AHD_=false}}
-function tick_(){const end=Math.min(ctx.currentTime+look(),playUntil),L=plen()*spBeat(),sb=spBeat();
+function follow(s){if(!playing)return false;const e=t0+plen()*spBeat();S=songify(s);EDITS++;laidE=EDITS;setBus();t0=Math.max(e,ctx.currentTime+.06);cursor=t0;passes=0;lastP=0;carInfo();tick();return true}
+function tick_(){const L=plen()*spBeat(),sb=spBeat(),last=ONCE?t0+L:Infinity;if(ONCE&&ctx.currentTime>=last-.12){const f=ONCE;ONCE=null;f();return}
+ const end=Math.min(ctx.currentTime+look(),playUntil,last);
  let k=Math.floor((cursor-t0)/L);
  const fa=feelAmt()*2,F=FEELS[S.fs]||FEELS.straight,mx=.25+fa*.22*sb; // mx: the furthest a note can lean
  while(t0+k*L<end){const base=t0+k*L;for(const e of events((cursor-mx-base)/sb-1e-6,(end+mx-base)/sb+1e-6)){const i=e.i;
