@@ -3,11 +3,15 @@
 // ---------- title page, modes and guide
 function isEmpty(){const has=x=>x&&(x.hits&&x.hits.length||Object.values(x.notes||{}).some(n=>n&&n.length));
  return !S.hits.length&&!S.poly&&!Object.values(S.lanes).some(l=>l.notes.length)&&!(S.sec||[]).some(has)}
-const VIEWS=['home','studio','challenge','packs','sandbox808','makers','newbeat','groove','tribute','remix','aisong','aisongs','aiprompt','library','practice','humtune','playalong','styles','solo','ear','guide'];let view_='home';
+const VIEWS=['home','studio','challenge','packs','sandbox808','makers','listen','learn','extras','newbeat','groove','tribute','remix','aisong','aisongs','aiprompt','library','practice','humtune','playalong','styles','solo','ear','guide'];let view_='home';
+// the menu each screen sits under, so the header can take you back to it
+const UP={newbeat:'makers',packs:'makers',groove:'makers',tribute:'makers',remix:'makers',aisong:'makers',humtune:'makers',library:'listen',aisongs:'listen',aiprompt:'listen',challenge:'learn',playalong:'learn',styles:'learn',solo:'learn',ear:'learn',practice:'learn',guide:'extras'},UPN={makers:'Make',listen:'Listen',learn:'Learn',extras:'Help'};let upTo=null;
 function show(v){lend(null);document.body.classList.toggle('instudio',v=='studio');if(v=='licks'){GO.part='bass';saveGO();v='groove'} // the bass lick maker is now the groove maker's Bass part
  if(!VIEWS.includes(v))v='home';view_=v;document.body.classList.toggle('inner',v!='home'&&v!='studio');for(const id of VIEWS)$('#'+id).hidden=id!=v;
+ const up=UP[v]&&(v=='remix'&&upTo=='listen'?'listen':UP[v]),hu=$('#hup');if(UPN[v])upTo=v;hu.hidden=!up;if(up){hu.dataset.go=up;hu.innerHTML='<svg class="ic"><use href="#i-back"/></svg>'+UPN[up];hu.setAttribute('aria-label','Back to '+UPN[up])}document.body.classList.toggle('hasup',!!up);
  if(v!='studio'&&playing)stop();if(v!='studio')micDrop();if(v!='practice')pStop();if(PAUSED)carOff();if(window.cadenceHum)cadenceHum.show(v); // first: it may have been playing the beat its own way
- if(v=='home'){bakWhen();const e=isEmpty();$('#mainTxt').textContent=e?'Start a beat':'Carry on';$('#contTxt').textContent=e?'Tap squares, then tap play':'Your beat in '+S.num+'/'+S.den;$('#delBeat').hidden=e;$('#homeTop').classList.toggle('two',!e);aiShelf();libBase().then(u=>{$('#libBtn').hidden=!u})}
+ if(v=='extras')bakWhen();if(v=='listen'){aiShelf();libBase().then(u=>{$('#libBtn').hidden=!u})}
+ if(v=='home'){const e=isEmpty();$('#mainTxt').textContent=e?'Start a beat':'Carry on';$('#contTxt').textContent=e?'Tap squares, then tap play':'Your beat in '+S.num+'/'+S.den;$('#delBeat').hidden=e;$('#homeTop').classList.toggle('two',!e)}
  else $('#homeMsg').textContent='';
  if(v=='studio'){tabs();sync()}if(v=='newbeat')nbInit();if(v=='groove'){gM=null;grInit()}if(v=='practice')pInit();if(v=='aisong')aiInit();if(v=='aisongs')aiShelf(true);if(v=='library')libShow();if(window.cadenceLessons)cadenceLessons.show(v);if(window.cadencePlayalong)cadencePlayalong.show(v);if(window.cadenceChallenge)cadenceChallenge.show(v);if(window.cadencePacks)cadencePacks.show(v);if(window.cadenceKit808)cadenceKit808.show(v);if(window.cadenceTribute)cadenceTribute.show(v);if(window.cadenceRemix)cadenceRemix.show(v);if(window.cadencePrompt)cadencePrompt.show(v);scrollTo(0,0)}
 // views live in history state, not the hash, because #p= is the share link
@@ -36,7 +40,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-go],
  const g=b.dataset.go;
  if(g=='demo'){if(await replaceBeat(()=>{S=demo()})){tab='drums';go('studio')}return}
  if(g=='sampler'){tab='sampler';go('studio');return}
- if(g=='songs'){tab='setup';go('studio');const l=$('#songs');if(l)(l.previousElementSibling||l).scrollIntoView({block:'center'});return}
+ if(g=='songs'){tab='setup';go('studio');const l=$('#panel [data-fold=songs]');if(l){l.open=true;scrollTo(0,l.getBoundingClientRect().top+scrollY-8)}return}
  go(g)});
 $('#homeBtn').onclick=()=>go('home');
 // new beat

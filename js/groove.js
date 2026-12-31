@@ -246,15 +246,13 @@ function grInit(){if(!gM)gM={num:S.num,den:S.den,group:S.group.slice()};
  $('#gPart').innerHTML=PARTS.map(([k,n])=>`<button class="chip${GO.part==k?' on':''}" data-p="${k}" aria-pressed="${GO.part==k}">${n}</button>`).join('');
  for(const c of $('#gPart').children)c.onclick=()=>{GO.part=c.dataset.p;saveGO();grInit()};
  const part=GO.part,bassOnly=part=='bass',w=PWORD[part];$('#gBand').hidden=bassOnly;$('#gLick').hidden=!bassOnly;$('#gTune').hidden=part=='lead';
- $('#gHint').textContent=bassOnly?'A bass line on electric bass, out front, with drums and chords behind it. Pick a key, a groove and a time signature, then spawn. In the studio, tap Mute my bass and play it yourself.'
-  :part=='none'?'A band that suits the style, on real recorded Rhodes, vibes, guitar and bass, in any time signature. Pick a style, then spawn. Every spawn is different, so keep going until one grabs you.'
-  :`A groove with your ${w} out front and a band that suits the style behind it. Pick a style and a time signature, then spawn. In the studio, tap Mute my ${w} and play along.`;
- $('#gGo').textContent=bassOnly?'Spawn a bass line':'Spawn a groove';if(bassOnly)lkInit()}
+ $('#gHint').textContent=bassOnly?'A bass line to copy, with drums and chords behind it.':part=='none'?'A band plays in any style you pick. Every one comes out different.':`Your ${w} out front, with a band behind. In the Studio, mute it and play along.`;
+ $('#gGo').textContent=bassOnly?'Make a bass line':'Make a groove';if(bassOnly)lkInit()}
 $('#gGo').onclick=async()=>{unlock();const p=GO.part;if(p=='bass'){if(await spawnLick(gM.num,gM.den,gM.group)){tab='bass';go('studio')}}
  else if(await spawnGroove(gM.num,gM.den,gM.group)){tab=p=='keys'||p=='gtr'?'piano':p=='lead'?'lead':'drums';go('studio')}};
 $('#spinBtn').onclick=async()=>{unlock();const b=$('#spinBtn');b.disabled=true;try{if(window.cadenceRemix&&await cadenceRemix.spin())sync()}finally{b.disabled=false}};
 $('#partBtn').onclick=()=>{if(!S.part)return;if(S.part=='drums')S.drumMute=!S.drumMute;else{const L=S.lanes[PLANE[S.part]];L.mute=!L.mute}setBus();changed();view()};
 let maker='groove';try{maker=localStorage.getItem('cadence.maker')=='lick'?'lick':'groove'}catch(e){}
-function chipLbl(){const b=$('#grooveBtn'),l=maker=='lick';b.innerHTML='<svg class="ic" aria-hidden="true"><use href="#i-spark"/></svg>'+(l?'Lick':'Groove');b.setAttribute('aria-label',l?'Spawn a new bass lick in this time signature':'Spawn a new groove in this time signature')}
+function chipLbl(){const b=$('#grooveBtn'),l=maker=='lick';b.innerHTML='<svg class="ic" aria-hidden="true"><use href="#i-spark"/></svg>'+(l?'Lick':'Groove');b.setAttribute('aria-label',l?'Make a new bass lick in this time signature':'Make a new groove in this time signature')}
 function setMaker(m){maker=m;try{localStorage.setItem('cadence.maker',m)}catch(e){}chipLbl()}
 $('#grooveBtn').onclick=async()=>{unlock();if(maker=='lick'?await spawnLick(S.num,S.den,S.group):await spawnGroove(S.num,S.den,S.group))sync()};

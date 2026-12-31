@@ -71,7 +71,7 @@ const fresh = async (hash = '') => { await D.open(home + '?' + Date.now() + hash
 let ok = true;
 try {
   console.log('in ' + D.name); await fresh();
-  await D.click('[data-go="demo"]'); check(await until(() => ctx.state == 'running', 0, 3000), 'the first tap turns the sound on'); const tapped = Date.now();
+  await D.click('#home [data-go="listen"]').then(() => D.click('#listen [data-go="demo"]')); check(await until(() => ctx.state == 'running', 0, 3000), 'the first tap turns the sound on'); const tapped = Date.now();
 
   // every screen: nothing wider than the phone, and no box that makes Safari zoom in when it is tapped
   const wide = [], tiny = new Set(), look = async n => {

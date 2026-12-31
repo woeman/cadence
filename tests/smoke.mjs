@@ -28,9 +28,9 @@ const browser = await chromium.launch({
   ...(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : { channel: 'chrome' }),
   args: ['--autoplay-policy=no-user-gesture-required', '--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream'],
 });
-// these checks use the tracks' Settings drawer all the time, so it starts open here (tests/studio.mjs checks it starts shut)
+// these checks use the tracks' Settings drawer and the folds all the time, so they start open here (tests/simple.mjs checks they start shut)
 const newContext = browser.newContext.bind(browser);
-browser.newContext = async o => { const c = await newContext({ serviceWorkers: 'block', ...o }); await c.addInitScript(() => { try { if (!localStorage.getItem('cadence.drawer')) localStorage.setItem('cadence.drawer', '1'); } catch (e) {} }); return c; };
+browser.newContext = async o => { const c = await newContext({ serviceWorkers: 'block', ...o }); await c.addInitScript(() => { try { if (!localStorage.getItem('cadence.drawer')) localStorage.setItem('cadence.drawer', '1'); if (!localStorage.getItem('cadence.folds')) localStorage.setItem('cadence.folds', '{"all":1}'); } catch (e) {} }); return c; };
 try {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, permissions: ['microphone'] });
   const page = await ctx.newPage();
@@ -50,14 +50,13 @@ try {
   check(await page.isVisible('#home') && !(await page.isVisible('#studio')), 'Cadence opens on the title page');
   check((await page.textContent('#mainTxt')) === 'Start a beat', 'a fresh start offers "Start a beat"');
   const home = await page.evaluate(() => ({
-    groups: [...document.querySelectorAll('#home .hgrp')].map(h => h.textContent),
-    top: [...document.querySelectorAll('#home .top [data-go]')].map(b => b.dataset.go),
+    tiles: [...document.querySelectorAll('#home .tile')].map(b => b.dataset.go),
     fit: [...document.querySelectorAll('#home button')].filter(b => !b.hidden).every(b => { const r = b.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth && r.height >= 44; }),
     wide: document.documentElement.scrollWidth <= innerWidth,
   }));
-  check(home.groups.join('|') === 'Your beats|Practise and explore' && home.top.join() === 'sampler,makers', 'the title page puts the Sampler and Make one for me first, then groups Your beats, Practise and explore');
+  check(home.tiles.join() === 'sandbox808,sampler,makers,listen,learn,songs', 'the title page is one big button and six choices: play drums, record, make, listen, learn and saved songs');
   check(home.fit && home.wide, 'every title page button fits the phone screen and is big enough to tap');
-  await page.click('[data-go="demo"]');
+  await page.click('#home [data-go="listen"]').then(() => page.click('#listen [data-go="demo"]'));
   await page.waitForSelector('#studio', { state: 'visible' });
   check((await page.textContent('#meterTxt')) === '5/4' && !(await page.isVisible('#modal')), 'Jazz demo opens the 5/4 groove with no question on an empty beat');
 
@@ -140,7 +139,7 @@ try {
 
   // Song mode: add a section B, empty its drums, chain A A B A and play the whole form
   const saved = () => page.evaluate(() => JSON.parse(localStorage.getItem('cadence.v1') || '{}'));
-  await page.click('#secAdd');
+  await page.evaluate(() => document.querySelector('#secAdd').click());
   await page.click('#tabs button[data-t="drums"]');
   await page.click('#clr');
   await page.click('#tabs button[data-t="song"]');
@@ -211,7 +210,7 @@ try {
   await p2.reload();
   check((await p2.textContent('#mainTxt')) === 'Carry on', 'a saved beat offers "Carry on" on the title page');
   await p2.click('#mainGo');
-  await p2.waitForSelector('#secbar [data-sec]');
+  await p2.waitForSelector('#secbar [data-sec]', { state: 'attached' });
   check((await p2.$$eval('#secbar [data-sec]', b => b.map(x => x.dataset.sec).join(''))) === 'A', 'an old saved pattern opens as section A');
   await p2.close();
 
@@ -510,8 +509,8 @@ try {
   // Lessons: style builds, soloing practice and ear training
   await page.click('#homeBtn');
   await page.waitForSelector('#home', { state: 'visible' });
-  check((await page.$$eval('#lessons [data-go]', b => b.map(x => x.dataset.go).join())) === 'challenge,playalong,styles,solo,ear', 'Practise and explore starts with the Daily challenge, then Play-along lessons, Style lessons, Soloing practice and Ear training');
-  await page.click('#home [data-go="styles"]');
+  check((await page.$$eval('#lessons [data-go]', b => b.map(x => x.dataset.go).join())) === 'challenge,playalong,styles,solo,ear,practice', 'Learn has the Daily challenge, then the lessons, soloing, ear training and meter practice');
+  await page.click('#home [data-go="learn"]').then(() => page.click('#learn [data-go="styles"]'));
   await page.waitForSelector('#styles', { state: 'visible' });
   check((await page.$$eval('#styles [data-lsn]', b => b.length)) === 8, 'there are eight style lessons');
   await page.click('#styles [data-lsn="house"]');
@@ -547,7 +546,7 @@ try {
   st = await saved();
   check(st.bpm === 124 && st.num === 4 && ['house_kick', '909_ohh'].every(k => st.drumRows.includes(k)) && st.hits.length > 10 && !(await page.evaluate(() => window.cadenceLessons.playing())), 'Open in the Studio brings the house layers into the Studio');
   await page.click('#homeBtn');
-  await page.click('#home [data-go="solo"]');
+  await page.click('#home [data-go="learn"]').then(() => page.click('#learn [data-go="solo"]'));
   await page.waitForSelector('#solo', { state: 'visible' });
   await page.click('#soL [data-l="blues"]');
   await page.click('#soView [data-v="keys"]');
@@ -564,8 +563,8 @@ try {
   const sofit = await page.evaluate(() => [...document.querySelectorAll('#solo .row button, #solo select, #solo .tools button')].every(b => { const r = b.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth + 1; }) && document.documentElement.scrollWidth <= innerWidth);
   check(sofit, 'every soloing control fits a 390 px phone');
   await page.click('#soPlay');
-  await page.click('#solo [data-go="home"]');
-  await page.click('#home [data-go="ear"]');
+  await page.click('.hback[data-go=home]');
+  await page.click('#home [data-go="learn"]').then(() => page.click('#learn [data-go="ear"]'));
   await page.waitForSelector('#ear', { state: 'visible' });
   await page.click('#eaD [data-d="note"]');
   await page.click('#eaGo');
@@ -581,7 +580,7 @@ try {
   await page.click('#eaGo');
   await page.waitForTimeout(500);
   check(await page.isVisible('#eaTun') && (await page.textContent('#eaBig')).startsWith('Sing or play'), 'the sing-it drill listens through the mic with a tuner');
-  await page.click('#ear [data-go="home"]');
+  await page.click('.hback[data-go=home]');
   check(!(await page.evaluate(() => window.cadenceLessons.playing())), 'leaving the lessons stops their sound');
   await page.click('#mainGo');
   await page.waitForSelector('#studio', { state: 'visible' });
@@ -714,8 +713,8 @@ try {
   // Remix maker: 18 public-domain tunes in 3 styles each, filters, practice part, Spin again
   await page.click('#homeBtn');
   await page.waitForSelector('#home', { state: 'visible' });
-  check((await page.$$eval('#makers [data-go]', b => b.map(x => x.dataset.go).join())) === 'groove,tribute,remix,aisong,home', 'Make one for me has one Remix maker button beside the other makers, then Song from an AI');
-  await page.click('#home [data-go="makers"]'); await page.click('#makers [data-go="remix"]');
+  check((await page.$$eval('#makers [data-go]', b => b.map(x => x.dataset.go).join())) === 'newbeat,packs,groove,tribute,remix,aisong', 'Make has New beat and Sound packs, then the makers, with one Remix maker button');
+  await page.click('#home [data-go="makers"]'); await page.click('#makers [data-go="remix"]'); await page.click('#rmxTab [data-tab="own"]');
   const rl = await page.evaluate(() => { const R = window.cadenceRemix, bad = [];
     for (const t of R.TUNES) { if (t.styles.length < 3) bad.push(t.id + ' has under 3 styles');
       R.parseMel(t.mel, 0).forEach((b, i) => { const s = b.reduce((a, e) => a + e.d, 0); if (Math.abs(s - R.barLen(t)) > 1e-3) bad.push(t.id + ' bar ' + (i + 1) + ' is ' + s + ' beats'); }); }
@@ -727,6 +726,7 @@ try {
   check(rf.length > 0 && rf.length < 18 && rf.includes('In the Hall of the Mountain King') && !rf.includes('Ode to Joy'), 'mood and style filters cut the list down');
   await page.click('#remix [data-mood="all"]');
   await page.click('#remix [data-genre="all"]');
+  await page.click('#rmxTab [data-tab="ready"]');
   check(await page.isVisible('#remix [data-w="mk78"]'), 'the remix maker shows the hand-arranged worked versions');
   await page.click('#remix [data-w="mk78"]');
   await page.waitForSelector('#studio', { state: 'visible' });
@@ -764,19 +764,19 @@ try {
       const k = JSON.parse(localStorage.getItem('cadence.v1') || '{}'); return k.sec ? k.sec[1].notes.lead.filter(n => n.lg === 1).length : -1; });
     check(lg > 40, `slurred clarinet notes keep their slur when the song is saved (${lg})`); }
   await page.click('#homeBtn'); await page.waitForSelector('#home', { state: 'visible' });
-  await page.click('#home [data-go="makers"]'); await page.click('#makers [data-go="remix"]');
+  await page.click('#home [data-go="makers"]'); await page.click('#makers [data-go="remix"]'); await page.click('#rmxTab [data-tab="own"]');
   await page.click('#remix [data-part="bass"]');
-  await page.click('#remix [data-w="sf54"]');
+  await page.click('#rmxTab [data-tab="ready"]'); await page.click('#remix [data-w="sf54"]');
   await page.waitForSelector('#studio', { state: 'visible' });
   await page.waitForTimeout(400);
   { const wk = await saved(); check(wk.part === 'bass' && wk.lanes.bass.vol > wk.lanes.lead.vol * .5 && (await page.textContent('#partBtn')) === 'Mute my bass', 'practising bass on a worked version brings the bass forward with Mute my bass'); }
   await page.click('#partBtn'); await page.waitForTimeout(400);
   { const wk = await saved(); check(wk.lanes.bass.mute === true, 'Mute my bass mutes the worked version\'s bass'); }
   await page.click('#homeBtn'); await page.waitForSelector('#home', { state: 'visible' });
-  await page.click('#home [data-go="makers"]'); await page.click('#makers [data-go="remix"]');
+  await page.click('#home [data-go="makers"]'); await page.click('#makers [data-go="remix"]'); await page.click('#rmxTab [data-tab="own"]');
   await page.click('#remix [data-part="listen"]');
   await page.$eval('#homeBtn', b => b.click()); await page.waitForSelector('#home', { state: 'visible' });
-  await page.click('#home [data-go="makers"]'); await page.click('#makers [data-go="remix"]');
+  await page.click('#home [data-go="makers"]'); await page.click('#makers [data-go="remix"]'); await page.click('#rmxTab [data-tab="own"]');
   for (const w of [360, 390]) { await page.setViewportSize({ width: w, height: 800 });
     const rfit = await page.evaluate(() => [...document.querySelectorAll('#remix .rmx-tune, #remix .rmx-sty .chip, #remix .tools button')].every(b => { const r = b.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth + 1 && b.scrollWidth <= b.clientWidth + 1; }) && document.documentElement.scrollWidth <= innerWidth);
     check(rfit, `the remix maker fits a ${w} px phone with nothing cut off`); }
@@ -817,7 +817,7 @@ try {
   // Title page modes: new beat in 7/8, meter practice, the guide, and Reset everything
   await page.click('#homeBtn');
   await page.waitForSelector('#home', { state: 'visible' });
-  await page.click('#home [data-go="newbeat"]');
+  await page.click('#home [data-go="makers"]').then(() => page.click('#makers [data-go="newbeat"]'));
   await page.click('#presets [data-n="7"][data-d="8"]');
   await page.click('#nbGo');
   check(!(await page.isVisible('#modal')), 'starting a new beat swaps out the old one without asking');
@@ -826,17 +826,17 @@ try {
   st = await saved();
   check((await page.textContent('#meterTxt')) === '7/8' && st.hits.length === 0 && st.num === 7 && st.den === 8, 'New beat opens an empty 7/8 beat');
   await page.click('#homeBtn');
-  await page.click('#home [data-go="practice"]');
+  await page.click('#home [data-go="learn"]').then(() => page.click('#learn [data-go="practice"]'));
   await page.click('#pPresets [data-i="3"]');
   check((await page.$$eval('#pBeats i', b => b.length)) === 9, 'meter practice shows 9 beats for 9/8');
   await page.click('#pGo');
   await page.waitForTimeout(700);
   check((await page.textContent('#pGo')) === 'Stop' && (await page.$$eval('#pBeats i.on', b => b.length)) === 1, 'meter practice counts and lights one beat at a time');
   await page.click('#pGo');
-  await page.goBack();
+  await page.goBack(); await page.waitForSelector('#learn', { state: 'visible' }); await page.goBack();
   await page.waitForSelector('#home', { state: 'visible' });
-  check(true, 'the phone back button returns to the title page');
-  await page.click('#home [data-go="guide"]');
+  check(true, 'the phone back button goes back to Learn, then to the title page');
+  await page.click('#home [data-go="extras"]').then(() => page.click('#extras [data-go="guide"]'));
   check((await page.$$eval('#guide details', d => d.length)) >= 10, 'the guide has a section for each part of the app');
   await page.click('#guide summary:text-is("6. Song")');
   await page.click('#guide [data-show="song"]');
@@ -844,7 +844,7 @@ try {
   check((await page.getAttribute('#tabs button[data-t="song"]', 'aria-selected')) === 'true', '"Show me" opens that part of the studio');
   await page.click('#homeBtn');
   await page.waitForFunction(() => !document.querySelector('#undoT.on'), null, { timeout: 8000 }); // the Undo note from the last swap sits over the bottom of the page for 6 s
-  await page.click('#resetAll');
+  await page.click('#home [data-go="extras"]'); await page.click('#resetAll');
   await page.click('#mOk');
   await page.waitForTimeout(400);
   const after = await page.evaluate(() => ({ songs: localStorage.getItem('cadence.songs'), main: document.querySelector('#mainTxt').textContent, msg: document.querySelector('#homeMsg').textContent }));
@@ -855,7 +855,7 @@ try {
     const g = await ctx.newPage();
     g.on('pageerror', e => errors.push('page error (groove): ' + e.message));
     await g.goto(url); await g.evaluate(() => localStorage.clear()); await g.reload();
-    await g.click('[data-go="demo"]'); await g.waitForSelector('#studio', { state: 'visible' });
+    await g.click('#home [data-go="listen"]').then(() => g.click('#listen [data-go="demo"]')); await g.waitForSelector('#studio', { state: 'visible' });
     await g.click('#tabs button[data-t="drums"]');
     check(await g.isVisible('#gbox #gsw') && await g.isVisible('#gbox #gfeel'), 'the Drums tab has a Groove box with Swing and Human');
     await g.click('#chance button[data-c="0.5"]');
@@ -888,7 +888,7 @@ try {
     const f = await ctx.newPage();
     f.on('pageerror', e => errors.push('page error (effects): ' + e.message));
     await f.goto(url); await f.evaluate(() => localStorage.clear()); await f.reload();
-    await f.click('[data-go="demo"]'); await f.waitForSelector('#studio', { state: 'visible' });
+    await f.click('#home [data-go="listen"]').then(() => f.click('#listen [data-go="demo"]')); await f.waitForSelector('#studio', { state: 'visible' });
     await f.click('#tabs button[data-t="bass"]');
     await f.click('#fxBox summary');
     await f.click('#fxPre [data-pre="Pump"]');
@@ -917,7 +917,7 @@ try {
     const c = await ctx.newPage();
     c.on('pageerror', e => errors.push('page error (chords): ' + e.message));
     await c.goto(url); await c.evaluate(() => localStorage.clear()); await c.reload();
-    await c.click('[data-go="demo"]'); await c.waitForSelector('#studio', { state: 'visible' });
+    await c.click('#home [data-go="listen"]').then(() => c.click('#listen [data-go="demo"]')); await c.waitForSelector('#studio', { state: 'visible' });
     await c.click('#tabs button[data-t="piano"]');
     await c.click('#chordBox summary');
     await c.selectOption('#keyR', '3');
@@ -953,7 +953,7 @@ try {
     const m = await ctx.newPage();
     m.on('pageerror', e => errors.push('page error (mic 2.0): ' + e.message));
     await m.goto(url); await m.evaluate(() => localStorage.clear()); await m.reload();
-    await m.click('[data-go="demo"]'); await m.waitForSelector('#studio', { state: 'visible' });
+    await m.click('#home [data-go="listen"]').then(() => m.click('#listen [data-go="demo"]')); await m.waitForSelector('#studio', { state: 'visible' });
     await m.click('#tabs button[data-t="sampler"]');
     await m.setInputFiles('#file', { name: 'hum.wav', mimeType: 'audio/wav', buffer: wav });
     await m.waitForFunction(() => /hum\.wav/.test(document.querySelector('#recState').textContent));
@@ -983,7 +983,7 @@ try {
     const x = await ctx.newPage();
     x.on('pageerror', e => errors.push('page error (export): ' + e.message));
     await x.goto(url); await x.evaluate(() => localStorage.clear()); await x.reload();
-    await x.click('[data-go="demo"]'); await x.waitForSelector('#studio', { state: 'visible' });
+    await x.click('#home [data-go="listen"]').then(() => x.click('#listen [data-go="demo"]')); await x.waitForSelector('#studio', { state: 'visible' });
     await x.click('#tabs button[data-t="setup"]');
     await x.selectOption('#bars', '1');
     await x.click('#bLoops [data-n="1"]');
@@ -1013,8 +1013,8 @@ try {
     const a = await ctx.newPage();
     a.on('pageerror', e => errors.push('page error (arranger): ' + e.message));
     await a.goto(url); await a.evaluate(() => localStorage.clear()); await a.reload();
-    await a.click('[data-go="demo"]'); await a.waitForSelector('#studio', { state: 'visible' });
-    await a.click('#secAdd');
+    await a.click('#home [data-go="listen"]').then(() => a.click('#listen [data-go="demo"]')); await a.waitForSelector('#studio', { state: 'visible' });
+    await a.evaluate(() => document.querySelector('#secAdd').click());
     await a.click('#tabs button[data-t="song"]');
     await a.click('#aaba');
     check((await a.$$eval('#arr [data-clip]', b => b.length)) === 16 && (await a.$$eval('#arr .ahd', h => h.map(x => x.textContent).join(' '))) === 'A A B A', 'the arrangement shows four tracks across A A B A');
@@ -1042,8 +1042,8 @@ try {
     const a = await ctx.newPage();
     a.on('pageerror', e => errors.push('page error (section sounds): ' + e.message));
     await a.goto(url); await a.evaluate(() => localStorage.clear()); await a.reload();
-    await a.click('[data-go="demo"]'); await a.waitForSelector('#studio', { state: 'visible' });
-    await a.click('#secAdd');
+    await a.click('#home [data-go="listen"]').then(() => a.click('#listen [data-go="demo"]')); await a.waitForSelector('#studio', { state: 'visible' });
+    await a.evaluate(() => document.querySelector('#secAdd').click());
     await a.click('#tabs button[data-t="piano"]');
     const songSnd = await a.evaluate(() => cadenceCore.song().lanes.piano.inst);
     await a.click('#inst');
@@ -1076,10 +1076,10 @@ try {
     const a = await ctx.newPage();
     a.on('pageerror', e => errors.push('page error (section levels): ' + e.message));
     await a.goto(url); await a.evaluate(() => localStorage.clear()); await a.reload();
-    await a.click('[data-go="demo"]'); await a.waitForSelector('#studio', { state: 'visible' });
+    await a.click('#home [data-go="listen"]').then(() => a.click('#listen [data-go="demo"]')); await a.waitForSelector('#studio', { state: 'visible' });
     await a.click('#tabs button[data-t="lead"]');
     check(!(await a.$('#slv')), 'with one section there is no section level');
-    await a.click('#secAdd');
+    await a.evaluate(() => document.querySelector('#secAdd').click());
     await a.click('#tabs button[data-t="bass"]');
     check(await a.$eval('#slv', e => e.closest('label').textContent.includes('Level in B')), 'with two sections each track has a level for the section being edited');
     await a.$eval('#slv', e => { e.value = '0.5'; e.dispatchEvent(new Event('input', { bubbles: true })); e.dispatchEvent(new Event('change', { bubbles: true })); });
@@ -1182,10 +1182,10 @@ try {
       { file: '../../evil.json', title: 'Sneaky path', added: '2026-12-01' }] }) }));
     await s.route('**/songs/ai/not-a-song.json', r => r.fulfill({ contentType: 'application/json', body: 'Sure! Here is a poem about drums instead.' }));
     await s.goto(url); await s.evaluate(() => localStorage.clear()); await s.reload();
-    check(!(await s.$('#home #aiShelf')) && await s.isVisible('#home [data-go="aisongs"]'), 'AI songs live on their own screen, behind one button on the title page');
+    check(!(await s.$('#home #aiShelf')) && !(await s.isVisible('#aiShelf')), 'AI songs live on their own screen, not the title page'); await s.click('#home [data-go="listen"]');
     await s.waitForFunction(() => /\d+ songs? written by AIs/.test(document.querySelector('#aiCount').textContent));
     check(/won't play/.test(await s.textContent('#aiCount')), 'the AI songs button says how many songs there are, and how many won\'t play');
-    await s.click('#home [data-go="aisongs"]');
+    await s.click('#listen [data-go="aisongs"]');
     await s.waitForSelector('#aiShelf [data-ai]');
     const shelf = await s.$$eval('#aiShelf [data-ai]', b => b.map(x => ({ t: x.textContent, bad: x.classList.contains('bad') })));
     check(shelf.length === real.length + 2 && shelf[0].t.includes(real[0].title), 'the AI songs shelf lists each song by title, and leaves out a file name that tries to leave songs/ai');
@@ -1215,7 +1215,7 @@ try {
       return r.fulfill({ status: puts.length === 1 ? 422 : 201, contentType: 'application/json', body: '{}' });
     });
     await v.goto(url); await v.evaluate(() => localStorage.clear()); await v.reload();
-    await v.click('#home [data-go="aisongs"]');
+    await v.click('#home [data-go="listen"]').then(() => v.click('#listen [data-go="aisongs"]'));
     await v.waitForSelector('#aiShelf [data-ai]');
     const vs = await v.evaluate(() => ({ cards: document.querySelectorAll('#aiShelf .row2').length, chips: [...document.querySelectorAll('#aiShelf .aivers .chip')].map(c => c.textContent), first: document.querySelector('#aiShelf .row2').textContent }));
     check(vs.cards === 1 && vs.chips.join() === 'v1 Claude' && /version 2/.test(vs.first) && /Will/.test(vs.first), 'a song with versions shows one card for its newest version and a chip for each older one');
@@ -1246,7 +1246,7 @@ try {
     await q.evaluate(() => { Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async t => { window.__clip = t; }, write: async items => { const b = await items[0].getType('text/plain'); window.__clip = await (await b).text(); } } }); });
     const ids = await q.evaluate(() => { const L = window.cadenceSounds.lib, P = window.cadencePrompt; return { bad: P.ids().filter(i => !L.I[i]) }; });
     check(ids.bad.length === 0, 'every sound in the prompt builder is a real instrument id' + (ids.bad.length ? ': ' + ids.bad.join(', ') : ''));
-    await q.click('#home [data-go="aisongs"]'); await q.click('#aisongs [data-go="aiprompt"]');
+    await q.click('#home [data-go="listen"]').then(() => q.click('#listen [data-go="aisongs"]')); await q.click('#aisongs [data-go="aiprompt"]');
     await q.waitForSelector('#aiprompt', { state: 'visible' }); await q.waitForSelector('#pbBody .chip');
     check(await q.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'the prompt builder fits the phone screen');
     let pv = await q.textContent('#pbOut');
@@ -1288,13 +1288,14 @@ try {
     await L.route('**/library.json', r => r.fulfill({ contentType: 'application/json', body: '{"url":""}' }));
     await L.goto(url); await L.evaluate(() => localStorage.clear()); await L.reload();
     await L.waitForTimeout(300);
-    check(!(await L.isVisible('#libBtn')), 'the Library button stays hidden until the library is set up');
+    await L.click('#home [data-go="listen"]'); await L.waitForTimeout(300);
+    check(await L.isVisible('#listen') && !(await L.isVisible('#libBtn')), 'the Library button stays hidden until the library is set up');
     await L.unroute('**/library.json');
     await L.route('**/library.json', r => r.fulfill({ contentType: 'application/json', body: '{"url":"https://lib.test"}' }));
     await L.route('https://lib.test/**', async r => { const q = r.request(); const res = await svc(new Request(q.url(), { method: q.method(), headers: q.headers(), body: ['GET', 'HEAD'].includes(q.method()) ? undefined : q.postData() }));
       r.fulfill({ status: res.status, headers: Object.fromEntries(res.headers), body: Buffer.from(await res.arrayBuffer()) }); });
     await L.goto(url + '?code=old');
-    await L.waitForSelector('#libBtn', { state: 'visible' });
+    await L.waitForFunction(() => window.cadenceCore); await L.click('#home [data-go="listen"]'); await L.waitForSelector('#libBtn', { state: 'visible' });
     check(await L.evaluate(() => !location.search.includes('code')), 'an old link with ?code= still opens, and the code is tidied out of the address');
     await L.click('#libBtn'); await L.waitForSelector('#library', { state: 'visible' });
     await L.waitForFunction(() => /No songs yet/.test(document.querySelector('#libList').textContent));
@@ -1307,7 +1308,7 @@ try {
     await L.waitForFunction(() => /Shared/.test(document.querySelector('#libShareAiMsg').textContent));
     check(store.rows.length === 1 && store.rows[0].by === 'Sam' && store.rows[0].ai === 'ChatGPT' && store.rows[0].title === 'Tiny example', 'anyone can share a checked song with its title, name and AI, no code needed');
     // a song made by hand: Save as new song offers to share it, in one tap because the name is known
-    await L.click('#aisong [data-go="home"]'); await L.click('[data-go="demo"]'); await L.waitForSelector('#studio', { state: 'visible' });
+    await L.click('.hback[data-go=home]'); await L.click('#home [data-go="listen"]').then(() => L.click('#listen [data-go="demo"]')); await L.waitForSelector('#studio', { state: 'visible' });
     await L.click('#tabs button[data-t="setup"]'); await L.fill('#songName', 'Hand Made'); await L.click('#songSave');
     await L.waitForSelector('#libOfferGo', { state: 'visible' });
     check(/Saved as Hand Made/.test(await L.textContent('#songMsg')), 'Save as new song saves, then offers Share it with everyone');
@@ -1315,7 +1316,7 @@ try {
     await L.waitForFunction(() => /Shared/.test(document.querySelector('#libShareSetupMsg').textContent));
     const hand = store.rows.find(x => x.title === 'Hand Made');
     check(hand && hand.by === 'Sam' && hand.ai === 'A person', 'one tap shares the saved song under the name used before, as made by a person');
-    await L.click('#homeBtn'); await L.click('#libBtn');
+    await L.click('#homeBtn'); await L.click('#home [data-go=\"listen\"]').then(() => L.click('#libBtn'));
     await L.waitForSelector('#libList [data-lib]');
     check(/Hand Made/.test(await L.textContent('#libList')) && /by Sam with ChatGPT/.test(await L.textContent('#libList')), 'the Library lists the shared songs, who shared them and which AI');
     const iTiny = await L.evaluate(() => [...document.querySelectorAll('#libList [data-lib]')].findIndex(b => /Tiny example/.test(b.textContent)));
@@ -1324,7 +1325,7 @@ try {
     const tinyId = store.rows.find(x => x.title === 'Tiny example').id;
     await L.waitForFunction(async () => true); await L.waitForTimeout(200);
     check((await store.list(0, 50, false, true)).find(x => x.id === tinyId).plays === 1, 'opening a library song counts a play');
-    await L.click('#homeBtn'); await L.click('#libBtn'); await L.waitForSelector('#libList [data-libl]');
+    await L.click('#homeBtn'); await L.click('#home [data-go=\"listen\"]').then(() => L.click('#libBtn')); await L.waitForSelector('#libList [data-libl]');
     const iHand = await L.evaluate(() => [...document.querySelectorAll('#libList [data-lib]')].findIndex(b => /Hand Made/.test(b.textContent)));
     await L.click(`#libList [data-libl="${iHand}"]`);
     await L.waitForFunction(i => document.querySelector(`#libList [data-libl="${i}"]`).getAttribute('aria-pressed') === 'true', iHand);
@@ -1332,7 +1333,7 @@ try {
     await L.click('#libSort [data-sort="top"]');
     await L.waitForFunction(() => document.querySelector('#libList [data-lib="0"]') && /Hand Made/.test(document.querySelector('#libList [data-lib="0"]').textContent));
     check(/1 play/.test(await L.textContent('#libList')), 'Top songs puts the most liked first, ranked, with play counts');
-    await L.reload(); await L.click('#libBtn'); await L.waitForSelector('#libList [data-libl]');
+    await L.reload(); await L.click('#home [data-go=\"listen\"]').then(() => L.click('#libBtn')); await L.waitForSelector('#libList [data-libl]');
     check(await L.evaluate(() => [...document.querySelectorAll('#libList [data-libl]')].some(b => b.getAttribute('aria-pressed') === 'true')), 'the phone remembers what it liked');
     await L.click('#libSort [data-sort="new"]'); await L.waitForSelector('#libList [data-libr]');
     const iT2 = await L.evaluate(() => [...document.querySelectorAll('#libList [data-lib]')].findIndex(b => /Tiny example/.test(b.textContent)));
@@ -1353,7 +1354,7 @@ try {
   const dp = await desk.newPage();
   dp.on('pageerror', e => errors.push('page error (desktop): ' + e.message));
   await dp.goto(url);
-  await dp.click('[data-go="demo"]');
+  await dp.click('#home [data-go="listen"]').then(() => dp.click('#listen [data-go="demo"]'));
   await dp.waitForSelector('#studio', { state: 'visible' });
   for (const t of ['drums', 'lead']) {
     await dp.click(`#tabs button[data-t="${t}"]`);

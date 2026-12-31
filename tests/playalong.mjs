@@ -58,7 +58,7 @@ try {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, serviceWorkers: 'block' }), page = await ctx.newPage(), errors = [];
   page.on('pageerror', e => errors.push(e.message)); page.on('response', r => { if (r.status() >= 400) errors.push(`HTTP ${r.status()} ${r.url()}`); });
   await page.goto(`http://127.0.0.1:${server.address().port}/`, { waitUntil: 'load' }); await page.waitForFunction(() => window.cadencePlayalong);
-  await page.click('#home [data-go="playalong"]');
+  await page.click('#home [data-go="learn"]').then(() => page.click('#learn [data-go="playalong"]'));
   check((await page.$$eval('#playalong [data-pa]', b => b.length)) === LIST.length, 'the list shows every play-along lesson');
   // a player who taps every note `late` seconds after it sounds, checked against the clock on every frame
   const robot = (late, pg = page) => pg.evaluate(late => new Promise(res => {
@@ -86,7 +86,7 @@ try {
   // every lesson can be finished: the last step, at full speed
   // (three at a time, each in a page of its own)
   const runs = [], queue = LIST.slice();
-  await Promise.all([0, 1, 2].map(async () => { const c = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' }), pg = await c.newPage(); pg.on('pageerror', e => errors.push(e.message)); await pg.goto(page.url(), { waitUntil: 'load' }); await pg.waitForFunction(() => window.cadencePlayalong); await pg.click('#home [data-go="playalong"]');
+  await Promise.all([0, 1, 2].map(async () => { const c = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' }), pg = await c.newPage(); pg.on('pageerror', e => errors.push(e.message)); await pg.goto(page.url(), { waitUntil: 'load' }); await pg.waitForFunction(() => window.cadencePlayalong); await pg.click('#home [data-go="learn"]').then(() => pg.click('#learn [data-go="playalong"]'));
     let L; while ((L = queue.shift())) { await pg.evaluate(([id, i]) => window.cadencePlayalong.open(id, i), [L.id, L.steps.length - 1]); await pg.waitForTimeout(500); await pg.click('#paTurn'); const r = await robot(0, pg); runs.push([L, r, await pg.evaluate(id => JSON.parse(localStorage.getItem('cadence.playalong')).best[id], L.id)]); }
     await c.close(); }));
   for (const [L, r, best] of runs) { check(r.ok && r.score > .93, `${L.name}: the whole groove can be played at full speed (${r.hits} of ${r.all}, ${r.extra} extra)`); if (!best) check(false, `${L.name}: a finished lesson is remembered`); }

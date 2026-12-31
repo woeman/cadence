@@ -149,9 +149,8 @@ function draw() {
 const matches = n => `<span class="pa-lit" role="img" aria-label="${n} of 3 matches lit">${[1, 2, 3].map(i => `<i class="${i <= n ? 'on' : ''}"></i>`).join('')}</span>`;
 function listView() {
   const el = $('#playalong');
-  el.innerHTML = `<img class="badge" src="art/labels/playalong.svg" alt=""><h2>Play-along lessons</h2><p class="hint">Learn a real groove by tapping it. Hear a part, take your turn with the band, then put the parts together. Each lesson takes a few minutes.</p>
-  <div class="lsn-list">${LIST.map(L => { const s = Math.min(PF.step[L.id] || 0, L.steps.length); return `<button class="row2" data-pa="${L.id}"><i class="gl meter" aria-hidden="true">${L.num}/${L.den}</i><span>${L.name}<small>${PF.best[L.id] ? 'Learned. ' : s ? `Step ${s} of ${L.steps.length} done. ` : ''}${L.blurb}</small></span>${PF.best[L.id] ? matches(PF.best[L.id]) : ''}</button>`; }).join('')}</div>
-  <div class="tools"><button class="btn" data-go="home">Home</button></div>`;
+  el.innerHTML = `<img class="badge" src="art/labels/playalong.svg" alt=""><h2>Play-along lessons</h2><p class="hint">Hear a part, then tap it with the band.</p>
+  <div class="lsn-list">${LIST.map(L => { const s = Math.min(PF.step[L.id] || 0, L.steps.length); return `<button class="row2" data-pa="${L.id}"><i class="gl meter" aria-hidden="true">${L.num}/${L.den}</i><span>${L.name}<small>${PF.best[L.id] ? 'Learned. ' : s ? `Step ${s} of ${L.steps.length} done. ` : ''}${L.blurb}</small></span>${PF.best[L.id] ? matches(PF.best[L.id]) : ''}</button>`; }).join('')}</div>`;
   for (const b of el.querySelectorAll('[data-pa]')) b.onclick = () => { C.unlock(); open(b.dataset.pa); };
 }
 function open(id, i) {

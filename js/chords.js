@@ -31,7 +31,7 @@ function chordAt(p,k){const D=LANES[k];let ps=voiceIt(chordIv(p),CT.vo).map(x=>p
  while(Math.min(...ps)<D.lo)ps=ps.map(x=>x+12);return ps.filter(x=>x<=D.hi)}
 function chordBar(k){const K=keyOf();
  return `<details class="why chords" id="chordBox"${CT.on||K?' open':''}><summary>Chords and scales</summary><div class="fxin">
- <p class="hint">Pick a key to light its notes on the grid. Turn on Chords and one tap places a whole chord with that note as the root. Rootless and shell voicings are how jazz pianists comp; Fourths is the open, modal sound.</p>
+ <p class="hint">Pick a key to light up its notes. Turn on Chords and one tap adds a whole chord.</p>
  <div class="row"><label>Key <select id="keyR" aria-label="Key note"><option value="">None</option>${NN.map((n,i)=>`<option value="${i}"${K&&K.r==i?' selected':''}>${n}</option>`).join('')}</select></label>
  <select id="keySc" aria-label="Scale"${K?'':' disabled'}>${Object.entries(SCALES).map(([id,[n]])=>`<option value="${id}"${(K?K.sc:'major')==id?' selected':''}>${n}</option>`).join('')}</select>
  <button class="chip${CT.snap?' on':''}" id="keySnap" aria-pressed="${CT.snap}"${K?'':' disabled'}>Keep to the key</button></div>

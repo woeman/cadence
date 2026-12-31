@@ -25,10 +25,11 @@ const browser = await chromium.launch({
 // a page on the Studio with a log of every note and hit the scheduler lays down, less the ones taken back before they sounded
 async function open(o = {}, before) {
   const c = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, serviceWorkers: 'block', ...o }), p = await c.newPage();
+  await c.addInitScript(() => { try { if (!localStorage.getItem('cadence.folds')) localStorage.setItem('cadence.folds', '{"all":1}'); } catch (e) {} }); // the extras start open here
   p.on('pageerror', e => errors.push(e.message));
   if (before) await before(p);
   await p.goto(url); await p.waitForFunction(() => window.cadenceCore && !document.querySelector('#load'));
-  await p.click('[data-go="demo"]'); await p.waitForSelector('#studio', { state: 'visible' });
+  await p.click('#home [data-go="listen"]').then(() => p.click('#listen [data-go="demo"]')); await p.waitForSelector('#studio', { state: 'visible' });
   await p.evaluate(() => {
     let made = []; const log = []; window._cut = new Set();
     for (const C of [AudioBufferSourceNode, OscillatorNode]) { const go = C.prototype.start; C.prototype.start = function (...a) { made.push(this); return go.apply(this, a); }; }

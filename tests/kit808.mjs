@@ -27,7 +27,7 @@ try {
   await p.goto(url); await boot();
   await p.evaluate(() => { window.LOG = []; for (const k of ['playDrum', 'youDrum', 'playNote', 'startVoice']) { const f = window[k]; window[k] = function (...a) { LOG.push([k, a[0], a[1], k == 'startVoice' && a[4] === you().g]); return f.apply(this, a); }; } cadenceCore.youDrum = (...a) => youDrum(...a); });
   const heard = async ms => { await p.evaluate(() => { LOG = []; }); await p.waitForTimeout(ms); return p.evaluate(() => LOG.filter(x => x[0] == 'playDrum' || x[0] == 'playNote').map(x => x[1])); };
-  await p.click('[data-go="demo"]'); await p.waitForSelector('#studio', { state: 'visible' }); await p.waitForTimeout(300); const mine = await p.evaluate(() => JSON.stringify(S.hits) + S.bpm); await p.click('#homeBtn');
+  await p.click('#home [data-go="listen"]').then(() => p.click('#listen [data-go="demo"]')); await p.waitForSelector('#studio', { state: 'visible' }); await p.waitForTimeout(300); const mine = await p.evaluate(() => JSON.stringify(S.hits) + S.bpm); await p.click('#homeBtn');
   await p.click('#home [data-go="sandbox808"]'); await p.waitForSelector('.k8pad');
 
   for (const [w, h] of [[412, 740], [360, 640], [320, 568]]) { await p.setViewportSize({ width: w, height: h }); const r = await p.evaluate(() => { const b = [...document.querySelectorAll('.k8pad')].map(e => e.getBoundingClientRect()), y = document.querySelector('.sbdock').getBoundingClientRect(); return { over: document.documentElement.scrollWidth - innerWidth, w: Math.min(...b.map(x => x.width)), h: Math.min(...b.map(x => x.height)), seen: Math.max(...b.map(x => x.bottom)) <= y.top + 1, how: document.querySelector('.k8how').getBoundingClientRect().bottom - y.top }; });

@@ -25,6 +25,7 @@ const browser = await chromium.launch({
 const phone = { viewport: { width: 412, height: 740 }, hasTouch: true, isMobile: true };
 async function open(o = {}) {
   const c = await browser.newContext({ ...phone, ...o }), p = await c.newPage();
+  await c.addInitScript(() => { try { if (!localStorage.getItem('cadence.folds')) localStorage.setItem('cadence.folds', '{"all":1}'); } catch (e) {} }); // the extras start open here
   p.on('pageerror', e => errors.push(e.message));
   await p.goto(url); await p.waitForFunction(() => window.cadenceCore && !document.querySelector('#load'));
   return [p, c];
@@ -33,7 +34,7 @@ const sections = {
   async layout() {
     for (const [w, h] of [[412, 740], [360, 700]]) {
       const [p, c] = await open({ viewport: { width: w, height: h } });
-      await p.click('[data-go="demo"]'); await p.waitForSelector('#studio', { state: 'visible' });
+      await p.click('#home [data-go="listen"]').then(() => p.click('#listen [data-go="demo"]')); await p.waitForSelector('#studio', { state: 'visible' });
       const box = () => p.evaluate(() => { const r = q => { const e = document.querySelector(q); return e && e.getBoundingClientRect(); }, g = r('.gridbox'), k = r('#kb'), d = r('.dock .strike'), t = r('#play'); return { top: g.top, bottom: g.bottom, kb: k && k.bottom, dock: d.top, end: d.bottom, wide: document.documentElement.scrollWidth, play: t.top > innerHeight - 120, clash: r('.dock .tempo').right > t.left }; });
       const d = await box();
       check(d.top < h * .4 && d.bottom < d.dock, `${w}x${h}: the whole drum grid shows as soon as the Studio opens`);
@@ -44,7 +45,7 @@ const sections = {
       await c.close();
     }
     const [p, c] = await open();
-    await p.click('[data-go="demo"]');
+    await p.click('#home [data-go="listen"]').then(() => p.click('#listen [data-go="demo"]'));
     check(!(await p.isVisible('#dv')), 'the Settings drawer starts shut');
     await p.click('#trkBtn');
     check(await p.isVisible('#dv') && await p.isVisible('#clrTrack'), 'Settings opens the volume, kit and Clear track');
@@ -66,7 +67,7 @@ const sections = {
     };
     const lane = k => p.evaluate(k => cadenceCore.song().lanes[k].notes.map(n => [+n.t.toFixed(3), +n.d.toFixed(3), n.p]).sort((a, b) => a[0] - b[0] || a[2] - b[2]), k);
     const hits = () => p.evaluate(() => cadenceCore.song().hits.map(h => [h.t, h.k]).sort());
-    await p.click('[data-go="newbeat"]'); await p.click('#nbGo'); await p.waitForSelector('#studio', { state: 'visible' });
+    await p.click('#home [data-go="makers"]').then(() => p.click('#makers [data-go="newbeat"]')); await p.click('#nbGo'); await p.waitForSelector('#studio', { state: 'visible' });
     await p.click('#tabs [data-t="piano"]');
     const cell = (col, row) => p.evaluate(([col, row]) => { const r = document.querySelector('.inner canvas').getBoundingClientRect(), s = document.querySelector('.scroll').getBoundingClientRect(); const top = Math.ceil((s.top - r.top) / 26); return [r.left + col * 34 + 12, r.top + (top + row) * 26 + 13]; }, [col, row]);
     const tap = async (col, row) => p.touchscreen.tap(...await cell(col, row));
@@ -95,7 +96,7 @@ const sections = {
     const two = await lane('piano');
     check(same(two, [...both, ...both.map(n => [n[0] + 4, n[1], n[2]])]), 'copying bar 1 to bar 2 makes bar 2 match');
     await p.click('#selP [data-b="1"]'); check(same(await lane('piano'), two), 'pasting twice does not pile notes up');
-    await p.click('#secAdd'); await p.click('#selB [data-b="all"]'); await p.click('#selDel');
+    await p.evaluate(() => document.querySelector('#secAdd').click()); await p.click('#selB [data-b="all"]'); await p.click('#selDel');
     check((await lane('piano')).length === 0, 'All and Delete empty the new section');
     await p.click('#selP [data-b="0"]'); check(same(await lane('piano'), both), 'a copied bar pastes into another section');
     await p.click('#selDone'); check(await p.isVisible('#len') && !(await p.isVisible('#selbar')), 'Done goes back to adding notes');
@@ -113,7 +114,7 @@ const sections = {
     await c.close();
     // a mouse: click adds, drag moves, click removes
     const [m, mc] = await open({ viewport: { width: 1280, height: 800 }, isMobile: false, hasTouch: false });
-    await m.click('[data-go="newbeat"]'); await m.click('#nbGo'); await m.click('#tabs [data-t="lead"]');
+    await m.click('#home [data-go="makers"]').then(() => m.click('#makers [data-go="newbeat"]')); await m.click('#nbGo'); await m.click('#tabs [data-t="lead"]');
     const at = await m.evaluate(() => { const r = document.querySelector('.scroll').getBoundingClientRect(), k = document.querySelector('.inner canvas').getBoundingClientRect(); return [r.left + 2 * 34 + 8, k.top + (Math.ceil((r.top - k.top) / 26) + 2) * 26 + 13]; });
     const notes = () => m.evaluate(() => cadenceCore.song().lanes.lead.notes.map(n => [n.t, n.d]));
     await m.mouse.move(...at); await m.mouse.down(); await m.mouse.move(at[0] + 34 * 3, at[1], { steps: 4 }); await m.mouse.up();
@@ -126,7 +127,7 @@ const sections = {
   },
   async safety() {
     const [p, c] = await open({ permissions: ['microphone'], acceptDownloads: true });
-    await p.click('[data-go="demo"]');
+    await p.click('#home [data-go="listen"]').then(() => p.click('#listen [data-go="demo"]'));
     // a full phone: every save fails until there is room again
     await p.evaluate(() => { window._set = Storage.prototype.setItem; Storage.prototype.setItem = function () { throw new DOMException('full', 'QuotaExceededError'); }; });
     await p.click('#tup'); await p.waitForSelector('#savewarn');
@@ -142,17 +143,17 @@ const sections = {
     await p.click('#tabs [data-t="setup"]'); await p.fill('#songName', 'Kitchen'); await p.click('#songSave');
     await p.evaluate(() => { localStorage.setItem('cadence.ghkey', 'secret-one'); localStorage.setItem('cadence.libadmin', 'secret-two'); });
     await p.click('#homeBtn');
-    const [dl] = await Promise.all([p.waitForEvent('download'), p.click('#home [data-bak]')]);
+    const [dl] = await Promise.all([p.waitForEvent('download'), p.click('#home [data-go="extras"]').then(() => p.click('#extras [data-bak]'))]);
     const text = await readFile(await dl.path(), 'utf8'), B = JSON.parse(text), file = { name: 'backup.json', mimeType: 'application/json', buffer: Buffer.from(text) };
     check(/^cadence-backup-\d{4}-\d\d-\d\d\.json$/.test(dl.suggestedFilename()) && B.sounds.length === 1 && B.sounds[0].name === 'Spoon' && JSON.parse(B.keep['cadence.songs'])[0].name === 'Kitchen', 'one tap backs up the songs and the recorded sound');
     check(!/secret-one|secret-two/.test(text), 'keys are left out of the backup');
-    check((await p.textContent('#home .bakWhen')).startsWith('Last backup'), 'the title page says when you last backed up');
+    check((await p.textContent('#extras .bakWhen')).startsWith('Last backup'), 'the title page says when you last backed up');
     await c.close();
     // a new phone that already has its own u1: nothing is replaced, and the song still finds its sound
     const [n, nc] = await open();
     await n.evaluate(async () => { const db = await new Promise(r => { const q = indexedDB.open('cadence', 1); q.onsuccess = () => r(q.result); }); await new Promise(r => { const t = db.transaction('samples', 'readwrite'); t.oncomplete = r; t.objectStore('samples').put({ id: 'u1', name: 'Mine', root: 60, sr: 44100, ch: [new Float32Array(500).fill(.2)], cuts: null }); }); });
     await n.reload(); await n.waitForFunction(() => window.cadenceCore && !document.querySelector('#load'));
-    const back = async () => { await Promise.all([n.waitForNavigation(), n.setInputFiles('#home [data-restore]', file)]); await n.waitForFunction(() => window.cadenceCore && !document.querySelector('#load')); await n.waitForTimeout(400); };
+    const back = async () => { await Promise.all([n.waitForNavigation(), n.setInputFiles('#extras [data-restore]', file)]); await n.waitForFunction(() => window.cadenceCore && !document.querySelector('#load')); await n.waitForTimeout(400); };
     await back();
     const st = await n.evaluate(async () => { const s = cadenceCore.song(), k = s.drumRows.find(x => /^u\d/.test(x)), db = await new Promise(r => { const q = indexedDB.open('cadence', 1); q.onsuccess = () => r(q.result); }), all = await new Promise(r => { const q = db.transaction('samples').objectStore('samples').getAll(); q.onsuccess = () => r(q.result); });
       return { k, hit: s.hits.some(h => h.k === k), names: all.map(x => x.id + x.name).sort(), len: (all.find(x => x.name === 'Spoon') || { ch: [[]] }).ch[0].length, songs: JSON.parse(localStorage.getItem('cadence.songs')).map(x => x.name), note: document.querySelector('#note').textContent }; });
@@ -160,7 +161,7 @@ const sections = {
     check(st.songs.join() === 'Kitchen' && st.note.startsWith('Restored 1 song and 1 sound'), 'restoring brings the song back and says so: ' + st.note);
     await back();
     check((await n.textContent('#note')).startsWith('Everything in that backup is already here') && await n.evaluate(() => JSON.parse(localStorage.getItem('cadence.songs')).length) === 1, 'restoring twice adds nothing twice');
-    await n.setInputFiles('#home [data-restore]', { name: 'x.json', mimeType: 'application/json', buffer: Buffer.from('{"app":"other"}') });
+    await n.setInputFiles('#extras [data-restore]', { name: 'x.json', mimeType: 'application/json', buffer: Buffer.from('{"app":"other"}') });
     await n.waitForFunction(() => /not a Cadence backup/.test(document.querySelector('#note').textContent));
     check(true, 'another file is turned away');
     await nc.close();
@@ -185,7 +186,7 @@ const sections = {
     const song = p => p.evaluate(() => { const s = cadenceCore.song(); return { rows: s.drumRows.filter(k => /^u\d/.test(k)), hits: s.hits.filter(h => /^u\d/.test(h.k)).map(h => [h.t, h.k, h.v]).sort((a, b) => a[0] - b[0]), bpm: s.bpm, bars: s.bars, inst: s.lanes.lead.inst }; });
     const [p, c] = await open();
     await mic(p);
-    await p.click('[data-go="newbeat"]'); await p.click('#nbGo');
+    await p.click('#home [data-go="makers"]').then(() => p.click('#makers [data-go="newbeat"]')); await p.click('#nbGo');
     // one sound: Record on the Drums tab, and it stops by itself
     await p.evaluate(() => { window._hits = [[.5, 'thud', .5]]; });
     await p.click('#micGo'); await got(p);
@@ -221,7 +222,7 @@ const sections = {
     await c.close();
     // a beatboxed rhythm into an empty beat: boom, tss, boom, tss at 120 bpm
     const [q, qc] = await open(); await mic(q);
-    await q.click('[data-go="newbeat"]'); await q.click('#nbGo'); await q.click('#tabs [data-t="sampler"]');
+    await q.click('#home [data-go="makers"]').then(() => q.click('#makers [data-go="newbeat"]')); await q.click('#nbGo'); await q.click('#tabs [data-t="sampler"]');
     await q.evaluate(() => { window._hits = [[.4, 'thud', .6], [.9, 'hiss', .3], [1.4, 'thud', .6], [1.65, 'thud', .5], [1.9, 'hiss', .3]]; });
     await q.click('#recBtn'); await got(q);
     check(await q.isVisible('#asBeat') && (await q.textContent('#asBeatN')).startsWith('5 hits'), 'five hits offer Keep my rhythm: ' + await q.textContent('#asBeatN'));
@@ -252,7 +253,7 @@ const sections = {
     await p.reload(); await p.waitForFunction(() => window.cadenceCore && !document.querySelector('#load'));
     const playing = () => p.evaluate(() => document.querySelector('#play').getAttribute('aria-label') === 'Stop');
     const loop = () => p.evaluate(() => { const a = _car.findLast(a => a.loop); return a && a.src ? { on: !a.paused, secs: a.duration, state: navigator.mediaSession.playbackState, title: (navigator.mediaSession.metadata || {}).title } : null; });
-    await p.click('[data-go="demo"]'); await p.click('#play'); await p.waitForFunction(() => { const a = _car.findLast(a => a.loop); return a && a.duration && !a.paused; });
+    await p.click('#home [data-go="listen"]').then(() => p.click('#listen [data-go="demo"]')); await p.click('#play'); await p.waitForFunction(() => { const a = _car.findLast(a => a.loop); return a && a.duration && !a.paused; });
     const on = await loop();
     check(on.secs >= 5 && on.state === 'playing' && on.title, 'playing gives the phone a media player to show: ' + JSON.stringify(on));
     await p.evaluate(() => _hide(true)); await p.waitForTimeout(1500);
@@ -272,7 +273,7 @@ const sections = {
     const twice = await p.evaluate(async () => { await new Promise(r => setTimeout(r, 300)); _hide(false); const now = cadenceCore.ctx.currentTime, old = _due.filter(x => x[1] > now + .02); document.querySelector('.tempo button').click(); return [old.length, old.filter(x => !_cut.has(x[0])).length]; });
     check(await playing() && twice[0] > 0 && twice[1] === 0, 'back in Cadence, a new tempo replaces the notes laid down ahead: ' + twice);
     await p.click('#play'); check(!(await playing()) && !(await loop()), 'Stop in the app takes the player off the lock screen');
-    await p.click('#homeBtn'); await p.click('[data-go="practice"]'); await p.click('#pGo');
+    await p.click('#homeBtn'); await p.click('#home [data-go="learn"]').then(() => p.click('#learn [data-go="practice"]')); await p.click('#pGo');
     await p.evaluate(() => _hide(true)); await p.waitForTimeout(400);
     check((await p.textContent('#pGo')) === 'Stop' && (await loop()).title === 'Practice click', 'the practice click plays on too');
     await p.evaluate(() => _ms.stop()); check((await p.textContent('#pGo')) === 'Start' && !(await loop()), 'and stops from the lock screen');
@@ -286,7 +287,7 @@ const sections = {
     await pick('one-stick-six-hits'); await p.evaluate(() => { cadenceChallenge.show('home'); });
     check((await text('#chalToday')).includes('One stick'), 'the title page names today\'s challenge');
     await p.evaluate(() => { const f = window.fetch, J = x => Promise.resolve(new Response(JSON.stringify(x))); window.fetch = (u, o) => String(u).endsWith('workers.dev/songs') ? J({ songs: [{ id: 'a1', title: 'One stick, six hits', by: 'Sam', likes: 2 }, { id: 'a2', title: 'Something else', by: 'Jo' }] }) : f(u, o); });
-    await p.click('[data-go="challenge"]'); await p.waitForSelector('#chTakes .row2');
+    await p.click('#home [data-go="learn"]').then(() => p.click('#learn [data-go="challenge"]')); await p.waitForSelector('#chTakes .row2');
     check((await p.$$('#chTakes .row2')).length === 1 && (await text('#chTakes')).includes('Sam'), 'songs others shared under the same name show below it');
     const card = await p.evaluate(() => ({ t: document.querySelector('.chcard h3').textContent, n: document.querySelectorAll('.chcard li').length, wide: document.documentElement.scrollWidth, ok: document.querySelectorAll('.chcard .ok').length }));
     check(card.t === 'One stick, six hits' && card.n >= 3 && !card.ok && card.wide <= W, 'the Challenge screen shows the brief and its rules');
@@ -311,9 +312,9 @@ const sections = {
     check(!(await p.$('#chSheet')), 'Escape closes the checklist');
     await p.waitForTimeout(400); await p.reload(); await p.waitForFunction(() => window.cadenceCore && !document.querySelector('#load')); await pick('one-stick-six-hits'); await p.click('#mainGo'); await p.waitForTimeout(700);
     check(await p.isVisible('#chalBtn'), 'the beat still knows its challenge after a reload');
-    await p.click('#homeBtn'); await p.click('[data-go="challenge"]');
+    await p.click('#homeBtn'); await p.click('#home [data-go="learn"]').then(() => p.click('#learn [data-go="challenge"]'));
     if (process.env.SHOTS) await p.screenshot({ path: process.env.SHOTS + '/screen-done.png' });
-    await p.click('#challenge [data-go="home"]'); await p.click('[data-go="demo"]'); await p.waitForTimeout(700);
+    await p.click('.hback[data-go=home]'); await p.click('#home [data-go="listen"]').then(() => p.click('#listen [data-go="demo"]')); await p.waitForTimeout(700);
     check(!(await p.isVisible('#chalBtn')), 'another beat has no challenge chip');
     // every brief opens: the Studio keeps its meter, groups, grid and sounds, and nothing is already done for you
     const bad = await p.evaluate(async () => { const C = cadenceChallenge, out = [], t = C.today(), L = C.LIST.length, at = (((t - C.DAY1) % L) + L) % L, real = C.LIST[at], wait = ms => new Promise(r => setTimeout(r, ms));
@@ -327,7 +328,7 @@ const sections = {
   },
   async packs() {
     const [p, c] = await open();
-    await p.click('#home [data-go="packs"]'); await p.waitForSelector('#packs [data-beat]');
+    await p.click('#home [data-go="makers"]').then(() => p.click('#makers [data-go="packs"]')); await p.waitForSelector('#packs [data-beat]');
     const files = await p.evaluate(async () => {
       const L = CadenceSoundLib, core = cadenceCore, all = await cadencePacks.load(), bad = [];
       for (const x of all) {
@@ -352,7 +353,7 @@ const sections = {
     await p.click('#packs [data-snd="kt_pan"]');
     await p.click('#packs [data-beat="0"]'); await p.waitForFunction(() => cadenceCore.playing());
     check(await p.evaluate(() => { const s = cadenceCore.song(); return s.label === 'Washing Up in Seven' && s.num === 7 && s.den === 8 && !document.querySelector('#studio').hidden && s.drumRows.every(k => cadenceCore.drumBuf(k, 90)); }), 'a starter beat opens in the Studio with its sounds loaded, already playing');
-    await p.click('#play'); await p.click('#homeBtn'); await p.click('#home [data-go="packs"]'); await p.waitForSelector('#packs [data-pack="kitchen"].on');
+    await p.click('#play'); await p.click('#homeBtn'); await p.click('#home [data-go="makers"]').then(() => p.click('#makers [data-go="packs"]')); await p.waitForSelector('#packs [data-pack="kitchen"].on');
     await p.click('#packs [data-pack="flamenco"]'); await p.selectOption('#packMeter', '12/8'); await p.click('#packNew'); await p.waitForSelector('#studio', { state: 'visible' });
     check(await p.evaluate(() => { const s = cadenceCore.song(); return s.num === 12 && s.den === 8 && !s.hits.length && s.drumRows[0] === 'fl_claras'; }), 'an empty beat starts with the pack\'s kit, in the meter you picked');
     await c.close();
@@ -363,7 +364,7 @@ const sections = {
     check(!lost.length, 'every script and stylesheet index.html loads is in the FILES list of sw.js' + (lost.length ? ', but not ' + lost.join(', ') : ''));
     const [p, c] = await open();
     await p.evaluate(() => { window._wl = []; Object.defineProperty(navigator, 'wakeLock', { configurable: true, value: { request: async () => { _wl.push('on'); return { addEventListener() {}, release: async () => { _wl.push('off'); } }; } } }); });
-    await p.click('[data-go="demo"]'); await p.click('#play'); await p.waitForFunction(() => _wl.join() === 'on'); await p.click('#play'); await p.waitForFunction(() => _wl.join() === 'on,off');
+    await p.click('#home [data-go="listen"]').then(() => p.click('#listen [data-go="demo"]')); await p.click('#play'); await p.waitForFunction(() => _wl.join() === 'on'); await p.click('#play'); await p.waitForFunction(() => _wl.join() === 'on,off');
     check(true, 'the screen stays on while music plays and may sleep again after');
     await p.waitForFunction(async () => { if (!navigator.serviceWorker.controller) return false; const u = [...new Set(performance.getEntriesByType('resource').map(x => x.name).filter(x => x.startsWith(location.origin)))]; for (const x of u) if (!(await caches.match(x))) return false; return u.length > 20; }, null, { timeout: 30000, polling: 300 });
     server.closeAllConnections(); await new Promise(r => { server.close(r); server.closeAllConnections(); });
@@ -371,7 +372,7 @@ const sections = {
     await p.reload(); await p.waitForFunction(() => window.cadenceCore && !document.querySelector('#load'), null, { timeout: 15000 });
     await p.click('#mainGo'); await p.click('#play'); await p.waitForTimeout(500);
     check(gone && (await p.getAttribute('#play', 'aria-label')) === 'Stop' && (await p.textContent('#meterTxt')) === '5/4', 'with the server switched off, Cadence opens, loads its sounds and plays');
-    await p.click('#homeBtn'); await p.click('#home [data-go="styles"]');
+    await p.click('#homeBtn'); await p.click('#home [data-go="learn"]').then(() => p.click('#learn [data-go="styles"]'));
     check(await p.isVisible('#styles'), 'lessons open offline too');
     await c.close();
   },

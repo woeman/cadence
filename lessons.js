@@ -260,9 +260,8 @@ const chordNow = (B, p) => B.at(mod(p, B.len));
 // ---------- style lessons
 const ST = { id: null, B: null, step: 0, solo: null, mute: new Set(), bpm: null, sel: null };
 function stylesView() { stopPlay(); if (ST.id) return styleLesson(); const el = $('#styles');
-  el.innerHTML = `<img class="badge" src="art/labels/styles.svg" alt=""><h2>Style lessons</h2><p class="hint">Build a track in a style one layer at a time. Each step adds one part and says what it does. Solo or mute any layer to hear it on its own.</p>
-  <div class="lsn-list">${LESSONS.map(L => `<button class="row2" data-lsn="${L.id}"><i class="gl" aria-hidden="true">${PF.done[L.id] ? '<svg class="ic"><use href="#i-check"/></svg>' : L.layers.length}</i><span>${L.name}<small>${L.blurb}</small></span></button>`).join('')}</div>
-  <div class="tools"><button class="btn" data-go="home">Home</button></div>`;
+  el.innerHTML = `<img class="badge" src="art/labels/styles.svg" alt=""><h2>Style lessons</h2><p class="hint">Build a track one layer at a time.</p>
+  <div class="lsn-list">${LESSONS.map(L => `<button class="row2" data-lsn="${L.id}"><i class="gl" aria-hidden="true">${PF.done[L.id] ? '<svg class="ic"><use href="#i-check"/></svg>' : L.layers.length}</i><span>${L.name}<small>${L.blurb}</small></span></button>`).join('')}</div>`;
   for (const b of el.querySelectorAll('[data-lsn]')) b.onclick = () => { C.unlock(); const L = LBY[b.dataset.lsn]; ST.id = L.id; ST.B = build(L, PF.keys[L.id]); preload(ST.B.layers.flatMap(l => l.ev), LFEEL[L.id]); ST.step = 0; ST.solo = null; ST.mute = new Set(); ST.bpm = L.bpm; ST.sel = 0; styleLesson(); scrollTo(0, 0); };
 }
 function styleSrc() {
@@ -360,7 +359,7 @@ function soloView() {
   const L = soloL(), key = PF.solo.key != null && PF.solo.l === PF.solo.kl ? PF.solo.key : L.key; SO.B = build(L, key); SO.phrases.clear();
   const bpm = PF.solo.bpm && PF.solo.l === PF.solo.kl ? PF.solo.bpm : L.bpm; SO.B.bpm = bpm;
   const sk = soloScale(), el = $('#solo');
-  el.innerHTML = `<img class="badge" src="art/labels/solo.svg" alt=""><h2>Soloing practice</h2><p class="hint">Pick a backing track and a scale, press Play, then play along on the keys or the neck. The lit notes all fit. Notes with a ring are in the chord playing now.</p>
+  el.innerHTML = `<img class="badge" src="art/labels/solo.svg" alt=""><h2>Soloing practice</h2><p class="hint">Press Play and tap the lit notes: they all fit. Ringed ones fit best right now.</p>
   <h3>Backing track</h3><div class="row" id="soL">${LESSONS.map(x => `<button class="chip${x.id == L.id ? ' on' : ''}" data-l="${x.id}" aria-pressed="${x.id == L.id}">${x.name}</button>`).join('')}</div>
   <div class="row"><label>Key <select id="soKey">${KN.map((k, i) => `<option value="${i}"${i == key ? ' selected' : ''}>${keyN(L, i)}</option>`).join('')}</select></label><label>Tempo <input type="range" id="soBpm" min="${Math.round(L.bpm * .5)}" max="${Math.round(L.bpm * 1.2)}" value="${bpm}"></label><output id="soBpmO">${bpm}</output></div>
   <h3>Scale</h3><div class="row" id="soS">${L.scales.map(s => `<button class="chip${s == sk ? ' on' : ''}" data-s="${s}" aria-pressed="${s == sk}">${s == 'chord' ? 'Chord tones' : SO.B.kn + ' ' + (s == 'dor' || s == 'mix' ? SC[s][0] : SC[s][0].toLowerCase())}</button>`).join('')}</div>
@@ -373,8 +372,7 @@ function soloView() {
   <p class="hint">The ${C.instName(inst(LEADS[PF.solo.lead] ? LEADS[PF.solo.lead][1] : SND.sax)).toLowerCase()} plays a short phrase for a bar, then you get a bar to reply. <b>Echo it</b> means copy it back. <b>Answer it</b> means make up your own reply.</p>
   <div class="row"><button class="chip${PF.solo.cr ? ' on' : ''}" id="soCR" aria-pressed="${!!PF.solo.cr}">Call and response</button><button class="chip" id="soMic" aria-pressed="false">Use the mic</button></div>
   <div class="row" id="soCRrow"><span class="seg big" id="soMode"><button data-v="echo">Echo it</button><button data-v="answer">Answer it</button></span><button class="chip" id="soKeep" aria-pressed="false">Repeat this phrase</button></div>
-  <div class="lsn-cr lsn-card" id="soCRbox" role="status" hidden><b id="soTurn">Press Play</b><span id="soFeed"></span><small id="soScore"></small></div>
-  <div class="tools"><button class="btn" data-go="home">Home</button></div>`;
+  <div class="lsn-cr lsn-card" id="soCRbox" role="status" hidden><b id="soTurn">Press Play</b><span id="soFeed"></span><small id="soScore"></small></div>`;
   const seg = (id, key, cb) => { for (const b of $(id).children) { const on = PF.solo[key] === b.dataset.v; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); b.onclick = () => { PF.solo[key] = b.dataset.v; save(); cb(); }; } };
   seg('#soView', 'view', () => soloView());
   seg('#soLead', 'lead', () => soloView());
@@ -523,7 +521,7 @@ function earSound() { const k = PF.ear.snd === 'mix' ? rnd(['piano', 'vibes', 's
 function earView() {
   stopPlay(); micStop(); clearInterval(EQ.timer); EQ.n = 0; EQ.done = false; EQ.q = null;
   const d = PF.ear.d, D = DRILLS[d], lv = earLv(), el = $('#ear');
-  el.innerHTML = `<img class="badge" src="art/labels/ear.svg" alt=""><h2>Ear training</h2><p class="hint">Ten questions a round. Your best score for each drill is kept on this phone.</p>
+  el.innerHTML = `<img class="badge" src="art/labels/ear.svg" alt=""><h2>Ear training</h2><p class="hint">Ten quick questions a round.</p>
   <div class="row" id="eaD">${Object.entries(DRILLS).map(([k, v]) => `<button class="chip${k == d ? ' on' : ''}" data-d="${k}" aria-pressed="${k == d}">${v.name}</button>`).join('')}</div>
   <p class="lsn-tip">${D.how}</p>
   <div class="row"><span class="seg big" id="eaLv">${D.levels.map(([k, n]) => `<button data-v="${k}" class="${k == lv ? 'on' : ''}" aria-pressed="${k == lv}">${n}</button>`).join('')}</span></div>
@@ -531,7 +529,7 @@ function earView() {
    ${d == 'int' ? `<span class="seg big" id="eaDir">${[['up', 'Up'], ['down', 'Down'], ['both', 'Together'], ['mix', 'Mix']].map(([k, n]) => `<button data-v="${k}" class="${k == PF.ear.dir ? 'on' : ''}">${n}</button>`).join('')}</span>` : ''}
    ${d == 'note' ? `<button class="chip${PF.ear.ref ? ' on' : ''}" id="eaRef" aria-pressed="${!!PF.ear.ref}">Play a C first</button>` : ''}</div>`}
   <div class="lsn-q lsn-card" id="eaQ"><p class="ebig" id="eaBig">Ready?</p><p class="msg" id="eaMsg" role="status"></p><div id="eaAns"></div><div class="lsn-tuner" id="eaTun" hidden><i id="eaNeedle"></i><span id="eaHeard"></span></div><p class="eprog" id="eaProg">${bestText()}</p></div>
-  <div class="tools"><button class="btn red" id="eaGo">Start a round</button><button class="btn" id="eaAgain" hidden>Play it again</button><button class="btn" id="eaNext" hidden>Next</button><button class="btn" data-go="home">Home</button></div>`;
+  <div class="tools"><button class="btn red" id="eaGo">Start a round</button><button class="btn" id="eaAgain" hidden>Play it again</button><button class="btn" id="eaNext" hidden>Next</button></div>`;
   for (const b of $('#eaD').children) b.onclick = () => { PF.ear.d = b.dataset.d; save(); earView(); };
   for (const b of $('#eaLv').children) b.onclick = () => { PF.ear.lv[d] = b.dataset.v; save(); earView(); };
   if ($('#eaSnd')) $('#eaSnd').onchange = e => { PF.ear.snd = e.target.value; save(); };
