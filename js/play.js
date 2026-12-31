@@ -28,7 +28,9 @@ const FEELS={straight:{v:8},
  trap:{hat:.004,clap:.004,piano:.01,lead:.01,v:6,tight:1},
  // the 808 sandbox's two: its beats write the snare's and hats' lean on the hits themselves (o), so the player can move them
  bounce:{bass:.012,piano:.02,lead:.018,roll:.008,v:11,tight:1},
- garage:{bass:.006,piano:.006,lead:.01,v:8,tight:1}};
+ garage:{bass:.006,piano:.006,lead:.01,v:8,tight:1},
+ memphis:{hat:.004,clap:.008,snare:.008,bass:.006,piano:.014,lead:.01,v:9,tight:1},
+ sludge:{hat:.002,clap:.006,snare:.006,bass:.004,piano:.012,lead:.008,v:6,tight:1}};
 // how much a player wanders from one pass to the next, in seconds at Natural
 const JIT={kick:.003,snare:.005,clap:.004,rim:.006,ghost:.007,hat:.007,ride:.006,perc:.008,tom:.006,x:.005,bass:.006,piano:.007,lead:.01};
 const DROLE={kick:'kick',boom:'kick',snare:'snare',clap:'clap',ghost:'ghost',rim:'rim',chh:'hat',ohh:'hat',pedal:'hat',ride:'ride',bell:'ride',perc:'perc',tom:'tom',tomhi:'tom',tomlo:'tom'};
@@ -52,6 +54,8 @@ function keepFeel(s){if(S&&S.fs&&fin(S.feel))s.feel=S.feel}
 const drag=()=>Math.round((.006+Math.random()*.018)*1000)/1000;
 const FEELNAME=x=>x<.06?'Tight, right on the grid':x<.35?'A little loose':x<.65?'Natural':x<.85?'Relaxed':'Loose';
 let playing=false,t0=0,cursor=0;
+// COVER: the parts a player is taking over on the 808 pads. Given an event it says whether to leave it to them; the kick's pump still runs
+let COVER=null;
 // every note, hit and click of one pass, in beats. Given lo and hi it leaves out sections that don't touch that stretch, so a tick on a long
 // song costs no more than one on a short loop; i is each one's place in the whole pass, which the feel and chance dice go by
 function events(lo=-Infinity,hi=Infinity){const ev=[],CN=new Map();let T=0,i=0;
@@ -79,7 +83,7 @@ function tick_(){const end=Math.min(ctx.currentTime+look(),playUntil),L=plen()*s
  let k=Math.floor((cursor-t0)/L);
  const fa=feelAmt()*2,F=FEELS[S.fs]||FEELS.straight,mx=.25+fa*.22*sb; // mx: the furthest a note can lean
  while(t0+k*L<end){const base=t0+k*L;for(const e of events((cursor-mx-base)/sb-1e-6,(end+mx-base)/sb+1e-6)){const i=e.i;
-   if(skip(e,i,k))continue;
+   if(skip(e,i,k)||COVER&&COVER(e))continue;
    let w=base+(e.nw||kickStraight(e.r)?e.t:warp(e.t))*sb,v=e.f=='n'?e.n.v:e.f=='d'?e.h.v:0;
    if(fa&&e.f!='c'){if(w<cursor-mx||w>=end+mx)continue;const h=hum(F,fa,e.r,e.t,e.o,e.rk,i,k,sb,v);w=Math.min(Math.max(w+h[0],base),base+L-1e-4);v=h[1]}
    if(w>=cursor&&w<end){

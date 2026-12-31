@@ -243,6 +243,7 @@ window.cadenceCore={awake,tune:TUNE,
  loadSong:s=>ensure(songFiles(s)),
  // for a screen that plays a song of its own through the studio (see lend in js/core.js)
  lend,lent:()=>!!MINE,relend:s=>{retime(()=>{S=songify(s)});setBus();changed()},tidy:s=>clean(dup(s)),edit:fn=>{retime(fn);setBus();changed()},touch:()=>{setBus();changed()},stop:()=>{if(playing)stop()},pos:()=>unwarp(pos()),hearDrum,
+ cover:fn=>{COVER=fn;EDITS++},youDrum,youDelay,youNote:(id,p,v,lg)=>startVoice(id,p,ctx.currentTime,v,you().g,lg)||(()=>{}),
  hearNote:(id,p,d,v)=>{unlock();const f=noteFiles(id,p,v||95,v||95,1),go=()=>playNote(id,p,ctx.currentTime+.01,d||.4,v||95,(b=>b.gain.value?b:master)(bus[id==S.lanes.bass.inst?'bass':'piano']));f.some(u=>!BUF[u])?ensure(f).then(go):go()},
  // loadNotes: the same for a list of events {f,k,i,p,v} played at Natural feel in the style fs
  loadNotes:(evs,fs)=>{const m=Math.ceil(((FEELS[fs]||FEELS.straight).v||8)*1.75)+1,f=new Set();

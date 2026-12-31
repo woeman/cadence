@@ -220,12 +220,12 @@ function drone(I,dest,when,end){const Y=I.y,hold=Y.drh||.9,lv=Y.drv||.4;let d=DR
 // the 808 as a bass: every note is the 808 kick retuned, shaped by the same Depth, Decay and Punch (S.k808). A slurred note (lg) slides
 // up or down from the note before it and doesn't strike again. Punch drives it, which adds the overtones a phone's speaker can play
 const LAST8=new Map();
-function bass808(I,p,when,vg,dest,lg){const Y=I.y,P=Object.assign({},DEF808,S.k808||{}),hz=q=>440*Math.pow(2,(q-69)/12),f=hz(p),v=V(when),o=v.add(ctx.createOscillator()),amp=ctx.createGain(),w=drive(1.2+P.punch*4);
+function bass808(I,p,when,vg,dest,lg){const Y=I.y,P=Object.assign({},DEF808,S.k808||{}),hz=q=>440*Math.pow(2,(q-69)/12),f=hz(p),v=V(when),o=v.add(ctx.createOscillator()),amp=ctx.createGain(),w=drive(Y.dr||1.2+P.punch*4);
  const was=(LAST8.get(dest)||[]).filter(x=>x[0]>when-8&&x[0]<ctx.currentTime+8),prev=was.filter(x=>x[0]<when-.01).sort((a,b)=>b[0]-a[0])[0];LAST8.set(dest,was.filter(x=>Math.abs(x[0]-when)>.01).concat([[when,p]]).slice(-24));
  const gl=lg&&prev&&prev[1]!==p,from=gl?hz(prev[1]):f*(1+P.depth*3.5),t1=when+(gl?.085:.025+P.depth*.05);o.type=Y.w||'sine';
  o.frequency.setValueAtTime(from,when);o.frequency.exponentialRampToValueAtTime(f,t1);let at=o;
  if(Y.lp){const l=ctx.createBiquadFilter();l.type='lowpass';l.Q.value=.8;l.frequency.setValueAtTime(from*Y.lp,when);l.frequency.exponentialRampToValueAtTime(f*Y.lp,t1);at.connect(l);at=l}
- at.connect(w);w.connect(amp);const pk=vg*(I.g||1);
+ at.connect(w);at=w;if(Y.top){const l=ctx.createBiquadFilter();l.type='lowpass';l.frequency.value=Y.top;at.connect(l);at=l}at.connect(amp);const pk=vg*(I.g||1);
  amp.gain.setValueAtTime(0,when);amp.gain.linearRampToValueAtTime(pk,when+(lg&&prev?.012:.003));amp.gain.setTargetAtTime(0,when+.05,P.decay*.55);
  outTo(amp,dest,I.v);o.start(when);v.end(when+.1+P.decay*4);
  if(P.punch>.02&&!(lg&&prev)){const s=v.add(ctx.createBufferSource()),h=ctx.createBiquadFilter(),g=ctx.createGain();s.buffer=noise();h.type='highpass';h.frequency.value=1500;g.gain.setValueAtTime(P.punch*pk*.35,when);g.gain.setTargetAtTime(0,when,.004);s.connect(h);h.connect(g);g.connect(dest);s.start(when,.2);s.stop(when+.04)}
@@ -284,6 +284,13 @@ function playDrum(k,when,v,g){const vg=Math.pow(v/100,1.2)*(g??1);
  const d=DR[k],r=d&&d[2],o=dopt(k);
  // stereo drums were mixed from close and overhead mics with the kit already spread, so they skip the panner
  voice(drumBuf(k,v),when,1,vg*(d?d[1]:.5)*1.6,null,o&&o.st?bus.drums:dpan(r),0,r=='ride'||r=='bell'||r=='crash'?.22:r=='fx'?.3:r=='kick'||r=='boom'?.04:.12)}
+// the 808 pads: what the player taps goes out on a channel of its own, so the delay is on them and not on the loop
+let YOU=null;
+function you(){if(YOU)return YOU;const g=ctx.createGain(),r=ctx.createGain(),s=ctx.createGain(),d=ctx.createDelay(2),f=ctx.createGain(),c=ctx.createBiquadFilter();
+ g.channelCount=2;g.channelCountMode='explicit';c.type='lowpass';c.frequency.value=3200;s.gain.value=0;f.gain.value=.42;r.connect(vsend);RSEND.set(g,r);
+ g.connect(master);g.connect(s);s.connect(d);d.connect(c);c.connect(master);c.connect(f);f.connect(d);return YOU={g,s,d}}
+function youDelay(level,beats){const y=you(),t=ctx.currentTime;y.s.gain.setTargetAtTime(level,t,.02);y.d.delayTime.setTargetAtTime(Math.min(2,beats*60/S.bpm),t,.02)}
+function youDrum(k,v){const d=DR[k],b=drumBuf(k,v);if(b)voice(b,ctx.currentTime,1,Math.pow(v/100,1.2)*d[1]*1.6,null,you().g,0,.1)}
 // tap to hear a drum: loads it first if it has not been used yet
 function hearDrum(k,v){unlock();const f=hitFiles(k,v||90,v||90,1);if(f.some(u=>!BUF[u])){ensure(f).then(()=>playDrum(k,ctx.currentTime+.01,v||90));return}playDrum(k,ctx.currentTime+.01,v||90)}
 const SHAPE={};
