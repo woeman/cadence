@@ -174,7 +174,7 @@ textarea{width:100%;min-height:90px;border:1.5px solid rgba(245,219,174,.35);bor
 .awards li:not(.got) img{filter:grayscale(1);opacity:.35}
 .awards b{display:block;font-size:14px}
 .list li.uempty{flex-direction:column;justify-content:center;border-style:dashed;padding:12px;text-align:center;font-weight:500;color:#d8c9a4}
-.list li.uempty img{width:min(260px,70%);height:auto}
+.list li.uempty img{width:min(140px,50%);height:auto}
 .load.off{flex-wrap:wrap;justify-content:center;text-align:center;padding:8px 0}
 .load.off img{width:min(240px,60vw);height:auto}
 .load.off span{flex:1 1 100%}
@@ -345,7 +345,7 @@ button{touch-action:manipulation}
 /* ===== labels, packs, challenges, play-along ===== */
 /* what follows a badge starts under it, not squeezed in beside it; the title, the intro and the week of matches may sit alongside */
 .panel:not(#panel)>.badge~:is(h3,div:not(.chweek),details,ul,ol){clear:right}
-.panel:not(#panel)>.badge{margin-bottom:-4px}
+.panel:not(#panel)>.badge{margin-bottom:8px}
 /* one drawing of a match: unlit, or lit with .on or .lit */
 .chweek i,.pa-lit i{flex:none;width:12px;aspect-ratio:20/52;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 52'%3E%3Cpath d='M8 16h4v34H8z' fill='%23f5dbae'/%3E%3Cpath d='M10.500 16H12v34h-1.500z' fill='%23d9a23b'/%3E%3Cellipse cx='10' cy='15' rx='4.500' ry='6.500' fill='%23c0402b'/%3E%3C/svg%3E") center/contain no-repeat}.chweek .lit,.pa-lit .on{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 52'%3E%3Cpath d='M8 16h4v34H8z' fill='%23f5dbae'/%3E%3Cpath d='M10.500 16H12v34h-1.500z' fill='%23d9a23b'/%3E%3Cpath d='M10.500 0C13 6 18 9 17.500 15.500A7.500 8 0 0 1 2.500 15.500C2.500 11 5.500 10 6 6.500 7.500 8 8 9 8 10 9.800 7 11 4 10.500 0z' fill='%23f2c868'/%3E%3Cpath d='M10.500 8c1 3.500 4 5 3.700 8.500a4.200 4.500 0 0 1-8.400 0C6 13 9.500 12 10.500 8z' fill='%23f5dbae'/%3E%3Cellipse cx='10' cy='18' rx='2.600' ry='4' fill='%23c0402b'/%3E%3C/svg%3E")}
 .chweek{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:10px 0 14px}.chweek i{width:16px}.chweek .now{outline:1.5px dashed rgba(245,219,174,.55);outline-offset:2px;border-radius:2px}.chweek span{font-weight:700;color:var(--ash)}
@@ -409,3 +409,24 @@ button{touch-action:manipulation}
 .sheetin::after{bottom:0;border-bottom:0;border-radius:2px 2px 0 0}#savewarn::after{border-color:rgba(232,106,76,.55)}
 /* the credits: small print on the back of the box */
 .foot{font-size:12px;line-height:1.5;max-width:64ch;margin:14px 6px 0;color:#7fa39b}.foot a{text-decoration-thickness:1px}
+
+/* the title page: one big button and six plain choices, all on one phone screen */
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.tile{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:4px 10px;min-height:92px;padding:10px 12px;border-radius:var(--r);border:1.5px solid rgba(245,219,174,.25);background:var(--char) url("../art/textures/worn-paper-dark.webp") 0 0/512px 512px;color:var(--bone);text-align:left}
+.tile .gl{width:40px;height:40px;display:grid;place-items:center;border-radius:5px;background:var(--bone);box-shadow:inset 0 0 0 2px var(--bone),inset 0 0 0 3px rgba(1,60,57,.55);color:var(--char)}.tile .ic{width:25px;height:25px}
+.tile b{font-size:19px;line-height:1.1}.tile small{grid-column:1/-1;font-weight:500;font-size:14px;line-height:1.2;color:var(--ash)}.tile:active{border-color:var(--emb)}
+.tile.mic{border-color:#e0644a;background-image:linear-gradient(100deg,rgba(192,64,43,.55),rgba(192,64,43,.12)),url("../art/textures/worn-paper-dark.webp")}.tile.mic .gl{border-radius:50%;box-shadow:none;background:radial-gradient(circle at 40% 35%,#e0644a,var(--red));color:var(--bone)}.tile.mic small{color:#e6cfae}
+.homefoot{text-align:center;margin-top:4px}.homefoot .linkbtn{min-height:44px;padding:0 16px}
+@media(max-width:759px){.home{margin-top:10px}.wrap:has(#home:not([hidden])){padding-bottom:4px}}
+@media(max-width:759px) and (max-height:779px){body:not(.inner) .hero{min-height:180px}.go,.del{min-height:112px}}
+@media(max-width:759px) and (max-height:699px){body:not(.inner) .hero{min-height:150px;padding:12px 16px}.go,.del{min-height:100px}.tile{min-height:88px}}
+@media(max-width:759px) and (max-height:655px){body:not(.inner) .hero{min-height:112px;padding:10px 14px}.go,.del{min-height:88px}.go b{font-size:34px}.tile{min-height:78px;padding:8px 10px}.tile .gl{width:34px;height:34px}.tile b{font-size:17px}.tile small{font-size:13px}}
+/* the folded header stays at the top, so every inner screen has Home and the way back in reach */
+.inner:not(.in808) .hero{position:sticky;top:0;z-index:15}.hback[hidden]{display:none!important}
+.hasup .hback[data-go=home]{font-size:0;gap:0;width:44px;padding:0;justify-content:center}.hasup .hback[data-go=home] .ic{width:20px;height:20px}
+#extras .foot{margin:0}#extras #instGo{margin-top:12px}.rmx-tab{display:flex;width:100%}.rmx-tab button{flex:1}
+/* the Studio: every tab in view at once, and no section strip until there is a second section */
+.secbar[hidden]{display:none}.onesec #panel{--roll:max(164px,min(calc(100svh - 482px),560px))}
+@media(max-width:759px){.instudio .tabs{gap:3px;overflow:visible}.instudio .tabs button{flex:1 1 auto;padding:0 2px;font-size:15px;min-height:48px}.instudio .tabs .dot,.instudio .tabs .ico{display:block;margin:0 auto 1px}.instudio .tabs .ico{width:16px;height:16px;margin-bottom:-2px}}
+@media(max-width:379px){.instudio .tabs button{font-size:13.5px}}
+.why #awards h2{display:none}#panel>.why{margin:10px 0}#panel>.why .groove,#panel>.why .k808{margin:0;padding:0;border:0}

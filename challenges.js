@@ -118,9 +118,8 @@ function screen() {
  <div class="chcard${ok ? ' done' : ''}"><span class="meter">${ch.num}/${ch.den}</span><h3 class="plain">${esc(ch.t)}</h3><p>${esc(ch.say)}</p>${on ? list(judge(ch, a.S, role)) : list(words(ch))}
  <div class="tools"><button class="btn red" data-chgo="${t}">${on ? 'Carry on' : ok ? 'Do it again' : 'Start the challenge'}</button></div></div>
  <div id="chTakes"></div>
- ${past.length ? `<h3 class="step">Catch up</h3><div class="more one">${past.map(d => { const c = forDay(d); return `<button class="row2" data-chgo="${d}"><i class="gl" aria-hidden="true">${ic(P.done[d] ? 'check' : 'match')}</i><span>${esc(c.t)}<small>${esc(dayName(d))}, ${c.num}/${c.den}${P.done[d] ? ', done' : ''}</small></span></button>`; }).join('')}</div>` : ''}
- <p class="hint">A new one arrives at midnight, the same for everyone. The app checks the rules, and your ears do the rest.</p>
- <div class="tools"><button class="btn" data-go="home">Home</button></div>`;
+ ${past.length ? `<details class="fine" data-fold="catch"${foldIs('catch')}><summary>Catch up on the last few days</summary><div class="more one">${past.map(d => { const c = forDay(d); return `<button class="row2" data-chgo="${d}"><i class="gl" aria-hidden="true">${ic(P.done[d] ? 'check' : 'match')}</i><span>${esc(c.t)}<small>${esc(dayName(d))}, ${c.num}/${c.den}${P.done[d] ? ', done' : ''}</small></span></button>`; }).join('')}</div></details>` : ''}
+ <p class="hint">A new one arrives at midnight.</p>`;
   for (const b of $('#challenge').querySelectorAll('[data-chgo]')) b.onclick = () => begin(+b.dataset.chgo);
   takes(ch);
 }

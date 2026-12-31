@@ -107,3 +107,9 @@ function saveBad(k,bad){if(BADSAVE[k]===bad)return;BADSAVE[k]=bad;let w=$('#save
 // ask the browser not to clear Cadence's storage when the phone runs low
 let askedKeep=false;function keepStore(){if(askedKeep)return;askedKeep=true;try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist().catch(()=>{})}catch(e){}}
 addEventListener('pagehide',()=>{if(saveT)saveNow()});
+// ---------- folds: the extras on a screen sit behind a heading, and each stays open or shut as you left it
+let FOLDS={};try{FOLDS=JSON.parse(localStorage.getItem('cadence.folds'))||{}}catch(e){}
+const foldIs=id=>FOLDS[id]||FOLDS.all?' open':'';
+const foldBox=(id,name,html)=>`<details class="why" data-fold="${id}"${foldIs(id)}><summary>${name}</summary><div class="fxin">${html}</div></details>`;
+for(const d of document.querySelectorAll('details[data-fold]'))d.open=!!foldIs(d.dataset.fold);
+document.addEventListener('toggle',e=>{const d=e.target,id=d.dataset&&d.dataset.fold;if(!id||!!FOLDS[id]==d.open)return;if(d.open)FOLDS[id]=1;else delete FOLDS[id];try{localStorage.setItem('cadence.folds',JSON.stringify(FOLDS))}catch(x){}},true);

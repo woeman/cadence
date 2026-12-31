@@ -25,6 +25,7 @@ const browser = await chromium.launch({
 const phone = { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true };
 async function open(o = {}) {
   const c = await browser.newContext({ ...phone, serviceWorkers: 'block', ...o }), p = await c.newPage();
+  await c.addInitScript(() => { try { if (!localStorage.getItem('cadence.folds')) localStorage.setItem('cadence.folds', '{"all":1}'); } catch (e) {} }); // the extras start open here
   p.on('pageerror', e => errors.push(e.message));
   await p.goto(url); await p.waitForFunction(() => window.cadenceCore && !document.querySelector('#load'));
   return [p, c];
@@ -38,7 +39,7 @@ const wav = (tones, secs = 2, sr = 22050) => {
 };
 const up = async (p, name, buffer) => { await p.setInputFiles('#file', { name, mimeType: 'audio/wav', buffer }); await p.waitForFunction(n => document.querySelector('#recState').textContent.startsWith(n), name); };
 const run = (p, code) => p.evaluate(c => eval(c), code); // the app's files share one scope, so a check can read it
-const beat = async (p, tab, num = 4) => { await p.click('[data-go="newbeat"]'); await p.evaluate(n => { document.querySelector('#nbNum').value = n; }, num); await p.click('#nbGo'); await p.click(`#tabs [data-t="${tab}"]`); };
+const beat = async (p, tab, num = 4) => { await p.click('#home [data-go="makers"]').then(() => p.click('#makers [data-go="newbeat"]')); await p.evaluate(n => { document.querySelector('#nbNum').value = n; }, num); await p.click('#nbGo'); await p.click(`#tabs [data-t="${tab}"]`); };
 const again = async p => { await p.reload(); await p.waitForFunction(() => window.cadenceCore && !document.querySelector('#load')); await p.click('#mainGo'); await p.click('#tabs [data-t="sampler"]'); };
 const sections = {
   async sounds() {

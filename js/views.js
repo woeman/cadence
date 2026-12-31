@@ -12,8 +12,8 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 function view(){bgLoad();partLbl();spinLbl();if(tab!='sampler')micDrop();if(REC.on&&REC.k!==tab)recStop();for(const p of [...REC.held.keys()])keyOff(p); // the keys are redrawn, so their release would be missed
  // redrawing the same track keeps the grid where you had scrolled it; a new track starts with nothing selected
  const was=grids[0],keep=was&&SEL.tab===tab&&was.c.isConnected?[was.sc.scrollLeft,was.sc.scrollTop]:null;if(SEL.tab!==tab){SEL.tab=tab;SEL.on=false;SEL.set.clear();SEL.bars=null}
- grids=[];const P=$('#panel');
- if(tab=='drums')drumView(P);else if(LANES[tab])laneView(P,tab);else if(tab=='sampler')samplerView(P);else if(tab=='song')songView(P);else{setupView(P);P.insertAdjacentHTML('beforeend',awardsHTML())}
+ grids=[];secShow();const P=$('#panel');
+ if(tab=='drums')drumView(P);else if(LANES[tab])laneView(P,tab);else if(tab=='sampler')samplerView(P);else if(tab=='song')songView(P);else{setupView(P);P.insertAdjacentHTML('beforeend',foldBox('badges','Badges',awardsHTML()))}
  if(ART[tab])($('#trk')||P).insertAdjacentHTML('afterbegin',`<img class="badge" src="art/${ART[tab]}.webp" loading="lazy" alt="" onerror="this.remove()">`)
  if(keep&&grids[0]){const g=grids[0];g.sc.scrollLeft=keep[0];g.sc.scrollTop=keep[1];g.keys.scrollTop=keep[1]}
  if(SEL.on&&SEL.bars&&edNow())selBars([...SEL.bars].filter(b=>b<S.bars))}
@@ -65,12 +65,12 @@ function drumView(P){
  <div class="selbar" id="selbar" hidden></div>
  <div id="g"></div>${songLabel()}
  <button class="btn micgo" id="micGo">${MICO}Record a sound</button>
- <p class="hint gfoot">Tap a square to place a hit, tap again to clear it. Tap a name to hear it. Shaded blocks show the ${S.group.join('+')} groups. Tap Select to move hits or copy a bar.</p>
+ <p class="hint gfoot">Tap a square to add a hit. Tap it again to clear it.</p>
  ${fxBox('drums')}
  ${grooveBox()}
- <div class="k808"><img class="badge" src="art/badges/808.webp" loading="lazy" alt="" onerror="this.remove()"><h2>808 kick</h2><p class="hint">A heavy, booming bass drum made right here, no recording needed. Shape it, then tap its row to place hits.</p>
+ ${foldBox('k808','808 kick',`<div class="k808"><p class="hint">A deep, booming bass drum. Shape it here, then tap its row to add hits.</p>
  <div class="dials">${[['pitch','Pitch',30,90,1],['depth','Depth',0,1,.01],['decay','Decay',.15,2.5,.01],['punch','Punch',0,1,.01]].map(([k,n,a,b,st])=>`<label class="dial"><span>${n} <output id="o_${k}"></output></span><input type="range" min="${a}" max="${b}" step="${st}" id="k_${k}" value="${(S.k808||DEF808)[k]??DEF808[k]}"></label>`).join('')}</div>
- <div class="tools"><button class="btn ${S.drumRows.includes('k808')?'red':'mus'}" id="hear808">Hear it</button>${S.drumRows.includes('k808')?'':'<button class="btn red" id="add808">Add 808 row</button>'}<button class="btn" id="rst808">Reset sound</button></div></div>`;
+ <div class="tools"><button class="btn ${S.drumRows.includes('k808')?'red':'mus'}" id="hear808">Hear it</button>${S.drumRows.includes('k808')?'':'<button class="btn red" id="add808">Add 808 row</button>'}<button class="btn" id="rst808">Reset sound</button></div></div>`)}`;
  const k8=()=>{S.k808=Object.assign({},DEF808,S.k808||{});for(const k in DEF808){const v=S.k808[k];$('#o_'+k).textContent=k=='pitch'?Math.round(v)+' Hz ('+nname(Math.round(69+12*Math.log2(v/440)))+')':k=='decay'?v.toFixed(2)+' s':Math.round(v*100)+'%'}};k8();
  let kd=0;for(const k in DEF808)$('#k_'+k).oninput=e=>{if(!kd){snap();kd=1}S.k808[k]=+e.target.value;k8();changed()};
  for(const k of ['pitch','depth','decay','punch'])$('#k_'+k).onchange=()=>{kd=0;unlock();kick808(ctx.currentTime+.02,.85)};
