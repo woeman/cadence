@@ -107,6 +107,15 @@ try {
   }
   await clean('saving files');
 
+  // Perform on the 808 screen: the effects run, let go in time, and a jam saves
+  await ev(() => go('sandbox808')); await until(() => !!document.querySelector('#k8Perf')); await press('#k8Perf'); check(await until(() => playing && cadencePerform808.state().plugged, 0, 15000), 'Perform opens and the beat starts'); check(await loud() > .02, 'and is heard through the effects');
+  const fx = (k, t, v = .5) => ev(([k, t, v]) => { const e = document.querySelector(`[data-fx="${k}"]`), r = e.getBoundingClientRect(); e.dispatchEvent(new PointerEvent(t, { pointerId: 9, clientX: r.left + r.width * v, bubbles: true })); }, [k, t, v]);
+  await press('#k8Jam'); await wait(700); for (const k of ['stutter', 'filter', 'drop']) { await fx(k, 'pointerdown', .2); await wait(400); await fx(k, 'pointerup', .2); check(await until(k => !cadencePerform808.state().held.includes(k), k, 2500), k + ' lets go'); }
+  await fx('tape', 'pointerdown'); await wait(1900); check(await loud() < .02, 'the tape stops'); await fx('tape', 'pointerup'); await wait(600); await press('#k8Jam'); check(await until(() => !!document.querySelector('.k8jam'), 0, 5000), 'the jam is kept');
+  await press('[data-j="audio"]'); check(await until(() => !!cadencePerform808.state().made, 0, 15000), 'and saves as audio'); const jm = await ev(async () => { const s = cadencePerform808.state(), b = await ctx.decodeAudioData(await s.made.blob.arrayBuffer()); return { secs: b.duration, want: s.last.secs, peak: peak(b), fn: s.made.fn }; }); check(Math.abs(jm.secs - jm.want) < .2 && jm.peak > .2, 'the right length, with sound in it', jm);
+  if (await ev(() => !document.querySelector('[data-j="video"]').hidden)) { await press('[data-j="video"]'); await wait(300); await until(() => !cadencePerform808.state().making, 0, 25000); const v = await ev(() => ({ fn: cadencePerform808.state().made.fn, size: cadencePerform808.state().made.blob.size, say: document.querySelector('#k8Msg').textContent })); check(/\.(mp4|webm)$/.test(v.fn) && v.size > 4000 || /didn't work here/.test(v.say), 'Save video gives a file, or says it could not', v); console.log('     ' + JSON.stringify(v)); }
+  await ev(() => go('home')); await wait(300); check(await ev(() => !cadencePerform808.state().plugged && !playing), 'leaving takes the effects out'); await clean('Perform'); await ev(() => go('studio'));
+
   // the Sampler: a file, then the mic (a made-up one, so no question comes up), kept over a reload
   await ev(async () => { tab = 'sampler'; tabs(); view(); const L = new Float32Array(22050); for (let i = 4000; i < 9000; i++) L[i] = Math.sin(i * .06) * .7; const t = new DataTransfer(), i = document.querySelector('#file'); t.items.add(new File([wavOf(L, L, 44100)], 'tin can.wav', { type: 'audio/wav' })); i.files = t.files; i.dispatchEvent(new Event('change')); });
   check(await until(() => !!raw && document.querySelector('#sname').value == 'tin can'), 'the Sampler opens a sound file');

@@ -79,7 +79,7 @@ try {
 
   // the gauge, loops, chords that move
   const names4 = []; for (const [k, fs] of [['ukg', 'garage'], ['mem', 'memphis'], ['dis', 'sludge']]) { await p.click(`.k8g [data-st="${k}"]`); await p.waitForFunction(fs => cadenceCore.song().fs == fs, fs); await p.waitForTimeout(150); names4.push(await rhythm()); } check(new Set(names4).size == 3 && await p.evaluate(() => cadenceCore.playing()), 'the gauge changes style without stopping, and the strip says so: ' + names4.join(', '));
-  check(await p.evaluate(() => cadenceCore.song().order.length == 4), 'chords move through eight bars'); await p.click('#k8Mv'); await p.waitForFunction(() => !cadenceCore.song().songPlay); check(true, 'or stay on two'); await p.click('#k8Mv');
+  check(await p.evaluate(() => cadenceCore.song().order.length == 4), 'chords move through eight bars'); await p.click('.sbmore summary'); await p.click('#k8Mv'); await p.waitForFunction(() => !cadenceCore.song().songPlay); check(true, 'or stay on two'); await p.click('#k8Mv'); await p.click('.sbmore summary');
   const src = await p.$$eval('#k8Src option', e => e.map(x => x.value)); check(src.length == 11, 'four loops and seven tracks to play over'); await p.selectOption('#k8Src', 'dis-toccata'); await p.waitForFunction(() => cadenceCore.song().label == 'Toccata, blown out', null, { timeout: 15000 }); check(await p.evaluate(() => cadenceCore.playing()), 'a full track to play over');
 
   // the library
