@@ -56,23 +56,25 @@ function samplerView(P){
  function need(){$('#msg').textContent='Upload or record a sound first.'}
  setSl();wave();list();micUI();jam()}
 // ---------- the mic: tap once, make a sound, and it stops by itself a moment after the sound does
-let micTap=0,micAt=0;
+let micTap=0,micAt=0,MICH=null; // MICH: another screen that is using this recorder (the 808 Flip tab): {here(), ui(on, text), fail(text), canvas(), got(file, tail), max}
 const micOn=()=>!!(mr&&mr.state=='recording');
-function micUI(t){const b=$('#recBtn');if(!b)return;const on=micOn();b.classList.toggle('live',on);b.textContent=on?'Stop':raw?'Again':'Record';
+function micUI(t){if(MICH){MICH.ui(micOn(),t);return}const b=$('#recBtn');if(!b)return;const on=micOn();b.classList.toggle('live',on);b.textContent=on?'Stop':raw?'Again':'Record';
  $('#got').hidden=on||!raw;if(on)$('#jam').hidden=true;
  $('#recState').textContent=t||(on?'Listening… make your sound.':raw?'Got it. Drag the edges of the wave to trim.':'Tap Record and make a sound. It stops when you do.')}
-async function micStart(){if(micAsk||micOn())return;unlock();if(playing)stop();if(PAUSED)carOff(); // the beat would leak into the recording
- const no=()=>{micMode(false);if($('#msg'))$('#msg').textContent='The microphone is not available here. Allow it for this site in your browser settings, or upload a sound instead.'};
+async function micStart(h){if(micAsk||micOn())return;MICH=h||null;unlock();if(playing)stop();if(PAUSED)carOff(); // the beat would leak into the recording
+ const no=()=>{micMode(false);const t='The microphone is not available here. Allow it for this site in your browser settings, or upload a sound instead.';if(h)h.fail(t);else if($('#msg'))$('#msg').textContent=t};
  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||!window.MediaRecorder){no();return}
  micAsk=true;micMode(true);let st;try{st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}})}catch(e){no();return}finally{micAsk=false}
  const quit=()=>{st.getTracks().forEach(t=>t.stop());micMode(false)};
- if(tab!='sampler'||view_!='studio'||document.hidden){quit();return}
+ if((h?!h.here():tab!='sampler'||view_!='studio')||document.hidden){quit();return}
  const ch=[],m=new MediaRecorder(st);mr=m;stream=st;m.ondataavailable=e=>e.data.size&&ch.push(e.data);
- m.onstop=async()=>{clearTimeout(recTimer);meterOff();awake('mic',false);quit();if(m.drop||tab!='sampler'){micUI();return}
+ m.onstop=async()=>{clearTimeout(recTimer);meterOff();awake('mic',false);quit();
+  if(h){if(MICH==h)MICH=null;h.ui(false);if(m.drop)h.fail('');else if(h.here())h.got(await new Blob(ch).arrayBuffer(),m.tail||0);return}
+  if(m.drop||tab!='sampler'){micUI();return}
   $('#msg').textContent='';const ok=await decode(await new Blob(ch).arrayBuffer(),m.tail||0);if(tab!='sampler'||micOn())return;
   if(ok&&peak(raw)<.004){raw=null;wave();micUI('That was too quiet to hear. Hold the phone closer and try again.');return}
   micUI(ok?'':'Nothing came through. Try again.');if(ok)setTimeout(()=>{if(raw&&!micOn()&&!playing&&tab=='sampler')hearCut()},200)};
- m.start();micAt=performance.now();FRESH=[];$('#msg').textContent='';awake('mic',true);meterOn(st);micUI();recTimer=setTimeout(()=>micEnd(false),8000)}
+ m.start();micAt=performance.now();if(!h){FRESH=[];$('#msg').textContent=''}awake('mic',true);meterOn(st);micUI();recTimer=setTimeout(()=>micEnd(false),h&&h.max||8000)}
 // stopped by hand: leave out the thump of the finger landing on the screen
 function micEnd(tapped){if(!micOn())return;mr.tail=tapped&&micTap?Math.min(.4,(performance.now()-micTap)/1000+.04):0;mr.stop()}
 function micDrop(){if(micOn()){mr.drop=true;mr.stop()}}
@@ -80,10 +82,10 @@ function meterOn(st){let src,an;try{src=ctx.createMediaStreamSource(st);an=ctx.c
  const b=new Float32Array(2048),H=[];let low=1,top=0,quiet=0,heard=false,was=performance.now();
  meter={src,id:setInterval(()=>{an.getFloatTimeDomainData(b);let l=0;for(const v of b)l=Math.max(l,Math.abs(v));const now=performance.now(),dt=now-was;was=now;if(ctx.state!='running')return;
   H.push(l);if(l>0&&H.length>4)low=Math.min(low,l);top=Math.max(top,l);
-  if(!heard&&l>Math.max(.02,low*4)){heard=true;$('#recState')&&($('#recState').textContent='Hearing you… it stops when you do.')}
+  if(!heard&&l>Math.max(.02,low*4)){heard=true;const t='Hearing you… it stops when you do.';if(MICH)MICH.ui(true,t);else if($('#recState'))$('#recState').textContent=t}
   quiet=l<Math.max(.008,top*.06,low*2)?quiet+dt:0;meterDraw(H);if(heard&&quiet>1200)micEnd(false)},45)}}
 function meterOff(){if(meter){clearInterval(meter.id);try{meter.src.disconnect()}catch(e){}meter=null}}
-function meterDraw(H){const c=$('#wave');if(!c)return;const W=c.clientWidth,h=c.clientHeight,x=c.getContext('2d'),dpr=Math.min(2,devicePixelRatio||1);c.width=W*dpr;c.height=h*dpr;x.setTransform(dpr,0,0,dpr,0,0);
+function meterDraw(H){const c=MICH?MICH.canvas():$('#wave');if(!c)return;const W=c.clientWidth,h=c.clientHeight,x=c.getContext('2d'),dpr=Math.min(2,devicePixelRatio||1);c.width=W*dpr;c.height=h*dpr;x.setTransform(dpr,0,0,dpr,0,0);
  const n=Math.floor(W/5),a=H.slice(-n);x.fillStyle='#e0644a';a.forEach((l,i)=>{const y=Math.max(2,Math.min(1,Math.sqrt(l))*h*.92);x.fillRect(i*5,(h-y)/2,3,y)})}
 function peak(b){let p=0;for(const v of b.getChannelData(0))p=Math.max(p,Math.abs(v));return p}
 function hearCut(){const b=cut();if(b)voice(b,ctx.currentTime+.01,1,.9,null,master,0,0)}
@@ -216,5 +218,18 @@ async function delSamp(id){const db=await dbp;if(!db)return;try{db.transaction('
  if(BADSAVE.sound)for(const k in USER)await saveSamp(k)}
 async function loadSamps(){const db=await dbp;if(!db)return;const all=await new Promise(res=>{try{const q=db.transaction('samples').objectStore('samples').getAll();q.onsuccess=()=>res(q.result||[]);q.onerror=()=>res([])}catch(e){res([])}});
  try{uid=Math.max(uid,+localStorage.getItem('cadence.uid')||0)}catch(e){} // a removed sound's id is never used again: saved songs may still name it
- for(const r of all){if(!r.ch||!r.ch.length)continue;const b=ctx.createBuffer(r.ch.length,r.ch[0].length,r.sr);r.ch.forEach((d,c)=>b.getChannelData(c).set(d));USER[r.id]={name:r.name,buf:b,root:r.root};if(Array.isArray(r.cuts)&&r.cuts.length)USER[r.id].cuts=r.cuts;OFF.set(b,0);uid=Math.max(uid,+String(r.id).slice(1)||0)}
+ for(const r of all){if(!r.ch||!r.ch.length||r.id=='flip')continue;const b=ctx.createBuffer(r.ch.length,r.ch[0].length,r.sr);r.ch.forEach((d,c)=>b.getChannelData(c).set(d));USER[r.id]={name:r.name,buf:b,root:r.root};if(Array.isArray(r.cuts)&&r.cuts.length)USER[r.id].cuts=r.cuts;OFF.set(b,0);uid=Math.max(uid,+String(r.id).slice(1)||0)}
  if(all.length&&tab!='sampler')view()}
+// ---------- what the 808 Flip tab (flip808.js) needs: this recorder, a sound of its own (u0, only there while that tab is open), and its place on the phone
+let flipF=null;
+const FLIP={mic:micStart,micOn,micDrop,micStop:()=>micEnd(true),micTap:()=>{micTap=performance.now()},yin,
+ decode:ab=>new Promise((res,rej)=>{const p=ctx.decodeAudioData(ab,res,rej);if(p&&p.catch)p.catch(rej)}),
+ set(d,cuts,vol){const b=ctx.createBuffer(1,d.length,ctx.sampleRate);b.getChannelData(0).set(d);OFF.set(b,0);USER.u0={name:'Flip',buf:b,root:60,cuts};FLIP.vol=vol},
+ drop(){delete USER.u0},
+ // a tapped chop takes the same quick way out as the 808 pads, through a filter set like the loop's
+ filter(x){if(!flipF){flipF=ctx.createBiquadFilter();flipF.Q.value=.7;flipF.channelCount=2;flipF.channelCountMode='explicit';flipF.connect(you().g)}flipF.type=x>0?'highpass':'lowpass';flipF.frequency.setTargetAtTime(x?fltHz(x):20000,ctx.currentTime,.02)},
+ tap(i,v){if(!flipF)FLIP.filter(0);return USER.u0?startVoice('u0',60+i,ctx.currentTime,v,flipF):null},
+ // a copy among your own sounds, for the Studio
+ async keep(name){const u=USER.u0;if(!u)return null;const id=addUser(u.buf,name);USER[id].root=60;USER[id].cuts=u.cuts;await saveSamp(id);return id},
+ async store(x,sr){const db=await dbp;if(!db)return false;keepStore();return new Promise(res=>{try{const t=db.transaction('samples','readwrite');t.oncomplete=()=>res(true);t.onabort=t.onerror=()=>res(false);t.objectStore('samples').put({id:'flip',name:'Flip',root:60,sr,ch:[x],cuts:null})}catch(e){res(false)}})},
+ async load(){const db=await dbp;if(!db)return null;return new Promise(res=>{try{const q=db.transaction('samples').objectStore('samples').get('flip');q.onsuccess=()=>res(q.result||null);q.onerror=()=>res(null)}catch(e){res(null)}})}};
