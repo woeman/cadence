@@ -3,7 +3,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 const root = fileURLToPath(new URL('..', import.meta.url));
-export function soundLib() { const w = {}; new Function('window', readFileSync(root + 'sounds.js', 'utf8'))(w); return w.CadenceSoundLib; }
+export function soundLib(tracks) { const w = {}; for (const f of tracks ? ['sounds.js', 'samples808.js'] : ['sounds.js']) new Function('window', readFileSync(root + f, 'utf8'))(w); return w.CadenceSoundLib; }
 export function lists(L = soundLib()) {
   const out = [];
   out.push(`### Instruments (${Object.keys(L.I).length})`, '', 'Use the id in backticks as a track\'s "inst". Any instrument can go on any of the three tracks.', '');

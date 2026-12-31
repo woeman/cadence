@@ -64,7 +64,7 @@ export function parseArgs(argv) {
 
 // the same check the app runs on a song from an AI: errors mean it won't play, notes say what Cadence changed
 export function checkSong(text) {
-  try { return songFile.read(text, soundLib(), {}); } catch { return { errors: ['Cadence couldn\'t read this file.'], notes: [] }; }
+  try { return songFile.read(text, soundLib(true), {}); } catch { return { errors: ['Cadence couldn\'t read this file.'], notes: [] }; }
 }
 
 const has = cmd => spawnSync(cmd, ['-version'], { stdio: 'ignore' }).status === 0;

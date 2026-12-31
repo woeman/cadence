@@ -12,10 +12,11 @@ const KEY = 'cadence.808kit', IDS = Object.keys(STYLES), TABS = [['kit', 'Drum k
 const O = { tab: 'kit', st: 'kay', src: { kay: 'k1', ukg: 'u1', mem: 'm1', dis: 'd1' }, you: { bass: false, hats: false, back: false, all: true }, mv: true, dly: 0, roll: 0, guide: true, shuf: false };
 try { const j = JSON.parse(localStorage.getItem(KEY)); if (j && typeof j == 'object') { for (const k of ['mv', 'guide', 'shuf']) if (typeof j[k] == 'boolean') O[k] = j[k]; if (own(STYLES, j.st)) O.st = j.st; if ([0, 1, 2].includes(j.dly)) O.dly = j.dly; if ([0, 1, 2, 3].includes(j.roll)) O.roll = j.roll; if (TABS.some(t => t[0] == j.tab)) O.tab = j.tab;
   for (const k in O.you) if (j.you && typeof j.you[k] == 'boolean') O.you[k] = j.you[k]; for (const k of IDS) if (j.src && BEATS.some(b => b.id == j.src[k] && b.st == k)) O.src[k] = j.src[k]; } } catch (e) { /* start fresh */ }
+try { const j = JSON.parse(localStorage.getItem(KEY) || '{}'); if (typeof j.lag == 'number' && j.lag >= 0 && j.lag < .5) O.lag = j.lag; } catch (e) { /* measured by the phone instead */ }
 const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(O)); } catch (e) { /* no room: it still plays */ } };
 let open = false, ask = 0, raf = 0, step = -1, rec = false, kitOf = null, map = null, now = null, shown = '', flat = false; // map: what drum rhythm each section is. flat: a loop, not a track
 const S = () => C.song(), beatOf = id => BEATS.find(b => b.id == id), trackOf = id => TRACKS.find(t => t.id == id), kit = () => STYLES[kitOf || O.st].kit;
-const say = t => { const m = $('#k8Msg'); if (m) m.textContent = t; };
+const say = t => { const m = $('#k8Msg'); if (m && t != null) m.textContent = t; };
 
 // ---------- which part a sound belongs to
 const type = k => (L.DR[k] || [])[2], isBack = r => r == 'snare' || r == 'clap' || r == 'ride' || r == 'bell' || r == 'ghost', isHat = r => r == 'chh' || r == 'ohh' || r == 'pedal';
@@ -28,22 +29,31 @@ function cover(e) { // true: leave this one to the player
 
 // ---------- the pads: two or four big ones for your thumbs, or a whole kit of eight. The snare is always bottom left and the kick bottom right
 const DRUM = { kick: ['Kick', ['kick', 'boom']], snare: ['Snare', ['snare', 'ghost']], clap: ['Clap', ['clap']], rim: ['Rim', ['rim']], chh: ['Hat', ['chh', 'pedal']], ohh: ['Open hat', ['ohh']], ride: ['Ride', ['ride', 'bell']], perc: ['Perc', ['perc', 'tom', 'tomhi', 'tomlo']] };
+const B8 = { kay: 'square808', ukg: 'slide808', mem: 'slide808', dis: 'dist808' }; // for tracks whose bass is a recording of their own
+// the 808 as six notes of the loop's own minor key, so any order of them is a tune: semitones above the root, and what the pad says
+const NOTES = [[0, 'Root'], [3, '3rd'], [5, '4th'], [7, '5th'], [10, '7th'], [12, 'High']];
+function root() { // the key's root, low enough to be an 808 and high enough for a phone to hear
+  const t = !flat && trackOf(O.src[O.st]); let k = t ? t.key : null; if (k == null) { if (flat || !t) k = STYLES[O.st].key; else { const c = Array(12).fill(0), s = S(); for (const x of s.sec || []) for (const n of x.notes.bass) c[n.p % 12] += n.d; k = c.indexOf(Math.max(...c)); } } return 24 + k + (k < 4 ? 12 : 0);
+}
 function pads() {
   const y = O.you, d = k => ({ id: k, name: k == 'perc' ? M.padNames(kit().perc) || 'Perc' : DRUM[k][0], drum: k }), b = (id, name, up) => ({ id, name, bass: true, up });
   if (y.all) return ['ohh', 'ride', 'rim', y.bass ? '' : 'perc', 'snare', 'clap', 'chh', 'kick'].map(k => k ? d(k) : b('low', '808', 0));
-  const low = b('low', '808', 0), bs = y.bass, h = y.hats, r = y.back, drums = [d('snare'), d('kick')];
-  if (bs && h && r || !bs && !h && !r) return [d('chh'), low, ...drums];
-  if (r) return [d('ride'), bs ? low : h ? d('chh') : d('clap'), ...drums];
-  if (bs && h) return [d('chh'), low]; return bs ? [b('high', '808 high', 12), b('low', '808 low', 0)] : [d('chh'), d('ohh')];
+  const low = b('low', '808', 0), bs = y.bass, h = y.hats, r = y.back, drums = [d('snare'), d('kick')], n = NOTES.map(([semi, name], i) => ({ id: 'n' + i, name, bass: true, up: 0, deg: i, semi }));
+  if (!bs && !h && !r) return [d('chh'), low, ...drums];
+  if (bs) return h && r ? [...n.slice(0, 5), drums[0], d('chh'), d('ohh'), n[5], drums[1]] : r ? [...n.slice(0, 4), drums[0], n[4], n[5], drums[1]] : h ? [...n.slice(0, 4), d('chh'), n[4], n[5], d('ohh')] : n;
+  return r ? [d('ride'), h ? d('chh') : d('clap'), ...drums] : [d('chh'), d('ohh')];
 }
-let PADS = [], down = new Map(), lastBass = 0;
-const KEYS = { 2: 'fj', 4: 'erdf', 8: 'uiopjkl;' };
+let PADS = [], down = new Map();
+const KEYS = { 2: 'fj', 4: 'erdf', 6: 'uiojkl', 8: 'uiopjkl;', 10: 'yuiophjkl;' };
 // the 808 pad always fits: it plays the note the loop's own bass is on, about to play, or played last
 function bassNote() { const w = here(), a = w.notes.bass; if (!a.length) return 24 + STYLES[O.st].key; const t = w.local, n = a.find(n => n.t <= t + .02 && n.t + n.d > t + .12) || a.find(n => n.t > t && n.t - t < .3) || a.filter(n => n.t <= t).pop() || a[a.length - 1]; return n.p; }
 function press(i, el) {
-  const p = PADS[i]; if (!p || down.has(i)) return; C.unlock(); const x = { stop: null }; down.set(i, x); el.classList.add('hit'); say('');
-  if (p.bass) { const n = bassNote() + p.up, t = performance.now(), at = spot(); x.stop = C.youNote(S().lanes.bass.inst, n, 100, t - lastBass < 900 && p.up > 0); lastBass = t; x.rec = at && (() => put(at, null, n)); }
+  const p = PADS[i]; if (!p || down.has(i)) return; C.unlock(); const x = { stop: null }; down.set(i, x);
+  if (p.bass) { // a note held into the next one slides there
+    const held = [...down].filter(([k, v]) => k != i && v.stop), n = p.semi == null ? bassNote() + p.up : root() + p.semi; x.stop = C.youNote(S().lanes.bass.inst.startsWith('x_') ? B8[O.st] : S().lanes.bass.inst, n, 100, held.length > 0);
+    for (const [, v] of held) { v.stop(C.ctx.currentTime + .02); v.stop = null; if (v.rec) v.rec(); v.rec = null; } const at = spot(); x.rec = at && (() => put(at, null, n, 100, held.length > 0)); if (riff && p.deg != null) tryRiff(p.deg); }
   else { const k = kit()[p.drum]; C.youDrum(k, 104); put(spot(), k); if (O.roll) roll(x, k); }
+  el.classList.add('hit'); say(riff ? null : '');
 }
 function release(i) { const x = down.get(i); if (!x) return; down.delete(i); clearTimeout(x.tm); if (x.stop) x.stop(C.ctx.currentTime + .03); if (x.rec) x.rec(); const el = $(`[data-k="${i}"]`); if (el) el.classList.remove('hit'); }
 const letAll = () => { for (const i of [...down.keys()]) release(i); };
@@ -53,12 +63,46 @@ function roll(x, k) { // hold a drum and it repeats, in time with the loop
   const go = () => { if (t - C.ctx.currentTime < .06) { C.youDrum(k, n++ % 2 ? 98 : 74, t); put(spot(t), k, 0, n % 2 ? 74 : 98); t += g * C.beat(); } x.tm = setTimeout(go, 15); }; go();
 }
 
+// ---------- riffs to learn on the six notes: [sixteenth, which note, how long], two bars. It plays once for you, then the pads light up
+const RIFFS = [['Creep', [[0, 0, 6], [10, 1, 2], [12, 0, 4], [16, 0, 6], [26, 3, 2], [28, 2, 4]]], ['Climb', [[0, 0, 3], [6, 1, 2], [8, 2, 3], [14, 3, 2], [16, 4, 6], [24, 3, 3], [28, 1, 4]]],
+  ['Fall', [[0, 5, 4], [6, 4, 2], [8, 3, 6], [16, 2, 3], [20, 1, 3], [24, 0, 7]]], ['Stutter', [[0, 0, 2], [3, 0, 2], [6, 0, 4], [11, 1, 1], [12, 3, 4], [16, 0, 2], [19, 0, 2], [22, 4, 4], [28, 3, 2], [30, 1, 2]]]];
+let riff = null; // k: which, n: passes since you picked it (0 waiting, 1 it plays, 2 on you play), pp: where the last frame was, ok: the notes you got
+function pickRiff() { const k = riff ? riff.k + 1 : 0; endDemo(); riff = k < RIFFS.length ? { k, n: 0, pp: -1, ok: new Set(), stop: null } : null; stage(); if (riff) { say('Listen first.'); if (!C.playing()) play(); } else say(''); }
+function endDemo() { if (riff && riff.stop) { riff.stop(C.ctx.currentTime + .02); riff.stop = null; } for (const e of box.querySelectorAll('.k8pad.show')) e.classList.remove('show'); }
+function riffStep(pp) {
+  if (!riff) return; const N = RIFFS[riff.k][1].filter(x => x[0] / 4 < S().num * 2);
+  if (riff.pp < 0 ? pp < .3 : pp < riff.pp - 1) { endDemo(); if (riff.n > 1) { const a = riff.ok.size, b = N.length; say(a == b ? 'All ' + b + '. You have it.' : a ? `${a} of ${b}. Again.` : 'Your turn. Hit each pad as it fills.'); } riff.n++; riff.ok.clear(); if (riff.n == 2) say('Your turn. Hit each pad as it fills.'); riff.at = 0; } else if (riff.pp < 0) return void (riff.pp = pp > 1 ? pp : -1);
+  riff.pp = pp; if (riff.n != 1) return; const x = N[riff.at];
+  if (riff.off != null && pp >= riff.off) { endDemo(); riff.off = null; }
+  if (x && pp >= x[0] / 4) { const last = riff.stop; endDemo(); riff.stop = C.youNote(B8[O.st], root() + NOTES[x[1]][0], 96, !!last); riff.off = (x[0] + x[2]) / 4; const i = PADS.findIndex(p => p.deg == x[1]), e = $(`[data-k="${i}"]`); if (e) e.classList.add('show'); riff.at++; }
+}
+function tryRiff(deg) { if (riff.n < 2) return; const pp = (C.passPos() - lagB() + S().num * 2) % (S().num * 2); RIFFS[riff.k][1].forEach(([st, g], i) => { const d = Math.abs(st / 4 - pp); if (g == deg && Math.min(d, S().num * 2 - d) < .3) riff.ok.add(i); }); }
+
+// ---------- timing: the sound is opened afresh, then you tap along with eight clicks and the gap is kept
+let cal = null;
+async function calibrate() {
+  letAll(); endDemo(); riff = null; if (C.playing()) C.stop(); cal = { at: [], d: [] }; const me = cal; stage(); if (!await C.reopen() || cal != me) return; const t0 = C.ctx.currentTime + .9; await C.load([], ['808_rim']);
+  for (let i = 0; i < 8; i++) { cal.at.push(t0 + i * .6); C.youDrum('808_rim', i % 4 ? 88 : 118, t0 + i * .6); } cal.tm = setTimeout(() => calDone(me), 900 + 8 * 600 + 200);
+}
+function calTap(e) { if (!cal) return; const t = C.ctx.currentTime - Math.max(0, Math.min(.1, (performance.now() - e.timeStamp) / 1000)); let b = 9; for (const a of cal.at) if (Math.abs(t - a - .06) < Math.abs(b - .06)) b = t - a; if (b < .5) cal.d.push(b); const n = $('#k8CalN'); if (n) n.textContent = '•'.repeat(cal.d.length); }
+function calDone(me) {
+  if (cal != me) return; const d = cal.d.slice(1).sort((a, b) => a - b), m = d[d.length >> 1]; cal = null; stage(); if (d.length < 4 || d[d.length - 2] - d[1] > .16) return say('Not steady enough to tell. Try once more.');
+  O.lag = Math.round(Math.max(0, Math.min(.45, m)) * 1000) / 1000; keep(); say(O.lag > .14 ? `Set to ${Math.round(O.lag * 1000)} ms. That's a lot: Bluetooth does this, so use the phone's speaker or a cable.` : `Set to ${Math.round(O.lag * 1000)} ms. Lights and Loop it now match your ears.`);
+}
+function calOff() { if (cal) { clearTimeout(cal.tm); cal = null; } }
+
 // ---------- Loop it: what you tap while it is on stays in the loop, pulled gently toward the sixteenths
-function spot(t) { if (!rec || !C.playing() || !flat) return null; const w = here(), l = w.local + (t ? (t - C.ctx.currentTime) / C.beat() : 0), q = Math.round(l * 4) / 4, end = w.bars * S().num; return { i: q >= end ? 0 : q, o: Math.round(Math.max(-.12, Math.min(.12, (l - q) * .5)) * 1000) / 1000, sec: q >= end && S().sec ? (w.ix + 1) % S().sec.length : w.ix, l, end }; }
-function put(a, k, p, v) {
+// lag: how long after it is made a sound leaves the speaker, in beats. You tap to what you hear, so a tap belongs that much earlier
+const lagB = () => (O.lag ?? C.outLag()) / C.beat();
+function spot(t) {
+  if (!rec || !C.playing() || !flat) return null; const w = here(), s = S(), num = s.num, n = s.sec ? s.sec.length : 1; let ix = w.ix, bars = w.bars, l = w.local + (t ? (t - C.ctx.currentTime) / C.beat() : -lagB());
+  if (l < -.12) { if (s.sec) { const id = s.order[(w.oi - 1 + s.order.length) % s.order.length]; ix = w.oi < 0 ? ix : s.sec.findIndex(x => x.id == id); bars = ix == s.cur ? s.bars : s.sec[ix].bars; } l += bars * num; }
+  const q = Math.round(l * 4) / 4, end = bars * num; return { i: q >= end ? 0 : Math.max(0, q), o: Math.round(Math.max(-.12, Math.min(.12, (l - q) * .5)) * 1000) / 1000, sec: q >= end && s.sec ? (ix + 1) % n : ix, l, end };
+}
+function put(a, k, p, v, lg) {
   if (!a) return; const s = S(), own = !s.sec || a.sec == s.cur, X = own ? s : s.sec[a.sec];
   if (k) { const list = X.hits, h = { t: a.i, k, v: v || 100, y: 1 }; if (a.o) h.o = a.o; if (list.some(x => x.y && x.k == k && Math.abs(x.t - a.i) < .01)) return; list.push(h); }
-  else { const w = here(), d = Math.max(.2, Math.min(a.end - a.i, (w.ix == a.sec ? w.local : a.end) - a.l)), N = own ? s.lanes.bass.notes : X.notes.bass; N.push({ t: a.i, d: Math.round(d * 100) / 100, p, v: 100, y: 1 }); N.sort((x, y) => x.t - y.t); }
+  else { const w = here(), d = Math.max(.2, Math.min(a.end - a.i, (w.ix == a.sec && w.local - lagB() > a.l ? w.local - lagB() : a.end) - a.l)), N = own ? s.lanes.bass.notes : X.notes.bass; N.push({ t: a.i, d: Math.round(d * 100) / 100, p, v: 100, y: 1, ...(lg ? { lg: 1 } : {}) }); N.sort((x, y) => x.t - y.t); }
   C.touch(); drawRec();
 }
 const mineIn = () => { const s = S(), a = []; for (const X of s.sec ? s.sec.map((x, i) => i == s.cur ? { h: s.hits, n: s.lanes.bass.notes } : { h: x.hits, n: x.notes.bass }) : [{ h: s.hits, n: s.lanes.bass.notes }]) a.push(X.h, X.n); return a; };
@@ -89,14 +133,15 @@ function rhythm() { // the strip: one bar of kick, clap and hats, grouped as you
 const strip = () => `<div class="k8rh" role="status" aria-live="off"><div><b></b><span class="k8m"></span><small></small></div><p aria-hidden="true"><span>Kick</span><span>Clap</span><span>Hats</span></p><svg viewBox="0 0 900 96" preserveAspectRatio="none" aria-hidden="true"></svg></div>`;
 function frame() {
   if (!open) return; playIco(); const r = rhythm(), on = C.playing(), ph = $('.ph');
-  if (r && ph) { const x = on ? (here().local - r.a) / r.len : 0; ph.style.transform = `translateX(${Math.max(0, Math.min(1, x)) * 900}px)`; ph.style.opacity = on ? 1 : 0; }
+  if (r && ph) { const x = on ? (here().local - lagB() - r.a) / r.len : 0; ph.style.transform = `translateX(${Math.max(0, Math.min(1, x)) * 900}px)`; ph.style.opacity = on ? 1 : 0; }
   if (on && O.tab == 'kit' && step < 0) lights(); if (O.tab == 'lib') { const b = $('.k8bar i'), len = total(); if (b) b.style.width = on ? Math.min(100, C.passPos() / len * 100) + '%' : '0'; }
   cancelAnimationFrame(raf); if (on) raf = requestAnimationFrame(frame); else for (const e of box.querySelectorAll('.k8pad i')) e.style.transform = '';
 }
 // Show me: a pad fills up just before the loop's own part would play it
 function lights() {
   const w = here(), end = w.bars * S().num;
-  PADS.forEach((p, i) => { const e = $(`[data-k="${i}"] i`); if (!e) return; let n = 0; if (O.guide && !(p.bass ? p.up : 0)) { const T = p.drum && DRUM[p.drum][1]; let best = 9; for (const h of p.bass ? w.notes.bass : w.hits) if (!h.y && (p.bass || h.v > 55 && T.includes(type(h.k)))) { let d = h.t - w.local; if (d < -.06) d += end; if (d < best) best = d; } n = best < .5 ? 1 - Math.max(0, best) * 2 : 0; } e.style.transform = `scaleY(${n.toFixed(3)})`; });
+  const lb = lagB(), two = S().num * 2, pp = (C.passPos() - lb + two) % two; riffStep(pp);
+  PADS.forEach((p, i) => { const e = $(`[data-k="${i}"] i`); if (!e) return; let n = 0; if (riff && p.deg != null) { let best = 9; if (riff.n > 1) for (const [st, g] of RIFFS[riff.k][1]) if (g == p.deg && st / 4 < two) { let d = st / 4 - pp; if (d < -.06) d += two; if (d < best) best = d; } n = best < .75 ? 1 - Math.max(0, best) / .75 : 0; } else if (O.guide && !(p.bass ? p.up : 0)) { const T = p.drum && DRUM[p.drum][1]; let best = 9; for (const h of p.bass ? w.notes.bass : w.hits) if (!h.y && (p.bass ? p.deg == null || (h.p - root() + 48) % 12 == p.semi % 12 && (p.deg > 0 || h.p <= root()) && (p.deg < 5 || h.p > root()) : h.v > 55 && T.includes(type(h.k)))) { let d = h.t - w.local + lb; if (d < -.06) d += end; if (d < best) best = d; } n = best < .5 ? 1 - Math.max(0, best) * 2 : 0; } e.style.transform = `scaleY(${n.toFixed(3)})`; });
 }
 
 // ---------- the gauge
@@ -134,7 +179,7 @@ function drawKit() {
   <details class="sbmore"><summary>More</summary><div class="row">${chip('k8Guide', O.guide, 'Show me when')}<button class="chip" id="k8Clear" hidden>Clear my taps</button><button class="chip" id="k8Open">Open in Studio</button></div>
    <div class="row"><label>Drum sounds <select id="k8Kit">${IDS.map(k => `<option value="${k}"${k == (kitOf || O.st) ? ' selected' : ''}>${esc(STYLES[k].name)}</option>`).join('')}</select></label></div>
    <div class="dials">${[['decay', 'Boom', .15, 2.5], ['depth', 'Drop', 0, 1], ['punch', 'Punch', 0, 1]].map(([k, n, a, b]) => `<label class="dial"><span>${n}</span><input type="range" data-d="${k}" min="${a}" max="${b}" step=".01" value="${(S().k808 || {})[k] ?? .5}"></label>`).join('')}</div>
-   <p class="hint">Hold a pad with Roll on and it repeats. On a keyboard, use U I O P and J K L ; for the whole kit.</p></details>`;
+   <p class="hint">Hold a pad with Roll on and it repeats. Hold one 808 note into the next and it slides. The clock fixes the timing if sound and lights drift apart. On a keyboard, use U I O P and J K L ; for the whole kit.</p></details>`;
   $('#k8Src').value = id; stage(); playIco(); drawRec(); const on = (q, f) => { $(q).onclick = f; };
   $('#k8Src').onchange = async e => { const v = e.target.value, old = O.src[O.st]; O.src[O.st] = v; $('#k8Mv').hidden = !beatOf(v); step = -1; stage(); if (await use(v)) keep(); else if ($('#k8Src') && O.src[O.st] == v) { O.src[O.st] = old; $('#k8Src').value = old; } marks(); };
   on('#k8Mv', () => { O.mv = !O.mv; keep(); tog('#k8Mv', O.mv); use(O.src[O.st]); });
@@ -149,17 +194,18 @@ function drawKit() {
 const tog = (q, on) => { const b = $(q); if (b) { b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); } };
 const marks = () => box.querySelectorAll('[data-how]').forEach((b, i) => { b.classList.toggle('on', i == step); b.setAttribute('aria-pressed', i == step); });
 async function walk(i) { // a tab builds the beat up to that layer, with one line on what to listen for
-  letAll(); step = i; if (i >= 0 && !beatOf(O.src[O.st])) { O.src[O.st] = BEATS.find(b => b.st == O.st).id; $('#k8Src').value = O.src[O.st]; $('#k8Mv').hidden = false; C.stop(); await use(O.src[O.st]); if (step != i) return; }
+  letAll(); calOff(); endDemo(); riff = null; step = i; if (i >= 0 && !beatOf(O.src[O.st])) { O.src[O.st] = BEATS.find(b => b.st == O.st).id; $('#k8Src').value = O.src[O.st]; $('#k8Mv').hidden = false; C.stop(); await use(O.src[O.st]); if (step != i) return; }
   C.cover(cover); stage(); marks(); now = null; if (i >= 0 && !C.playing()) play(); else frame();
 }
 function stage() {
   const e = $('#k8Stage'), y = O.you; if (!e) return; letAll();
   if (step >= 0) { const h = STYLES[O.st].how[step]; e.innerHTML = `<div class="k8card"><p>${esc(h.t)}</p><details class="sbmore"><summary>Tell me more</summary><p>${esc(h.more)}</p></details><div class="tools"><button class="btn" id="k8Back">Back to the pads</button>${step < 4 ? '<button class="btn mus" id="k8Next">Add the next part</button>' : ''}</div></div>`; $('#k8Back').onclick = () => walk(-1); if (step < 4) $('#k8Next').onclick = () => walk(step + 1); return; }
-  PADS = pads(); const n = PADS.length;
+  if (cal) { e.innerHTML = `<div class="k8card k8cal"><p>Tap along with the clicks</p><button class="k8pad" id="k8CalPad"><b>Tap</b></button><span id="k8CalN" aria-hidden="true"></span><button class="btn" id="k8CalX">Cancel</button></div>`; $('#k8CalPad').onpointerdown = ev => { ev.preventDefault(); calTap(ev); }; $('#k8CalX').onclick = () => { calOff(); stage(); say(''); }; return; }
+  PADS = pads(); const n = PADS.length, notes = PADS.some(p => p.deg != null); if (!notes) { endDemo(); riff = null; }
   e.innerHTML = `<div class="k8you" role="group" aria-label="You play">${chip('k8yall', y.all, 'Whole kit')}${chip('k8ybass', y.bass, '808')}${chip('k8yhats', y.hats && !y.all, 'Hats')}${chip('k8yback', y.back && !y.all, 'Snare + kick')}</div>
   <div class="k8pads n${n}">${PADS.map((p, i) => `<button class="k8pad ${p.bass ? 'p-bass' : 'p-' + p.drum}" data-k="${i}"><i></i><b>${esc(p.name)}</b></button>`).join('')}</div>
-  <div class="k8fx">${chip('k8Dly', O.dly, ['Delay', 'Delay: light', 'Delay: heavy'][O.dly])}${chip('k8Roll', O.roll, ROLLS[O.roll][0])}</div>`;
-  for (const k of ['all', 'bass', 'hats', 'back']) $('#k8y' + k).onclick = () => { if (k == 'all') y.all = !y.all; else if (k == 'bass') y.bass = !y.bass; else { if (y.all) { y.all = false; y.hats = y.back = false; } y[k] = !y[k]; } keep(); stage(); C.cover(cover); $('#k8y' + k).focus({ preventScroll: true }); };
+  <div class="k8fx">${chip('k8Dly', O.dly, ['Delay', 'Delay: light', 'Delay: heavy'][O.dly])}${chip('k8Roll', O.roll, ROLLS[O.roll][0], notes && n == 6 ? ' hidden' : '')}${notes ? chip('k8Riff', riff, riff ? RIFFS[riff.k][0] : 'Learn a riff') : ''}<button class="chip k8t" id="k8Cal" aria-label="Fix the timing"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M12 9v4l3 2M9 2h6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button></div>`; $('#k8Cal').onclick = calibrate; if (notes) $('#k8Riff').onclick = pickRiff;
+  for (const k of ['all', 'bass', 'hats', 'back']) $('#k8y' + k).onclick = () => { if (k == 'all') y.all = !y.all; else if (k == 'bass') { if (y.all && !y.bass) y.all = y.hats = y.back = false; y.bass = !y.bass; } else { if (y.all) { y.all = false; y.hats = y.back = false; } y[k] = !y[k]; } keep(); stage(); C.cover(cover); $('#k8y' + k).focus({ preventScroll: true }); };
   $('#k8Dly').onclick = () => { O.dly = (O.dly + 1) % 3; keep(); wet(); stage(); $('#k8Dly').focus({ preventScroll: true }); }; $('#k8Roll').onclick = () => { O.roll = (O.roll + 1) % 4; keep(); stage(); $('#k8Roll').focus({ preventScroll: true }); };
   for (const b of e.querySelectorAll('.k8pad')) { const i = +b.dataset.k; b.onpointerdown = ev => { if (ev.button) return; ev.preventDefault(); try { b.setPointerCapture(ev.pointerId); } catch (x) { /* gone already */ } press(i, b); }; b.onpointerup = b.onpointercancel = b.onlostpointercapture = () => release(i); b.oncontextmenu = ev => ev.preventDefault(); b.onclick = ev => { if (!ev.detail) { press(i, b); setTimeout(() => release(i), 160); } }; }
 }
@@ -210,7 +256,7 @@ function mediaKeys(on) { const m = navigator.mediaSession; if (m) for (const [k,
 // ---------- tabs, and coming and going
 function tabs() { for (const b of box.querySelectorAll('#k8Tabs button')) { const on = b.dataset.tab == O.tab; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); } $('#sbMake').hidden = O.tab != 'make'; $('#k8Body').hidden = O.tab == 'make'; }
 function enter(t) {
-  letAll(); C.stop(); C.cover(null); C.once(null); mediaKeys(false); ask++; step = -1; rec = false; kitOf = null; now = null; O.tab = t; keep(); M.show(''); tabs(); needle();
+  letAll(); calOff(); endDemo(); riff = null; C.stop(); C.cover(null); C.once(null); mediaKeys(false); ask++; step = -1; rec = false; kitOf = null; now = null; O.tab = t; keep(); M.show(''); tabs(); needle();
   if (t == 'make') { $('#k8Body').innerHTML = ''; M.show('make', O.st); return; } $('#sbMake').innerHTML = '';
   if (t == 'kit') { setMap(O.src[O.st]); const b = beatOf(O.src[O.st]); C.lend(b ? M.song(b, O.mv) : M.song(BEATS.find(x => x.st == O.st), O.mv)); drawKit(); use(O.src[O.st]); }
   else { cur = (trackOf(cur) || {}).st == O.st ? cur : list()[0].id; drawLib(); use(cur); }
@@ -226,6 +272,6 @@ box.querySelector('#k8Gauge').innerHTML = gauge();
   let x0 = null; g.onpointerdown = e => { x0 = e.clientX; }; g.onpointerup = e => { if (x0 != null && Math.abs(e.clientX - x0) > 24) { const r = g.getBoundingClientRect(); style(IDS[Math.max(0, Math.min(3, Math.floor((e.clientX - r.left) / r.width * 4)))]); } x0 = null; }; }
 for (const b of box.querySelectorAll('#k8Tabs button')) b.onclick = () => { if (b.dataset.tab != O.tab) enter(b.dataset.tab); };
 document.addEventListener('visibilitychange', () => { if (document.hidden) letAll(); else if (open) { now = null; if (O.tab != 'make') frame(); } });
-function show(v) { document.body.classList.toggle('in808', v == 'sandbox808'); if (v != 'sandbox808') { if (open) { open = false; ask++; letAll(); cancelAnimationFrame(raf); mediaKeys(false); M.show(''); ready = null; } return; } open = true; enter(O.tab); }
+function show(v) { document.body.classList.toggle('in808', v == 'sandbox808'); if (v != 'sandbox808') { if (open) { open = false; ask++; letAll(); calOff(); riff = null; C.youOpen(false); cancelAnimationFrame(raf); mediaKeys(false); M.show(''); ready = null; } return; } open = true; C.youOpen(true); enter(O.tab); }
 window.cadenceKit808 = { show, choices: O, queue: () => order, now: () => ({ cur, step, rec, rhythm: now, taps: C.lent() ? taps() : 0 }) };
 })();
