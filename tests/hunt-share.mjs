@@ -24,6 +24,7 @@ const browser = await chromium.launch({
 });
 const lib = { on: false }, song = await readFile(join(root, 'songs/ai/seven-lanterns-example.json'), 'utf8');
 const c = await browser.newContext({ viewport: { width: 360, height: 700 }, hasTouch: true, isMobile: true, serviceWorkers: 'block', acceptDownloads: true });
+await c.addInitScript(() => { try { if (!localStorage.getItem('cadence.folds')) localStorage.setItem('cadence.folds', '{"all":1}'); } catch (e) {} }); // the extras start open here
 c.setDefaultTimeout(8000);
 await c.route('https://**', r => r.abort());
 await c.route('**/library.json', r => r.fulfill({ contentType: 'application/json', body: JSON.stringify({ url: lib.on ? 'https://lib.test' : '' }) }));
@@ -45,7 +46,7 @@ const setup = p => p.evaluate(() => document.querySelector('#tabs [data-t="setup
 const parts = {
   async saving() { // saved songs, share links, pasted patterns, song files, backups
     const p = await open();
-    await p.click('[data-go="demo"]'); await setup(p);
+    await p.click('#home [data-go="listen"]').then(() => p.click('#listen [data-go="demo"]')); await setup(p);
     await p.fill('#songName', 'W'.repeat(40)); await p.click('#songSave');
     check(await p.evaluate(() => document.documentElement.scrollWidth <= 360), 'a long song name with no spaces keeps Setup inside the phone');
     await p.evaluate(() => localStorage.removeItem('cadence.songs'));
@@ -67,14 +68,14 @@ const parts = {
     await p.evaluate(() => { go('aisong'); document.querySelector('#aiText').value = JSON.stringify({ title: 'L'.repeat(80), num: 4, bpm: 100, hits: [{ t: 0, k: 'kick' }] }); return aiCheck(); });
     check(await p.evaluate(() => document.documentElement.scrollWidth <= 360), 'a long title from a chatbot keeps Song from an AI inside the phone');
     await p.evaluate(() => { go('home'); localStorage.clear(); window.old = 1; });
-    await p.setInputFiles('#home [data-restore]', { name: 'b.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify({ app: 'cadence-backup', keep: { 'cadence.songs': '[{"id":"s1","S":{}}]', 'cadence.ghkey': 'K' }, sounds: [] })) });
+    await p.setInputFiles('#extras [data-restore]', { name: 'b.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify({ app: 'cadence-backup', keep: { 'cadence.songs': '[{"id":"s1","S":{}}]', 'cadence.ghkey': 'K' }, sounds: [] })) });
     await p.waitForFunction(() => !window.old && window.cadenceCore);
     check((await saved(p)).length === 0 && await p.evaluate(() => !localStorage.getItem('cadence.ghkey')), 'songs a backup cannot read stay out of Saved songs, and so does a key');
     await p.close();
   },
   async exports() {
     const p = await open(), dl = []; p.on('download', d => dl.push(d));
-    await p.click('[data-go="demo"]');
+    await p.click('#home [data-go="listen"]').then(() => p.click('#listen [data-go="demo"]'));
     await p.evaluate(async () => { const s = blank(4, 4, 300); s.bars = 1; s.click = false; s.lanes.piano.inst = Object.keys(INST).find(k => INST[k].f === 'pad' && INST[k].y); s.lanes.piano.notes = [{ t: 2, d: 2, p: 60, v: 110 }]; S = songify(s); setBus(); changed(); await ready(); });
     await setup(p); await p.click('#bLoops [data-n="1"]');
     const done = () => p.waitForFunction(() => /^Done|^Stopped/.test(document.querySelector('#bmsg').textContent));
@@ -97,7 +98,7 @@ const parts = {
   async shelf() { // the Library, and opening songs from it
     lib.on = true; const p = await open();
     await p.evaluate(() => localStorage.removeItem('cadence.songs'));
-    await p.click('#libBtn'); await p.click('#libSort [data-sort="top"]'); await p.click('#libSort [data-sort="new"]'); await p.waitForTimeout(700);
+    await p.click('#home [data-go=\"listen\"]').then(() => p.click('#libBtn')); await p.click('#libSort [data-sort="top"]'); await p.click('#libSort [data-sort="new"]'); await p.waitForTimeout(700);
     check((await p.$$('#libList [data-lib]')).length === 3, 'quick taps on Newest and Top songs list each song once');
     await p.click('#libList [data-lib="1"]'); await p.evaluate(() => go('newbeat')); await p.waitForTimeout(500);
     check(await p.isVisible('#newbeat') && (await saved(p)).length === 0, 'going elsewhere while a song opens leaves you there');

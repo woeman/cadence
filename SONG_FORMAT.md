@@ -11,7 +11,7 @@ This page tells an AI (or a person) everything needed to write a song that plays
 
 ## Saving a song straight to Cadence (no copy and paste)
 
-A chatbot that can write to GitHub, such as Grok with its GitHub connector, can put a song on the **AI songs** shelf on Cadence's title page, where it plays with one tap.
+A chatbot that can write to GitHub, such as Grok with its GitHub connector, can put a song on the **AI songs** shelf in Cadence (Listen on the title page), where it plays with one tap.
 
 1. Save the song as one JSON object (just the song, no other text) in a new file `songs/ai/<name>.json` in the repository [woeman/cadence](https://github.com/woeman/cadence). `<name>` is lower case letters, digits and dashes, such as `songs/ai/glass-stairs-7-8.json`. Use a new name for each song; the same name replaces the old song.
 2. Put the file on a new branch named `grok/songs-<name>`, made from `main`, and push it. Don't change any other file, and don't open a pull request.

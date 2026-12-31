@@ -26,7 +26,7 @@ const lengths = () => { const l = [1, 2, 4, 8, 16].filter(n => secs(n) <= LONG);
 function meter() { const was = M, m = T.now(); M = m.empty ? Object.assign(m, was && was.empty ? { num: was.num, den: was.den, group: was.group, bpm: was.bpm } : {}) : m; const l = lengths(); if (!l.includes(bars)) bars = l.includes(M.bars) ? M.bars : l[l.length - 1]; }
 function setup() {
   meter(); const beat = PF.mode == 'beat', back = M.empty && PF.back == 'beat' ? 'flash' : PF.back;
-  box.innerHTML = `<img class="badge" src="art/labels/hum.svg" alt=""><h2>Hum a tune</h2><p class="hint">Hum, sing "la la la" or whistle. Cadence writes it down as notes you can edit.</p>
+  box.innerHTML = `<img class="badge" src="art/labels/hum.svg" alt=""><h2>Hum a tune</h2><p class="hint">Hum, sing or whistle. You get notes you can edit.</p>
   <div class="row">${seg('hmMode', 'How to sing', [['beat', 'With a count-in'], ['free', 'Just sing']], PF.mode)}</div>
   <p class="hint">${beat ? 'You get one bar of clicks, then sing in time. Best for odd meters.' : M.empty ? 'Start when you like. Cadence works out your speed.' : `Start when you like. Your tune is fitted to this beat's ${M.bpm} bpm.`}</p>
   <div class="rec hmrec"><button class="recbtn" id="hmGo">Sing</button><div><b>${M.num}/${M.den}${beat || !M.empty ? ` at ${M.bpm} bpm` : ''}</b><small>${beat ? 'Tap, listen for the count, and come in after it.' : 'Tap and sing. It stops when you do.'}</small></div></div>

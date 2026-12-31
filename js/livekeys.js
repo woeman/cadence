@@ -65,7 +65,7 @@ function liveKeys(P,k,g){const D=LANES[k];REC.g=g;
  <button class="chip ${REC.count?'on':''}" id="lcount" aria-pressed="${REC.count}">Count-in</button></div>
  <div class="kbrow"><button class="btn" id="kdn" aria-label="Octave down"><svg class="ic"><use href="#i-minus"/></svg></button><div class="kb" id="kb"></div><button class="btn" id="kup" aria-label="Octave up"><svg class="ic"><use href="#i-plus"/></svg></button></div>
  <div class="lstat" id="lstat" role="status"></div>
- <p class="hint">Play the keys to hear notes. Rec gives you a bar of clicks, then what you play over the loop lands on the grid, snapped to the nearest step. Go round again to add more; Undo takes back the whole take. On a computer, A to ; play and Z / X change octave.</p></section>`);
+ <p class="hint">Tap Rec, wait for the clicks, then play. Your notes land on the grid.</p></section>`);
  $('#lrec').onclick=()=>REC.on?recStop():recStart(k);
  $('#lcount').onclick=e=>{REC.count=!REC.count;e.currentTarget.classList.toggle('on',REC.count);e.currentTarget.setAttribute('aria-pressed',REC.count)};
  for(const b of $('#lq').children)b.onclick=()=>{REC.q=b.dataset.q;for(const x of $('#lq').children)x.classList.toggle('on',x==b)};

@@ -19,6 +19,7 @@ const failures = [], errors = [], same = (a, b) => JSON.stringify(a) === JSON.st
 const check = (ok, msg) => { console.log((ok ? 'ok   ' : 'FAIL ') + msg); if (!ok) failures.push(msg); };
 const browser = await chromium.launch({ ...(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : { channel: 'chrome' }), args: ['--autoplay-policy=no-user-gesture-required'] });
 const c = await browser.newContext({ viewport: { width: 360, height: 700 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true, serviceWorkers: 'block' }), p = await c.newPage(), cdp = await c.newCDPSession(p);
+await c.addInitScript(() => { try { if (!localStorage.getItem('cadence.folds')) localStorage.setItem('cadence.folds', '{"all":1}'); } catch (e) {} }); // the extras start open here
 p.on('pageerror', e => errors.push(e.message)); p.setDefaultTimeout(8000);
 const home = `http://127.0.0.1:${server.address().port}/`, open = async (q = p) => { await q.goto(home); await q.waitForFunction(() => window.cadencePacks && !document.querySelector('#load')); };
 await open();

@@ -5,10 +5,10 @@ let raw=null,trimA=0,trimB=1,vA=0,vB=1,mr=null,stream=null,recTimer,micAsk=false
 let FRESH=[]; // the pads made from the sound on screen
 const UPTXT='Upload sound or video';
 function samplerView(P){
- P.innerHTML=`<h2>Sampler</h2><p class="hint">Record anything: a clap, a pan, your voice. Then tap it into your beat.</p>
+ P.innerHTML=`<h2>Sampler</h2><p class="hint">A clap, a pan, your voice: anything can be a drum.</p>
  <div class="rec"><button class="recbtn" id="recBtn">Record</button><div><b id="recState" role="status"></b><label class="btn">${UPTXT}<input type="file" accept="audio/*,video/*,.mp4,.m4a,.mp3,.wav,.mov,.aac" id="file" hidden></label></div></div>
  <div class="msg" id="msg" role="status"></div>
- <div class="wave"><canvas id="wave" aria-label="Sound wave. Tap near an edge to trim it."></canvas></div>
+ <div class="wave" id="waveBox"><canvas id="wave" aria-label="Sound wave. Tap near an edge to trim it."></canvas></div>
  <div class="got" id="got" hidden><div class="row"><button class="btn mus" id="prev">Hear it</button><label>Name <input class="field" id="sname" value="Sample ${uid+1}" maxlength="24"></label></div>
  <div class="use"><button class="btn red" id="asDrum">Put it in the beat<small>as a drum pad</small></button><button class="btn red" id="asBeat" hidden>Keep my rhythm<small id="asBeatN"></small></button><button class="btn" id="asNotes">Play it as notes<small>tuned across the keys</small></button></div></div>
  <div class="jam" id="jam" hidden></div>
@@ -18,7 +18,7 @@ function samplerView(P){
  <div class="row"><label>Pitch it was played at <select id="root">${Array.from({length:57},(_,i)=>28+i).map(p=>`<option value="${p}"${p==60?' selected':''}>${nname(p)}</option>`).join('')}</select></label><button class="btn" id="findP">Find its pitch</button><small id="pmsg" role="status"></small></div>
  <div class="row"><label>Chop into <span class="seg" id="chopN">${CHOPS.map(([v,n])=>`<button data-n="${v}" class="${v===chopN?'on':''}" aria-pressed="${v===chopN}">${n}</button>`).join('')}</span></label></div>
  <div class="tools"><button class="btn red" id="chop">Chop into drum pads</button><button class="btn red" id="chopKeys">Chop across the keys</button><button class="btn red" id="asKeys">Play on keys</button><label>on <select id="lane">${Object.keys(LANES).map(k=>`<option value="${k}"${k=='lead'?' selected':''}>${LANES[k].name}</option>`).join('')}</select></label></div></div></details>
- <div class="hum"><h2>Hum a tune</h2><p class="hint">Sing a melody and Cadence writes the notes, in ${S.num}/${S.den} or any other meter.</p>
+ <div class="hum"><h2>Hum a tune</h2><p class="hint">Sing a melody and get the notes.</p>
  <div class="tools"><button class="btn red" id="humGo">Hum a tune</button><button class="btn" id="hum">Turn this sound into notes</button></div></div>
  <ul class="list" id="ulist"></ul><p class="hint" style="margin-top:12px">Your sounds and patterns are saved on this device.</p>`;
  $('#more').ontoggle=e=>{smOpen=e.target.open;if(!micOn())wave()};
@@ -59,7 +59,7 @@ function samplerView(P){
 let micTap=0,micAt=0,MICH=null; // MICH: another screen that is using this recorder (the 808 Flip tab): {here(), ui(on, text), fail(text), canvas(), got(file, tail), max}
 const micOn=()=>!!(mr&&mr.state=='recording');
 function micUI(t){if(MICH){MICH.ui(micOn(),t);return}const b=$('#recBtn');if(!b)return;const on=micOn();b.classList.toggle('live',on);b.textContent=on?'Stop':raw?'Again':'Record';
- $('#got').hidden=on||!raw;if(on)$('#jam').hidden=true;
+ $('#got').hidden=on||!raw;$('#waveBox').hidden=!on&&!raw;$('#more').hidden=!raw&&!smOpen;$('#hum').hidden=!raw;if(on)$('#jam').hidden=true;
  $('#recState').textContent=t||(on?'Listening… make your sound.':raw?'Got it. Drag the edges of the wave to trim.':'Tap Record and make a sound. It stops when you do.')}
 async function micStart(h){if(micAsk||micOn())return;MICH=h||null;unlock();if(playing)stop();if(PAUSED)carOff(); // the beat would leak into the recording
  const no=()=>{micMode(false);const t='The microphone is not available here. Allow it for this site in your browser settings, or upload a sound instead.';if(h)h.fail(t);else if($('#msg'))$('#msg').textContent=t};
