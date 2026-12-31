@@ -24,13 +24,13 @@ const type = k => (L.DR[k] || [])[2], isBack = r => r == 'snare' || r == 'clap' 
 const partOf = e => e.f == 'n' ? e.k == 'bass' ? 'bass' : 'chords' : (r => r == 'kick' || r == 'boom' ? 'kick' : isHat(r) ? 'hats' : isBack(r) ? 'back' : 'perc')(type(e.h.k));
 const STEP = ['kick', 'back', 'hats', 'bass', 'chords'];
 function cover(e) { // true: leave this one to the player
-  if (e.f == 'c') return false; const p = partOf(e); if (step >= 0) return (p == 'perc' ? type(e.h.k) == 'rim' ? 1 : 2 : p == 'back' && (type(e.h.k) == 'ride') ? 2 : STEP.indexOf(p)) > step;
+  if (e.f == 'c') return false; if (e.f == 'd' && type(e.h.k) == 'fx') return step >= 0; const p = partOf(e); if (step >= 0) return (p == 'perc' ? type(e.h.k) == 'rim' ? 1 : 2 : p == 'back' && (type(e.h.k) == 'ride') ? 2 : STEP.indexOf(p)) > step;
   if ((e.n || e.h).y) return false; const y = O.you; return e.f == 'd' && y.all ? true : p == 'bass' ? y.bass : p == 'hats' ? y.hats : p == 'kick' ? y.back : p == 'back' ? y.back && (!/ride|bell/.test(type(e.h.k)) || PADS.some(x => x.drum == 'ride')) : false;
 }
 
 // ---------- the pads: two or four big ones for your thumbs, or a whole kit of eight. The snare is always bottom left and the kick bottom right
 const DRUM = { kick: ['Kick', ['kick', 'boom']], snare: ['Snare', ['snare', 'ghost']], clap: ['Clap', ['clap']], rim: ['Rim', ['rim']], chh: ['Hat', ['chh', 'pedal']], ohh: ['Open hat', ['ohh']], ride: ['Ride', ['ride', 'bell']], perc: ['Perc', ['perc', 'tom', 'tomhi', 'tomlo']] };
-const B8 = { kay: 'square808', ukg: 'slide808', mem: 'slide808', dis: 'dist808' }; // for tracks whose bass is a recording of their own
+const B8 = { kay: 'clip808', ukg: 'reese808', mem: 'clip808', dis: 'fold808' }, bassInst = () => { const i = S().lanes.bass.inst; return i.startsWith('x_') ? B8[O.st] : i; }; // some tracks' bass is a recording of their own
 // the 808 as six notes of the loop's own minor key, so any order of them is a tune: semitones above the root, and what the pad says
 const NOTES = [[0, 'Root'], [3, '3rd'], [5, '4th'], [7, '5th'], [10, '7th'], [12, 'High']];
 function root() { // the key's root, low enough to be an 808 and high enough for a phone to hear
@@ -51,7 +51,7 @@ function bassNote() { const w = here(), a = w.notes.bass; if (!a.length) return 
 function press(i, el) {
   const p = PADS[i]; if (!p || down.has(i)) return; C.unlock(); const x = { stop: null }; down.set(i, x);
   if (p.bass) { // a note held into the next one slides there
-    const held = [...down].filter(([k, v]) => k != i && v.stop), n = p.semi == null ? bassNote() + p.up : root() + p.semi; x.stop = C.youNote(S().lanes.bass.inst.startsWith('x_') ? B8[O.st] : S().lanes.bass.inst, n, 100, held.length > 0);
+    const held = [...down].filter(([k, v]) => k != i && v.stop), n = p.semi == null ? bassNote() + p.up : root() + p.semi; x.stop = C.youNote(bassInst(), n, 100, held.length > 0);
     for (const [, v] of held) { v.stop(C.ctx.currentTime + .02); v.stop = null; if (v.rec) v.rec(); v.rec = null; } const at = spot(); x.rec = at && (() => put(at, null, n, 100, held.length > 0)); if (riff && p.deg != null) tryRiff(p.deg); }
   else { const k = kit()[p.drum]; C.youDrum(k, 104); put(spot(), k); if (O.roll) roll(x, k); }
   el.classList.add('hit'); say(riff ? null : '');
@@ -75,7 +75,7 @@ function riffStep(pp) {
   if (riff.pp < 0 ? pp < .3 : pp < riff.pp - 1) { endDemo(); if (riff.n > 1) { const a = riff.ok.size, b = N.length; say(a == b ? 'All ' + b + '. You have it.' : a ? `${a} of ${b}. Again.` : 'Your turn. Hit each pad as it fills.'); } riff.n++; riff.ok.clear(); if (riff.n == 2) say('Your turn. Hit each pad as it fills.'); riff.at = 0; } else if (riff.pp < 0) return void (riff.pp = pp > 1 ? pp : -1);
   riff.pp = pp; if (riff.n != 1) return; const x = N[riff.at];
   if (riff.off != null && pp >= riff.off) { endDemo(); riff.off = null; }
-  if (x && pp >= x[0] / 4) { const last = riff.stop; endDemo(); riff.stop = C.youNote(B8[O.st], root() + NOTES[x[1]][0], 96, !!last); riff.off = (x[0] + x[2]) / 4; const i = PADS.findIndex(p => p.deg == x[1]), e = $(`[data-k="${i}"]`); if (e) e.classList.add('show'); riff.at++; }
+  if (x && pp >= x[0] / 4) { const last = riff.stop; endDemo(); riff.stop = C.youNote(bassInst(), root() + NOTES[x[1]][0], 96, !!last); riff.off = (x[0] + x[2]) / 4; const i = PADS.findIndex(p => p.deg == x[1]), e = $(`[data-k="${i}"]`); if (e) e.classList.add('show'); riff.at++; }
 }
 function tryRiff(deg) { if (riff.n < 2) return; const pp = (C.passPos() - lagB() + S().num * 2) % (S().num * 2); RIFFS[riff.k][1].forEach(([st, g], i) => { const d = Math.abs(st / 4 - pp); if (g == deg && Math.min(d, S().num * 2 - d) < .3) riff.ok.add(i); }); }
 

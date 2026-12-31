@@ -13,7 +13,7 @@ const { STYLES, BEATS } = window.cadenceBeats808;
 const DRUMS = [['kick', 'Kick'], ['snare', 'Snare'], ['clap', 'Clap'], ['rim', 'Rim'], ['chh', 'Closed hat'], ['ohh', 'Open hat'], ['ride', 'Ride'], ['perc', 'Perc'], ['shaker', 'Shaker']];
 const PADS = [...DRUMS, ['bass', '808 bass'], ['keys', 'Chords'], ['lead', 'Riff']];
 const LANE = { bass: 'bass', keys: 'piano', lead: 'lead' };
-const PERC = { '808_conga': 'Conga', '808_cowbell': 'Cowbell', '808_clave': 'Clave', '808_tomlo': 'Low tom' };
+const PERC = { f_pipe: 'Pipe', f_tom: 'Low tom', '808_conga': 'Conga', '808_cowbell': 'Cowbell', '808_clave': 'Clave', '808_tomlo': 'Low tom' };
 const padName = k => k == 'perc' ? PERC[kit().perc] || 'Perc' : PADS.find(p => p[0] == k)[1];
 const VEL = { X: 108, x: 90, o: 66, g: 42 };
 const beatOf = id => BEATS.find(b => b.id == id), r3 = x => Math.round(x * 1000) / 1000;
@@ -28,9 +28,9 @@ const compNotes = b => b.comp.flatMap(([s, l, v]) => chordAt(b, s).map(p => ({ t
 const leadNotes = b => (b.lead || []).map(([s, p, l, v, sl]) => Object.assign({ t: s / 4, d: r3(l / 4 - .02), p, v: v || 90 }, sl ? { lg: 1 } : {}));
 // moving: with the three cells that carry the chords on, as sections B, C and D
 function song(b, moving) {
-  const X = STYLES[b.st], hits = d => Object.keys(d).flatMap(k => drumHits(k, d[k], X.kit, b.lean, b.num));
+  const X = STYLES[b.st], hits = d => Object.keys(d).flatMap(k => drumHits(k, d[k], X.kit, b.lean, b.num)).concat(X.grit ? [{ t: 0, k: X.grit, v: 90 }] : []);
   const s = { v: 1, bpm: b.bpm, num: b.num, den: 4, group: b.num == 5 ? [3, 2] : [2, 2], spb: 4, swing: b.sw, sw16: 2, bars: 2, rev: .14, click: false, feel: .5, fs: X.fs, key: { r: X.key, sc: 'minor' }, drumVol: b.dv || .8,
-    k808: Object.assign({ pitch: 46 }, b.k8), fx: { bass: { sc: r3(b.pump * .8) }, piano: { sc: b.pump, rev: .12, flt: b.st == 'kay' ? -.18 : 0 }, lead: { rev: .18, dly: .12, sc: r3(b.pump * .5) } },
+    k808: Object.assign({ pitch: 46 }, b.k8), fx: { bass: { sc: r3(b.pump * .8) }, piano: { sc: b.pump, rev: .12, flt: b.st == 'kay' ? -.18 : 0 }, drums: { dirt: X.dirt || 0, cmp: .2 }, lead: { rev: .18, dly: .12, sc: r3(b.pump * .5) } },
     lanes: { piano: { inst: b.keys, vol: b.kv || 1, mute: false, notes: compNotes(b) }, bass: { inst: b.bs, vol: b.bv || .74, mute: false, notes: bassNotes(b) }, lead: { inst: b.li || 'tapeflute', vol: b.lv || .7, mute: false, notes: leadNotes(b) } },
     drumRows: DRUMS.map(d => X.kit[d[0]]), hits: hits(b.d), label: b.name + ', 808' };
   return moving ? progress(s, b, c => hits(Object.assign({}, b.d, c.d))) : s;
@@ -138,7 +138,7 @@ function draw(focus) {
   <div class="sbdock strike"><span class="tempo"><button id="sbDn" aria-label="Slower">${ic('minus')}</button><output id="sbBpm" aria-label="Tempo">${s.bpm}</output><button id="sbUp" aria-label="Faster">${ic('plus')}</button></span><button class="play" id="sbPlay"></button><button class="btn" id="sbMix">${ic('dice')} <span>Mix<i> it up</i></span></button></div>
   <details class="sbmore more8" id="sbMore"${more ? ' open' : ''}><summary>More</summary>
   <div class="row"><button class="chip${moving ? ' on' : ''}" id="sbMove" aria-pressed="${moving}">Chords move</button><button class="chip" id="sbOpen">Open in Studio</button></div>
-  <div class="row">${seg('sbSnd', '808 bass sound', [['slide808', 'Round'], ['square808', 'Square'], ['dist808', 'Blown out']], s.lanes.bass.inst)}</div>
+  <div class="row"><label>808 sound <select id="sbSnd">${[['slide808', 'Round'], ['square808', 'Square'], ['dist808', 'Blown out'], ['clip808', 'Clipped'], ['fold808', 'Folded'], ['reese808', 'Reese'], ['growl808', 'Growl']].map(([v, n]) => `<option value="${v}"${v == s.lanes.bass.inst ? ' selected' : ''}>${n}</option>`).join('')}</select></label></div>
   ${dials(true)}${dials(false)}
   <div class="row"><button class="chip${s.sw16 == 1 ? ' on' : ''}" id="sbKick" aria-pressed="${s.sw16 == 1}">Swing the kick too</button><button class="chip" id="sbReset">Start this beat over</button></div></details>`;
   $('.sbbeats').scrollLeft = sx; $('#sbMore').ontoggle = e => { more = e.target.open; }; playIco(); wire(); if (focus) { const e = $(focus); if (e && !e.disabled) e.focus({ preventScroll: true }); }
@@ -150,7 +150,7 @@ function wire() {
   all('[data-step]', b => { msg = ''; tapStep(+b.dataset.step); });
   all('[data-p]', b => { pitch = +b.dataset.p; C.hearNote(S().lanes[LANE[pad]].inst, note(), .5, 100); draw(`[data-p="${pitch}"]`); });
   segs('sbBar', v => { bar = +v; }); segs('sbVel', v => { vel = v; }); segs('sbLen', v => { len = +v; });
-  all('#sbSnd button', b => { mark(); S().lanes.bass.inst = b.dataset.v; did(`#sbSnd [data-v="${b.dataset.v}"]`); hear8(); });
+  $('#sbSnd').onchange = e => { mark(); S().lanes.bass.inst = e.target.value; did('#sbSnd'); hear8(); };
   on('#sbSlide', () => { slide = !slide; draw('#sbSlide'); });
   on('#sbMute', () => { mark(); mute.has(pad) ? mute.delete(pad) : mute.add(pad); did('#sbMute'); });
   on('#sbClear', () => { if (!items(pad).length) return; mark(); if (kit()[pad]) S().hits = S().hits.filter(h => h.k != kit()[pad]); else S().lanes[LANE[pad]].notes = []; msg = padName(pad) + ' is clear in both bars. Undo brings it back.'; did('#sbClear'); });

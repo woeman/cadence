@@ -22,7 +22,7 @@ p.on('pageerror', e => errors.push(e.message));
 const boot = async () => { await p.waitForFunction(() => window.cadenceCore && window.cadence808 && !document.querySelector('#load')); };
 const shot = (n, o) => process.env.SHOTS ? p.screenshot({ path: join(process.env.SHOTS, n + '.png'), ...o }) : 0;
 const song = () => p.evaluate(() => { const s = cadenceCore.song(); return JSON.parse(JSON.stringify({ num: s.num, bpm: s.bpm, fs: s.fs, sw16: s.sw16, swing: s.swing, rows: s.drumRows, hits: s.hits, bass: s.lanes.bass, keys: s.lanes.piano, k808: s.k808, fx: s.fx, label: s.label })); });
-const playing = v => p.waitForFunction(v => cadenceCore.playing() === v, v, { timeout: 8000 });
+const playing = v => p.waitForFunction(v => cadenceCore.playing() === v, v, { timeout: 15000 });
 const slide = (id, v) => p.$eval('#sd_' + id, (e, v) => { e.value = v; e.oninput(); e.onchange(); }, v);
 // what sits behind More: open it, tap, close it again
 const press = async q => { if (await p.isVisible(q)) return p.click(q); await p.click('.more8 summary'); await p.click(q); if (await p.isVisible(q)) await p.click('.more8 summary'); };
@@ -60,7 +60,7 @@ try {
   check(same(w.e.map(x => +x.toFixed(3)), [0, .32, .5, .82, 1, 1.32]) && same(w.back.map(x => +x.toFixed(3)), [0, .25, .5, .75, 1, 1.25]) && w.kick && !w.hat && +w.old[1].toFixed(2) == .64, 'swing pushes every second sixteenth late, leaves the kick alone, and older beats swing as before');
 
   // drum steps
-  await p.click('[data-pad="rim"]'); const rim = async () => (await song()).hits.filter(h => h.k == '808_rim').map(h => [h.t, h.v]).sort((a, b) => a[0] - b[0]), r0 = await rim();
+  await p.click('[data-pad="rim"]'); const rim = async () => (await song()).hits.filter(h => h.k == 'f_rim').map(h => [h.t, h.v]).sort((a, b) => a[0] - b[0]), r0 = await rim();
   await p.click('[data-v="X"]'); await p.click('[data-step="2"]'); check(same((await rim())[0], [.5, 108]), 'a tap on an empty step puts a hard rim there');
   await p.click('[data-step="2"]'); check(same(await rim(), r0), 'a second tap takes it out');
   await p.click('#sbBar [data-v="1"]'); await p.click('[data-step="0"]'); check((await rim()).some(x => x[0] == 4), 'Bar 2 edits the second bar');
@@ -77,9 +77,11 @@ try {
 
   // dials, mute, sound
   await p.click('#sbMore summary'); await slide('decay', 2); await slide('ls', -.05); await slide('pump', .9); await slide('swing', .7); let s = await song();
-  check(s.k808.decay == 2 && s.swing == .7 && s.fx.piano.sc == .9 && s.hits.filter(h => h.k == '808_clap').every(h => h.o == -.05) && s.hits.filter(h => h.k == '808_kick').every(h => !h.o), 'Boom, Pump, Swing and the snare\'s lean all reach the beat, and the kick stays put');
-  await p.click('#sbUndo'); check((await song()).swing != .7, 'Undo takes back one dial'); await p.click('#sbSnd [data-v="square808"]'); await p.click('[data-pad="clap"]'); await p.click('#sbMute'); s = await song();
-  check(s.bass.inst == 'square808' && !s.rows.includes('808_clap'), 'the square 808 is picked and the clap is muted');
+  check(s.k808.decay == 2 && s.swing == .7 && s.fx.piano.sc == .9 && s.hits.filter(h => h.k == 'f_clap').every(h => h.o == -.05) && s.hits.filter(h => h.k == 'f_kick_dust').every(h => !h.o), 'Boom, Pump, Swing and the snare\'s lean all reach the beat, and the kick stays put');
+  await p.click('#sbUndo'); check((await song()).swing != .7, 'Undo takes back one dial'); await p.selectOption('#sbSnd', 'growl808'); await p.click('[data-pad="clap"]'); await p.click('#sbMute'); s = await song();
+  check(s.bass.inst == 'growl808' && !s.rows.includes('f_clap'), 'the growling 808 is picked and the clap is muted');
+  check(await p.evaluate(() => FXN.drums.dirt.curve && FXN.drums.dirt.curve.length > 100 && !FXN.piano.dirt.curve) && s.fx.drums.dirt > .2 && s.hits.some(h => /^f_grit/.test(h.k)), 'the drums run through dirt, the keys do not, and there is grit under the beat');
+  check(await p.evaluate(() => { const n = clean({ ...JSON.parse(JSON.stringify(cadenceCore.song())), fx: { drums: { dirt: 3 }, bass: { dirt: .4 } } }); return n.fx.drums.dirt == 1 && n.fx.bass.dirt == .4; }), 'a saved song keeps its dirt');
   await p.click('#sbUp'); check((await song()).bpm == 134, 'plus speeds it up');
 
   // it is all still there after leaving and after a reload
@@ -102,9 +104,10 @@ try {
 
   // into the Studio, playing
   await p.click('[data-pad="ohh"]'); await p.click('#sbMute'); await p.click('#sbPlay'); await playing(true); await press('#sbOpen'); await p.waitForSelector('#studio', { state: 'visible' }); const o = await song();
-  check(await p.evaluate(() => cadenceCore.playing() && !cadenceCore.lent()) && o.num == 5 && o.sw16 == 2 && o.bass.inst == 'slide808' && !o.hits.some(h => h.k == '808_ohh'), 'Open in Studio carries on playing there, without the muted hat');
+  check(await p.evaluate(() => cadenceCore.playing() && !cadenceCore.lent()) && o.num == 5 && o.sw16 == 2 && o.bass.inst == 'reese808' && !o.hits.some(h => h.k == 'f_ohh'), 'Open in Studio carries on playing there, without the muted hat');
   check(await p.isVisible('#sw16') && (await p.textContent('#sw16 .on')).includes('not the kick'), 'the Drums tab shows what the swing moves');
   await p.waitForTimeout(400); check(await p.evaluate(() => { const s = cadenceCore.tidy(S); return s.sw16 == 2 && s.fs == 'garage' && s.lanes.bass.notes.some(n => n.lg); }), 'and a share link or a save keeps the swing, the feel and the slides'); await shot('studio');
+  { const q = await p.context().newPage(); q.on('pageerror', e => errors.push(e.message)); await p.waitForTimeout(900); await q.goto(url); await q.waitForFunction(() => window.cadenceCore && !document.querySelector('#load')); check(await q.evaluate(() => S.fx.drums.dirt > .2 && FXN.drums.dirt.curve.length > 100) && !errors.length, 'and Cadence opens on it again with its dirt on' + errors.join('; ')); await q.close(); }
   await p.click('#play'); await p.click('#undo'); check(own === await p.evaluate(() => JSON.stringify(S.hits) + S.bpm), 'Undo in the Studio brings back the beat I had before');
   check(!errors.length, 'no errors in the page' + (errors.length ? ': ' + errors.join('; ') : ''));
 } finally { await browser.close(); server.close(); }

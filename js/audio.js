@@ -26,15 +26,18 @@ for(const n of Object.values(bus)){n.channelCount=2;n.channelCountMode='explicit
 // each part's own way into the shared room: notes send to the reverb before their channel, so a part the headless render leaves out must close this too
 const RSEND=new Map();for(const k in bus){const g=ctx.createGain();g.connect(vsend);RSEND.set(bus[k],g)}
 const roomIn=dest=>RSEND.get(dest)||vsend;
-// ---------- effects on each channel: bus > filter > compressor > makeup > pan > pump (sidechain duck) > master,
+// ---------- effects on each channel: bus > filter > compressor > makeup > dirt > pan > pump (sidechain duck) > master,
 // with sends from after the pump to a tempo delay of its own and to the shared room reverb
-const FXD={flt:0,cmp:0,rev:0,dly:0,dt:.75,fb:.35,sc:0,pan:0};
+// Dirt on a channel: warm, then torn, a little lopsided so it adds even overtones. A quiet hit stays where it was and a loud one is held down, so the dial changes the sound and not the volume
+const DIRTC={};
+function dirt(x){x=Math.round(x*20)/20;if(!x)return null;if(DIRTC[x])return DIRTC[x];const n=2049,c=new Float32Array(n),k=1.2+x*x*9,b=.18*x,z=Math.tanh(k*b),f=v=>Math.max(-.9,Math.min(.9,Math.tanh(k*(v+b))-z)),g=.22/f(.22);for(let i=0;i<n;i++)c[i]=f(i/1024-1)*g;return DIRTC[x]=c}
+const FXD={dirt:0,flt:0,cmp:0,rev:0,dly:0,dt:.75,fb:.35,sc:0,pan:0};
 const DTIMES=[[.5,'1/8'],[.75,'Dotted 1/8'],[1,'1/4'],[1.5,'Dotted 1/4']];
 const FXN={};
-for(const k in bus){const n=FXN[k]={flt:ctx.createBiquadFilter(),cmp:ctx.createDynamicsCompressor(),mk:ctx.createGain(),duck:ctx.createGain(),
+for(const k in bus){const n=FXN[k]={flt:ctx.createBiquadFilter(),cmp:ctx.createDynamicsCompressor(),mk:ctx.createGain(),dirt:ctx.createWaveShaper(),duck:ctx.createGain(),
   dsend:ctx.createGain(),dl:ctx.createDelay(2),fb:ctx.createGain(),dcol:ctx.createBiquadFilter(),rsend:ctx.createGain(),pan:ctx.createStereoPanner?ctx.createStereoPanner():ctx.createGain()};
  n.cmp.attack.value=.005;n.cmp.release.value=.15;n.cmp.knee.value=6;n.dcol.type='lowpass';n.dcol.frequency.value=4200;n.flt.Q.value=.7;
- bus[k].connect(n.flt);n.flt.connect(n.cmp);n.cmp.connect(n.mk);n.mk.connect(n.pan);n.pan.connect(n.duck);n.duck.connect(master);
+ bus[k].connect(n.flt);n.flt.connect(n.cmp);n.cmp.connect(n.mk);n.mk.connect(n.dirt);n.dirt.connect(n.pan);n.pan.connect(n.duck);n.duck.connect(master);
  n.duck.connect(n.dsend);n.dsend.connect(n.dl);n.dl.connect(n.dcol);n.dcol.connect(n.fb);n.fb.connect(n.dl);n.dcol.connect(master);
  n.duck.connect(n.rsend);n.rsend.connect(vsend)}
 const fxOf=k=>Object.assign({},FXD,S.fx&&S.fx[k]);
@@ -43,7 +46,7 @@ const fltHz=x=>x<0?18000*Math.pow(2,x*7):20*Math.pow(2,x*9);
 function fxApply(flat){const now=ctx.currentTime,set=(p,v)=>p.setTargetAtTime(v,now,.02);
  for(const k in FXN){const n=FXN[k],F=flat?FXD:fxOf(k);
   n.flt.type=F.flt>0?'highpass':'lowpass';set(n.flt.frequency,F.flt?fltHz(F.flt):20000);
-  set(n.cmp.threshold,-F.cmp*32);set(n.cmp.ratio,1+F.cmp*7);set(n.mk.gain,1+F.cmp*.9);
+  set(n.cmp.threshold,-F.cmp*32);set(n.cmp.ratio,1+F.cmp*7);set(n.mk.gain,1+F.cmp*.9);{const c=dirt(F.dirt||0);if(n.dirt.curve!==c&&n.dc!==c){n.dc=c;n.dirt.curve=c}}
   set(n.dsend.gain,F.dly*.8);set(n.dl.delayTime,Math.min(2,F.dt*60/S.bpm));set(n.fb.gain,Math.min(.85,F.fb));
   set(n.rsend.gain,F.rev*.9);if(n.pan.pan)set(n.pan.pan,F.pan||0)}}
 // pump: every kick the studio plays dips the channels that have it, then lets them swell back
@@ -160,6 +163,7 @@ function voice(buf,when,rate,gain,dur,dest,rel,send){
 // cents in SETS); synth instruments are built from oscillators, drawbars or FM pairs.
 const CURVE={},WAVES={};let NOISE=null;
 function curve(k){k=Math.round(k*10)/10;if(CURVE[k])return CURVE[k];const n=2048,c=new Float32Array(n);for(let i=0;i<n;i++){const x=i/(n-1)*2-1;c[i]=Math.tanh(k*x)/Math.tanh(k)}return CURVE[k]=c}
+function folder(k){const q='f'+k;if(!CURVE[q]){const n=2048,c=CURVE[q]=new Float32Array(n);for(let i=0;i<n;i++)c[i]=Math.sin(k*(i/(n-1)*2-1)+.35)-Math.sin(.35)}const w=ctx.createWaveShaper();w.curve=CURVE[q];w.oversample='2x';return w}
 function drive(k){const w=ctx.createWaveShaper();w.curve=curve(k);w.oversample='2x';return w}
 function pwave(t){if(WAVES[t])return WAVES[t];const d={p40:.4,p25:.25,p12:.125}[t],n=64,re=new Float32Array(n),im=new Float32Array(n);
  for(let i=1;i<n;i++)re[i]=2/(i*Math.PI)*Math.sin(i*Math.PI*d);return WAVES[t]=ctx.createPeriodicWave(re,im)}
@@ -221,16 +225,21 @@ function drone(I,dest,when,end){const Y=I.y,hold=Y.drh||.9,lv=Y.drv||.4;let d=DR
  if(isFinite(d.fade))d.g.gain.cancelScheduledValues(d.fade);
  d.until=u;d.fade=u;d.g.gain.setTargetAtTime(0,u,.08);for(const o of d.os)try{o.stop(u+.8)}catch(e){}}
 // the 808 as a bass: every note is the 808 kick retuned, shaped by the same Depth, Decay and Punch (S.k808). A slurred note (lg) slides
-// up or down from the note before it and doesn't strike again. Punch drives it, which adds the overtones a phone's speaker can play
+// up or down from the note before it and doesn't strike again. The filthy ones add: re, a second saw that many cents away (a reese);
+// fold, a folder the note is pushed into and sinks out of, so it snarls and then clears; wob, a filter that chews [times a second, octaves];
+// sub, a clean sine under it all, with everything below hp taken out of the dirt so the two never fight. Punch drives it, which adds the overtones a phone's speaker can play
 const LAST8=new Map();
-function bass808(I,p,when,vg,dest,lg){const Y=I.y,P=Object.assign({},DEF808,S.k808||{}),hz=q=>440*Math.pow(2,(q-69)/12),f=hz(p),v=V(when),o=v.add(ctx.createOscillator()),amp=ctx.createGain(),w=drive(Y.dr||1.2+P.punch*4);
+function bass808(I,p,when,vg,dest,lg){const Y=I.y,P=Object.assign({},DEF808,S.k808||{}),hz=q=>440*Math.pow(2,(q-69)/12),f=hz(p),v=V(when),o=v.add(ctx.createOscillator()),amp=ctx.createGain(),w=Y.fold?folder(Y.fold):drive(Y.dr||1.2+P.punch*4),osc=[o];
  const was=(LAST8.get(dest)||[]).filter(x=>x[0]>when-8&&x[0]<ctx.currentTime+8),prev=was.filter(x=>x[0]<when-.01).sort((a,b)=>b[0]-a[0])[0];LAST8.set(dest,was.filter(x=>Math.abs(x[0]-when)>.01).concat([[when,p]]).slice(-24));
- const gl=lg&&prev&&prev[1]!==p,from=gl?hz(prev[1]):f*(1+P.depth*3.5),t1=when+(gl?.085:.025+P.depth*.05);o.type=Y.w||'sine';
- o.frequency.setValueAtTime(from,when);o.frequency.exponentialRampToValueAtTime(f,t1);let at=o;
- if(Y.lp){const l=ctx.createBiquadFilter();l.type='lowpass';l.Q.value=.8;l.frequency.setValueAtTime(from*Y.lp,when);l.frequency.exponentialRampToValueAtTime(f*Y.lp,t1);at.connect(l);at=l}
- at.connect(w);at=w;if(Y.top){const l=ctx.createBiquadFilter();l.type='lowpass';l.frequency.value=Y.top;at.connect(l);at=l}at.connect(amp);const pk=vg*(I.g||1);
+ const gl=lg&&prev&&prev[1]!==p,from=gl?hz(prev[1]):f*(1+P.depth*3.5),t1=when+(gl?.085:.025+P.depth*.05);o.type=Y.w||'sine';let at=o;
+ if(Y.re){const b=v.add(ctx.createOscillator()),m=ctx.createGain();b.type=o.type;b.detune.value=Y.re;o.detune.value=-Y.re;m.gain.value=.5;o.connect(m);b.connect(m);osc.push(b);at=m}
+ if(Y.sub){const b=v.add(ctx.createOscillator()),m=ctx.createGain();m.gain.value=Y.sub;b.connect(m);m.connect(amp);osc.push(b)}
+ for(const x of osc){x.frequency.setValueAtTime(from,when);x.frequency.exponentialRampToValueAtTime(f,t1)}
+ if(Y.lp){const l=ctx.createBiquadFilter();l.type='lowpass';l.Q.value=.8;l.frequency.setValueAtTime(from*Y.lp,when);l.frequency.exponentialRampToValueAtTime(f*Y.lp,t1);if(Y.q)l.Q.value=Y.q;if(Y.wob)lfo(v,Y.wob[0],Y.wob[1]*1200,l.detune,when);at.connect(l);at=l}
+ if(Y.fold){const m=ctx.createGain();m.gain.setValueAtTime(1,when);m.gain.setTargetAtTime(.22,when+.02,Math.min(.5,P.decay*.4));at.connect(m);at=m}
+ at.connect(w);at=w;if(Y.hp){const h=ctx.createBiquadFilter();h.type='highpass';h.frequency.value=Y.hp;at.connect(h);at=h}if(Y.top){const l=ctx.createBiquadFilter();l.type='lowpass';l.frequency.value=Y.top;at.connect(l);at=l}at.connect(amp);const pk=vg*(I.g||1);
  amp.gain.setValueAtTime(0,when);amp.gain.linearRampToValueAtTime(pk,when+(lg&&prev?.012:.003));amp.gain.setTargetAtTime(0,when+.05,P.decay*.55);
- outTo(amp,dest,I.v);o.start(when);v.end(when+.1+P.decay*4);
+ outTo(amp,dest,I.v);for(const x of osc)x.start(when);v.end(when+.1+P.decay*4);
  if(P.punch>.02&&!(lg&&prev)){const s=v.add(ctx.createBufferSource()),h=ctx.createBiquadFilter(),g=ctx.createGain();s.buffer=noise();h.type='highpass';h.frequency.value=1500;g.gain.setValueAtTime(P.punch*pk*.35,when);g.gain.setTargetAtTime(0,when,.004);s.connect(h);h.connect(g);g.connect(dest);s.start(when,.2);s.stop(when+.04)}
  return t=>{t=Math.max(t??ctx.currentTime,when+.02);const k=when+.05,lv=t<=k?pk:pk*Math.exp(-(t-k)/(P.decay*.55));amp.gain.cancelScheduledValues(t);amp.gain.setValueAtTime(lv,t);amp.gain.setTargetAtTime(0,t,.012);v.end(t+.12)}}
 function synVoice(I,p,when,vg,dest){const Y=I.y,f=440*Math.pow(2,(p-69)/12),E=Y.e||[.005,.1,.8,.1],v=V(when);
