@@ -79,8 +79,10 @@ const CHOPS = {
   mem: ['a---b-..a---c-..|a---b-..d-d-c---', 'a-a-a-b---..c---|a-a-a-b---..d-dd', 'a------.b---a---|c------.b---dddd', '..a-..a-b---..c-|..a-..a-d---....', 'a---....a-b-c---|a---....d-d-d---'],
   dnb: ['a-------........|b-------........', 'a-----b---------|......c---------', 'a---------..b---|........c-------', '..a-------------|..b-----..d-----', 'a-----------....|....b-----c-----'],
   sad: ['a---b---c-------|a---b---d-------', 'a-----b---..c---|a-----b-----d---', 'a-------b---....|c-------..d-....', '..a---b---......|..a---c---d-....', 'a---..b---c-----|a---..d---......'],
+  ram: ['a-----b---------|......c---------', 'a-------..b-----|....c-------....', '..a-----b---....|a-------....c---', 'a---------b-----|......c---d-----', '....a-----b-....|b-------c---....'],
+  jaz: ['a--b--..c---....|a--b--..d-----..', '..a-..b---c-....|..a-..b-----....', 'a-----b-c---....|..a---b-----d-..', 'a--b----..c-....|a--b------......', '..a--b--c-----..|..a--b----......'],
   dis: ['a-------....b---|c-------....b-bb', 'a---..a-----b---|a---..a-dddd....', 'a-----a-a-----..|b-----b-c---....', '......a-b-------|......c-dd......', 'a---b---....a-a-|a---b---....cccc'] };
-const LEAN = { kay: .02, ukg: .012, mem: .03, dnb: .006, sad: .012, dis: .018 };
+const LEAN = { kay: .02, ukg: .012, mem: .03, dnb: .006, sad: .012, ram: .02, jaz: .026, dis: .018 };
 function dice(seed) { let a = seed * 2654435761 >>> 0; return () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 function patterns(num) { // four sections of two bars: the idea, the idea with a new answer, a new start, then a gap or a stutter
   const L = CHOPS[st], R = dice(O.seed), any = a => a[Math.floor(R() * a.length)], T = L[O.seed % L.length].split('|'), ix = A.cuts.map((c, i) => i), loud = ix.slice(0, A.own).sort((p, q) => A.cuts[q].l - A.cuts[p].l), pool = ix.slice().sort(() => R() - .5);

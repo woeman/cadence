@@ -37,7 +37,7 @@ try {
     if (s.hits.some(h => !L.DR[h.k] || h.t >= end) || ['bass', 'piano'].some(k => !L.I[s.lanes[k].inst] || s.lanes[k].notes.some(x => x.t + x.d > end + .01 || !(x.d > 0)))) bad.push(b.id + ' sounds');
     s.lanes.bass.notes.forEach((x, i, a) => { if (a[i + 1] && x.t + x.d > a[i + 1].t + .001 || x.p < 24 || x.p > 55) bad.push(b.id + ' bass ' + i); });
   }
-    for (const st of ['kay', 'ukg', 'mem', 'dnb', 'sad', 'dis']) { const a = cadence808.BEATS.filter(b => b.st == st); if (a.length != 4 || !a.some(b => b.num == 5)) bad.push(st); } return bad; });
+    for (const st of ['kay', 'ukg', 'mem', 'dnb', 'sad', 'ram', 'jaz', 'dis']) { const a = cadence808.BEATS.filter(b => b.st == st); if (a.length != 4 || !a.some(b => b.num == 5)) bad.push(st); } return bad; });
   check(!bad.length, 'four beats in each style, one of them in 5/4, every part fits its bars' + (bad.length ? ': ' + bad.join(', ') : ''));
 
   for (const [w, h] of [[412, 740], [360, 640], [320, 568]]) { await p.setViewportSize({ width: w, height: h });
@@ -91,7 +91,7 @@ try {
   check(same(back.hits, mineNow.hits) && same(back.bass, mineNow.bass) && back.bpm == b0 + 2 && same(back.rows, mineNow.rows), 'the changed beat is kept after a reload, mutes and all');
 
   // mixing, starting over
-  for (const st of ['kay', 'mem', 'dnb', 'sad', 'dis', 'ukg']) { if (!(await p.$(`[data-st="${st}"][aria-checked=true]`))) { await p.click(`[data-st="${st}"]`); await p.waitForSelector(`[data-st="${st}"][aria-checked=true]`); }
+  for (const st of ['kay', 'mem', 'dnb', 'sad', 'ram', 'jaz', 'dis', 'ukg']) { if (!(await p.$(`[data-st="${st}"][aria-checked=true]`))) { await p.click(`[data-st="${st}"]`); await p.waitForSelector(`[data-st="${st}"][aria-checked=true]`); }
     for (const b of await p.$$eval('[data-b]', e => e.map(x => x.dataset.b))) { if (!(await p.$(`[data-b="${b}"].on`))) { await p.click(`[data-b="${b}"]`); await p.waitForSelector(`[data-b="${b}"].on`); }
       const r = []; for (let i = 0; i < 6; i++) { await p.click('#sbMix'); r.push(await p.evaluate(() => { const s = cadenceCore.song(), seen = new Set(), end = s.num * 2; return s.hits.every(h => { const k = h.k + h.t, ok = h.t < end && !seen.has(k); seen.add(k); return ok; }) && s.hits.some(h => /clap|slap|snare/.test(h.k) && h.v > 100) && s.hits.some(h => /kick|punch|_hard/.test(h.k)); })); }
       if (r.includes(false)) check(false, 'mixes of ' + b); } }
