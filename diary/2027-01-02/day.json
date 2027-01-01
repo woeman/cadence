@@ -1,0 +1,376 @@
+{
+ "date": "2027-01-02",
+ "title": "The 808 library",
+ "note": "The library as it stood on this day. These copies never change, even when the library does.",
+ "from": "3abb44a",
+ "own": "sounds.json",
+ "groups": [
+  {
+   "id": "kay",
+   "name": "Kaytranada"
+  },
+  {
+   "id": "ukg",
+   "name": "UK garage"
+  },
+  {
+   "id": "mem",
+   "name": "4 AM Tapes"
+  },
+  {
+   "id": "dnb",
+   "name": "Atmospheric drum and bass"
+  },
+  {
+   "id": "sad",
+   "name": "Sad guitar trap"
+  },
+  {
+   "id": "ram",
+   "name": "Night drive"
+  },
+  {
+   "id": "jaz",
+   "name": "Dusty jazz"
+  },
+  {
+   "id": "dis",
+   "name": "Distorted"
+  }
+ ],
+ "tracks": [
+  {
+   "id": "kay-back-room",
+   "name": "The Back Room",
+   "g": "kay",
+   "say": "A slowed record, heard from the next room",
+   "m": "4/4",
+   "len": 133,
+   "bpm": 108
+  },
+  {
+   "id": "kay-sump",
+   "name": "Sump",
+   "g": "kay",
+   "say": "The kick speaks, the floor answers much later",
+   "m": "4/4",
+   "len": 136,
+   "bpm": 102
+  },
+  {
+   "id": "kay-romance-flip",
+   "name": "Romance de Amor, Flipped",
+   "g": "kay",
+   "say": "An old guitar tune, with long gaps left in",
+   "after": "Anonymous, 19th century",
+   "m": "4/4",
+   "len": 136,
+   "bpm": 92
+  },
+  {
+   "id": "kay-mountain-king",
+   "name": "Mountain King, Under the Floor",
+   "g": "kay",
+   "say": "The old tune on a rubbery synth bass",
+   "after": "Edvard Grieg, 1875",
+   "m": "7/8",
+   "len": 163,
+   "bpm": 108
+  },
+  {
+   "id": "ukg-wet-tarmac",
+   "name": "Wet Tarmac",
+   "g": "ukg",
+   "say": "Two-step, rain, and a chord left ringing",
+   "m": "4/4",
+   "len": 124,
+   "bpm": 132
+  },
+  {
+   "id": "ukg-lift-shaft",
+   "name": "Lift Shaft",
+   "g": "ukg",
+   "say": "Half-speed garage in a tall, empty building",
+   "m": "4/4",
+   "len": 127,
+   "bpm": 136
+  },
+  {
+   "id": "ukg-mountain-king",
+   "name": "Mountain King, Stairwell",
+   "g": "ukg",
+   "say": "Two-step in sevens, a hollow bass that bends",
+   "after": "Edvard Grieg, 1875",
+   "m": "7/8",
+   "len": 169,
+   "bpm": 132
+  },
+  {
+   "id": "mem-third-copy",
+   "name": "Third Copy",
+   "g": "mem",
+   "say": "Three piano notes on a tape copied three times",
+   "m": "4/4",
+   "len": 180,
+   "bpm": 72
+  },
+  {
+   "id": "mem-left-it-on",
+   "name": "Left It On",
+   "g": "mem",
+   "say": "A slowed piano record, still turning at four",
+   "m": "4/4",
+   "len": 145,
+   "bpm": 132
+  },
+  {
+   "id": "mem-two-stops-past",
+   "name": "Two Stops Past",
+   "g": "mem",
+   "say": "A guitar record that repeats its last thought",
+   "m": "4/4",
+   "len": 143,
+   "bpm": 74
+  },
+  {
+   "id": "mem-dead-dial-tone",
+   "name": "Dead Dial Tone",
+   "g": "mem",
+   "say": "A soul record slowed down, a line left open",
+   "m": "4/4",
+   "len": 144,
+   "bpm": 140
+  },
+  {
+   "id": "mem-upstairs-window",
+   "name": "Upstairs Window",
+   "g": "mem",
+   "say": "Slow strings heard through somebody's open window",
+   "m": "4/4",
+   "len": 139,
+   "bpm": 124
+  },
+  {
+   "id": "mem-mal-fario",
+   "name": "Mal Fario",
+   "g": "mem",
+   "say": "A slowed nylon guitar, hands on a table",
+   "m": "4/4",
+   "len": 162,
+   "bpm": 74
+  },
+  {
+   "id": "mem-mountain-king",
+   "name": "Mountain King, Side B",
+   "g": "mem",
+   "say": "A slowed piano, a long 808, nobody awake",
+   "after": "Edvard Grieg, 1875",
+   "m": "7/8",
+   "len": 140,
+   "bpm": 72
+  },
+  {
+   "id": "dnb-wet-leaves",
+   "name": "Wet Leaves",
+   "g": "dnb",
+   "say": "Brushes, bowed strings, nobody else on the path",
+   "m": "4/4",
+   "len": 121,
+   "bpm": 166
+  },
+  {
+   "id": "dnb-low-orbit",
+   "name": "Low Orbit",
+   "g": "dnb",
+   "say": "City lights from very high up",
+   "m": "4/4",
+   "len": 130,
+   "bpm": 170
+  },
+  {
+   "id": "dnb-window-seat",
+   "name": "Window Seat",
+   "g": "dnb",
+   "say": "Night train, forehead against the cold glass",
+   "m": "4/4",
+   "len": 127,
+   "bpm": 174
+  },
+  {
+   "id": "dnb-mountain-king",
+   "name": "Mountain King, Long Way Down",
+   "g": "dnb",
+   "say": "Fast light drums, and the tune walking slowly",
+   "after": "Edvard Grieg, 1875",
+   "m": "7/8",
+   "len": 155,
+   "bpm": 168
+  },
+  {
+   "id": "sad-replacement-bus",
+   "name": "Replacement Bus",
+   "g": "sad",
+   "say": "Open-tuned electric guitar, rain on the window",
+   "m": "4/4",
+   "len": 145,
+   "bpm": 132
+  },
+  {
+   "id": "sad-half-the-wardrobe",
+   "name": "Half the Wardrobe",
+   "g": "sad",
+   "say": "Steel strings tuned low, in slow threes",
+   "m": "4/4",
+   "len": 133,
+   "bpm": 148
+  },
+  {
+   "id": "sad-spare-key",
+   "name": "Spare Key",
+   "g": "sad",
+   "say": "Nylon guitar in the kitchen, long after midnight",
+   "m": "4/4",
+   "len": 136,
+   "bpm": 138
+  },
+  {
+   "id": "sad-mountain-king",
+   "name": "Mountain King, Skylight",
+   "g": "sad",
+   "say": "Lonely guitar, and an 808 that slides",
+   "after": "Edvard Grieg, 1875",
+   "m": "7/8",
+   "len": 150,
+   "bpm": 84
+  },
+  {
+   "id": "ram-slip-road",
+   "name": "Slip Road",
+   "g": "ram",
+   "say": "A smoky bass that slowly opens, then closes again",
+   "m": "4/4",
+   "len": 171,
+   "bpm": 70
+  },
+  {
+   "id": "ram-forecourt",
+   "name": "Forecourt",
+   "g": "ram",
+   "say": "Starts with everything, then gives it away",
+   "m": "4/4",
+   "len": 149,
+   "bpm": 148
+  },
+  {
+   "id": "ram-ring-road",
+   "name": "Ring Road",
+   "g": "ram",
+   "say": "Twice round town, and the bass gets out first",
+   "m": "4/4",
+   "len": 155,
+   "bpm": 68
+  },
+  {
+   "id": "ram-mountain-king",
+   "name": "Mountain King, No Headlights",
+   "g": "ram",
+   "say": "A dark synth bass whose tone keeps changing",
+   "after": "Edvard Grieg, 1875",
+   "m": "7/8",
+   "len": 175,
+   "bpm": 77
+  },
+  {
+   "id": "jaz-chairs-up",
+   "name": "Chairs Up",
+   "g": "jaz",
+   "say": "An upright piano after closing, bass and drums nearby",
+   "m": "4/4",
+   "len": 180,
+   "bpm": 88
+  },
+  {
+   "id": "jaz-wrong-floor",
+   "name": "Wrong Floor",
+   "g": "jaz",
+   "say": "It starts full and keeps losing people",
+   "m": "4/4",
+   "len": 172,
+   "bpm": 92
+  },
+  {
+   "id": "jaz-stock-take",
+   "name": "Stock Take",
+   "g": "jaz",
+   "say": "Bass and brushes work, the piano sometimes answers",
+   "m": "4/4",
+   "len": 190,
+   "bpm": 86
+  },
+  {
+   "id": "jaz-mountain-king",
+   "name": "Mountain King, Closing Time",
+   "g": "jaz",
+   "say": "A double bass tells it, a piano answers",
+   "after": "Edvard Grieg, 1875",
+   "m": "7/8",
+   "len": 153,
+   "bpm": 88
+  },
+  {
+   "id": "dis-subsidence",
+   "name": "Subsidence",
+   "g": "dis",
+   "say": "A long slow lean, then the ground goes",
+   "m": "4/4",
+   "len": 151,
+   "bpm": 130
+  },
+  {
+   "id": "dis-low-ceiling",
+   "name": "Low Ceiling",
+   "g": "dis",
+   "say": "Held voices, two slow falls, five between",
+   "m": "4/4",
+   "len": 147,
+   "bpm": 124
+  },
+  {
+   "id": "dis-dry-dock",
+   "name": "Dry Dock",
+   "g": "dis",
+   "say": "A slow beat empties out, then real weight",
+   "m": "4/4",
+   "len": 160,
+   "bpm": 126
+  },
+  {
+   "id": "dis-salt-circle",
+   "name": "Salt Circle",
+   "g": "dis",
+   "say": "Low voices, a blown speaker, a slow limp",
+   "m": "4/4",
+   "len": 134,
+   "bpm": 136
+  },
+  {
+   "id": "dis-party-wall",
+   "name": "Party Wall",
+   "g": "dis",
+   "say": "A tired amplifier, a drummer next door",
+   "m": "4/4",
+   "len": 139,
+   "bpm": 142
+  },
+  {
+   "id": "dis-mountain-king",
+   "name": "Mountain King, Cellar Door",
+   "g": "dis",
+   "say": "It creeps first, then a broken bass arrives",
+   "after": "Edvard Grieg, 1875",
+   "m": "7/8",
+   "len": 161,
+   "bpm": 128
+  }
+ ]
+}

@@ -18,6 +18,8 @@ function d1Store(db) {
         ORDER BY ${top ? 'likes DESC, plays DESC, created DESC' : 'created DESC'} LIMIT ?2 OFFSET ?3`).bind(before, limit, skip).all();
       return results;
     },
+    async diarySet(k, json, at) { await db.prepare('INSERT INTO diary (k, json, at) VALUES (?1, ?2, ?3) ON CONFLICT(k) DO UPDATE SET json = ?2, at = ?3').bind(k, json, at).run(); },
+    async diaryAll() { return (await db.prepare('SELECT k, json, at FROM diary ORDER BY at DESC LIMIT 3000').all()).results; },
     async play(id, who) {
       await db.prepare('INSERT OR IGNORE INTO plays (song, who) VALUES (?1, ?2)').bind(id, who).run();
       return (await db.prepare('SELECT COUNT(*) AS n FROM plays WHERE song = ?1').bind(id).first()).n;

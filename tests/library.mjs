@@ -65,5 +65,18 @@ check((await call('GET', '/songs/' + hid)).s === 404, 'a song the admin hid can\
 check((await call('OPTIONS', '/songs')).s === 204, 'the app on another site may call the library (CORS)');
 const open = makeLibrary({ store: memoryStore(), read, lib, env: {} });
 check((await open(new Request('https://lib.test/songs', { method: 'POST', body: JSON.stringify({ song, by: 'Anyone' }) }))).status === 201, 'with no secrets set at all, anyone can share');
+// the beat diary: only its owner can write, anyone can read
+{
+  const key = 'a-long-private-key', h = [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(key)))].map(b => b.toString(16).padStart(2, '0')).join('');
+  const d = makeLibrary({ store: memoryStore(), read, lib, env: { DIARY_OWNER: h }, now: () => (t += 1000) });
+  const c = async (method, body) => { const r = await d(new Request('https://lib.test/diary', { method, body: body && JSON.stringify(body) })); return { s: r.status, j: await r.json() }; };
+  check((await c('POST', { kind: 'rate', day: '2027-01-02', id: 'kay-sump', score: 5 })).s === 401 && (await c('POST', { key: 'guess', kind: 'rate', day: '2027-01-02', id: 'kay-sump', score: 5 })).s === 401, 'nobody but the owner can write in the diary');
+  await c('POST', { key, kind: 'rate', day: '2027-01-02', id: 'kay-sump', score: 2 }); await c('POST', { key, kind: 'rate', day: '2027-01-02', id: 'kay-sump', score: 4, tags: ['Love the bass'], note: '<b>deep</b>' });
+  await c('POST', { key, kind: 'answer', day: '2027-01-02', q: 'Fast or slow?', tags: ['Fast'] });
+  const r = (await c('GET')).j;
+  check(r.ratings.length === 1 && r.ratings[0].score === 4 && r.ratings[0].note === 'bdeep/b' && r.answers[0].tags[0] === 'Fast', 'rating a track again replaces the first rating, and the diary reads back');
+  check(!JSON.stringify(r).includes(key), 'the key never comes back');
+  check((await c('POST', { key, kind: 'rate', day: '2027-01-02', id: 'kay-sump', score: 9 })).s === 400 && (await c('POST', { key, kind: 'rate', day: 'x', id: 'a', score: 3 })).s === 400, 'a score off the scale or a made-up day is refused');
+}
 if (fails.length) { console.error(`\n${fails.length} library check(s) failed`); process.exit(1); }
 console.log('\nLibrary checks passed');

@@ -14,9 +14,15 @@
 // GET    /admin/songs                 every song, hidden ones too
 // POST   /songs/<id>/hide  {hidden}   hide or show a song
 // DELETE /songs/<id>                  delete a song
+// The beat diary (diary.js in the app, tools/diary.mjs at night). Anyone can read it; only the diary's owner can write:
+// GET    /diary                       {ratings: [{day, id, score, tags, note, at}], answers: [{day, q, tags, note, at}]}
+// POST   /diary {key, kind: 'rate' | 'answer', day, id or q, score, tags, note}   saving the same track or day again replaces it
 
 export const LIMITS = { perDay: 10, votesPerDay: 300, maxBytes: 100e3, text: 40, page: 50, reportsToHide: 3 };
 export const AIS = ['Grok', 'ChatGPT', 'Claude', 'Gemini', 'Another AI', 'A person'];
+// the SHA-256 of the diary owner's private key. The key itself is only in the link that opens the diary on their phone;
+// to change it, make a new long random key and put its hash here
+export const DIARY_OWNER = 'f10643d4d13350039deb50752d13a8352beb1bfc9d0fa6aaeb41758410ab3467';
 // words that can't appear in a title or name; extend as needed
 const BAD = /\b(fuck\w*|shit\w*|cunt\w*|nigg\w*|fag\w*|retard\w*|rape\w*|whore\w*|slut\w*|kys|nazi\w*|hitler)\b/i;
 
@@ -65,6 +71,26 @@ export function makeLibrary({ store, read, lib, env, now = () => Date.now() }) {
     return json({ likes: await store.like(id, me, b.on !== false) });
   }
 
+  // the beat diary: one person's ratings and answers, which the nightly job turns into the next briefs
+  async function diaryWrite(req) {
+    const raw = await req.text(); if (raw.length > 4000) return fail(413, 'That note is too long.');
+    let b; try { b = JSON.parse(raw); } catch { return fail(400, 'That wasn\'t a rating.'); }
+    const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(String(b && b.key || ''))), h = [...new Uint8Array(d)].map(x => x.toString(16).padStart(2, '0')).join('');
+    if (h !== (env.DIARY_OWNER || DIARY_OWNER)) return fail(401, 'This phone isn\'t linked to the diary.');
+    if (!/^20\d\d-\d\d-\d\d$/.test(b.day)) return fail(400, 'Which day?');
+    const tags = (Array.isArray(b.tags) ? b.tags : []).slice(0, 8).map(t => clip(t, 40)).filter(Boolean), note = clip(b.note, 500), at = now();
+    if (b.kind === 'rate') {
+      if (!/^[a-z0-9-]{1,60}$/.test(b.id) || !Number.isInteger(b.score) || b.score < 1 || b.score > 5) return fail(400, 'A rating is a track and a score from 1 to 5.');
+      await store.diarySet(`rate:${b.day}:${b.id}`, JSON.stringify({ day: b.day, id: b.id, score: b.score, tags, note, at }), at);
+    } else if (b.kind === 'answer') await store.diarySet('answer:' + b.day, JSON.stringify({ day: b.day, q: clip(b.q, 120), tags, note, at }), at);
+    else return fail(400, 'Not something the diary keeps.');
+    return json({ saved: true, at });
+  }
+  async function diaryRead() {
+    const rows = await store.diaryAll(), of = k => rows.filter(r => r.k.startsWith(k + ':')).map(r => JSON.parse(r.json));
+    return json({ ratings: of('rate'), answers: of('answer') });
+  }
+
   return async function handle(req) {
     const url = new URL(req.url), p = url.pathname.replace(/\/+$/, '') || '/', m = req.method;
     if (m === 'OPTIONS') return new Response(null, { status: 204, headers: CORS });
@@ -75,6 +101,8 @@ export function makeLibrary({ store, read, lib, env, now = () => Date.now() }) {
         return json({ songs: (await store.list(top ? 0 : before, LIMITS.page, false, top, top ? skip : 0)).map(pub) });
       }
       if (p === '/songs' && m === 'POST') return await share(req);
+      if (p === '/diary' && m === 'GET') return await diaryRead();
+      if (p === '/diary' && m === 'POST') return await diaryWrite(req);
       if (p === '/admin/songs' && m === 'GET') { if (!admin(req)) return fail(401, 'Wrong admin key.'); return json({ songs: (await store.list(+url.searchParams.get('before') || 0, 200, true)).map(pub) }); }
       const s = p.match(/^\/songs\/([a-z0-9]{4,20})(\/report|\/hide|\/play|\/like)?$/);
       if (s) {
@@ -93,7 +121,7 @@ export function makeLibrary({ store, read, lib, env, now = () => Date.now() }) {
 
 // an in-memory store, for tests and local runs
 export function memoryStore() {
-  const rows = [], limits = {}, reps = {}, plays = {}, likes = {};
+  const rows = [], limits = {}, reps = {}, plays = {}, likes = {}, diary = new Map();
   const n = (o, id) => (o[id] ? o[id].size : 0), withCounts = r => Object.assign({}, r, { plays: n(plays, r.id), likes: n(likes, r.id) });
   const vis = (r, all) => all || (!r.hidden && r.reports < LIMITS.reportsToHide);
   return {
@@ -103,6 +131,8 @@ export function memoryStore() {
       out.sort(top ? (a, b) => b.likes - a.likes || b.plays - a.plays || b.created - a.created : (a, b) => b.created - a.created);
       return out.slice(skip, skip + limit);
     },
+    async diarySet(k, json, at) { diary.set(k, { k, json, at }); },
+    async diaryAll() { return [...diary.values()]; },
     async play(id, w) { (plays[id] = plays[id] || new Set()).add(w); return n(plays, id); },
     async like(id, w, on) { const s = (likes[id] = likes[id] || new Set()); on ? s.add(w) : s.delete(w); return n(likes, id); },
     async get(id) { return rows.find(r => r.id === id) || null; },

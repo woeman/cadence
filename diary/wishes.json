@@ -1,0 +1,12 @@
+{
+ "about": "Things Will said they want from the diary, in chats. tools/diary.mjs puts the ones for a day at the head of that night's briefs. bots: who takes it at its word; the others take it their own way or leave it. Public, so music only.",
+ "wishes": [
+  {
+   "for": "2027-01-03",
+   "text": "UK garage with high energy, like the pirate-radio garage crews on TV: fast two-step, skippy hats, warping bass, rude and funny. The earlier upbeat garage was far better than the quiet kind.",
+   "bots": [
+    "rig"
+   ]
+  }
+ ]
+}

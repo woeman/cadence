@@ -153,9 +153,14 @@ def machine():  # the drum machine: knobs along the top, a row of steps in four 
     for i in range(8): x = 86 + i * 43; on = i in (0, 3, 6); o += rect(x, 236, 36, 84, (R, R, M, M, T, T, R, R)[i], 5) + (rect(x + 9, 218, 18, 10, R, 3) if on else rect(x + 9, 218, 18, 10, T, 3)) + rect(x + 7, 292, 22, 18, C, 3)
     return o + rays(256, 210, 214, 262, (222, 238, 254, 270, 286, 302, 318), T, 7)
 
+def diary():  # a page a day, with today's match laid across it
+    return (rect(112, 74, 288, 276, C, 8, T, 8) + rect(112, 74, 288, 62, R, 8, T, 8) + ''.join(rect(x, 48, 18, 54, M, 8, T, 6) for x in (164, 247, 330))
+        + ''.join(rect(144 + 62 * (i % 4), 160 + 58 * (i // 4), 38, 36, M if i < 5 else T, 4) for i in range(12) if i != 5)
+        + turn(38, 256, 236, rect(249, 150, 15, 190, C, 4, T, 6), path('M256 62c26 30 36 52 36 72a36 38 0 0 1-72 0c0-20 10-42 36-72z', M, T, 7), ell(256, 146, 17, 25, R)))
+
 SET = {  # file: (words on the strip, picture, ground)
     'packs-dub': ('DUB', dub, T), 'packs-flamenco': ('FLAMENCO', fan, M), 'packs-brushes': ('BRUSHES', brushes, M), 'packs-kitchen': ('KITCHEN', kitchen, T),
-    'sandbox808': ('808 BOX', machine, M), 'packs': ('PACKS', packs, M), 'challenge': ('CHALLENGE', match, T), 'playalong': ('PLAY ALONG', hand, M), 'styles': ('STYLES', styles, M), 'solo': ('SOLO', trumpet, T),
+    'sandbox808': ('808 BOX', machine, M), 'packs': ('PACKS', packs, M), 'diary': ('DIARY', diary, T), 'challenge': ('CHALLENGE', match, T), 'playalong': ('PLAY ALONG', hand, M), 'styles': ('STYLES', styles, M), 'solo': ('SOLO', trumpet, T),
     'ear': ('EAR', ear, M), 'tribute': ('TRIBUTE', tribute, T), 'remix': ('REMIX', gramophone, M), 'library': ('LIBRARY', shelf, T), 'aisongs': ('AI SONGS', robot, M),
     'makers': ('MAKE', hat, T), 'listen': ('LISTEN', gramophone, T), 'learn': ('LEARN', hand, T), 'newbeat': ('NEW BEAT', grid, T), 'guide': ('GUIDE', book, M), 'hum': ('HUM', bird, T)}
 
