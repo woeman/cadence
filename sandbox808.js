@@ -13,7 +13,7 @@ const { STYLES, BEATS } = window.cadenceBeats808;
 const DRUMS = [['kick', 'Kick'], ['snare', 'Snare'], ['clap', 'Clap'], ['rim', 'Rim'], ['chh', 'Closed hat'], ['ohh', 'Open hat'], ['ride', 'Ride'], ['perc', 'Perc'], ['shaker', 'Shaker']];
 const PADS = [...DRUMS, ['bass', '808 bass'], ['keys', 'Chords'], ['lead', 'Riff']];
 const LANE = { bass: 'bass', keys: 'piano', lead: 'lead' };
-const PERC = { f_pipe: 'Pipe', f_tom: 'Low tom', '808_conga': 'Conga', '808_cowbell': 'Cowbell', '808_clave': 'Clave', '808_tomlo': 'Low tom' };
+const PERC = { f_pipe: 'Pipe', f_tom: 'Low tom', du_conga: 'Conga', du_wood: 'Wood block', jb_stir: 'Brush', jb_tomlo: 'Low tom', fl_snap: 'Snap', '808_conga': 'Conga', '808_cowbell': 'Cowbell', '808_clave': 'Clave', '808_tomlo': 'Low tom' };
 const padName = k => k == 'perc' ? PERC[kit().perc] || 'Perc' : PADS.find(p => p[0] == k)[1];
 const VEL = { X: 108, x: 90, o: 66, g: 42 };
 const beatOf = id => BEATS.find(b => b.id == id), r3 = x => Math.round(x * 1000) / 1000;
@@ -92,7 +92,7 @@ function tapStep(i) {
 // new parts picked from this style's own beats, one sound at a time, so what comes out still belongs to the style
 function mix() {
   mark(); const s = S(), any = a => a[Math.floor(Math.random() * a.length)], pool = BEATS.filter(b => b.st == st), n = s.num * 4, fit = r => r.split('|').map(b => (b + b).slice(0, n)).join('|'), none = ('.'.repeat(n) + '|').repeat(2).slice(0, -1);
-  const from = any(pool.filter(b => b.num == s.num)); s.hits = DRUMS.flatMap(([k]) => { const b = any(k == 'kick' || k == 'clap' ? pool.filter(b => b.d[k]) : pool); return drumHits(k, b.d[k] ? fit(b.d[k]) : none, kit(), lean, s.num); });
+  const from = any(pool.filter(b => b.num == s.num)); s.hits = DRUMS.flatMap(([k]) => { const own = pool.filter(b => b.d[k]), b = any((k == 'kick' || k == 'clap') && own.length ? own : pool); return drumHits(k, b.d[k] ? fit(b.d[k]) : none, kit(), lean, s.num); });
   // one beat keeps its backbeat on the snare and hardly claps; parts from two beats must not leave the bar without one
   if (!s.hits.some(h => (h.k == kit().clap || h.k == kit().snare) && h.v > 100)) s.hits = s.hits.filter(h => h.k != kit().clap).concat(drumHits('clap', fit('....X.......X...|....X.......X...'), kit(), lean, s.num));
   s.lanes.bass.notes = bassNotes(from); s.lanes.piano.notes = compNotes(from); const q = any(pool.filter(b => b.num == s.num)); if (q.li) { s.lanes.lead.inst = q.li; s.lanes.lead.notes = leadNotes(q); }
@@ -157,7 +157,7 @@ function wire() {
   on('#sbMove', () => { moving = BOX.mv = !moving; keep(); const s = dup(S()); for (const k of ['sec', 'order', 'omute', 'cur', 'songPlay']) delete s[k]; if (moving) progress(s, B, () => s.hits); C.relend(sync(s)); draw('#sbMove'); });
   on('#sbKick', () => { mark(); S().sw16 = S().sw16 == 1 ? 2 : 1; did('#sbKick'); });
   for (const [id, , , , , get, put, f, snd] of DIALS) { const r = $('#sd_' + id); let dn = 0; r.oninput = () => { if (!dn) { mark(); dn = 1; $('#sbUndo').disabled = false; } put(S(), +r.value); $('#so_' + id).textContent = f(get(S())); C.touch(); }; r.onchange = () => { dn = 0; save(); if (snd && id != 'pump' && !C.playing()) hear8(); }; }
-  const tempo = d => { const v = Math.max(60, Math.min(170, S().bpm + d)); if (v == S().bpm) return; mark(); C.edit(() => { S().bpm = v; }); save(); $('#sbBpm').textContent = v; $('#sbUndo').disabled = false; $('#so_ls').textContent = ms(lean[0]); $('#so_lh').textContent = ms(lean[1]); };
+  const tempo = d => { const v = Math.max(60, Math.min(190, S().bpm + d)); if (v == S().bpm) return; mark(); C.edit(() => { S().bpm = v; }); save(); $('#sbBpm').textContent = v; $('#sbUndo').disabled = false; $('#so_ls').textContent = ms(lean[0]); $('#so_lh').textContent = ms(lean[1]); };
   on('#sbDn', () => tempo(-2)); on('#sbUp', () => tempo(2));
   on('#sbPlay', play); on('#sbMix', mix); on('#sbUndo', undo);
   on('#sbReset', async () => { mark(); await pick(B.id, true); say('Back to how it came. Undo brings your changes back.'); });

@@ -8,7 +8,7 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;'
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x)), r3 = x => Math.round(x * 1000) / 1000, S = () => C.song();
 
 // ---------- choices, kept on this phone. pit: semitones. flt: left of 0 dark, right of 0 thin. back: backwards. src: each style's beat
-const O = { seed: 1, pit: null, flt: 0, back: false, src: { kay: 'k1', ukg: 'u1', mem: 'm1', dis: 'd1' } };
+const O = { seed: 1, pit: null, flt: 0, back: false, src: Object.fromEntries(Object.keys(STYLES).map(k => [k, BEATS.find(b => b.st == k).id])) };
 try { const j = JSON.parse(localStorage.getItem(KEY)); if (j && typeof j == 'object') { if (Number.isInteger(j.seed)) O.seed = j.seed; if (Number.isInteger(j.pit) && Math.abs(j.pit) <= 12) O.pit = j.pit; if (typeof j.flt == 'number' && Math.abs(j.flt) <= .7) O.flt = j.flt; O.back = j.back === true; for (const k in O.src) if (j.src && BEATS.some(b => b.id == j.src[k] && b.st == k)) O.src[k] = j.src[k]; } } catch (e) { /* start fresh */ }
 const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(O)); } catch (e) { /* no room: it still plays */ } };
 let el = null, st = 'kay', A = null, ask = 0, raf = 0, rec = false, hold = 0, holdT = 0, last = -1, ring = null, reT = 0; // A: what was heard in the recording: {x, sr, cuts, low}
@@ -77,8 +77,10 @@ const CHOPS = {
   kay: ['a-..b--.a..c--..|a-..b--.d-d.c---', '..a-..b-..a-c--.|..a-..b-.d.dc---', 'a--b--..c-..a--.|a--b--..d-ddc--.', '....a-b-..c--...|....a-b-..d-.dd.', 'a-..a-..b---..c-|..a-..a-d---....'],
   ukg: ['a..b..a...b.c-..|a..b..a.d.d.c-..', '..a...a.b-..a.c.|..a...a.b-..dd.d', 'a.a...b-..a...c-|a.a...b-..d..dd.', '...a-.b...a..c-.|...a-.b..dd..c-.', 'a-.b..c...a-.b..|a-.b..c.....d.d.'],
   mem: ['a---b-..a---c-..|a---b-..d-d-c---', 'a-a-a-b---..c---|a-a-a-b---..d-dd', 'a------.b---a---|c------.b---dddd', '..a-..a-b---..c-|..a-..a-d---....', 'a---....a-b-c---|a---....d-d-d---'],
+  dnb: ['a-------........|b-------........', 'a-----b---------|......c---------', 'a---------..b---|........c-------', '..a-------------|..b-----..d-----', 'a-----------....|....b-----c-----'],
+  sad: ['a---b---c-------|a---b---d-------', 'a-----b---..c---|a-----b-----d---', 'a-------b---....|c-------..d-....', '..a---b---......|..a---c---d-....', 'a---..b---c-----|a---..d---......'],
   dis: ['a-------....b---|c-------....b-bb', 'a---..a-----b---|a---..a-dddd....', 'a-----a-a-----..|b-----b-c---....', '......a-b-------|......c-dd......', 'a---b---....a-a-|a---b---....cccc'] };
-const LEAN = { kay: .02, ukg: .012, mem: .03, dis: .018 };
+const LEAN = { kay: .02, ukg: .012, mem: .03, dnb: .006, sad: .012, dis: .018 };
 function dice(seed) { let a = seed * 2654435761 >>> 0; return () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 function patterns(num) { // four sections of two bars: the idea, the idea with a new answer, a new start, then a gap or a stutter
   const L = CHOPS[st], R = dice(O.seed), any = a => a[Math.floor(R() * a.length)], T = L[O.seed % L.length].split('|'), ix = A.cuts.map((c, i) => i), loud = ix.slice(0, A.own).sort((p, q) => A.cuts[q].l - A.cuts[p].l), pool = ix.slice().sort(() => R() - .5);
