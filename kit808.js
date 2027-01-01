@@ -9,7 +9,7 @@ const ic = n => `<svg class="ic" aria-hidden="true"><use href="#i-${n}"/></svg>`
 const KEY = 'cadence.808kit', IDS = Object.keys(STYLES), TABS = [['kit', 'Drum kit'], ['make', 'Beat maker'], ['flip', 'Flip'], ['lib', 'Library']];
 
 // ---------- choices, kept on this phone. src: a beat's or a track's id. you: the parts you play
-const O = { tab: 'kit', st: 'kay', src: { kay: 'k1', ukg: 'u1', mem: 'm1', dis: 'd1' }, you: { bass: false, hats: false, back: false, all: true }, mv: true, dly: 0, roll: 0, guide: true, shuf: false };
+const O = { tab: 'kit', st: 'kay', src: Object.fromEntries(IDS.map(k => [k, BEATS.find(b => b.st == k).id])), you: { bass: false, hats: false, back: false, all: true }, mv: true, dly: 0, roll: 0, guide: true, shuf: false };
 try { const j = JSON.parse(localStorage.getItem(KEY)); if (j && typeof j == 'object') { for (const k of ['mv', 'guide', 'shuf']) if (typeof j[k] == 'boolean') O[k] = j[k]; if (own(STYLES, j.st)) O.st = j.st; if ([0, 1, 2].includes(j.dly)) O.dly = j.dly; if ([0, 1, 2, 3].includes(j.roll)) O.roll = j.roll; if (TABS.some(t => t[0] == j.tab)) O.tab = j.tab;
   for (const k in O.you) if (j.you && typeof j.you[k] == 'boolean') O.you[k] = j.you[k]; for (const k of IDS) if (j.src && BEATS.some(b => b.id == j.src[k] && b.st == k)) O.src[k] = j.src[k]; } } catch (e) { /* start fresh */ }
 try { const j = JSON.parse(localStorage.getItem(KEY) || '{}'); if (typeof j.lag == 'number' && j.lag >= 0 && j.lag < .5) O.lag = j.lag; } catch (e) { /* measured by the phone instead */ }
@@ -30,7 +30,7 @@ function cover(e) { // true: leave this one to the player
 
 // ---------- the pads: two or four big ones for your thumbs, or a whole kit of eight. The snare is always bottom left and the kick bottom right
 const DRUM = { kick: ['Kick', ['kick', 'boom']], snare: ['Snare', ['snare', 'ghost']], clap: ['Clap', ['clap']], rim: ['Rim', ['rim']], chh: ['Hat', ['chh', 'pedal']], ohh: ['Open hat', ['ohh']], ride: ['Ride', ['ride', 'bell']], perc: ['Perc', ['perc', 'tom', 'tomhi', 'tomlo']] };
-const B8 = { kay: 'clip808', ukg: 'reese808', mem: 'clip808', dis: 'fold808' }, bassInst = () => { const i = S().lanes.bass.inst; return i.startsWith('x_') ? B8[O.st] : i; }; // some tracks' bass is a recording of their own
+const B8 = { kay: 'clip808', ukg: 'reese808', mem: 'slide808', dnb: 'slide808', sad: 'slide808', dis: 'fold808' }, bassInst = () => { const i = S().lanes.bass.inst; return i.startsWith('x_') ? B8[O.st] : i; }; // some tracks' bass is a recording of their own
 // the 808 as six notes of the loop's own minor key, so any order of them is a tune: semitones above the root, and what the pad says
 const NOTES = [[0, 'Root'], [3, '3rd'], [5, '4th'], [7, '5th'], [10, '7th'], [12, 'High']];
 function root() { // the key's root, low enough to be an 808 and high enough for a phone to hear
@@ -130,13 +130,13 @@ function rhythm() { // the strip: one bar of kick, clap and hats, grouped as you
   el.querySelector('b').textContent = m.r || 'Your beat'; el.querySelector('.k8m').textContent = m.m + (m.g && m.g.length > 1 && (d == 8 || n > 4) ? ' · ' + m.g.join('+') : '');
   el.querySelector('small').textContent = flat ? '' : w.name;
   if (last && (last.r != m.r || last.m != m.m)) { el.classList.remove('new'); void el.offsetWidth; el.classList.add('new'); }
-  if (O.tab == 'lib') timeline(w.oi); return now;
+  timeline(w.oi); return now;
 }
 const strip = () => `<div class="k8rh" role="status" aria-live="off"><div><b></b><span class="k8m"></span><small></small></div><p aria-hidden="true"><span>Kick</span><span>Clap</span><span>Hats</span></p><svg viewBox="0 0 900 96" preserveAspectRatio="none" aria-hidden="true"></svg></div>`;
 function frame() {
   if (!open) return; playIco(); const r = rhythm(), on = C.playing(), ph = $('.ph');
   if (r && ph) { const x = on ? (here().local - lagB() - r.a) / r.len : 0; ph.style.transform = `translateX(${Math.max(0, Math.min(1, x)) * 900}px)`; ph.style.opacity = on ? 1 : 0; }
-  if (on && O.tab == 'kit' && step < 0) lights(); if (O.tab == 'lib') { const b = $('.k8bar i'), len = total(); if (b) b.style.width = on ? Math.min(100, C.passPos() / len * 100) + '%' : '0'; }
+  if (on && O.tab == 'kit' && step < 0) lights(); if (!flat) { const b = $('.k8bar i'), len = total(); if (b) b.style.width = on ? Math.min(100, C.passPos() / len * 100) + '%' : '0'; }
   cancelAnimationFrame(raf); if (on) raf = requestAnimationFrame(frame); else for (const e of box.querySelectorAll('.k8pad i')) e.style.transform = '';
 }
 // Show me: a pad fills up just before the loop's own part would play it
@@ -147,8 +147,8 @@ function lights() {
 }
 
 // ---------- the gauge
-const ang = i => -16.5 + i * 11, pol = (r, a) => [200 + r * Math.sin(a * Math.PI / 180), 500 - r * Math.cos(a * Math.PI / 180)].map(x => x.toFixed(1)).join(' ');
-const gauge = () => `<div class="k8g" role="radiogroup" aria-label="808 style"><svg viewBox="0 0 400 82" aria-hidden="true">${IDS.map((k, i) => { const a = ang(i) - 5.35, b = ang(i) + 5.35; return `<path class="z z${i}" d="M${pol(484, a)}A484 484 0 0 1 ${pol(484, b)}L${pol(466, b)}A466 466 0 0 0 ${pol(466, a)}z"/><text x="200" y="53" transform="rotate(${ang(i)} 200 500)" data-l="${k}">${esc(STYLES[k].name)}</text>`; }).join('')}<g class="nd"><path d="M191 5h18L200 27z"/></g></svg>${IDS.map(k => `<button role="radio" data-st="${k}" aria-label="${esc(STYLES[k].name)}"></button>`).join('')}</div>`;
+const STEP_A = 20.4 / IDS.length, ang = i => (i - (IDS.length - 1) / 2) * STEP_A, pol = (r, a) => [200 + r * Math.sin(a * Math.PI / 180), 1112 - r * Math.cos(a * Math.PI / 180)].map(x => x.toFixed(1)).join(' ');
+const gauge = () => `<div class="k8g" role="radiogroup" aria-label="808 style" style="--n:${IDS.length}"><svg viewBox="0 0 400 74" aria-hidden="true">${IDS.map((k, i) => { const a = ang(i) - STEP_A / 2 + .08, b = ang(i) + STEP_A / 2 - .08; return `<path class="z z${i}" d="M${pol(1100, a)}A1100 1100 0 0 1 ${pol(1100, b)}L${pol(1084, b)}A1084 1084 0 0 0 ${pol(1084, a)}z"/><text transform="rotate(${ang(i)} 200 1112)" data-l="${k}">${STYLES[k].name.split('|').map((w, j, a) => `<tspan x="200" y="${44 + j * 14}">${esc(w)}</tspan>`).join('')}</text>`; }).join('')}<g class="nd"><path d="M191 1h18L200 23z"/></g></svg>${IDS.map((k, i) => `<button role="radio" data-st="${k}" style="grid-column:${i + 1}" aria-label="${esc(STYLES[k].full || STYLES[k].name)}"></button>`).join('')}</div>`;
 function needle() { const i = IDS.indexOf(O.st); $('.nd').style.transform = `rotate(${ang(i)}deg)`; for (const b of box.querySelectorAll('.k8g [data-st]')) b.setAttribute('aria-checked', b.dataset.st == O.st); for (const t of box.querySelectorAll('.k8g text')) t.classList.toggle('on', t.dataset.l == O.st); box.querySelectorAll('.k8g .z').forEach((z, j) => z.classList.toggle('on', j == i)); }
 
 // ---------- loading a loop or a track
@@ -168,14 +168,14 @@ async function use(id, go, whole) { // put it on the player; keeps playing if it
 }
 const wet = () => C.youDelay([0, .3, .55][O.dly], .75), bpm = () => { const e = $('#k8Bpm'); if (e) e.textContent = S().bpm; };
 function playIco() { const b = $('#k8Play'), on = C.playing(); if (!b || b.dataset.on === String(on)) return; b.dataset.on = on; b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${on ? '<rect x="6" y="5" width="12" height="14" rx="1" fill="#012a28"/>' : '<path d="M7 4l14 8-14 8z" fill="#012a28"/>'}</svg>`; b.setAttribute('aria-label', on ? 'Stop' : 'Play'); }
-async function play() { C.unlock(); if (C.playing()) { C.stop(); letAll(); frame(); return; } if (O.tab == 'lib') return playTrack(cur || list()[0].id); const me = ++ask; say('Loading sounds…'); const bad = await C.loadSong(S()); if (me != ask || !C.lent() || !open) return; say(bad ? 'Some sounds couldn\'t be loaded, so they stay silent.' : ''); C.start(); frame(); }
+async function play(whole) { C.unlock(); if (C.playing()) { C.stop(); letAll(); frame(); return; } if (O.tab == 'lib') return playTrack(cur || list()[0].id); const me = ++ask; say('Loading sounds…'); const bad = await (flat || whole === true ? C.loadSong(S()) : C.loadOpening(S())); if (me != ask || !C.lent() || !open) return; say(bad ? 'Some sounds couldn\'t be loaded, so they stay silent.' : ''); C.start(); frame(); }
 
 // ---------- the kit tab
 const chip = (id, on, name, x) => `<button class="chip${on ? ' on' : ''}" id="${id}" aria-pressed="${!!on}"${x || ''}>${name}</button>`;
 function drawKit() {
   const y = O.you, id = O.src[O.st], X = STYLES[O.st], el = $('#k8Body');
   el.innerHTML = `<div class="k8row"><select id="k8Src" aria-label="Play over">${`<optgroup label="Loops">${BEATS.filter(b => b.st == O.st).map(b => `<option value="${b.id}">${esc(b.name)}: ${esc(b.r)}${b.num != 4 ? ', ' + b.num + '/4' : ''}</option>`).join('')}</optgroup><optgroup label="Full tracks">${TRACKS.filter(t => t.st == O.st).map(t => `<option value="${t.id}">${esc(t.name)}</option>`).join('')}</optgroup>`}</select>${chip('k8Perf', perf, 'Perform')}</div>
-  ${strip()}
+  ${strip()}<div class="k8tl thin" role="group" aria-label="Parts of the track" hidden></div>
   <div id="k8Stage"></div>
   <div class="k8how" role="group"${step < 0 ? ' hidden' : ''} aria-label="How it's made"><span>How it's made</span>${X.how.map((h, i) => `<button data-how="${i}" class="${i == step ? 'on' : ''}" aria-pressed="${i == step}">${['Kick', 'Clap', 'Hats', '808', 'Chords'][i]}</button>`).join('')}</div>
   <div class="msg" id="k8Msg" role="status"></div>
@@ -183,7 +183,7 @@ function drawKit() {
   <details class="sbmore more8"><summary>More</summary><div class="row"><button class="chip" id="k8How">How it's made</button><button class="chip" id="k8Cal">Fix the timing</button></div>
    <div class="row" role="group" aria-label="You play"><span>Just play the</span>${chip('k8yhats', 0, 'Hats')}${chip('k8yback', 0, 'Snare + kick')}</div>
    <div class="row">${chip('k8Mv', O.mv, 'Chords move', beatOf(id) ? '' : ' hidden')}${chip('k8Guide', O.guide, 'Show me when')}<button class="chip" id="k8Clear" hidden>Clear my taps</button><button class="chip" id="k8Open">Open in Studio</button></div>
-   <div class="row"><label>Drum sounds <select id="k8Kit">${IDS.map(k => `<option value="${k}"${k == (kitOf || O.st) ? ' selected' : ''}>${esc(STYLES[k].name)}</option>`).join('')}</select></label></div>
+   <div class="row"><label>Drum sounds <select id="k8Kit">${IDS.map(k => `<option value="${k}"${k == (kitOf || O.st) ? ' selected' : ''}>${esc(STYLES[k].full || STYLES[k].name)}</option>`).join('')}</select></label></div>
    <div class="dials">${[['decay', 'Boom', .15, 2.5], ['depth', 'Drop', 0, 1], ['punch', 'Punch', 0, 1]].map(([k, n, a, b]) => `<label class="dial"><span>${n}</span><input type="range" data-d="${k}" min="${a}" max="${b}" step=".01" value="${(S().k808 || {})[k] ?? .5}"></label>`).join('')}</div>
    <p class="hint">Hold a pad with Roll on and it repeats. Hold one 808 note into the next and it slides. Fix the timing helps when the sound and the lights drift apart. On a keyboard, use U I O P and J K L ; for the whole kit.</p></details>`;
   $('#k8Src').value = id; stage(); playIco(); drawRec(); const on = (q, f) => { $(q).onclick = f; };
@@ -191,7 +191,7 @@ function drawKit() {
   on('#k8Mv', () => { O.mv = !O.mv; keep(); tog('#k8Mv', O.mv); use(O.src[O.st]); });
   on('#k8Perf', () => perform(!perf)); on('#k8Jam', P.record);
   on('#k8Play', play); on('#k8Rec', () => { rec = !rec && flat; drawRec(); say(rec ? C.playing() ? 'Tap away. What you play stays in the loop.' : 'Press play, then tap. What you play stays in the loop.' : flat ? '' : 'Pick a loop first. Full tracks can\'t be added to.'); });
-  const tempo = d => { const v = Math.max(60, Math.min(170, S().bpm + d)); C.edit(() => { S().bpm = v; }); bpm(); wet(); }; on('#k8Dn', () => tempo(-2)); on('#k8Up', () => tempo(2));
+  const tempo = d => { const v = Math.max(60, Math.min(190, S().bpm + d)); C.edit(() => { S().bpm = v; }); bpm(); wet(); }; on('#k8Dn', () => tempo(-2)); on('#k8Up', () => tempo(2));
   on('#k8Guide', () => { O.guide = !O.guide; keep(); tog('#k8Guide', O.guide); }); on('#k8Clear', wipe); on('#k8How', () => { up(); walk(0); }); on('#k8Cal', () => { if (step >= 0) { step = -1; marks(); } up(); calibrate(); }); on('#k8Open', toStudio);
   $('#k8Kit').onchange = e => { kitOf = e.target.value; C.load([], Object.values(kit())); stage(); };
   for (const r of box.querySelectorAll('[data-d]')) { r.oninput = () => { S().k808 = Object.assign({ pitch: 46, depth: .4, decay: .8, punch: .5 }, S().k808, { [r.dataset.d]: +r.value }); C.touch(); }; }
@@ -241,7 +241,7 @@ function drawLib() {
   el.innerHTML = `<div class="k8now"><p><b>${esc(t.name)}</b><small>${esc(t.by ? t.by : 'Original')}</small></p>${strip()}<div class="k8tl" role="group" aria-label="Parts of the track"></div></div>
   <div class="tools"><button class="btn" id="k8All">${ic('play')} Play all ${TRACKS.length}</button>${chip('k8Shuf', O.shuf, 'Shuffle')}<button class="btn" id="k8Over">Play over it</button></div>
   <div class="msg" id="k8Msg" role="status"></div>
-  <div class="more one k8list">${list().map(x => `<button class="row2${x.id == t.id ? ' cur' : ''}" data-t="${x.id}"><i class="gl" aria-hidden="true">${ic('play')}</i><span>${esc(x.name)}<small>${esc(x.by || 'Original')} · ${x.num != 4 ? x.num + '/4 · ' : ''}${mmss(x.len)}</small></span></button>`).join('')}<button class="row2" id="k8Ai"><i class="gl" aria-hidden="true">${ic('spark')}</i><span>Get an AI to write one<small>In this style, or all four</small></span></button></div>
+  <div class="more one k8list">${list().map(x => `<button class="row2${x.id == t.id ? ' cur' : ''}" data-t="${x.id}"><i class="gl" aria-hidden="true">${ic('play')}</i><span>${esc(x.name)}<small>${esc(x.by || 'Original')} · ${x.num != 4 ? x.num + '/4 · ' : ''}${mmss(x.len)}</small></span></button>`).join('')}<button class="row2" id="k8Ai"><i class="gl" aria-hidden="true">${ic('spark')}</i><span>Get an AI to write one<small>In this style, or all six</small></span></button></div>
   <div class="sbdock strike k8ld"><button class="chip" id="k8Prev" aria-label="Previous track">${icon('M6 5h2v14H6zM20 5v14L9 12z')}</button><button class="play" id="k8Play"></button><button class="chip" id="k8Nxt" aria-label="Next track">${icon('M16 5h2v14h-2zM4 5v14l11-7z')}</button></div>`;
   const on = (q, f) => { $(q).onclick = f; }; playIco();
   on('#k8Play', play); on('#k8All', () => { queue(); playTrack(order[0]); }); on('#k8Shuf', () => { O.shuf = !O.shuf; keep(); queue(); ready = null; if (C.playing()) prep(); tog('#k8Shuf', O.shuf); });
@@ -252,7 +252,7 @@ function drawLib() {
   now = null; if (C.lent()) frame();
 }
 function timeline(oi) { // each part of the track, as long as it lasts and named by its drums; tap to jump there
-  const e = $('.k8tl'), s = S(), t = trackOf(cur) || list()[0]; if (!e || !s.order || flat) return; if (s.label != t.name) return; if (e.dataset.for != t.id) { e.dataset.for = t.id; let at = 0; const len = total(); e.innerHTML = s.order.map((id, i) => { const n = s.sec.find(x => x.id == id).bars * s.num, m = t.map[id], b = `<button data-at="${at}" style="flex:${n}" class="${m.m == s.num + '/' + s.den ? '' : 'odd'}" aria-label="${esc(m.r)}, ${m.m}"></button>`; at += n; return b; }).join('') + '<span class="k8bar"><i></i></span>'; for (const b of e.querySelectorAll('button')) b.onclick = async () => { if (!C.playing()) await playTrack(t.id, true); C.at(+b.dataset.at); now = null; }; }
+  const e = $('.k8tl'), s = S(), t = O.tab == 'kit' ? trackOf(O.src[O.st]) : trackOf(cur) || list()[0]; if (!e) return; if (O.tab == 'kit') e.hidden = flat || !t; if (!s.order || flat || !t || s.label != t.name) return; if (e.dataset.for != t.id) { e.dataset.for = t.id; let at = 0; const len = total(); e.innerHTML = s.order.map((id, i) => { const n = s.sec.find(x => x.id == id).bars * s.num, m = t.map[id], b = `<button data-at="${at}" style="flex:${n}" class="${m.m == s.num + '/' + s.den ? '' : 'odd'}" aria-label="${esc(m.r)}, ${m.m}"></button>`; at += n; return b; }).join('') + '<span class="k8bar"><i></i></span>'; for (const b of e.querySelectorAll('button')) b.onclick = async () => { if (!C.playing()) await (O.tab == 'kit' ? play(true) : playTrack(t.id, true)); if (!C.playing()) return; C.at(+b.dataset.at); now = null; }; }
   e.querySelectorAll('button').forEach((b, i) => b.classList.toggle('on', i == oi && C.playing()));
 }
 async function playTrack(id, whole) {
@@ -283,8 +283,8 @@ async function style(k) {
 }
 box.querySelector('#k8Gauge').innerHTML = gauge();
 { const g = $('.k8g'); for (const b of g.querySelectorAll('[data-st]')) b.onclick = () => style(b.dataset.st);
-  g.onkeydown = e => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d) { e.preventDefault(); const k = IDS[(IDS.indexOf(O.st) + d + 4) % 4]; style(k); g.querySelector(`[data-st="${k}"]`).focus(); } };
-  let x0 = null; g.onpointerdown = e => { x0 = e.clientX; }; g.onpointerup = e => { if (x0 != null && Math.abs(e.clientX - x0) > 24) { const r = g.getBoundingClientRect(); style(IDS[Math.max(0, Math.min(3, Math.floor((e.clientX - r.left) / r.width * 4)))]); } x0 = null; }; }
+  g.onkeydown = e => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d) { e.preventDefault(); const k = IDS[(IDS.indexOf(O.st) + d + IDS.length) % IDS.length]; style(k); g.querySelector(`[data-st="${k}"]`).focus(); } };
+  let x0 = null; g.onpointerdown = e => { x0 = e.clientX; }; g.onpointerup = e => { if (x0 != null && Math.abs(e.clientX - x0) > 24) { const r = g.getBoundingClientRect(); style(IDS[Math.max(0, Math.min(IDS.length - 1, Math.floor((e.clientX - r.left) / r.width * IDS.length)))]); } x0 = null; }; }
 for (const b of box.querySelectorAll('#k8Tabs button')) b.onclick = () => { if (b.dataset.tab != O.tab) enter(b.dataset.tab); };
 // 808 on the title page always opens the pads
 { const t = document.querySelector('#home [data-go="sandbox808"]'); if (t) t.addEventListener('click', () => { O.tab = 'kit'; }, true); }

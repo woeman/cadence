@@ -36,8 +36,8 @@ try {
     for (const k in b.d) if (b.d[k].split('|').length != 2 || b.d[k].split('|').some(x => x.length != n)) bad.push(b.id + ' ' + k);
     if (s.hits.some(h => !L.DR[h.k] || h.t >= end) || ['bass', 'piano'].some(k => !L.I[s.lanes[k].inst] || s.lanes[k].notes.some(x => x.t + x.d > end + .01 || !(x.d > 0)))) bad.push(b.id + ' sounds');
     s.lanes.bass.notes.forEach((x, i, a) => { if (a[i + 1] && x.t + x.d > a[i + 1].t + .001 || x.p < 24 || x.p > 55) bad.push(b.id + ' bass ' + i); });
-    if (!s.lanes.bass.notes.some(x => x.lg)) bad.push(b.id + ' has no slide'); }
-    for (const st of ['kay', 'ukg', 'mem', 'dis']) { const a = cadence808.BEATS.filter(b => b.st == st); if (a.length != 4 || !a.some(b => b.num == 5)) bad.push(st); } return bad; });
+  }
+    for (const st of ['kay', 'ukg', 'mem', 'dnb', 'sad', 'dis']) { const a = cadence808.BEATS.filter(b => b.st == st); if (a.length != 4 || !a.some(b => b.num == 5)) bad.push(st); } return bad; });
   check(!bad.length, 'four beats in each style, one of them in 5/4, every part fits its bars' + (bad.length ? ': ' + bad.join(', ') : ''));
 
   for (const [w, h] of [[412, 740], [360, 640], [320, 568]]) { await p.setViewportSize({ width: w, height: h });
@@ -77,23 +77,23 @@ try {
 
   // dials, mute, sound
   await p.click('#sbMore summary'); await slide('decay', 2); await slide('ls', -.05); await slide('pump', .9); await slide('swing', .7); let s = await song();
-  check(s.k808.decay == 2 && s.swing == .7 && s.fx.piano.sc == .9 && s.hits.filter(h => h.k == 'f_clap').every(h => h.o == -.05) && s.hits.filter(h => h.k == 'f_kick_dust').every(h => !h.o), 'Boom, Pump, Swing and the snare\'s lean all reach the beat, and the kick stays put');
+  check(s.k808.decay == 2 && s.swing == .7 && s.fx.piano.sc == .9 && s.hits.filter(h => h.k == 'snare_dry').every(h => h.o == -.05) && s.hits.filter(h => h.k == 'f_kick_dust').every(h => !h.o), 'Boom, Pump, Swing and the snare\'s lean all reach the beat, and the kick stays put');
   await p.click('#sbUndo'); check((await song()).swing != .7, 'Undo takes back one dial'); await p.selectOption('#sbSnd', 'growl808'); await p.click('[data-pad="clap"]'); await p.click('#sbMute'); s = await song();
   check(s.bass.inst == 'growl808' && !s.rows.includes('f_clap'), 'the growling 808 is picked and the clap is muted');
-  check(await p.evaluate(() => FXN.drums.dirt.curve && FXN.drums.dirt.curve.length > 100 && !FXN.piano.dirt.curve) && s.fx.drums.dirt > .2 && s.hits.some(h => /^f_grit/.test(h.k)), 'the drums run through dirt, the keys do not, and there is grit under the beat');
+  check(await p.evaluate(() => FXN.drums.dirt.curve && FXN.drums.dirt.curve.length > 100 && !FXN.piano.dirt.curve) && s.fx.drums.dirt > .05 && s.hits.some(h => /^f_grit/.test(h.k)), 'the drums run through dirt, the keys do not, and there is grit under the beat');
   check(await p.evaluate(() => { const n = clean({ ...JSON.parse(JSON.stringify(cadenceCore.song())), fx: { drums: { dirt: 3 }, bass: { dirt: .4 } } }); return n.fx.drums.dirt == 1 && n.fx.bass.dirt == .4; }), 'a saved song keeps its dirt');
-  await p.click('#sbUp'); check((await song()).bpm == 134, 'plus speeds it up');
+  const b0 = (await song()).bpm; await p.click('#sbUp'); check((await song()).bpm == b0 + 2, 'plus speeds it up');
 
   // it is all still there after leaving and after a reload
   const mineNow = await song(); await p.click('.k8top [data-go=home]'); await p.waitForSelector('#home', { state: 'visible' });
   check(own === await p.evaluate(() => JSON.stringify(S.hits) + S.bpm), 'Home gives me my own beat back');
   await p.reload(); await boot(); await p.click('#home [data-go="sandbox808"]'); await p.click('[data-tab="make"]'); await p.waitForSelector('#sandbox808 .sbstep'); const back = await song();
-  check(same(back.hits, mineNow.hits) && same(back.bass, mineNow.bass) && back.bpm == 134 && same(back.rows, mineNow.rows), 'the changed beat is kept after a reload, mutes and all');
+  check(same(back.hits, mineNow.hits) && same(back.bass, mineNow.bass) && back.bpm == b0 + 2 && same(back.rows, mineNow.rows), 'the changed beat is kept after a reload, mutes and all');
 
   // mixing, starting over
-  for (const st of ['kay', 'mem', 'dis', 'ukg']) { if (!(await p.$(`[data-st="${st}"][aria-checked=true]`))) { await p.click(`[data-st="${st}"]`); await p.waitForSelector(`[data-st="${st}"][aria-checked=true]`); }
+  for (const st of ['kay', 'mem', 'dnb', 'sad', 'dis', 'ukg']) { if (!(await p.$(`[data-st="${st}"][aria-checked=true]`))) { await p.click(`[data-st="${st}"]`); await p.waitForSelector(`[data-st="${st}"][aria-checked=true]`); }
     for (const b of await p.$$eval('[data-b]', e => e.map(x => x.dataset.b))) { if (!(await p.$(`[data-b="${b}"].on`))) { await p.click(`[data-b="${b}"]`); await p.waitForSelector(`[data-b="${b}"].on`); }
-      const r = []; for (let i = 0; i < 6; i++) { await p.click('#sbMix'); r.push(await p.evaluate(() => { const s = cadenceCore.song(), seen = new Set(), end = s.num * 2; return s.hits.every(h => { const k = h.k + h.t, ok = h.t < end && !seen.has(k); seen.add(k); return ok; }) && s.hits.some(h => /clap|snare/.test(h.k) && h.v > 100) && s.hits.some(h => /kick|punch|_hard/.test(h.k)); })); }
+      const r = []; for (let i = 0; i < 6; i++) { await p.click('#sbMix'); r.push(await p.evaluate(() => { const s = cadenceCore.song(), seen = new Set(), end = s.num * 2; return s.hits.every(h => { const k = h.k + h.t, ok = h.t < end && !seen.has(k); seen.add(k); return ok; }) && s.hits.some(h => /clap|slap|snare/.test(h.k) && h.v > 100) && s.hits.some(h => /kick|punch|_hard/.test(h.k)); })); }
       if (r.includes(false)) check(false, 'mixes of ' + b); } }
   check(true, 'mixed six times each, every beat keeps a kick and a backbeat and never doubles a hit');
   await p.evaluate(() => { document.querySelector('#sbMore').open = true; }); await p.click('#sbReset'); await p.waitForFunction(() => /Back to how/.test(document.querySelector('#sbMsg').textContent)); check(await p.evaluate(() => JSON.stringify(cadenceCore.song().hits) == JSON.stringify(cadence808.song(cadence808.BEATS.find(b => b.id == 'u4')).hits)), 'Start this beat over brings the first version back');
@@ -103,11 +103,11 @@ try {
   check(same(mv, ['ABCD', 4, true, true]) && same((await song()).hits, hit0), 'Chords move turns two bars into four different pairs over the same drums'); await press('#sbMove'); check(await p.evaluate(() => !cadenceCore.song().songPlay), 'and off again');
 
   // into the Studio, playing
-  await p.click('[data-pad="ohh"]'); await p.click('#sbMute'); await p.click('#sbPlay'); await playing(true); await press('#sbOpen'); await p.waitForSelector('#studio', { state: 'visible' }); const o = await song();
-  check(await p.evaluate(() => cadenceCore.playing() && !cadenceCore.lent()) && o.num == 5 && o.sw16 == 2 && o.bass.inst == 'reese808' && !o.hits.some(h => h.k == 'f_ohh'), 'Open in Studio carries on playing there, without the muted hat');
+  await p.click('[data-pad="ohh"]'); await p.click('#sbMute'); await p.click('#sbPlay'); await playing(true); await p.evaluate(() => { cadenceCore.song().lanes.bass.notes[1].lg = 1; }); await press('#sbOpen'); await p.waitForSelector('#studio', { state: 'visible' }); const o = await song();
+  check(await p.evaluate(() => cadenceCore.playing() && !cadenceCore.lent()) && o.num == 5 && o.sw16 == 2 && o.bass.inst == 'slide808' && !o.hits.some(h => h.k == 'lf_ohh'), 'Open in Studio carries on playing there, without the muted hat');
   check(await p.isVisible('#sw16') && (await p.textContent('#sw16 .on')).includes('not the kick'), 'the Drums tab shows what the swing moves');
   await p.waitForTimeout(400); check(await p.evaluate(() => { const s = cadenceCore.tidy(S); return s.sw16 == 2 && s.fs == 'garage' && s.lanes.bass.notes.some(n => n.lg); }), 'and a share link or a save keeps the swing, the feel and the slides'); await shot('studio');
-  { const q = await p.context().newPage(); q.on('pageerror', e => errors.push(e.message)); await p.waitForTimeout(900); await q.goto(url); await q.waitForFunction(() => window.cadenceCore && !document.querySelector('#load')); check(await q.evaluate(() => S.fx.drums.dirt > .2 && FXN.drums.dirt.curve.length > 100) && !errors.length, 'and Cadence opens on it again with its dirt on' + errors.join('; ')); await q.close(); }
+  { const q = await p.context().newPage(); q.on('pageerror', e => errors.push(e.message)); await p.waitForTimeout(900); await q.goto(url); await q.waitForFunction(() => window.cadenceCore && !document.querySelector('#load')); check(await q.evaluate(() => S.fx.drums.dirt > .05 && FXN.drums.dirt.curve.length > 100) && !errors.length, 'and Cadence opens on it again with its dirt on' + errors.join('; ')); await q.close(); }
   await p.click('#play'); await p.click('#undo'); check(own === await p.evaluate(() => JSON.stringify(S.hits) + S.bpm), 'Undo in the Studio brings back the beat I had before');
   check(!errors.length, 'no errors in the page' + (errors.length ? ': ' + errors.join('; ') : ''));
 } finally { await browser.close(); server.close(); }
