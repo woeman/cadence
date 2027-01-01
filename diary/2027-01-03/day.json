@@ -1,0 +1,24 @@
+{
+ "date": "2027-01-03",
+ "brief": "Made from what you said: UK garage with high energy, like the pirate-radio garage crews on TV: fast two-step, skippy hats, warping bass, rude and funny. The earlier upbeat garage was far better than the quiet kind.",
+ "tracks": [
+  {
+   "id": "rig",
+   "by": "rig",
+   "name": "Nan's Subwoofer",
+   "say": "The bass tells a rude joke every four bars. Listen for what laughs in the gap it leaves.",
+   "m": "4/4",
+   "bpm": 138,
+   "len": 118,
+   "inst": [
+    "House organ",
+    "House chord stab",
+    "808 slide bass, square",
+    "Reese slide bass",
+    "808 slide bass, folded",
+    "808 slide bass, blown out",
+    "Dirty choir"
+   ]
+  }
+ ]
+}
