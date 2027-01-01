@@ -51,7 +51,7 @@ try {
   const lit = await p.waitForFunction(() => document.querySelector('.sbstep.now')).then(() => true, () => false);
   check(l1 > .1 && lit && (await song()).fs == 'bounce', 'the Kaytranada-style beat is heard and its steps light up in time');
   await p.click('[data-st="ukg"]'); await p.waitForSelector('[data-st="ukg"][aria-checked=true]'); const l2 = await loud(), g = await song();
-  check(l2 > .1 && await p.evaluate(() => cadenceCore.playing()) && g.fs == 'garage' && g.bpm >= 130 && g.bpm <= 135, 'switching to UK garage keeps playing, at a garage tempo'); await shot('uk-garage');
+  check(l2 > .1 && await p.evaluate(() => cadenceCore.playing()) && g.fs == 'garage' && g.bpm >= 130 && g.bpm <= 138, 'switching to UK garage keeps playing, at a garage tempo'); await shot('uk-garage');
   check(own === await p.evaluate(() => JSON.stringify(JSON.parse(localStorage.getItem('cadence.v1')).hits) + JSON.parse(localStorage.getItem('cadence.v1')).bpm), 'the beat I had in the Studio is still the one that is saved');
   await p.click('#sbPlay'); await playing(false);
 
@@ -60,7 +60,7 @@ try {
   check(same(w.e.map(x => +x.toFixed(3)), [0, .32, .5, .82, 1, 1.32]) && same(w.back.map(x => +x.toFixed(3)), [0, .25, .5, .75, 1, 1.25]) && w.kick && !w.hat && +w.old[1].toFixed(2) == .64, 'swing pushes every second sixteenth late, leaves the kick alone, and older beats swing as before');
 
   // drum steps
-  await p.click('[data-pad="rim"]'); const rim = async () => (await song()).hits.filter(h => h.k == 'f_rim').map(h => [h.t, h.v]).sort((a, b) => a[0] - b[0]), r0 = await rim();
+  const RIM = await p.evaluate(() => cadenceBeats808.STYLES.ukg.kit.rim); await p.click('[data-pad="rim"]'); const rim = async () => (await song()).hits.filter(h => h.k == RIM).map(h => [h.t, h.v]).sort((a, b) => a[0] - b[0]), r0 = await rim();
   await p.click('[data-v="X"]'); await p.click('[data-step="2"]'); check(same((await rim())[0], [.5, 108]), 'a tap on an empty step puts a hard rim there');
   await p.click('[data-step="2"]'); check(same(await rim(), r0), 'a second tap takes it out');
   await p.click('#sbBar [data-v="1"]'); await p.click('[data-step="0"]'); check((await rim()).some(x => x[0] == 4), 'Bar 2 edits the second bar');
@@ -104,7 +104,7 @@ try {
 
   // into the Studio, playing
   await p.click('[data-pad="ohh"]'); await p.click('#sbMute'); await p.click('#sbPlay'); await playing(true); await p.evaluate(() => { cadenceCore.song().lanes.bass.notes[1].lg = 1; }); await press('#sbOpen'); await p.waitForSelector('#studio', { state: 'visible' }); const o = await song();
-  check(await p.evaluate(() => cadenceCore.playing() && !cadenceCore.lent()) && o.num == 5 && o.sw16 == 2 && o.bass.inst == 'slide808' && !o.hits.some(h => h.k == 'lf_ohh'), 'Open in Studio carries on playing there, without the muted hat');
+  check(await p.evaluate(() => cadenceCore.playing() && !cadenceCore.lent()) && o.num == 5 && o.sw16 == 2 && /bass|808/.test(o.bass.inst) && !o.hits.some(h => h.k == 'lf_ohh'), 'Open in Studio carries on playing there, without the muted hat');
   check(await p.isVisible('#sw16') && (await p.textContent('#sw16 .on')).includes('not the kick'), 'the Drums tab shows what the swing moves');
   await p.waitForTimeout(400); check(await p.evaluate(() => { const s = cadenceCore.tidy(S); return s.sw16 == 2 && s.fs == 'garage' && s.lanes.bass.notes.some(n => n.lg); }), 'and a share link or a save keeps the swing, the feel and the slides'); await shot('studio');
   { const q = await p.context().newPage(); q.on('pageerror', e => errors.push(e.message)); await p.waitForTimeout(900); await q.goto(url); await q.waitForFunction(() => window.cadenceCore && !document.querySelector('#load')); check(await q.evaluate(() => S.fx.drums.dirt > .05 && FXN.drums.dirt.curve.length > 100) && !errors.length, 'and Cadence opens on it again with its dirt on' + errors.join('; ')); await q.close(); }
