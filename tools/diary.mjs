@@ -83,9 +83,12 @@ export function judge(text, bot, date) {
   return { hard, soft: [...new Set(soft)], song: s, row: { id: bot.id, by: bot.id, name: clip(r.title, 60) || bot.name, say: clip(s.why, 160), m, bpm: Math.round(s.bpm), len: Math.round(secs), inst } };
 }
 
+// a day made by hand in groups (the 808 library) is complete as it is
+const taken = (date, id) => !!(dayOf(date) || {}).groups || existsSync(`${dir}${date}/${id}.json`);
+
 // ---------- filing. A beat that is already in the day stays: it may be rated already
 function file(date, bot, text) {
-  const j = judge(text, bot, date); if (j.hard.length) { console.log(`${bot.id}: ${j.hard.join(' ')}`); return false; } const p = `${dir}${date}/`; if (existsSync(p + bot.id + '.json')) return false; mkdirSync(p, { recursive: true });
+  const j = judge(text, bot, date); if (j.hard.length) { console.log(`${bot.id}: ${j.hard.join(' ')}`); return false; } const p = `${dir}${date}/`; if (taken(date, bot.id)) return false; mkdirSync(p, { recursive: true });
   writeFileSync(p + bot.id + '.json', JSON.stringify({ ...j.song, title: j.row.name, by: `${bot.name}, ${bot.ai}` }) + '\n'); const d = dayOf(date) || { date, brief: publicBrief(date), tracks: [] }; d.tracks.push(j.row); const B = bots().map(b => b.id); d.tracks.sort((a, b) => B.indexOf(a.by) - B.indexOf(b.by)); put(p + 'day.json', d);
   const I = get(dir + 'index.json', { days: [] }); I.days = I.days.filter(x => x.date !== date).concat({ date, n: d.tracks.length }).sort((a, b) => a.date.localeCompare(b.date)); put(dir + 'index.json', I); console.log(`${bot.id}: filed "${j.row.name}", ${j.row.m} at ${j.row.bpm} bpm, ${j.row.len} s, on ${j.row.inst.join(', ')}${j.soft.length ? '. Let through: ' + j.soft.join(' ') : ''}`); return true;
 }
@@ -107,7 +110,7 @@ export async function write(bot, date, key, ask = ASK[bot.provider], wait = 20e3
 }
 export async function make(date = sydney()) {
   let failed = 0; for (const b of bots()) { // one at a time, so each is told what the one before it made
-    if (!b.on || b.via !== 'api' || existsSync(`${dir}${date}/${b.id}.json`)) continue; const key = (process.env[b.key] || '').trim();
+    if (!b.on || b.via !== 'api' || taken(date, b.id)) continue; const key = (process.env[b.key] || '').trim();
     if (!key) { console.log(`::notice::${b.name} (${b.ai}) sat this one out: add the repository secret ${b.key}.`); continue; }
     const text = await write(b, date, key); if (!text || !file(date, b, text)) { failed++; console.log(`::warning::${b.name} (${b.ai}) didn't manage a beat tonight.`); } } return failed;
 }
