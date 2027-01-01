@@ -35,7 +35,7 @@ try {
   for (const [w, h] of [[412, 740], [360, 640], [320, 568]]) { await p.setViewportSize({ width: w, height: h }); const r = await p.evaluate(() => { const b = [...document.querySelectorAll('.k8pad')].map(e => e.getBoundingClientRect()), y = document.querySelector('.sbdock').getBoundingClientRect(); return { over: document.documentElement.scrollWidth - innerWidth, w: Math.min(...b.map(x => x.width)), h: Math.min(...b.map(x => x.height)), seen: Math.max(...b.map(x => x.bottom)) <= y.top + 1, more: document.querySelector('.more8 summary').getBoundingClientRect().top + 24 <= innerHeight }; });
     check(r.over <= 0 && r.w >= 60 && r.h >= 52 && (h < 600 || r.seen) && (h < 640 || r.more), `${w} by ${h}: eight pads of ${Math.round(r.w)} by ${Math.round(r.h)}, play and More, all on one screen`); }
   await p.setViewportSize({ width: 412, height: 740 });
-  await p.click('[data-tab="lib"]'); await p.click('.k8top [data-go="home"]'); await p.click('#home [data-go="sandbox808"]'); check(await p.isVisible('.k8pad'), 'Play drums on the title page opens the pads, whichever tab was open last');
+  await p.click('[data-tab="lib"]'); await p.click('.k8top [data-go="home"]'); await p.click('#home [data-go="sandbox808"]'); check(await p.isVisible('.k8pad'), '808 on the title page opens the pads, whichever tab was open last');
 
   // the whole kit: the loop leaves the drums to you
   check(same(await names(), ['Open hat', 'Ride', 'Rim', 'Pipe', 'Snare', 'Clap', 'Hat', 'Kick']), 'a whole kit of eight pads to start with');
