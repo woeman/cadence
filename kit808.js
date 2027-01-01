@@ -284,7 +284,7 @@ box.querySelector('#k8Gauge').innerHTML = gauge();
   g.onkeydown = e => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d) { e.preventDefault(); const k = IDS[(IDS.indexOf(O.st) + d + 4) % 4]; style(k); g.querySelector(`[data-st="${k}"]`).focus(); } };
   let x0 = null; g.onpointerdown = e => { x0 = e.clientX; }; g.onpointerup = e => { if (x0 != null && Math.abs(e.clientX - x0) > 24) { const r = g.getBoundingClientRect(); style(IDS[Math.max(0, Math.min(3, Math.floor((e.clientX - r.left) / r.width * 4)))]); } x0 = null; }; }
 for (const b of box.querySelectorAll('#k8Tabs button')) b.onclick = () => { if (b.dataset.tab != O.tab) enter(b.dataset.tab); };
-// Play drums on the title page always opens the pads
+// 808 on the title page always opens the pads
 { const t = document.querySelector('#home [data-go="sandbox808"]'); if (t) t.addEventListener('click', () => { O.tab = 'kit'; }, true); }
 // what is behind More opens under the play bar, so bring it up into sight
 box.addEventListener('click', e => { const m = e.target.closest('.more8>summary'); if (m) setTimeout(() => { if (m.parentNode.open) m.scrollIntoView({ block: 'start' }); }, 30); });

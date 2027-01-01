@@ -57,7 +57,7 @@ try {
     await p.context().close();
     const q = await open(w, h); await q.tap('#home [data-go="sandbox808"]'); await q.waitForSelector('.k8pad'); await q.waitForTimeout(800); const b = await q.locator('.k8pad').last().boundingBox();
     check(b.y + b.height <= h, 'the drum pads are in view without scrolling'); await q.touchscreen.tap(b.x + b.width / 2, b.y + b.height / 2); await q.waitForTimeout(60);
-    check(await q.evaluate(() => HEARD > 0), `${w} by ${h}: Play drums, then a pad, makes a sound in two taps`); await q.context().close();
+    check(await q.evaluate(() => HEARD > 0), `${w} by ${h}: 808, then a pad, makes a sound in two taps`); await q.context().close();
   }
 } catch (e) { failures.push(String(e)); console.log('FAIL ' + e.message); }
 if (errors.length) { failures.push('page errors'); console.log('FAIL page errors: ' + errors.join('; ')); }
