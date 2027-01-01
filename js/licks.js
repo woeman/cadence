@@ -239,8 +239,8 @@ window.cadenceCore={awake,tune:TUNE,flip:FLIP,
   o.hush=()=>{for(const g of [o,r])g.gain.setTargetAtTime(0,ctx.currentTime,.03);RSEND.delete(o);DRN.delete(o);setTimeout(()=>{o.disconnect();r.disconnect()},400)};return o},
  micMode,ctx,master,bus,playNote,playDrum,unlock,setBus,note,noteBuf,drumBuf,drumFiles,instFiles,
  hasDrum:k=>has(DR,k),hasInst:i=>has(INST,i),instName:iname,load:(ids,drums)=>ensure([...new Set([...(ids||[]).flatMap(instFiles),...(drums||[]).flatMap(drumFiles)])]),
- // loadSong: just the recordings one song plays
- loadSong:s=>ensure(songFiles(s)),
+ // loadSong: just the recordings one song plays; loadOpening: those of the section it opens with, ahead of anything else on its way
+ loadSong:s=>ensure(songFiles(s)),loadOpening:s=>ensure(songFiles(s.sec?{...s,sec:s.sec.filter(x=>x.id==s.order[0])}:s),null,0),
  // for a screen that plays a song of its own through the studio (see lend in js/core.js)
  lend,lent:()=>!!MINE,relend:s=>{retime(()=>{S=songify(s)});setBus();changed()},tidy:s=>clean(dup(s)),edit:fn=>{retime(fn);setBus();changed()},touch:()=>{setBus();changed()},stop:()=>{if(playing)stop()},pos:()=>unwarp(pos()),hearDrum,
  cover:fn=>{COVER=fn;EDITS++},once:fn=>{ONCE=fn},follow,at:p=>{if(!playing)return;const w=ctx.currentTime+.05;takeBack();letGo();t0=w-p*spBeat();cursor=w;lastP=p;laidE=EDITS;tick()},where:()=>where(unwarp(pos())),passPos:()=>pos(),beat:()=>spBeat(),youDrum,youDelay,youOpen:on=>{if(on){unlock();you()}post.gain.setTargetAtTime(on?.8:1,ctx.currentTime,.05)},reopen:async()=>{try{await ctx.suspend()}catch(e){}return soundOn()},outLag:()=>ctx.outputLatency||ctx.baseLatency||0,youNote:(id,p,v,lg)=>startVoice(id,p,ctx.currentTime,v,you().g,lg)||(()=>{}),

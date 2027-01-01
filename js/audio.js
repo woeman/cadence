@@ -138,8 +138,8 @@ function trim(){trimT=0;if(MEM<=MEMCAP)return;const near=[hist[hist.length-1],re
  const old=new Set([...HF.values()].flat());
  for(const last of [false,true])for(const[u,n] of [...USED]){if(MEM<=MEMCAP*.9)return;if(keep.has(u)||HOLD.has(u)||!last&&old.has(u))continue;delete BUF[u];USED.delete(u);MEM-=n;for(const k in WANT)delete WANT[k]}}
 // resolves to how many files failed. Counts as a change, so notes already laid down without these sounds are laid again with them
-function ensure(list,prog){let done=0;for(const u of list)HOLD.set(u,(HOLD.get(u)||0)+1);
- return Promise.allSettled(list.map(u=>loadFile(u,1).finally(()=>{done++;if(prog)prog(done,list.length)}))).then(r=>{for(const u of list){take_(u);const n=HOLD.get(u)-1;n?HOLD.set(u,n):HOLD.delete(u)}if(MEM>MEMCAP&&!trimT)trimT=setTimeout(trim,200);EDITS++;return r.filter(x=>x.status=='rejected').length})}
+function ensure(list,prog,w=1){let done=0;for(const u of list)HOLD.set(u,(HOLD.get(u)||0)+1);
+ return Promise.allSettled(list.map(u=>loadFile(u,w).finally(()=>{done++;if(prog)prog(done,list.length)}))).then(r=>{for(const u of list){take_(u);const n=HOLD.get(u)-1;n?HOLD.set(u,n):HOLD.delete(u)}if(MEM>MEMCAP&&!trimT)trimT=setTimeout(trim,200);EDITS++;return r.filter(x=>x.status=='rejected').length})}
 const ready=prog=>ensure(songFiles().filter(u=>!BUF[u]),prog);
 const isReady=()=>songFiles().every(u=>BUF[u]);
 // after a change: this song's sounds, then the open screen's; what an earlier screen was still waiting for is let go

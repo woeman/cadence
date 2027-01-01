@@ -153,16 +153,18 @@ function needle() { const i = IDS.indexOf(O.st); $('.nd').style.transform = `rot
 
 // ---------- loading a loop or a track
 const cache = {};
-const fetchTrack = id => cache[id] = cache[id] || fetch('tracks808/' + id + '.json').then(r => { if (!r.ok) throw 0; return r.json(); }).then(j => C.tidy(j)).catch(e => { delete cache[id]; throw e; });
+// a track's file keeps all its notes in its sections, but the player takes the section that is open (the first) from the song's top level: put them there too, or it plays silent
+const filled = j => { const x = j.sec && j.sec[j.cur || 0]; if (x && !j.hits.length && !Object.values(j.lanes).some(l => l.notes && l.notes.length)) { j.hits = x.hits; j.bars = x.bars; for (const k in j.lanes) j.lanes[k].notes = x.notes[k] || []; } return j; };
+const fetchTrack = id => cache[id] = cache[id] || fetch('tracks808/' + id + '.json').then(r => { if (!r.ok) throw 0; return r.json(); }).then(j => C.tidy(filled(j))).catch(e => { delete cache[id]; throw e; });
 const total = () => S().order ? S().order.reduce((a, id) => a + (S().sec.find(x => x.id == id) || {}).bars * S().num, 0) : S().bars * S().num;
 async function songOf(id) { const b = beatOf(id); if (b) return M.song(b, O.mv); return dup(await fetchTrack(id)); }
 const setMap = id => { const b = beatOf(id); flat = !!b; map = b ? { A: 0, B: 0, C: 0, D: 0 } : trackOf(id).map; if (b) for (const k in map) map[k] = { r: b.r, m: b.num + '/4', g: b.num == 5 ? [3, 2] : [2, 2] }; };
-async function use(id, go) { // put it on the player; keeps playing if it was, or starts when go is set
+async function use(id, go, whole) { // put it on the player; keeps playing if it was, or starts when go is set: as soon as its opening is here, or all of it if whole
   const me = ++ask, was = C.playing(); letAll(); rec = false; say(was || go ? 'Loading sounds…' : '');
-  let s; try { s = await songOf(id); if (me != ask || !open) return; if (was || go) { const bad = await C.loadSong(s); if (me != ask || !open) return; if (bad) say('Some sounds couldn\'t be loaded, so they stay silent. Check you\'re online.'); } } catch (e) { if (me == ask) say('That one couldn\'t be loaded. Check you\'re online and try again.'); return; }
+  let s; try { s = await songOf(id); if (me != ask || !open) return; if (was || go) { const bad = await (whole ? C.loadSong(s) : C.loadOpening(s)); if (me != ask || !open) return; if (bad) say('Some sounds couldn\'t be loaded, so they stay silent. Check you\'re online.'); } } catch (e) { if (me == ask) say('That one couldn\'t be loaded. Check you\'re online and try again.'); return; }
   if ($('#k8Msg') && $('#k8Msg').textContent == 'Loading sounds…') say('');
   setMap(id); now = null; if (was && flat) C.relend(s); else { C.stop(); C.lend(s); if (was || go) C.start(); }
-  parts(); wet(); C.loadSong(s); C.load([], Object.values(kit())); bpm(); drawRec(); frame(); return true;
+  parts(); wet(); C.loadSong(s).then(bad => { if (bad && me == ask && open) say('Some sounds couldn\'t be loaded, so they stay silent. Check you\'re online.'); }); C.load([], Object.values(kit())); bpm(); drawRec(); frame(); return true;
 }
 const wet = () => C.youDelay([0, .3, .55][O.dly], .75), bpm = () => { const e = $('#k8Bpm'); if (e) e.textContent = S().bpm; };
 function playIco() { const b = $('#k8Play'), on = C.playing(); if (!b || b.dataset.on === String(on)) return; b.dataset.on = on; b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${on ? '<rect x="6" y="5" width="12" height="14" rx="1" fill="#012a28"/>' : '<path d="M7 4l14 8-14 8z" fill="#012a28"/>'}</svg>`; b.setAttribute('aria-label', on ? 'Stop' : 'Play'); }
@@ -250,12 +252,12 @@ function drawLib() {
   now = null; if (C.lent()) frame();
 }
 function timeline(oi) { // each part of the track, as long as it lasts and named by its drums; tap to jump there
-  const e = $('.k8tl'), s = S(), t = trackOf(cur) || list()[0]; if (!e || !s.order || flat) return; if (s.label != t.name) return; if (e.dataset.for != t.id) { e.dataset.for = t.id; let at = 0; const len = total(); e.innerHTML = s.order.map((id, i) => { const n = s.sec.find(x => x.id == id).bars * s.num, m = t.map[id], b = `<button data-at="${at}" style="flex:${n}" class="${m.m == s.num + '/' + s.den ? '' : 'odd'}" aria-label="${esc(m.r)}, ${m.m}"></button>`; at += n; return b; }).join('') + '<span class="k8bar"><i></i></span>'; for (const b of e.querySelectorAll('button')) b.onclick = async () => { if (!C.playing()) await playTrack(t.id); C.at(+b.dataset.at); now = null; }; }
+  const e = $('.k8tl'), s = S(), t = trackOf(cur) || list()[0]; if (!e || !s.order || flat) return; if (s.label != t.name) return; if (e.dataset.for != t.id) { e.dataset.for = t.id; let at = 0; const len = total(); e.innerHTML = s.order.map((id, i) => { const n = s.sec.find(x => x.id == id).bars * s.num, m = t.map[id], b = `<button data-at="${at}" style="flex:${n}" class="${m.m == s.num + '/' + s.den ? '' : 'odd'}" aria-label="${esc(m.r)}, ${m.m}"></button>`; at += n; return b; }).join('') + '<span class="k8bar"><i></i></span>'; for (const b of e.querySelectorAll('button')) b.onclick = async () => { if (!C.playing()) await playTrack(t.id, true); C.at(+b.dataset.at); now = null; }; }
   e.querySelectorAll('button').forEach((b, i) => b.classList.toggle('on', i == oi && C.playing()));
 }
-async function playTrack(id) {
+async function playTrack(id, whole) {
   C.unlock(); if (!order.length) queue(); const t = trackOf(id), was = C.playing(); if (was) C.stop(); cur = id; ready = null; if (O.st != t.st) { O.st = t.st; needle(); } keep(); drawLib(); say('Loading sounds…');
-  if (await use(id, true)) { C.once(onward); prep(); mediaKeys(true); }
+  if (await use(id, true, whole)) { C.once(onward); prep(); mediaKeys(true); }
 }
 // fetch the next track while this one plays
 async function prep() { const id = near(1), me = ask; try { const s = await songOf(id); await C.loadSong(s); if (me == ask && near(1) == id) ready = { id, s }; } catch (e) { /* tried again when it is due */ } }
