@@ -1,0 +1,65 @@
+# The beat diary's night shift (tools/diary.mjs). Times are Sydney summer time; an hour earlier in winter.
+#   3:07 am   fetch Will's ratings and answers, so Claude's scheduled task (diary/NIGHTLY.md, about 4:40 am) can read them
+#   on push   when Claude pushes beats to diary/in/ on a claude/ branch, file them in the day's entry
+#   6:23 am   fetch again, file anything missed, then prompt every other bot that is on in diary/bots.json and whose key is set
+#   7:43 am   the same again, for a bot that failed the first time; a beat already filed is never replaced
+# Keys are repository secrets (Settings > Secrets and variables > Actions). GEMINI_API_KEY is free. XAI_API_KEY (Grok) and OPENAI_API_KEY
+# (ChatGPT) cost money for each use: those bots also stay switched off in diary/bots.json ("on": false) until Will agrees to pay.
+name: Beat diary
+on:
+  schedule:
+    - cron: '7 16 * * *'
+    - cron: '23 19 * * *'
+    - cron: '43 20 * * *'
+  push:
+    branches: ['claude/**']
+    paths: ['diary/in/**']
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+concurrency:
+  group: diary
+  cancel-in-progress: false
+jobs:
+  diary:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Fetch ratings and answers
+        run: node tools/diary.mjs prepare || echo "::warning::The ratings couldn't be fetched, so tonight goes by the last ones."
+      - name: File Claude's beats
+        run: |
+          git fetch --no-tags --depth=1 origin '+refs/heads/claude/*:refs/remotes/origin/claude/*' || true
+          node tools/diary.mjs collect
+      - name: Prompt the other bots
+        id: make
+        if: github.event_name == 'workflow_dispatch' || (github.event_name == 'schedule' && github.event.schedule != '7 16 * * *')
+        continue-on-error: true
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          XAI_API_KEY: ${{ secrets.XAI_API_KEY }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+        run: node tools/diary.mjs make
+      - name: Push to main
+        id: push
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add diary
+          if git diff --cached --quiet; then echo "Nothing new."; exit 0; fi
+          git commit -m "Beat diary: $(TZ=Australia/Sydney date +%F)"
+          ok=; for i in 1 2 3; do git pull --rebase origin main && git push origin HEAD:main && { ok=1; break; }; sleep 5; done
+          [ -n "$ok" ]
+          gh api -X POST "repos/${{ github.repository }}/pages/builds" || echo "Pages will rebuild on its own."
+      - name: Say so if a bot failed
+        if: steps.make.outcome == 'failure'
+        run: echo "A bot didn't manage a beat; see the warnings above."; exit 1
