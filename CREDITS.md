@@ -68,6 +68,6 @@ The lettering on the labels in `art/labels/*.svg` is Anton (SIL Open Font Licens
 
 ## Tunes in the 808 library
 
-Twenty-seven of the 36 tracks in `tracks808/` are original. Eight are new 7/8 arrangements of Edvard Grieg's In the Hall of the Mountain King (1875, public domain). The other, Romance de Amor, Flipped, is a new arrangement of the anonymous 19th-century guitar piece (not of any later version), checked against a public domain score. The pianos, guitars, strings and basses in them are resampled from the recorded instruments credited above. The distant voices are single held vowels from VocalSet.
+Twenty-nine of the 38 tracks in `tracks808/` are original. Eight are new 7/8 arrangements of Edvard Grieg's In the Hall of the Mountain King (1875, public domain). The other, Romance de Amor, Flipped, is a new arrangement of the anonymous 19th-century guitar piece (not of any later version), checked against a public domain score. The pianos, guitars, strings and basses in them are resampled from the recorded instruments credited above. The distant voices are single held vowels from VocalSet.
 
 The first library, 28 tracks, was replaced on Jan 1 2027 and stays in the project's history (last in commit 73735bc).

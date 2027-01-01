@@ -13,7 +13,7 @@ const { STYLES, BEATS } = window.cadenceBeats808;
 const DRUMS = [['kick', 'Kick'], ['snare', 'Snare'], ['clap', 'Clap'], ['rim', 'Rim'], ['chh', 'Closed hat'], ['ohh', 'Open hat'], ['ride', 'Ride'], ['perc', 'Perc'], ['shaker', 'Shaker']];
 const PADS = [...DRUMS, ['bass', '808 bass'], ['keys', 'Chords'], ['lead', 'Riff']];
 const LANE = { bass: 'bass', keys: 'piano', lead: 'lead' };
-const PERC = { f_pipe: 'Pipe', f_tom: 'Low tom', du_conga: 'Conga', du_wood: 'Wood block', jb_stir: 'Brush', jb_tomlo: 'Low tom', fl_snap: 'Snap', jb_tap: 'Brush', rm_tomlo: 'Low tom', '808_conga': 'Conga', '808_cowbell': 'Cowbell', '808_clave': 'Clave', '808_tomlo': 'Low tom' };
+const PERC = { f_pipe: 'Pipe', f_tom: 'Low tom', du_conga: 'Conga', congamute: 'Conga', kt_knock: 'Knock', du_wood: 'Wood block', jb_stir: 'Brush', jb_tomlo: 'Low tom', fl_snap: 'Snap', jb_tap: 'Brush', rm_tomlo: 'Low tom', '808_conga': 'Conga', '808_cowbell': 'Cowbell', '808_clave': 'Clave', '808_tomlo': 'Low tom' };
 const padName = k => k == 'perc' ? PERC[kit().perc] || 'Perc' : PADS.find(p => p[0] == k)[1];
 const VEL = { X: 108, x: 90, o: 66, g: 42 };
 const beatOf = id => BEATS.find(b => b.id == id), r3 = x => Math.round(x * 1000) / 1000;
