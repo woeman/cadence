@@ -157,8 +157,8 @@ textarea{width:100%;min-height:90px;border:1.5px solid rgba(245,219,174,.35);bor
 @media(max-width:479px){.dock .tempo small{display:none}.dock .tempo input{width:50px}.dock .strike{gap:8px;padding:7px 8px}}
 @media(max-width:379px){.nbar .lab{display:none}.thead{gap:5px}.thead .chip,.thead .seg button{padding:0 7px;font-size:14px}.thead .seg button{min-width:34px}.dock .tempo button{width:36px}.dock .tempo input{width:44px}.live .lrow{gap:4px}.live .lrow .seg button{padding:0 5px;font-size:14px;min-width:34px}.live .lrow .chip{padding:0 7px;font-size:14px}.live .lrec{padding:0 8px 0 7px;gap:5px;font-size:14px}}
 @media(min-width:760px){.hero{min-height:240px;padding:28px}.hero .fire{width:44%}.panel{padding:20px}}
-.toast{position:fixed;left:50%;bottom:calc(16px + var(--dock,0px) + env(safe-area-inset-bottom));transform:translate(-50%,140%);display:flex;gap:10px;align-items:center;width:max-content;max-width:min(92vw,380px);padding:8px 14px 8px 8px;background:var(--char2);color:var(--bone);border:1px solid var(--line);border-radius:var(--r);box-shadow:0 10px 28px rgba(0,0,0,.45);font-weight:600;z-index:50;transition:transform .35s ease}
-.toast.on{transform:translate(-50%,0)}
+.toast{position:fixed;left:50%;bottom:calc(16px + var(--dock,0px) + env(safe-area-inset-bottom));transform:translate(-50%,140%);display:flex;gap:10px;align-items:center;width:max-content;max-width:min(92vw,380px);padding:8px 14px 8px 8px;background:var(--char2);color:var(--bone);border:1px solid var(--line);border-radius:var(--r);box-shadow:0 10px 28px rgba(0,0,0,.45);font-weight:600;z-index:50;visibility:hidden;transition:transform .35s ease,visibility 0s .35s}
+.toast.on{transform:translate(-50%,0);visibility:visible;transition-delay:0s} /* put away it must be hidden too: in the Studio it slides down onto the play bar, not off the screen */
 .toast:not(.on){pointer-events:none} /* a hidden toast must not catch taps at the bottom of the page */
 .in808 .toast:not(.ask){bottom:auto;top:calc(10px + env(safe-area-inset-top));pointer-events:none}.in808 .toast:not(.ask,.on){transform:translate(-50%,-160%)}
 .toast img{width:56px;height:56px}
@@ -250,6 +250,7 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none}
 .del svg{width:34px;height:34px;stroke:#f08a6c;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .del:active{transform:scale(.97);box-shadow:inset 0 0 0 3px #e86a4c}.del[hidden]{display:none}
 .toast.undo{padding:8px 8px 8px 14px;z-index:55}.toast.undo span{flex:1}.toast.undo .btn{min-height:40px;flex:none}
+.toast.undo .tx{flex:none;width:44px;height:44px;margin:-2px -6px -2px -6px;padding:0;border:0;background:none;color:var(--bone);font-size:22px;display:grid;place-items:center}.in808 .toast.undo.on{pointer-events:auto}
 .upl{display:inline-flex;align-items:center;cursor:pointer}.safe{margin-top:22px;text-align:center}.safe .tools{justify-content:center}.safe small{display:block;margin-top:6px;color:var(--ash);font-size:14px}
 #savewarn{position:sticky;top:max(6px,env(safe-area-inset-top));z-index:30;display:flex;gap:10px;align-items:center;margin-bottom:8px;padding:10px 12px;border-radius:var(--r);border:2px solid #e86a4c;background:#3a1712;font-size:15px;line-height:1.3}#savewarn span{flex:1}#savewarn .btn{flex:none}
 .more{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}

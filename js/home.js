@@ -25,12 +25,14 @@ async function replaceBeat(fn){const had=!isEmpty();snap();retime(fn);curSong=nu
 // takes back everything since the note came up, so a tap on the grid in between does not use up the Undo
 function undoLast(){const i=hist.lastIndexOf($('#undoT')._h);if(i>=0)for(let n=hist.length-i;n>0;n--)$('#undo').click();if(view_=='home')show('home')}
 // once Undo has already taken it back, the note goes
-function undoStale(){const t=$('#undoT');if(t&&t._h&&!hist.includes(t._h)){t._h=null;clearTimeout(t._t);t.classList.remove('on');t.lastChild.onclick=null}}
+function undoStale(){const t=$('#undoT');if(t&&t._h&&!hist.includes(t._h)){undoShut()}}
+// puts the note away: after a few seconds, once Undo is tapped, or with its X
+function undoShut(){const t=$('#undoT');t._h=null;clearTimeout(t._t);t.classList.remove('on');t.querySelector('.btn').onclick=null}
 function undoToast(text,fn){const n=$('#note');if(n)n.classList.remove('on');
- let t=$('#undoT');if(!t){t=document.createElement('div');t.id='undoT';t.className='toast undo';t.setAttribute('role','status');t.innerHTML='<span></span><button class="btn red">Undo</button>';document.body.append(t)}
- t.firstChild.textContent=text;t._h=fn===undoLast?hist[hist.length-1]:null;clearTimeout(t._t);const b=t.lastChild;
+ let t=$('#undoT');if(!t){t=document.createElement('div');t.id='undoT';t.className='toast undo';t.setAttribute('role','status');t.innerHTML='<span></span><button class="btn red">Undo</button><button class="tx" aria-label="Close"><svg class="ic"><use href="#i-close"/></svg></button>';t.querySelector('.tx').onclick=undoShut;document.body.append(t)}
+ t.firstChild.textContent=text;t._h=fn===undoLast?hist[hist.length-1]:null;clearTimeout(t._t);const b=t.querySelector('.btn');
  b.onclick=()=>{clearTimeout(t._t);t.classList.remove('on');b.onclick=null;fn()};
- requestAnimationFrame(()=>requestAnimationFrame(()=>t.classList.add('on')));t._t=setTimeout(()=>{t.classList.remove('on');b.onclick=null},6000)}
+ requestAnimationFrame(()=>requestAnimationFrame(()=>t.classList.add('on')));t._t=setTimeout(undoShut,6000)}
 // the big Delete on the title page: clears the beat at once; a saved copy in Saved songs stays
 $('#delBeat').onclick=()=>{if(isEmpty())return;recStop();if(playing)stop();const was=curSong&&songs().find(x=>x.id==curSong);
  snap();retime(()=>{S=blank(S.num,S.den,S.bpm)});curSong=null;saveCur();setBus();changed();tab='drums';show('home');
