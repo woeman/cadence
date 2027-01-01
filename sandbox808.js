@@ -13,7 +13,7 @@ const { STYLES, BEATS } = window.cadenceBeats808;
 const DRUMS = [['kick', 'Kick'], ['snare', 'Snare'], ['clap', 'Clap'], ['rim', 'Rim'], ['chh', 'Closed hat'], ['ohh', 'Open hat'], ['ride', 'Ride'], ['perc', 'Perc'], ['shaker', 'Shaker']];
 const PADS = [...DRUMS, ['bass', '808 bass'], ['keys', 'Chords'], ['lead', 'Riff']];
 const LANE = { bass: 'bass', keys: 'piano', lead: 'lead' };
-const PERC = { f_pipe: 'Pipe', f_tom: 'Low tom', du_conga: 'Conga', du_wood: 'Wood block', jb_stir: 'Brush', jb_tomlo: 'Low tom', fl_snap: 'Snap', '808_conga': 'Conga', '808_cowbell': 'Cowbell', '808_clave': 'Clave', '808_tomlo': 'Low tom' };
+const PERC = { f_pipe: 'Pipe', f_tom: 'Low tom', du_conga: 'Conga', du_wood: 'Wood block', jb_stir: 'Brush', jb_tomlo: 'Low tom', fl_snap: 'Snap', jb_tap: 'Brush', rm_tomlo: 'Low tom', '808_conga': 'Conga', '808_cowbell': 'Cowbell', '808_clave': 'Clave', '808_tomlo': 'Low tom' };
 const padName = k => k == 'perc' ? PERC[kit().perc] || 'Perc' : PADS.find(p => p[0] == k)[1];
 const VEL = { X: 108, x: 90, o: 66, g: 42 };
 const beatOf = id => BEATS.find(b => b.id == id), r3 = x => Math.round(x * 1000) / 1000;
@@ -138,7 +138,7 @@ function draw(focus) {
   <div class="sbdock strike"><span class="tempo"><button id="sbDn" aria-label="Slower">${ic('minus')}</button><output id="sbBpm" aria-label="Tempo">${s.bpm}</output><button id="sbUp" aria-label="Faster">${ic('plus')}</button></span><button class="play" id="sbPlay"></button><button class="btn" id="sbMix">${ic('dice')} <span>Mix<i> it up</i></span></button></div>
   <details class="sbmore more8" id="sbMore"${more ? ' open' : ''}><summary>More</summary>
   <div class="row"><button class="chip${moving ? ' on' : ''}" id="sbMove" aria-pressed="${moving}">Chords move</button><button class="chip" id="sbOpen">Open in Studio</button></div>
-  <div class="row"><label>808 sound <select id="sbSnd">${[['slide808', 'Round'], ['square808', 'Square'], ['dist808', 'Blown out'], ['clip808', 'Clipped'], ['fold808', 'Folded'], ['reese808', 'Reese'], ['growl808', 'Growl']].map(([v, n]) => `<option value="${v}"${v == s.lanes.bass.inst ? ' selected' : ''}>${n}</option>`).join('')}</select></label></div>
+  <div class="row"><label>808 sound <select id="sbSnd">${[['slide808', 'Round'], ['square808', 'Square'], ['dist808', 'Blown out'], ['clip808', 'Clipped'], ['fold808', 'Folded'], ['reese808', 'Reese'], ['growl808', 'Growl'], ['dbpizz', 'Double bass']].map(([v, n]) => `<option value="${v}"${v == s.lanes.bass.inst ? ' selected' : ''}>${n}</option>`).join('')}</select></label></div>
   ${dials(true)}${dials(false)}
   <div class="row"><button class="chip${s.sw16 == 1 ? ' on' : ''}" id="sbKick" aria-pressed="${s.sw16 == 1}">Swing the kick too</button><button class="chip" id="sbReset">Start this beat over</button></div></details>`;
   $('.sbbeats').scrollLeft = sx; $('#sbMore').ontoggle = e => { more = e.target.open; }; playIco(); wire(); if (focus) { const e = $(focus); if (e && !e.disabled) e.focus({ preventScroll: true }); }
