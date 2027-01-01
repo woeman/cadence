@@ -55,6 +55,21 @@ const sections = {
     check(await p.isVisible('#vol'), 'and after a reload');
     await c.close();
   },
+  async undonote() {
+    for (const [w, h] of [[412, 740], [360, 700]]) {
+      const [p, c] = await open({ viewport: { width: w, height: h } });
+      const swap = async () => { await p.evaluate(async () => { S = demo(); await replaceBeat(() => { S = demo(); S.bpm = 99; }); go('studio'); }); await p.waitForTimeout(500); };
+      const see = () => p.evaluate(() => { const t = document.querySelector('#undoT'), r = t.getBoundingClientRect(), d = document.querySelector('.dock .strike').getBoundingClientRect(), x = t.querySelector('.tx').getBoundingClientRect(); return { shown: getComputedStyle(t).visibility == 'visible', over: r.bottom > d.top && r.top < d.bottom, x: Math.min(x.width, x.height), inside: r.left >= 0 && r.right <= innerWidth && x.right <= r.right }; });
+      await swap(); const a = await see();
+      check(a.shown && !a.over && a.inside && a.x >= 44, `${w}x${h}: the Undo note sits above the play bar, with an X big enough for a thumb ` + JSON.stringify(a));
+      await p.tap('#undoT .tx'); await p.waitForTimeout(500);
+      check(!(await see()).shown && await p.evaluate(() => S.bpm) === 99, `${w}x${h}: its X puts it away, off the play bar, and keeps the new beat`);
+      await swap(); await p.tap('#undoT .btn'); await p.waitForTimeout(500);
+      check(!(await see()).shown && await p.evaluate(() => S.bpm) !== 99, `${w}x${h}: it comes back for the next swap, and Undo still works`);
+      if (w == 412) { await swap(); await p.waitForTimeout(6200); check(!(await see()).shown, 'left alone it goes by itself after a few seconds, and is not left lying on the play bar'); }
+      await c.close();
+    }
+  },
   async editing() {
     const [p, c] = await open(), cdp = await c.newCDPSession(p);
     // a real finger: press, move in small steps, lift
