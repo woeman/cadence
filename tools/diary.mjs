@@ -3,6 +3,7 @@
 //   node tools/diary.mjs prepare              fetch ratings and answers from the song library service, write diary/ratings.json
 //   node tools/diary.mjs make                 prompt each 'api' bot whose key is set (GEMINI_API_KEY, XAI_API_KEY, OPENAI_API_KEY)
 //   node tools/diary.mjs collect              take Claude's beats from origin/claude/* branches (diary/in/<date>/<bot>.json)
+//   node tools/diary.mjs tonight [date]      who writes that night
 //   node tools/diary.mjs brief <bot> [date]   print the whole brief one bot gets
 //   node tools/diary.mjs check <file> <bot> [date]   check a song file against the format and that bot's limits
 //
@@ -22,6 +23,9 @@ const shift = (d, n) => new Date(Date.parse(d + 'T00:00:00Z') + n * DAY).toISOSt
 const bots = () => get(dir + 'bots.json', { bots: [] }).bots, botOf = id => bots().find(b => b.id === id), kept = () => get(dir + 'ratings.json', { ratings: [], answers: [] });
 const clip = (s, n) => String(s == null ? '' : s).replace(/[\u0000-\u001f\u007f<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n);
 const dayOf = d => get(`${dir}${d}/day.json`, null), days = () => existsSync(dir) ? readdirSync(dir).filter(isDay).sort() : [];
+
+// A bot with "nights" (dates) is a guest: it writes on those nights only, and every other bot rests, so that one style gets the whole night
+export const tonight = date => { const B = bots().filter(b => b.on), guests = B.filter(b => b.nights && b.nights.includes(date)); return guests.length ? guests : B.filter(b => !b.nights); };
 
 // ---------- what Will said and rated
 export async function prepare() {
@@ -46,8 +50,9 @@ export function publicBrief(date) { const h = heard(date); if (h.said.length) re
 const recent = date => days().filter(d => d <= date && d >= shift(date, -2)).flatMap(d => { const x = dayOf(d); return x && !x.groups ? x.tracks.map(t => ({ ...t, day: d })) : []; });
 // ---------- the brief
 export function brief(bot, date) {
-  const h = heard(date), mine = h.ratings.filter(r => r.by === bot.id), other = h.ratings.filter(r => r.by !== bot.id), near = recent(date).filter(t => !(t.day === date && t.by === bot.id)), lim = bot.limits || {}, out = [];
-  out.push(`You are writing one new piece of music for Will's beat diary in Cadence. They play it in the morning on a phone and rate it from 1 to 5. Several other bots are each writing one too, all with very different briefs.`, '', '# Who you are', bot.brief);
+  const h = heard(date), guest = !!bot.nights; if (guest) { h.said = h.said.filter(s => (s.bots || []).includes(bot.id)); h.ratings = h.ratings.filter(r => r.by === bot.id); } // nothing from the other styles
+  const mine = h.ratings.filter(r => r.by === bot.id), other = h.ratings.filter(r => r.by !== bot.id), near = recent(date).filter(t => !(t.day === date && t.by === bot.id)), lim = bot.limits || {}, out = [];
+  out.push(`You are writing one new piece of music for Will's beat diary in Cadence. They play it in the morning on a phone and rate it from 1 to 5. ${guest ? 'Tonight is about one style only, and nobody else is writing.' : 'Several other bots are each writing one too, all with very different briefs.'}`, '', '# Who you are', bot.brief);
   for (const s of h.said) { const pick = s.bots && s.bots.length; out.push('', '# What Will asked for', s.text, pick ? s.bots.includes(bot.id) ? 'This one is for you: do exactly this, with everything you have.' : 'Another bot is doing exactly this tonight. Do not make it too: stay yourself, and take at most one quality from it.' : 'Answer it in your own character. The others heard the same thing, so find the answer only you would give.'); }
   if (mine.length) out.push('', '# What Will thought of your last pieces', ...mine.slice(0, 6).map(line), 'Keep what Will liked about these and change what did not work. Do not remake them.');
   if (other.length) { const hi = other.filter(r => r.score >= 4).slice(0, 6), lo = other.filter(r => r.score <= 2).slice(-5); if (hi.length || lo.length) out.push('', '# What Will thought of the others\' music', ...[...hi, ...lo].map(line), 'Learn Will\'s taste from this. Do not copy any of it.'); }
@@ -89,7 +94,7 @@ const taken = (date, id) => !!(dayOf(date) || {}).groups || existsSync(`${dir}${
 // ---------- filing. A beat that is already in the day stays: it may be rated already
 function file(date, bot, text) {
   const j = judge(text, bot, date); if (j.hard.length) { console.log(`${bot.id}: ${j.hard.join(' ')}`); return false; } const p = `${dir}${date}/`; if (taken(date, bot.id)) return false; mkdirSync(p, { recursive: true });
-  writeFileSync(p + bot.id + '.json', JSON.stringify({ ...j.song, title: j.row.name, by: `${bot.name}, ${bot.ai}` }) + '\n'); const d = dayOf(date) || { date, brief: publicBrief(date), tracks: [] }; d.tracks.push(j.row); const B = bots().map(b => b.id); d.tracks.sort((a, b) => B.indexOf(a.by) - B.indexOf(b.by)); put(p + 'day.json', d);
+  writeFileSync(p + bot.id + '.json', JSON.stringify({ ...j.song, title: j.row.name, by: `${bot.name}, ${bot.ai}` }) + '\n'); const d = dayOf(date) || { date, brief: publicBrief(date), tracks: [] }; d.tracks.push(j.row); d.brief = publicBrief(date); const B = bots().map(b => b.id); d.tracks.sort((a, b) => B.indexOf(a.by) - B.indexOf(b.by)); put(p + 'day.json', d);
   const I = get(dir + 'index.json', { days: [] }); I.days = I.days.filter(x => x.date !== date).concat({ date, n: d.tracks.length }).sort((a, b) => a.date.localeCompare(b.date)); put(dir + 'index.json', I); console.log(`${bot.id}: filed "${j.row.name}", ${j.row.m} at ${j.row.bpm} bpm, ${j.row.len} s, on ${j.row.inst.join(', ')}${j.soft.length ? '. Let through: ' + j.soft.join(' ') : ''}`); return true;
 }
 
@@ -109,8 +114,8 @@ export async function write(bot, date, key, ask = ASK[bot.provider], wait = 20e3
   } return best && best.text;
 }
 export async function make(date = sydney()) {
-  let failed = 0; for (const b of bots()) { // one at a time, so each is told what the one before it made
-    if (!b.on || b.via !== 'api' || taken(date, b.id)) continue; const key = (process.env[b.key] || '').trim();
+  let failed = 0; for (const b of tonight(date)) { // one at a time, so each is told what the one before it made
+    if (b.via !== 'api' || taken(date, b.id)) continue; const key = (process.env[b.key] || '').trim();
     if (!key) { console.log(`::notice::${b.name} (${b.ai}) sat this one out: add the repository secret ${b.key}.`); continue; }
     const text = await write(b, date, key); if (!text || !file(date, b, text)) { failed++; console.log(`::warning::${b.name} (${b.ai}) didn't manage a beat tonight.`); } } return failed;
 }
@@ -120,13 +125,14 @@ export function collect(now = sydney()) {
   for (const ref of git('for-each-ref', '--format=%(refname:short)', 'refs/remotes/origin/claude/').split('\n').filter(Boolean)) for (const p of git('ls-tree', '-r', '--name-only', ref, 'diary/in/').split('\n')) {
     const m = p.match(/^diary\/in\/(20\d\d-\d\d-\d\d)\/([a-z0-9-]+)\.json$/); if (!m || (m[1] !== now && m[1] !== shift(now, 1)) || +git('cat-file', '-s', `${ref}:${p}`) > MAX) continue; const text = git('show', `${ref}:${p}`);
     if (m[2] === 'wish') { let w; try { w = JSON.parse(text); } catch { continue; } const W = get(dir + 'wishes.json', { wishes: [] }), t = clip(w.text, 600), B = Array.isArray(w.bots) ? w.bots.filter(botOf) : []; if (t && !W.wishes.some(x => x.for === m[1] && x.text === t)) { W.wishes.push({ for: m[1], text: t, ...(B.length ? { bots: B } : {}) }); put(dir + 'wishes.json', W); n++; } continue; }
-    const b = botOf(m[2]); if (b && b.on && b.via === 'claude' && file(m[1], b, text)) n++; } return n;
+    const b = botOf(m[2]); if (b && b.via === 'claude' && tonight(m[1]).some(x => x.id === b.id) && file(m[1], b, text)) n++; } return n;
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const [, , cmd, a, b, c] = process.argv, date = d => { if (d && !isDay(d)) throw new Error(d + ' is not a date'); return d || sydney(); };
   if (cmd === 'prepare') await prepare(); else if (cmd === 'make') process.exitCode = await make(date(a)) ? 1 : 0; else if (cmd === 'collect') console.log(collect() + ' new');
+  else if (cmd === 'tonight') for (const x of tonight(date(a))) console.log(`${x.id}  ${x.name}, ${x.ai}`);
   else if (cmd === 'brief') console.log(brief(botOf(a), date(b)) + '\n\n' + guide(botOf(a)));
   else if (cmd === 'check') { const j = judge(readFileSync(a, 'utf8'), botOf(b), date(c)); for (const x of j.hard) console.log('must fix: ' + x); for (const x of j.soft) console.log('fix: ' + x); if (j.row) console.log(JSON.stringify(j.row)); process.exitCode = j.hard.length || j.soft.length ? 1 : 0; }
-  else { console.log('prepare | make [date] | collect | brief <bot> [date] | check <file> <bot> [date]'); process.exitCode = 1; }
+  else { console.log('prepare | make [date] | collect | tonight [date] | brief <bot> [date] | check <file> <bot> [date]'); process.exitCode = 1; }
 }
