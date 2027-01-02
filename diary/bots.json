@@ -1,5 +1,5 @@
 {
- "about": "The bots that write for the beat diary. on: takes part tonight. via: 'api' bots are prompted by .github/workflows/diary.yml with the repository secret named in key; 'claude' bots are written by a Claude scheduled task that follows diary/NIGHTLY.md. limits are checked by tools/diary.mjs: bpm range, meters, and instrument families (fams, from sounds.js) each bot may use. A bot with no limits is free.",
+ "about": "The bots that write for the beat diary. on: takes part tonight. via: 'api' bots are prompted by .github/workflows/diary.yml with the repository secret named in key; 'claude' bots are written by a Claude scheduled task that follows diary/NIGHTLY.md. limits are checked by tools/diary.mjs: bpm range, meters, and instrument families (fams, from sounds.js) each bot may use. A bot with no limits is free. nights: a guest bot writes only on those dates, and every other bot rests then, so one style has the night to itself.",
  "bots": [
   {
    "id": "rig",
@@ -28,6 +28,21 @@
     "noKits": ["808", "909", "club", "filth", "cr", "el", "dn", "rb"]
    },
    "brief": "You are the Clockmaker. You never write in four. Every piece ticks in an odd meter that a listener can still nod to, because the grouping is made plain by who plays on which beat. Real instruments only: no synths, no 808s, no drum machines; hand drums, brushes, blocks and claps are your percussion. Write interlocking parts, each simple alone, that make one machine together. At least one moment where a part drops out and the clock can be heard by itself."
+  },
+  {
+   "id": "nightdrive",
+   "name": "Night drive",
+   "ai": "Claude",
+   "on": true,
+   "via": "claude",
+   "nights": ["2027-01-03"],
+   "say": "One night, one style: sticky jazz chords and a gliding synth bass.",
+   "limits": {
+    "bpm": [66, 104],
+    "num": ["4/4"],
+    "fams": ["ep", "lofi", "sbass", "pad", "synth"]
+   },
+   "brief": "Tonight you write one Night drive piece and think about nothing else: late, warm, smooth southern funk-rap instrumentals heard from a car with the windows down. The feel to aim for is Ramirez's Lane Switching; take the feel only, never its notes, samples or words. The electric piano leads: a high-class stage keyboard, muted and dark, soft in the attack with the top rolled off and a slow wobble (rhodesdark, rhodessoft, taperhodes, tineep). It plays sticky jazz chords, sevenths, ninths and elevenths, that glide into each other by moving as few notes as possible, each held until the next one takes over. Roll some of them in as a quick flurry of single notes before the whole chord sounds, never the same way twice. The synth bass is elegant and refined: long notes that flow into each other with slides and approach notes, its tone changing tastefully from section to section. As much beauty as possible, minor and weighty, with a lot of room to breathe. Underneath, steady funk drums with a crisp snare, leaning back, never busy. No octave-slapping bass, no short clav or wah stabs, no cheese, nothing plain: if a chord or a bass note could be in anybody's beat, find a better one. The library already has Night drive tracks (tracks808/ram-*.json): this is a new piece, not one of them again."
   },
   {
    "id": "tape",
